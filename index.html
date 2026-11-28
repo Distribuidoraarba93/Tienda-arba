@@ -1927,7 +1927,7 @@ function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r
   if(tel.length!==10){toast('Este pedido no trae un WhatsApp válido del cliente');return}
   const [pp,kk]=String(r.id).split('_');const liga=TIENDA_URL+'#estatus?'+new URLSearchParams({p:r.p||pp,s:'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk}).toString();
   const nom=String(r.n||'').trim().split(/\s+/)[0]||'';
-  const m=['Hola'+(nom?' '+nom:'')+' 👋 Te confirmamos tu pedido '+pedN(r.p||'')+' de Distribuidora ARBA ✅',r.pg?'📅 Para el '+r.pg+(r.pf?', de '+r.pf:''):'','🛒 '+(resu(r.i)||''),'Total: '+(r.T||'')+(r.g?' · '+r.g:''),r.a?'Anticipo 35%: '+r.a:'',r.e==='Paso a recoger'?'🏠 Pasas a recoger; te mandamos la ubicación por aquí':(r.d?'📍 '+r.d:''),'Aquí ves el estatus de tu pedido: '+liga,'Cualquier duda, aquí estamos 🙌'].filter(Boolean).join('\n');
+  const m=['Hola'+(nom?' '+nom:'')+' 👋 Tu pedido '+pedN(r.p||'')+' ya está confirmado ✅','💰 Total: '+(r.T||'')+(r.g?' ('+r.g+')':''),'📍 Síguelo aquí: '+liga].join('\n');
   const a=document.createElement('a');a.href='https://wa.me/52'+tel+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 setInterval(()=>{if(document.getElementById('pLista')&&document.getElementById('panel').classList.contains('on'))pedPinta()},60000);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
