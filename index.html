@@ -1094,7 +1094,8 @@ header .bar{position:relative}
       <p>Se paga por transferencia o link de pago para empezar a prepararlo. El resto lo pagas al recibir. Si cancelas cuando ya está preparado o al momento de la entrega, el anticipo no se devuelve.</p>
       <label class="chk"><input type="checkbox" id="acepto"> Acepto las condiciones de anticipo y cancelación</label>
     </div>
-    <label>¿Te recomendó un vendedor? (opcional)<input id="vend" maxlength="40" placeholder="Su nombre · así gana su comisión 🙌" autocomplete="off"></label>
+    <!-- Vendedor: ya no se le pregunta al cliente; se llena solo con la liga del repartidor (?v=) para su comisión -->
+    <label style="display:none" aria-hidden="true">¿Te recomendó un vendedor? (opcional)<input id="vend" tabindex="-1" maxlength="40" placeholder="Su nombre · así gana su comisión 🙌" autocomplete="off"></label>
     <label>Notas (opcional)<textarea id="nota" placeholder="Ej. llamar al llegar, horario…"></textarea></label>
     <button class="go" type="submit">Enviar pedido por WhatsApp</button>
     <button class="sec" type="button" id="back">Regresar al carrito</button>
