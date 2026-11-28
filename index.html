@@ -1097,7 +1097,7 @@ header .bar{position:relative}
     <!-- Vendedor: ya no se le pregunta al cliente; se llena solo con la liga del repartidor (?v=) para su comisión -->
     <label style="display:none" aria-hidden="true">¿Te recomendó un vendedor? (opcional)<input id="vend" tabindex="-1" maxlength="40" placeholder="Su nombre · así gana su comisión 🙌" autocomplete="off"></label>
     <label>Notas (opcional)<textarea id="nota" placeholder="Ej. llamar al llegar, horario…"></textarea></label>
-    <button class="go" type="submit">Enviar pedido por WhatsApp</button>
+    <button class="go" type="submit">Enviar pedido</button>
     <button class="sec" type="button" id="back">Regresar al carrito</button>
   </form>
 </aside>
@@ -1670,16 +1670,19 @@ $('#form').addEventListener('submit',e=>{
   const notaF=co?('✏️ Reemplaza al pedido '+pedN(co)+(nota0?' · '+nota0:'')):nota0;
   try{const U={c:Object.fromEntries(ks.map(k=>[k,cart[k]])),f:Date.now(),p:ped};localStorage.setItem('arba-ultimo',JSON.stringify(U));
     const H=repHist().map(({ks,...x})=>x).filter(x=>JSON.stringify(x.c)!==JSON.stringify(U.c)&&(!co||x.p!==co));localStorage.setItem('arba-hist',JSON.stringify([U,...H].slice(0,6)))}catch(e){}
-  if(!sinRed)openWA(WHATS,msg);const eT=entrega==='Paso a recoger'?'r':entrega?'d':'';estGuarda(ped,'recibido',eT,'',0,kk);if(co){try{const A=estTodos();if(A[co]){A[co].rp=ped;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}corrSet('')}if(pg){try{const A=estTodos();if(A[ped]){A[ped].pg=pg;A[ped].pf=franja;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}}
+  const eT=entrega==='Paso a recoger'?'r':entrega?'d':'';estGuarda(ped,'recibido',eT,'',0,kk);if(co){try{const A=estTodos();if(A[co]){A[co].rp=ped;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}corrSet('')}if(pg){try{const A=estTodos();if(A[ped]){A[ped].pg=pg;A[ped].pf=franja;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}}
   const lug=entrega==='Entrega a domicilio'?dir:entrega==='Punto medio'?'Punto medio: '+pmv:'';
   obAgrega(ped+'_'+kk,{p:ped,s:'recibido',e:eT},{p:ped,n:nom.slice(0,80),tel:tel.slice(0,15),g:(pago==='Tarjeta'?'Tarjeta ('+tar+')':pago).slice(0,60),T:fmt(Math.round(tot*100)/100),a:tot>=500?fmt(Math.round(tot*0.35*100)/100):'',e:entrega.slice(0,40),i:ks.map(k=>k+'*'+cart[k]).join(',').slice(0,1500),k:kk,...($('#vend').value.trim()?{v:$('#vend').value.trim().slice(0,40)}:{}),...(window.ARBA_NEG?{cn:(window.ARBA_NEG.n+' · '+window.ARBA_NEG.c).slice(0,80)}:{}),...(lug?{d:lug.slice(0,200)}:{}),...(notaF?{no:notaF.slice(0,300)}:{}),...(fa?{fa:fa.slice(0,400)}:{}),...(pg?{pg,pf:franja}:{}),...refDe()},sinRed);
-  if(!sinRed)toast('Abriendo WhatsApp… te confirmamos tu pedido por ahí');
+  if(!sinRed)toast('Enviando tu pedido…');
   cart={};save();renderCart();$('#foot').hidden=false;$('#items').hidden=false;$('#form').hidden=true;{const y=document.querySelector('[data-cu="ya"]');if(y)y.click()}
   if(sinRed){$('#items').innerHTML=`<div class="empty sinred"><b>📶 Estás sin internet</b><br><span>Tu pedido quedó guardado en tu celular:</span> <b>${pedN(ped)}</b><br><span>Llega solo a la tienda en cuanto tengas señal. Si lo quieres mandar ya, elige cómo:</span>
 <a class="wa sb" href="whatsapp://send?phone=${WHATS}&text=${encodeURIComponent(msg)}">💬 Mandar por WhatsApp</a><small>Funciona si tu plan trae WhatsApp sin datos</small>
 <a class="sb sms" href="${smsLiga(msg)}">✉️ Mandar por mensaje de texto (SMS)</a><small>No usa datos, solo saldo o mensajes de tu plan</small>
 <button class="sec" style="margin-top:14px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button></div>`;redAviso();return}
-  $('#items').innerHTML=`<div class="empty">✅ Se abrió WhatsApp con tu pedido <b>${pedN(ped)}</b>.<br>${pg?`📅 Programado para el <b>${pgBonito(pg)}</b>, de ${franja}. Te escribimos antes para confirmarlo.<br>`:''}Solo dale <b>Enviar</b> y te lo confirmamos por ahí.<br><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">¿No se abrió? Toca aquí</a><br><button class="sec" style="margin-top:12px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button>${campana()}</div>`;
+  $('#items').innerHTML=`<div class="empty" id="pedOk">✅ <b>Recibimos tu pedido ${pedN(ped)}</b><br>${pg?`📅 Programado para el <b>${pgBonito(pg)}</b>, de ${franja}.<br>`:''}<span>En un momento te lo confirmamos por WhatsApp desde el 614 107 7999.</span><br><button class="sec" style="margin-top:12px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button><div id="pedRes"></div><p style="margin-top:12px"><a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, tengo una duda de mi pedido '+pedN(ped))}" target="_blank" rel="noopener">¿Tienes dudas? Escríbenos por WhatsApp 💬</a></p>${campana()}</div>`;
+  /* Respaldo: si en 12 segundos el pedido no llegó a la tienda (sigue en el celular), se ofrece mandarlo por WhatsApp para que no se pierda */
+  {const oid=ped+'_'+kk;setTimeout(()=>{if(!obTodos().some(x=>x.id===oid))return;const r=document.getElementById('pedRes');if(!r)return;
+    r.innerHTML=`<p style="margin-top:12px">⏳ Tu pedido está tardando en llegar a la tienda. Se sigue intentando solo; si prefieres, mándalo por WhatsApp:</p><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Mandar mi pedido por WhatsApp</a>`},12000)}
 });
 const banco=()=>{try{return (localStorage.getItem('arba-banco')||'').trim()}catch(e){return ''}};
 $('#pBanco').value=banco();
@@ -1895,7 +1898,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   ${r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:''}${r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:''}
   ${r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:''}${r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:''}
   <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>
-  <div class="pcb">${sg?`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`:''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
+  <div class="pcb">${sg?`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`:''}${r.s==='aceptado'?`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`:''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
   <select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select></div></div>`}
 /* Contra pedidos falsos: ¿el WhatsApp del pedido es de un cliente registrado? */
 function regBadge(r){const R=window.ARBA_REGS;if(!R)return '';const t=String(r.tel||'').replace(/\D/g,'').slice(-10);if(t.length<10)return '';const x=R[t];
@@ -1917,7 +1920,15 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    :pedTab==='prg'?sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
    :sec('✅ Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.'))}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedPinta();return}
-  const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}))}});
+  const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
+  const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado')pedConfirmaWA(b.dataset.psig)}});
+/* Al aceptar: se abre tu WhatsApp en el chat del cliente con la confirmación y la liga de su estatus. Tú solo le das Enviar. */
+function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const tel=String(r.tel||'').replace(/\D/g,'').slice(-10);
+  if(tel.length!==10){toast('Este pedido no trae un WhatsApp válido del cliente');return}
+  const [pp,kk]=String(r.id).split('_');const liga=TIENDA_URL+'#estatus?'+new URLSearchParams({p:r.p||pp,s:'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk}).toString();
+  const nom=String(r.n||'').trim().split(/\s+/)[0]||'';
+  const m=['Hola'+(nom?' '+nom:'')+' 👋 Te confirmamos tu pedido '+pedN(r.p||'')+' de Distribuidora ARBA ✅',r.pg?'📅 Para el '+r.pg+(r.pf?', de '+r.pf:''):'','🛒 '+(resu(r.i)||''),'Total: '+(r.T||'')+(r.g?' · '+r.g:''),r.a?'Anticipo 35%: '+r.a:'',r.e==='Paso a recoger'?'🏠 Pasas a recoger; te mandamos la ubicación por aquí':(r.d?'📍 '+r.d:''),'Aquí ves el estatus de tu pedido: '+liga,'Cualquier duda, aquí estamos 🙌'].filter(Boolean).join('\n');
+  const a=document.createElement('a');a.href='https://wa.me/52'+tel+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 setInterval(()=>{if(document.getElementById('pLista')&&document.getElementById('panel').classList.contains('on'))pedPinta()},60000);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-rephist]');if(h){const l=h.nextElementSibling;l.hidden=!l.hidden;h.textContent=l.hidden?'Ver mis otros pedidos ('+l.children.length+')':'Ocultar mis otros pedidos';return}
