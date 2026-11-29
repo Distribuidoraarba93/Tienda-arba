@@ -709,6 +709,7 @@ Papel menú deli
 id: x14
 precio: 203 pesos
 presentación: 1,000 piezas
+foto: papel-deli
 dibujo: papel
 descripción: Papel menú deli para envolver tacos, burritos y tortas o forrar canastas y charolas.
 
