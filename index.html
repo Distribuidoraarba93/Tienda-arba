@@ -3878,6 +3878,13 @@ async function crear(btn){if(!ok())return;if(!confirm('¿Crear tu llave de Produ
     const ya=await F().docGet('dueno','prod');if(ya&&ya.priv){alert('Ya tenías una llave. No la cambié.');}else await F().docSet('dueno','prod',{priv,pub,f:Date.now()});
     carga()}catch(e){console.warn(e);btn.disabled=false;btn.textContent='🔑 Crear mi llave';alert('No se pudo crear. Revisa tu internet e intenta otra vez.')}}
 function suma(R){return R.reduce((t,r)=>t+(+r[3]||0)*(+r[4]||0),0)}
+/* Gastos por ruta: fijos diarios + imprevistos del día (dueno/gas-AAAA-MM-DD) */
+const GF={David:200,Lorenzo:600},GAS={};let gasR='Lorenzo',gasBorra='';
+async function cargaGas(f){if(GAS[f])return;GAS[f]=[];try{const x=await F().docGet('dueno','gas-'+f);GAS[f]=(x&&x.rows)||[]}catch(e){GAS[f].err=1}pinta()}
+const guardaGas=f=>F().docSet('dueno','gas-'+f,{rows:(GAS[f]||[]).slice(),f:Date.now()});
+const impDe=(f,k)=>(GAS[f]||[]).filter(g=>g.r===k).reduce((t,g)=>t+(+g.m||0),0);
+const gasDe=(f,k)=>(GF[k]||0)+impDe(f,k);
+const gasTot=f=>Object.keys(GF).reduce((t,k)=>t+(GF[k]||0),0)+(GAS[f]||[]).reduce((t,g)=>t+(+g.m||0),0);
 function pinta(){const box=document.getElementById('prodC');if(!box)return;
   if(edo==='cargando'){box.innerHTML='<p class="note">Cargando…</p>';return}
   if(edo==='sinfb'){box.innerHTML='<p class="note">No se pudo leer tu llave. Revisa tu internet o que las reglas de Firebase estén publicadas.</p>';return}
@@ -3892,11 +3899,14 @@ function pinta(){const box=document.getElementById('prodC');if(!box)return;
     box.innerHTML=tabs+(PREC.length?Object.keys(G).map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+esc(c)+'</b>'+G[c].map(r=>'<div style="display:flex;gap:8px;justify-content:space-between;margin-top:4px"><span>'+esc(r[1])+(r[3]?'<br><small class="note">'+esc(r[3])+'</small>':'')+'</span><b style="white-space:nowrap">'+(r[2]==null||r[2]===''?'—':pe(r[2]))+'</b></div>').join('')+'</div>').join(''):'<p class="note">Sin precios guardados.</p>');return}
   const R=D.filas||[],tot=suma(R),rep={};R.forEach(r=>{(rep[r[0]]=rep[r[0]]||[]).push(r)});
   const bat=D.bat&&D.bat[0]?(+D.bat[0])*(+D.bat[1]||0):0;
+  if(!GAS[sel])cargaGas(sel);const gt=gasTot(sel);
   const hoyI=DIAS.indexOf(sel),sem=DIAS.filter(f=>{const a=new Date(sel+'T12:00:00'),b=new Date(f+'T12:00:00');return b<=a&&(a-b)<7*864e5});
   let html=tabs+'<label>Día<select id="prodSel">'+DIAS.map(f=>'<option value="'+f+'"'+(f===sel?' selected':'')+'>'+esc(fechaTxt(f))+'</option>').join('')+'</select></label>';
   html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'
     +'<div style="border:1px solid var(--line);border-radius:12px;padding:10px"><small class="note">Venta del día</small><div style="font-weight:700;font-size:1.15em">'+pe(tot)+'</div></div>'
     +(bat?'<div style="border:1px solid var(--line);border-radius:12px;padding:10px"><small class="note">Venta menos batidas</small><div style="font-weight:700;font-size:1.15em">'+pe(tot-bat)+'</div><small class="note">'+esc(D.bat[0])+' batidas × '+pe(D.bat[1])+'</small></div>':'')
+    +'<div style="border:1px solid var(--line);border-radius:12px;padding:10px"><small class="note">Gastos del día</small><div style="font-weight:700;font-size:1.15em">'+pe(gt)+'</div><small class="note">Fijos + imprevistos</small></div>'
+    +'<div style="border:1px solid #2e7d32;border-radius:12px;padding:10px;background:#2e7d3222"><small class="note">Te queda</small><div style="font-weight:800;font-size:1.15em">'+pe(tot-bat-gt)+'</div><small class="note">Venta − batidas − gastos</small></div>'
     +'</div>';
   if(sem.length>1){let st=0;sem.forEach(f=>{if(DAT[f])st+=suma(DAT[f].filas||[])});html+='<p class="note" id="prodSem">Últimos 7 días ('+sem.length+' días): '+(sem.every(f=>DAT[f])?pe(st):'calculando…')+'</p>';if(!sem.every(f=>DAT[f]))Promise.all(sem.map(dia)).then(pinta,()=>{})}
   const nm=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3905,13 +3915,30 @@ function pinta(){const box=document.getElementById('prodC');if(!box)return;
     return '<div style="min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="background:rgba(255,255,255,.06);padding:8px;font-weight:700;text-align:center">🚚 '+esc(k.toUpperCase())+'</div>'
       +orden.map(c=>{const it=Object.values(C[c]),st=suma(it);return '<div style="padding:7px 8px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:6px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(c)+'</b><b style="white-space:nowrap">'+nm(st)+'</b></div>'
         +it.map(r=>'<div style="display:flex;justify-content:space-between;gap:6px;font-size:.84em;margin-top:3px"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(r[3])+'</b> '+esc(r[2])+' <span class="note">× '+nm(r[4])+'</span>'+(r[5]?'<br><span class="note" style="font-size:.95em">'+esc(r[5])+'</span>':'')+'</span><span style="white-space:nowrap">'+nm((+r[3]||0)*(+r[4]||0))+'</span></div>').join('')+'</div>'}).join('')
-      +'<div style="padding:8px;border-top:2px solid var(--line);display:flex;justify-content:space-between;font-weight:700"><span>Total</span><span>'+pe(suma(rep[k]))+'</span></div></div>'};
+      +'<div style="padding:8px;border-top:2px solid var(--line);display:flex;justify-content:space-between;font-weight:700"><span>Total</span><span>'+pe(suma(rep[k]))+'</span></div>'
+      +(GF[k]!=null||impDe(sel,k)?'<div style="padding:2px 8px;display:flex;justify-content:space-between;color:#c62828"><span>− Gastos</span><span>'+pe(gasDe(sel,k))+'</span></div><div style="padding:4px 8px 8px;display:flex;justify-content:space-between;font-weight:800"><span>Queda</span><span>'+pe(suma(rep[k])-gasDe(sel,k))+'</span></div>':'')+'</div>'};
   html+='<p class="note" style="margin:10px 0 4px">Cantidades en pesos. Si un cliente pidió dos veces lo mismo, sale sumado.</p><div style="display:grid;grid-template-columns:repeat('+Math.min(ks.length,2)+',minmax(0,1fr));gap:8px;align-items:start">'+ks.map(col).join('')+'</div>';
+  const G2=GAS[sel]||[],bt='border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit';
+  const rb=r=>'<button type="button" data-gasr="'+r+'" style="'+bt+';flex:1'+(gasR===r?';background:#f4b400;color:#000;border-color:#f4b400':'')+'">'+r+'</button>';
+  html+='<h5 style="margin:16px 0 4px">💸 Gastos del día</h5>'
+    +Object.keys(GF).map(k=>'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+' · fijo diario</span><b>'+pe(GF[k])+'</b></div>').join('')
+    +G2.map(g=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere">'+esc(g.r)+' · '+esc(g.c||'Imprevisto')+'</span><span style="white-space:nowrap"><b>'+pe(g.m)+'</b> <button type="button" data-gasdel="'+esc(g.id)+'" style="'+bt+';padding:3px 8px'+(gasBorra===g.id?';background:#c62828;color:#fff':'')+'">'+(gasBorra===g.id?'¿Borrar?':'🗑️')+'</button></span></div>').join('')
+    +(G2.err?'<p class="note" style="color:#c62828">⚠️ No pude leer los imprevistos (revisa tu internet).</p>':'')
+    +'<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><b>➕ Imprevisto</b><div style="display:flex;gap:8px;margin:8px 0">'+rb('David')+rb('Lorenzo')+'</div>'
+    +'<input id="gasC" placeholder="¿En qué? (ej. llanta, refacción)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px">'
+    +'<div style="display:flex;gap:8px"><input id="gasM" type="number" inputmode="decimal" min="0" placeholder="Pesos" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line)"><button type="button" data-gasadd style="'+bt+';background:#2e7d32;color:#fff;border-color:#2e7d32">Agregar</button></div><p class="note" id="gasMsg" style="color:#c62828;margin:4px 0 0"></p></div>';
   box.innerHTML=html}
 document.addEventListener('change',e=>{if(e.target.id==='prodSel'){sel=e.target.value;if(DAT[sel])pinta();else{edo='cargando';pinta();dia(sel).then(()=>{edo='listo';pinta()},()=>{edo='error';pinta()})}}});
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-prodcrea]');if(c){crear(c);return}
   if(e.target.closest('[data-prodre]')){carga();return}
+  const gr=e.target.closest('[data-gasr]');if(gr){gasR=gr.dataset.gasr;document.querySelectorAll('[data-gasr]').forEach(b=>{const s=b.dataset.gasr===gasR;b.style.background=s?'#f4b400':'transparent';b.style.color=s?'#000':'inherit';b.style.borderColor=s?'#f4b400':''});return}
+  const gd=e.target.closest('[data-gasdel]');if(gd){const id=gd.dataset.gasdel;if(gasBorra!==id){gasBorra=id;pinta();return}
+    const antes=(GAS[sel]||[]).slice();GAS[sel]=antes.filter(g=>g.id!==id);gasBorra='';guardaGas(sel).then(pinta,()=>{GAS[sel]=antes;pinta();alert('No se borró. Revisa tu internet.')});return}
+  const ga=e.target.closest('[data-gasadd]');if(ga){const m=Math.round((parseFloat((document.getElementById('gasM')||{}).value)||0)*100)/100,c=((document.getElementById('gasC')||{}).value||'').trim().slice(0,60),msg=document.getElementById('gasMsg');
+    if(!(m>0)){if(msg)msg.textContent='⚠️ Pon cuánto fue en pesos.';return}
+    const antes=(GAS[sel]||[]).slice();GAS[sel]=antes.concat({id:'g'+Date.now().toString(36),r:gasR,c,m});ga.disabled=true;ga.textContent='Guardando…';
+    guardaGas(sel).then(pinta,()=>{GAS[sel]=antes;ga.disabled=false;ga.textContent='Agregar';if(msg)msg.textContent='⚠️ No se guardó. Revisa tu internet e intenta otra vez.'});return}
   const v=e.target.closest('[data-prodv]');if(v){vista=v.dataset.prodv;pinta();return}
   if(e.target.closest('[data-prodcopia]')){(navigator.clipboard?navigator.clipboard.writeText(PUB):Promise.reject()).then(()=>window.ARBA_T&&window.ARBA_T.toast('Código copiado. Pégalo en el chat de Claude'),()=>{const p=document.getElementById('prodPub');if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}alert('Mantén presionado el código para copiarlo')});return}
   if(e.target.closest('#duBar [data-du="prod"]')){caja();if(edo!=='listo'||!DIAS)carga();else{DIAS=null;DAT={};PREC=null;carga()}}});
