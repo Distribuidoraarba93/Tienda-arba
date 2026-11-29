@@ -1652,7 +1652,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#condici
 /* Comunicados del dueño (cierres, avisos, promociones) */
 const AVT={cierre:['🔴','Cerramos'],aviso:['📢','Aviso'],promo:['🎉','Promoción']};
 const fBon=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')};
-const avRango=a=>a.desde&&a.hasta?(a.desde===a.hasta?'el '+fBon(a.desde):'del '+fBon(a.desde)+' al '+fBon(a.hasta)):a.desde?'desde el '+fBon(a.desde):a.hasta?'hasta el '+fBon(a.hasta):'';
+const avRango=a=>a.desde&&a.hasta?(a.desde===a.hasta?'el '+fBon(a.desde):'del '+(a.desde.slice(0,7)===a.hasta.slice(0,7)?fBon(a.desde).replace(/ de [^ ]+$/,''):fBon(a.desde))+' al '+fBon(a.hasta)):a.desde?'desde el '+fBon(a.desde):a.hasta?'hasta el '+fBon(a.hasta):'';
 const avVivo=()=>{const a=window.ARBA_AVISO;if(!a||!a.t||a.off)return null;const h=ymd(new Date());if(a.hasta&&h>a.hasta)return null;return a};
 const cerradoEl=v=>{const a=avVivo();return !!(a&&a.tipo==='cierre'&&a.desde&&v>=a.desde&&v<=(a.hasta||a.desde))};
 function avPinta(){const b=document.getElementById('avisoBar');if(!b)return;const a=avVivo();let visto='';try{visto=localStorage.getItem('arba-aviso-visto')||''}catch(e){}
