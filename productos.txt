@@ -869,6 +869,7 @@ Papel aluminio Modelo 7
 id: dp28
 precio: 364.61 pesos
 presentación: Caja con 24 piezas
+foto: aluminio-modelo-7
 dibujo: papel
 descripción: Rollo de papel aluminio, caja con 24 piezas.
 
