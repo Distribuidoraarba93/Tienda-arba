@@ -3984,7 +3984,7 @@ window.addEventListener('arba-auth',()=>setTimeout(domingo,1500));setInterval(do
 </script>
 <script>
 /* ===== PRODUCCIÓN POR HACER (solo Máster): suma los pedidos de tortilla pendientes y calcula masa y batidas
-   Cálculo del dueño: paquetes × piezas × gramos por testal; +500 g por pedido especial (montados, burro jumbo y tacos);
+   Cálculo del dueño: paquetes × piezas × gramos por testal; merma por pedido especial (montados, burro jumbo y tacos): 500 g si pasa de 6 kg, si no 300 g;
    batida = 71,300 g de masa; se redondea hacia arriba al ¼ de batida. ===== */
 (function(){
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4002,12 +4002,12 @@ let para='';
 function filas(){const d=para||ymd(new Date(Date.now()+864e5));
   return (window._fbRows||[]).filter(r=>['recibido','aceptado','pagado'].includes(r.s)&&(!r.pg||r.pg<=d))}
 function calcula(){const R=filas(),P={},rep={},sinG={};let masa=0,merma=0,nEsp=0;
-  R.forEach(r=>{let esp=false;(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*'),n=+q||1,g=G[k];
+  R.forEach(r=>{let esp=false,mEsp=0;(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*'),n=+q||1,g=G[k];
       if(!g){if(/^t\d/.test(k))sinG[k]=(sinG[k]||0)+n;return}
-      const m=n*g[1]*g[2];masa+=m;(P[k]=P[k]||{n:0,m:0});P[k].n+=n;P[k].m+=m;if(g[3])esp=true;
+      const m=n*g[1]*g[2];masa+=m;(P[k]=P[k]||{n:0,m:0});P[k].n+=n;P[k].m+=m;if(g[3]){esp=true;mEsp+=m}
       const A=window.ARBA_ASIG,c=A&&A.de(r.id),rn=c?((A.rut().find(y=>y.id===c)||{}).n||'Repartidor'):(r.e==='Paso a recoger'?'Pasan a recoger':'Sin repartidor');
       ((rep[rn]=rep[rn]||{})[k]=(rep[rn][k]||0)+n)});
-    if(esp){merma+=MERMA;nEsp++}});
+    if(esp){merma+=mEsp>6000?500:300;nEsp++}});
   return {R,P,rep,sinG,masa,merma,nEsp}}
 function html(){const d=para||ymd(new Date(Date.now()+864e5)),{R,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=masa+merma,b=tot/BATIDA,q=Math.ceil(b*4-1e-9)/4;
   const ks=Object.keys(P).sort((a,b)=>Object.keys(G).indexOf(a)-Object.keys(G).indexOf(b));
