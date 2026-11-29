@@ -1659,6 +1659,7 @@ descripción: Coca-Cola regular en lata, paquete de 24.
 Refresco Coca-Cola regular 600 ml
 id: d8
 oculto: sí
+solo para: Carboneras
 precio: 531.3 pesos
 presentación: Paquete de 24 piezas
 foto: coca-600
