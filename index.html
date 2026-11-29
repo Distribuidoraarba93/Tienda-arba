@@ -704,6 +704,8 @@ body.dcerr.hascbar #duPanel{bottom:calc(156px + env(safe-area-inset-bottom))}
 #duVolver{display:none}
 body.dlock #duVolver{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:1001;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font:700 13px Poppins,sans-serif;box-shadow:0 4px 12px #0006}
 body.dlock #panel .box{padding-top:56px}
+/* En celular el panel del Máster sale en pantalla completa (sin la tienda moviéndose atrás) */
+@media(max-width:700px){#panel{padding:0!important;place-items:stretch!important}#panel .box{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#panel [data-closep]{top:calc(10px + env(safe-area-inset-top))!important}}
 html.claro body.dcerr #duPanel{background:#ffffffee;color:#8a5a00;border-color:#d9a400}
 html.claro body.dcerr #duPanel.pend{background:#e53935;color:#fff}
 /* Aviso del inicio en la app de dueño */
@@ -5721,6 +5723,18 @@ if(window.ARBA_QRPEND)window.ARBA_QRGO();
 document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]');if(!i)return;const v=parseFloat(String(i.value).replace(/[^\d.]/g,''));
   LIN[+i.dataset.ocpr].pr=isFinite(v)?v:null;pinta()});
 })();
+</script>
+<script>
+/* Que la pantalla de atrás NO se mueva cuando hay algo abierto encima (ventanas, menús, paneles) */
+(()=>{const SEL='.veil.on,.modal.on,.calc.on,.clv.on,#drawer.on,#estado.on,.cstlk,#mstW,#ajW,#ocW,#edProd,#fz,#bw,#avp,#patVer,#repaW .rfb';
+  const vis=e=>{if(e.hidden)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'};
+  let lk=false,pend=false;const b=document.body;
+  const set=()=>{pend=false;let a=false;try{a=[...document.querySelectorAll(SEL)].some(vis)}catch(e){}
+    if(a===lk)return;lk=a;
+    const h=document.documentElement;h.style.overflow=a?'hidden':'';b.style.overflow=a?'hidden':(b.style.overflow==='hidden'?'':b.style.overflow)};
+  const tick=()=>{if(!pend){pend=true;requestAnimationFrame(set)}};
+  new MutationObserver(tick).observe(b,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','style']});
+  const st=document.createElement('style');st.textContent='.modal .box,#drawer,#panel,#estado,.calc>*,#ocW,#edProd,.cstlk>div,#mstW>*,#ajW>*{overscroll-behavior:contain}';document.head.appendChild(st)})();
 </script>
 </body>
 </html>
