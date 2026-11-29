@@ -695,10 +695,10 @@ html.claro [data-negcod]{color:#8a5a00!important;border-color:#d9a400!important}
 /* Comunicado para clientes */
 .avisob{display:flex;gap:10px;align-items:flex-start;max-width:1240px;margin:10px max(3vw,12px) 0;padding:12px 12px 12px 14px;border-radius:14px;background:#4f8cff22;border:1px solid #4f8cff88;color:inherit}
 @media(min-width:1264px){.avisob{margin:10px auto 0}}
-.avisob.cierre{background:#e5393522;border-color:#e53935aa}.avisob.promo{background:#7ed95722;border-color:#7ed957aa}
+.avisob.cierre{background:#8b5cf622;border-color:#a78bfaaa}.avisob.promo{background:#e5393522;border-color:#e53935aa}
 /* Parpadeo suave hasta que lo tocan (lento, sin destellos) */
 @keyframes avLatido{0%,100%{box-shadow:0 0 0 0 var(--avc,#4f8cff00);transform:scale(1)}50%{box-shadow:0 0 0 6px var(--avc,#4f8cff55);transform:scale(1.012)}}
-.avisob.nuevo{animation:avLatido 1.6s ease-in-out infinite;cursor:pointer;--avc:#4f8cff66}.avisob.cierre.nuevo{--avc:#e5393577}.avisob.promo.nuevo{--avc:#7ed95777}
+.avisob.nuevo{animation:avLatido 1.6s ease-in-out infinite;cursor:pointer;--avc:#4f8cff66}.avisob.cierre.nuevo{--avc:#a78bfa77}.avisob.promo.nuevo{--avc:#e5393577}
 .avisob.nuevo .avi{animation:avIco 1.6s ease-in-out infinite}@keyframes avIco{0%,100%{opacity:1}50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.avisob.nuevo,.avisob.nuevo .avi{animation:none}}
 .avisob .avi{font-size:22px;line-height:1.2}.avisob div{flex:1;display:grid;gap:2px}.avisob b{font-size:14.5px;line-height:1.3}.avisob b:first-letter{text-transform:uppercase}.avisob div span{font-size:13.5px;line-height:1.4;opacity:.92}
@@ -1655,7 +1655,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dirg]');if
   if(e.target.closest('[data-dirolv]')){if(!confirm('¿Borrar tu nombre, WhatsApp y direcciones guardadas en este celular?'))return;try{localStorage.removeItem('arba-mis')}catch(er){}$('#nom').value='';$('#tel').value='';$('#dir').value='';$('#pm').value='';misLlena();toast('Listo, borramos tus datos de este celular')}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#condiciones"]');if(a){e.preventDefault();const d=document.getElementById('masD');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}});
 /* Comunicados del dueño (cierres, avisos, promociones) */
-const AVT={cierre:['🔴','Cerramos'],aviso:['📢','Aviso'],promo:['🎉','Promoción']};
+const AVT={cierre:['🔒','Cerramos'],aviso:['📢','Aviso'],promo:['🎉','Promoción']};
 const fBon=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')};
 const avRango=a=>a.desde&&a.hasta?(a.desde===a.hasta?'el '+fBon(a.desde):'del '+(a.desde.slice(0,7)===a.hasta.slice(0,7)?fBon(a.desde).replace(/ de [^ ]+$/,''):fBon(a.desde))+' al '+fBon(a.hasta)):a.desde?'desde el '+fBon(a.desde):a.hasta?'hasta el '+fBon(a.hasta):'';
 const avVivo=()=>{const a=window.ARBA_AVISO;if(!a||!a.t||a.off)return null;const h=ymd(new Date());if(a.hasta&&h>a.hasta)return null;return a};
@@ -3256,7 +3256,7 @@ const inv=document.createElement('div');inv.id='invAdm';inv.innerHTML=`<h4 style
 <p class="note">Pon cuántas piezas tienes. Se descuenta solo cuando <b>aceptas</b> un pedido (y regresa si lo cancelas). Lo que dejes <b>vacío</b> no se controla, por ejemplo lo que haces al momento. Al llegar a 0, tus clientes lo ven como <b>Agotado</b>.</p>
 <div class="invtop"><div id="invRes"></div><input id="invQ" class="invq" placeholder="🔎 Busca un producto" autocomplete="off"></div><div id="invL"><p class="note">Cargando…</p></div>`;
 const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style="margin:18px 0 6px">📢 Comunicado para tus clientes</h4><p class="note">Sale arriba de la tienda para todos. Úsalo para días de cierre, cambios de horario o promociones. Si es <b>cierre</b>, el calendario de pedidos programados no deja elegir esos días.</p>
-<div class="avf"><div class="opts" role="group" id="avTipo"><button type="button" data-avt="cierre" class="on">🔴 Cierre</button><button type="button" data-avt="aviso">📢 Aviso</button><button type="button" data-avt="promo">🎉 Promoción</button></div>
+<div class="avf"><div class="opts" role="group" id="avTipo"><button type="button" data-avt="cierre" class="on">🔒 Cierre</button><button type="button" data-avt="aviso">📢 Aviso</button><button type="button" data-avt="promo">🎉 Promoción</button></div>
 <label>Mensaje<textarea id="avTxt" maxlength="220" placeholder="Ej. Cerramos por Navidad. Haz tu pedido antes del 23 🎄"></textarea></label>
 <div class="ed2"><label>Desde (opcional)<input id="avDe" type="date"></label><label>Hasta (opcional)<input id="avHa" type="date"></label></div>
 <div class="avbtns"><button type="button" class="go" data-avpub>📢 Publicar comunicado</button><button type="button" class="sec" data-avoff>Quitar</button></div><div id="avEst" class="note"></div></div>`;
