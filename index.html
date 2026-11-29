@@ -423,16 +423,17 @@ body.dlock #panel .box{max-width:640px;width:100%;height:100%;max-height:none;ma
 body.dlock #panel [data-closep],body.dlock #veil{display:none!important}
 body.dueno #panel h3:first-of-type::before{content:"👑 ARBA Máster · ";color:#f4b400}
 body.dueno .modal{top:var(--duh,60px)}body.dlock #duBar [data-du=tienda]{display:none}
-#duBar{position:sticky;top:0;z-index:61;background:linear-gradient(90deg,#0b1220,#1a2540);border-bottom:2px solid #f4b400;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#duBar{position:sticky;top:0;z-index:61;background:linear-gradient(90deg,#0b1220,#1a2540);border-bottom:1px solid #ffffff1f;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #duBar::-webkit-scrollbar{display:none}
 #duMenu{position:fixed;left:0;right:0;top:var(--duh,60px);bottom:0;z-index:62;background:#060b15e8;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 30px}
-#duMenu .dmw{max-width:640px;margin:0 auto;background:#121c30;border:1px solid #f4b40055;border-radius:18px;padding:6px 14px 16px}
-#duMenu h5{margin:14px 0 8px;color:#f4b400;font:800 14px Poppins,system-ui;letter-spacing:.3px}
-#duMenu .dmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-#duBar #duMenu .dmg>button,#duBar #duMenu .dmg>a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;padding:10px 6px;border-radius:14px;border:1px solid #ffffff22;background:#1b2740;color:#fff;font:26px/1 system-ui;white-space:normal;text-align:center}
-#duMenu .dmg span{font:700 12.5px/1.15 Poppins,system-ui}
+#duMenu .dmw{max-width:640px;margin:0 auto;background:#121c30;border:1px solid #ffffff14;border-radius:18px;padding:6px 14px 16px}
+#duMenu h5{margin:14px 0 8px;color:#9fb0c8;font:700 11.5px Poppins,system-ui;letter-spacing:.8px;text-transform:uppercase}
+#duMenu .dmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#duBar #duMenu .dmtienda{display:block;width:100%;margin:12px 0 2px;padding:12px;border-radius:14px;border:1px solid #7ed95766;background:#7ed9571a;color:#fff;font:700 14px Poppins,system-ui;text-align:center}
+#duBar #duMenu .dmg>button,#duBar #duMenu .dmg>a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:10px 4px;border-radius:14px;border:1px solid #ffffff1a;background:#1b2740;color:#fff;font:24px/1 system-ui;white-space:normal;text-align:center}
+#duMenu .dmg span{font:700 11.5px/1.15 Poppins,system-ui}
 #duMenu .dmg .dun{position:absolute;top:6px;right:6px;margin:0}
-html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBar #duMenu .dmg>button,html.claro #duBar #duMenu .dmg>a{background:#f3f6f9;color:#1b2433;border-color:#dde3ea}html.claro #duMenu h5{color:#9a6b00}
+html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBar #duMenu .dmg>button,html.claro #duBar #duMenu .dmg>a{background:#f3f6f9;color:#1b2433;border-color:#dde3ea}html.claro #duMenu h5{color:#5b6573}html.claro #duBar #duMenu .dmtienda{color:#1b2433;background:#2e7d3214;border-color:#2e7d3255}
 .invq{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;margin:8px 0}
 .invr{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 .invr div{display:grid;gap:1px;min-width:0}.invr div span{font-size:12px;opacity:.75}.invr em{font-style:normal;font-size:12px;font-weight:800}
@@ -460,10 +461,10 @@ html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBa
 @keyframes parpaAm{0%,100%{background:#f4b400;color:#111;box-shadow:0 0 0 0 #f4b400aa}50%{background:#3a2e05;color:#f4b400;box-shadow:0 0 12px 3px #f4b400aa}}@keyframes parpaRo{0%,100%{background:#e53935;color:#fff;box-shadow:0 0 0 0 #e53935aa}50%{background:#3a0b0b;color:#ff8a80;box-shadow:0 0 14px 4px #e53935aa}}
 @keyframes parpaVe{0%,100%{background:#2e7d32;color:#fff;box-shadow:0 0 0 0 #7ed957aa}50%{background:#0d2a12;color:#7ed957;box-shadow:0 0 14px 4px #7ed957aa}}#duBar [data-dped].parpa-ve{animation:parpaVe 1s ease-in-out infinite;border-color:#7ed957!important}#duBar [data-dped].parpa-ve .dun{background:#111;color:#fff}
 #duBar [data-du=inv].parpa-am{animation:parpaAm 1.2s ease-in-out infinite;border-color:#f4b400!important}#duBar [data-du=inv].parpa-ro{animation:parpaRo .9s ease-in-out infinite;border-color:#e53935!important}#duBar [data-du=inv].parpa-am .dun,#duBar [data-du=inv].parpa-ro .dun{background:#111;color:#fff}
-#duBar .dun{display:inline-block;margin-left:5px;background:#ff3b30;color:#fff;font:800 11px Poppins,system-ui;font-style:normal;border-radius:999px;padding:1px 6px}
+#duBar .dun{display:inline-block;margin-left:5px;background:#f4b400;color:#152016;font:800 11px Poppins,system-ui;font-style:normal;border-radius:999px;padding:1px 6px}
 
 #duBar b{flex:none;color:#f4b400;font:800 13px Poppins,system-ui;white-space:nowrap;align-self:center;margin-right:4px}
-#duBar a,#duBar button{flex:none;border:1px solid #f4b40066;background:#ffffff10;color:#fff;border-radius:999px;padding:7px 12px;font:600 13px Poppins,system-ui;text-decoration:none;white-space:nowrap;cursor:pointer}
+#duBar a,#duBar button{flex:none;border:1px solid #ffffff2b;background:#ffffff10;color:#fff;border-radius:999px;padding:7px 12px;font:600 13px Poppins,system-ui;text-decoration:none;white-space:nowrap;cursor:pointer}
 
 #edProd{position:fixed;inset:0;z-index:300;background:#0b1220;overflow:auto;color:#eef2f8}
 #edProd .edin{max-width:560px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:8px}
@@ -731,7 +732,10 @@ body.dueno .htips .hduen.pend em{background:#e53935;color:#fff}
 body.dueno #rep{display:none!important}
 
 #panel.solo .dsolo-x{display:none!important}
-#duBar .duon{background:#f4b400!important;color:#152016!important;border-color:#f4b400!important}
+#duBar .duon{background:#7ed95726!important;color:#fff!important;border-color:#7ed957!important}
+/* Con el menú abierto solo se marca Menú */
+#duBar:has(#duMenuB.duon) .duon:not(#duMenuB){background:#ffffff10!important;border-color:#ffffff2b!important}
+html.claro #duBar .duon{background:#2e7d3218!important;color:#1b2433!important;border-color:#2e7d32!important}
 #soloTit{display:none}#panel.solo.conTit #soloTit{display:block!important}
 
 /* Patrocinios */
@@ -3474,10 +3478,11 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  function barra(){if(document.getElementById('duBar'))return;var b=document.createElement('div');b.id='duBar';
   b.innerHTML='<b data-master role="button" style="cursor:pointer">👑 Máster ▾</b><a href="#panel-arba" data-dped>📋 Pedidos<i id="pedN" class="dun" hidden></i></a><button type="button" data-du="inv">📦 Inventario<i id="invN" class="dun" hidden></i></button><button type="button" id="duMenuB" aria-expanded="false">☰ Menú<i id="menuN" class="dun" hidden></i></button>'
    +'<div id="duMenu" hidden><div class="dmw">'
-   +'<h5>🛒 Ventas</h5><div class="dmg"><button type="button" data-du="tienda">🛒<span>Tienda</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button></div>'
-   +'<h5>📦 Productos</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
-   +'<h5>📣 Promoción</h5><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
-   +'<h5>⚙️ Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button></div>'
+   +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
+   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
+   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button></div>'
+   +'<h5>Productos y promoción</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
+   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
    +'</div></div>';
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
