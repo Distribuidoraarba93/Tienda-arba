@@ -29,6 +29,13 @@ service cloud.firestore {
         && request.resource.data.f == request.time
         && request.resource.data.r is string && request.resource.data.r.size() < 40
         && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))
+        && id in get(/databases/$(database)/documents/rutas/$(request.resource.data.r)).data.ids)
+      // Visto: la app del repartidor anota (una sola vez) la hora en que el pedido le apareció en pantalla
+      || (!('vi' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vi', 'r'])
+        && request.resource.data.vi == request.time
+        && request.resource.data.r is string && request.resource.data.r.size() < 40
+        && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))
         && id in get(/databases/$(database)/documents/rutas/$(request.resource.data.r)).data.ids);
     }
 
