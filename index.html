@@ -3983,6 +3983,53 @@ window.addEventListener('arba-auth',()=>setTimeout(domingo,1500));setInterval(do
 })();
 </script>
 <script>
+/* ===== PRODUCCIÓN POR HACER (solo Máster): suma los pedidos de tortilla pendientes y calcula masa y batidas
+   Cálculo del dueño: paquetes × piezas × gramos por testal; +500 g por pedido especial (montados, burro jumbo y tacos);
+   batida = 71,300 g de masa; se redondea hacia arriba al ¼ de batida. ===== */
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BATIDA=71300,MERMA=500,COSTO_BATIDA=1180;
+/* clave del producto → [nombre corto, piezas por unidad, gramos por testal, especial] */
+const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t6':['Burrito · paq. 10',10,64],
+ 't7:0':['Integral · paq. 10',10,64],'t7:1':['Integral · paq. 6',6,64],'t3:0':['Buñuelo chico · paq. 10',10,30],'t3:1':['Buñuelo grande · paq. 10',10,64],
+ 't4:0':['Taco chico · paq. 10',10,14,1],'t4:1':['Taco chico · paq. 20',20,14,1],'t4:2':['Taco chico · paq. 50',50,14,1],
+ 't5:0':['Montado jumbo (150) · paq. 10',10,150,1],'t5:1':['Montado chico (110) · paq. 10',10,110,1],'t5:2':['Montado jumbo chica (140) · paq. 10',10,140,1],
+ 't8':['Burro jumbo (90) · paq. 10',10,90,1],'t9':['Quesibirria (35) · paq. 10',10,35],'t10':['Gordita (55) · paq. 10',10,55]};
+const kg=g=>(Math.round(g/100)/10).toLocaleString('es-MX',{minimumFractionDigits:1})+' kg';
+const cuartos=b=>{const q=Math.ceil(b*4-1e-9)/4;const e=Math.floor(q),f=q-e;return q<=0?'0':(e?e:'')+(f?(e?' ':'')+({0.25:'¼',0.5:'½',0.75:'¾'})[f]:'')};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let para='';
+function filas(){const d=para||ymd(new Date(Date.now()+864e5));
+  return (window._fbRows||[]).filter(r=>['recibido','aceptado','pagado'].includes(r.s)&&(!r.pg||r.pg<=d))}
+function calcula(){const R=filas(),P={},rep={},sinG={};let masa=0,merma=0,nEsp=0;
+  R.forEach(r=>{let esp=false;(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*'),n=+q||1,g=G[k];
+      if(!g){if(/^t\d/.test(k))sinG[k]=(sinG[k]||0)+n;return}
+      const m=n*g[1]*g[2];masa+=m;(P[k]=P[k]||{n:0,m:0});P[k].n+=n;P[k].m+=m;if(g[3])esp=true;
+      const A=window.ARBA_ASIG,c=A&&A.de(r.id),rn=c?((A.rut().find(y=>y.id===c)||{}).n||'Repartidor'):(r.e==='Paso a recoger'?'Pasan a recoger':'Sin repartidor');
+      ((rep[rn]=rep[rn]||{})[k]=(rep[rn][k]||0)+n)});
+    if(esp){merma+=MERMA;nEsp++}});
+  return {R,P,rep,sinG,masa,merma,nEsp}}
+function html(){const d=para||ymd(new Date(Date.now()+864e5)),{R,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=masa+merma,b=tot/BATIDA,q=Math.ceil(b*4-1e-9)/4;
+  const ks=Object.keys(P).sort((a,b)=>Object.keys(G).indexOf(a)-Object.keys(G).indexOf(b));
+  let h=`<label>Producción para<input type="date" id="calcPara" value="${d}"></label><p class="note" style="margin:4px 0 8px">Cuenta los pedidos de la app por hacer (nuevos, aceptados y pagados) y los programados hasta ese día.</p>`;
+  if(!ks.length)return h+'<p class="note">No hay tortillas pendientes en los pedidos de la app.</p>';
+  h+=`<div style="background:#f4b40022;border:1px solid #f4b400;border-radius:12px;padding:10px;margin:8px 0"><div style="font-size:1.25em;font-weight:800">🫓 ${cuartos(b)} batida${q===1?'':'s'}</div>
+    <small class="note">Masa ${kg(masa)}${merma?' + merma '+kg(merma)+' ('+nEsp+' pedido'+(nEsp===1?'':'s')+' especial'+(nEsp===1?'':'es')+')':''} = <b>${kg(tot)}</b> · exacto ${b.toFixed(2)} batidas · costo aprox. ${(q*COSTO_BATIDA).toLocaleString('es-MX')} pesos</small></div>`;
+  h+=ks.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(G[k][0])}</span><b style="white-space:nowrap">${P[k].n} · ${kg(P[k].m)}</b></div>`).join('');
+  if(Object.keys(sinG).length)h+=`<p class="note">⚠️ Sin gramaje (no se contó en la masa): ${Object.entries(sinG).map(([k,n])=>esc(k)+' × '+n).join(', ')}</p>`;
+  h+='<h5 style="margin:14px 0 4px">🚚 Carga por repartidor</h5>'+Object.keys(rep).sort().map(n=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0"><b>${esc(n)}</b>${Object.entries(rep[n]).map(([k,c])=>`<div style="display:flex;justify-content:space-between"><span>${esc(G[k][0])}</span><b>${c}</b></div>`).join('')}</div>`).join('');
+  return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} contado${R.length===1?'':'s'}. Lo del pizarrón no entra aquí; para que cuente, captúralo en la app.</p>`}
+function pinta(){const c=document.getElementById('calcC');if(c)c.innerHTML=html()}
+function caja(){const p=document.getElementById('prodAdm');if(!p||document.getElementById('calcBox'))return;const d=document.createElement('div');d.id='calcBox';
+  d.innerHTML='<details open style="margin:8px 0"><summary style="font-weight:800;cursor:pointer">🧮 Por hacer: masa y batidas</summary><div id="calcC"></div></details>';
+  const h4=p.querySelector('h4');h4?h4.after(d):p.prepend(d)}
+document.addEventListener('click',e=>{if(e.target.closest('#duBar [data-du="prod"]'))setTimeout(()=>{caja();pinta()},60)});
+document.addEventListener('change',e=>{if(e.target.id==='calcPara'){para=e.target.value;pinta()}});
+setInterval(()=>{if(document.getElementById('calcBox')&&!document.hidden)pinta()},30000);
+window.ARBA_CALC={G,calcula,pinta};
+})();
+</script>
+<script>
 /* Botón "atrás" del celular: si hay algo abierto (producto, carrito, estatus, videos, menú del Máster, secciones del panel,
    orden de compra, anuncios, tienda de entregas…) lo cierra en lugar de salirse. Si no hay nada abierto, la primera vez
    avisa "Toca atrás otra vez para salir". */
