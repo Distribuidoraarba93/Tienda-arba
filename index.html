@@ -3908,7 +3908,19 @@ function pinta(){const box=document.getElementById('prodC');if(!box)return;
     +'<div style="border:1px solid var(--line);border-radius:12px;padding:10px"><small class="note">Gastos del día</small><div style="font-weight:700;font-size:1.15em">'+pe(gt)+'</div><small class="note">Fijos + imprevistos</small></div>'
     +'<div style="border:1px solid #2e7d32;border-radius:12px;padding:10px;background:#2e7d3222"><small class="note">Te queda</small><div style="font-weight:800;font-size:1.15em">'+pe(tot-bat-gt)+'</div><small class="note">Venta − batidas − gastos</small></div>'
     +'</div>';
-  if(sem.length>1){let st=0;sem.forEach(f=>{if(DAT[f])st+=suma(DAT[f].filas||[])});html+='<p class="note" id="prodSem">Últimos 7 días ('+sem.length+' días): '+(sem.every(f=>DAT[f])?pe(st):'calculando…')+'</p>';if(!sem.every(f=>DAT[f]))Promise.all(sem.map(dia)).then(pinta,()=>{})}
+  if(sem.length>1){const listo=sem.every(f=>DAT[f]&&GAS[f]);
+    if(!listo){html+='<p class="note" id="prodSem">Últimos 7 días ('+sem.length+' días): calculando…</p>';Promise.all(sem.map(f=>dia(f).then(()=>GAS[f]||cargaGas(f)))).then(pinta,()=>{})}
+    else{let v=0,b=0,g=0;const R2={};
+      sem.forEach(f=>{const X=DAT[f],F=X.filas||[];v+=suma(F);b+=X.bat&&X.bat[0]?(+X.bat[0])*(+X.bat[1]||0):0;g+=gasTot(f);
+        const ks2=new Set(Object.keys(GF));F.forEach(r=>ks2.add(r[0]));
+        ks2.forEach(k=>{const o=R2[k]=R2[k]||{v:0,fi:0,im:0};o.v+=suma(F.filter(r=>r[0]===k));o.fi+=GF[k]||0;o.im+=impDe(f,k)})});
+      const fila=(a,c,st)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0'+(st||'')+'"><span>'+a+'</span><b style="white-space:nowrap">'+c+'</b></div>';
+      html+='<details id="prodSem" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0"><summary style="font-weight:800;cursor:pointer">📊 Últimos 7 días ('+sem.length+' días) · te queda '+pe(v-b-g)+'</summary>'
+        +fila('Venta',pe(v))+fila('− Batidas',pe(b),';color:#c62828')+fila('− Gastos',pe(g),';color:#c62828')+fila('Te queda',pe(v-b-g),';border-top:1px solid var(--line);font-size:1.05em')
+        +'<p class="note" style="margin:8px 0 2px">Por ruta (las batidas no se reparten por ruta):</p>'
+        +Object.keys(R2).sort((a,c)=>{const o=['David','Lorenzo'],x=o.indexOf(a),y=o.indexOf(c);return (x<0?9:x)-(y<0?9:y)||a.localeCompare(c)}).map(k=>{const o=R2[k];
+          return '<div style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0"><b>🚚 '+esc(k)+'</b>'+fila('Venta',pe(o.v))+(o.fi?fila('− Fijos ('+sem.length+' días)',pe(o.fi),';color:#c62828'):'')+(o.im?fila('− Imprevistos',pe(o.im),';color:#c62828'):'')+fila('Queda',pe(o.v-o.fi-o.im),';border-top:1px solid var(--line)')+'</div>'}).join('')
+        +'</details>'}}
   const nm=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
   const ord=['David','Lorenzo'],ks=Object.keys(rep).sort((a,b)=>{const x=ord.indexOf(a),y=ord.indexOf(b);return (x<0?9:x)-(y<0?9:y)||a.localeCompare(b)});
   const col=k=>{const C={},orden=[];rep[k].forEach(r=>{if(!C[r[1]]){C[r[1]]={};orden.push(r[1])}const key=r[2]+'|'+r[4],G=C[r[1]];if(G[key]){G[key][3]=(+G[key][3]||0)+(+r[3]||0);if(r[5])G[key][5]=(G[key][5]?G[key][5]+' · ':'')+r[5]}else G[key]=r.slice()});
