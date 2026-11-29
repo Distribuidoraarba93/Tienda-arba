@@ -443,6 +443,7 @@ html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBa
 #invAdm .ichips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#invAdm .ichips button{display:grid;gap:0;justify-items:center;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:inherit;font:600 11px Poppins,system-ui;cursor:pointer;line-height:1.2}
 #invAdm .ichips button b{font:800 18px Poppins,system-ui}#invAdm .ichips .ok b{color:#7ed957}#invAdm .ichips .po b{color:#f4b400}#invAdm .ichips .ag b{color:#c3cbd6}#invAdm .ichips button.on{border-color:#7ed957;background:#7ed95722;box-shadow:0 0 0 1px #7ed957}
 #invAdm .invq{margin:6px 0 2px}
+.grid .p .img{aspect-ratio:1/1;overflow:hidden}.grid .p .img img.foto,.grid .p .img svg{width:100%;height:100%;object-fit:contain}
 /* Detalle del producto: precio tachado discreto y botón de editar sin robar atención */
 .box .price s{font-size:.5em!important;font-weight:500!important;color:#9fb0c8!important;opacity:1!important;vertical-align:middle}
 .box .go[data-edit]{background:transparent!important;border:1px solid #ffffff33!important;color:#cfd9e8!important;padding:8px!important;font-size:13.5px!important;box-shadow:none!important}
@@ -1482,7 +1483,8 @@ function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const
     return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip${chipC(ch)}">${ch}</span><span class="pprice">${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.v?p.v.length+' opciones · ':''}${p.u}</span></button>`}).join('')}
 const esc0=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let inicio=true;
-function altoHead(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',Math.max(0,h.getBoundingClientRect().bottom)+'px')}
+/* La app usa zoom (tamaño de letra): la medida en pantalla se convierte a medida de CSS dividiendo entre el zoom */
+function altoHead(){const h=document.querySelector('header');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--hh',Math.max(0,h.getBoundingClientRect().bottom/z)+'px')}
 addEventListener('resize',altoHead);addEventListener('scroll',altoHead,{passive:true});setTimeout(altoHead,800);setTimeout(altoHead,2500);
 function modo(){const home=inicio&&!q;setTimeout(altoHead,0);document.body.classList.toggle('home',home);document.body.classList.toggle('encat',!home);return home}
 function renderCatHome(){const g=document.getElementById('cgrid');if(!g)return;
