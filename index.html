@@ -437,7 +437,18 @@ html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBa
 .invr{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 .invr div{display:grid;gap:1px;min-width:0}.invr div span{font-size:12px;opacity:.75}.invr em{font-style:normal;font-size:12px;font-weight:800}
 .invr label{display:grid;gap:2px;font-size:11px;font-weight:600;opacity:.9}.invr input{width:100%;box-sizing:border-box;padding:8px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:700;text-align:center}
-.invr.po{border-color:#f4b400;background:#f4b4001a}.invr.po em{color:#f4b400}.invr.ag{border-color:#ff6b6b;background:#ff6b6b1a}.invr.ag em{color:#ff6b6b}
+.invr.po{border-color:#f4b40088;background:#f4b40012}.invr.po em{color:#f4b400}.invr.ag{border-color:#9aa4b288;background:#9aa4b214}.invr.ag em{color:#c3cbd6}
+#invAdm .invtop{position:sticky;top:0;z-index:5;background:var(--card);padding:6px 0 2px;margin:0 -2px}
+#invAdm .ichips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#invAdm .ichips button{display:grid;gap:0;justify-items:center;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:inherit;font:600 11px Poppins,system-ui;cursor:pointer;line-height:1.2}
+#invAdm .ichips button b{font:800 18px Poppins,system-ui}#invAdm .ichips .ok b{color:#7ed957}#invAdm .ichips .po b{color:#f4b400}#invAdm .ichips .ag b{color:#c3cbd6}#invAdm .ichips button.on{border-color:#7ed957;background:#7ed95722;box-shadow:0 0 0 1px #7ed957}
+#invAdm .invq{margin:6px 0 2px}
+#invAdm .invr{grid-template-columns:minmax(0,1fr) auto 54px;gap:6px;padding:6px 8px 6px 10px;margin:5px 0;border-left-width:5px}
+#invAdm .invr.ok{border-left-color:#7ed957}#invAdm .invr.po{border-left-color:#f4b400}#invAdm .invr.ag{border-left-color:#9aa4b2}
+#invAdm .invr b{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#invAdm .invr div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#invAdm .invr input{padding:6px 2px;font-size:15px}#invAdm .invr label{font-size:10px;text-align:center}
+#invAdm .ihay{display:grid;grid-template-columns:30px 46px 30px;gap:3px;align-items:end}#invAdm .ihay label{grid-column:2}#invAdm .ihay button{height:34px;border-radius:8px;border:1px solid var(--line);background:#ffffff0d;color:inherit;font:800 18px Poppins,system-ui;cursor:pointer;padding:0}
+#invAdm details.icat{margin:8px 0}#invAdm details.icat>summary{cursor:pointer;font-weight:800;padding:6px 2px;list-style:none;display:flex;justify-content:space-between;gap:8px}#invAdm details.icat>summary::-webkit-details-marker{display:none}#invAdm details.icat>summary small{opacity:.7;font-weight:600}
+#invAdm details.icat>summary::marker{content:''}#invAdm details.icat>summary span{flex:1;text-align:left}#invAdm details.icat>summary span:before{content:'▸ '}#invAdm details.icat[open]>summary span:before{content:'▾ '}#invAdm details.urg>summary{color:#f4b400}
 #invAdm .vgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}#invAdm .vgrid div{background:#ffffff0d;border:1px solid #f4b40044;border-radius:12px;padding:10px}#invAdm .vgrid small{display:block;opacity:.7;font-size:12px}#invAdm .vgrid b{font:800 20px Poppins,system-ui;color:#7ed957}
 #invAdm .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #invAdm .vgrid .po b{color:#f4b400}#invAdm .vgrid .ag b{color:#ff6b6b}
@@ -3189,8 +3200,7 @@ if(FB())arranca();window.addEventListener('arba-fb',arranca);
 const pv=document.getElementById('pPriv');if(!pv)return;
 const inv=document.createElement('div');inv.id='invAdm';inv.innerHTML=`<h4 style="margin:18px 0 6px">📦 Inventario</h4>
 <p class="note">Pon cuántas piezas tienes. Se descuenta solo cuando <b>aceptas</b> un pedido (y regresa si lo cancelas). Lo que dejes <b>vacío</b> no se controla, por ejemplo lo que haces al momento. Al llegar a 0, tus clientes lo ven como <b>Agotado</b>.</p>
-<div id="invRes"></div><div class="opts" role="group" id="invF"><button type="button" data-if="todo" class="on">Todos</button><button type="button" data-if="po">⚠️ Por acabarse</button><button type="button" data-if="ag">❌ Agotados</button><button type="button" data-if="con">Con inventario</button></div>
-<input id="invQ" class="invq" placeholder="🔎 Busca un producto" autocomplete="off"><div id="invL"><p class="note">Cargando…</p></div>`;
+<div class="invtop"><div id="invRes"></div><input id="invQ" class="invq" placeholder="🔎 Busca un producto" autocomplete="off"></div><div id="invL"><p class="note">Cargando…</p></div>`;
 const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style="margin:18px 0 6px">📢 Comunicado para tus clientes</h4><p class="note">Sale arriba de la tienda para todos. Úsalo para días de cierre, cambios de horario o promociones. Si es <b>cierre</b>, el calendario de pedidos programados no deja elegir esos días.</p>
 <div class="avf"><div class="opts" role="group" id="avTipo"><button type="button" data-avt="cierre" class="on">🔴 Cierre</button><button type="button" data-avt="aviso">📢 Aviso</button><button type="button" data-avt="promo">🎉 Promoción</button></div>
 <label>Mensaje<textarea id="avTxt" maxlength="220" placeholder="Ej. Cerramos por Navidad. Haz tu pedido antes del 23 🎄"></textarea></label>
@@ -3221,12 +3231,24 @@ function botonInv(){const b=document.querySelector('#duBar [data-du="inv"]');if(
 function badge(id,n){const e=document.getElementById(id);if(e){e.hidden=!n;e.textContent=n}}
 function pinta(){const L=inv.querySelector('#invL');if(!L)return;if(L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){pend=true;return}pend=false;
   const {norm}=T(),q=norm(inv.querySelector('#invQ').value||'').trim(),c=cuenta();
-  inv.querySelector('#invRes').innerHTML=`<div class="vgrid"><div><small>Con inventario</small><b>${c.con}</b></div><div class="po"><small>Por acabarse</small><b>${c.po}</b></div><div class="ag"><small>Agotados</small><b>${c.ag}</b></div></div>`;
+  const tot0=claves().length;
+  inv.querySelector('#invRes').innerHTML=`<div class="ichips" role="group">${[['todo','Todos',tot0,''],['con','Con inventario',c.con,'ok'],['po','⚠️ Por acabarse',c.po,'po'],['ag','Agotados',c.ag,'ag']].map(([k,t,n,cl])=>`<button type="button" data-if="${k}" class="${cl}${filtro===k?' on':''}"><b>${n}</b>${t}</button>`).join('')}</div>`;
   badge('invN',c.po+c.ag);botonInv();
+  const rk={ag:0,po:1,ok:2,'':3};
   let X=claves().filter(x=>{const e=estDe(x.k);if(filtro==='po'&&e!=='po')return false;if(filtro==='ag'&&e!=='ag')return false;if(filtro==='con'&&!e)return false;return !q||norm(x.n+' '+x.o+' '+x.u+' '+x.c).includes(q)});
-  if(filtro!=='todo')X.sort((a,b)=>(qDe(a.k)||0)-(qDe(b.k)||0));const tot=X.length;X=X.slice(0,150);
-  L.innerHTML=X.length?X.map(x=>{const v=qDe(x.k),m=mDe(x.k),e=estDe(x.k);return `<div class="invr ${e}"><div><b>${esc(x.n)}</b>${x.o?`<span>${esc(x.o)}</span>`:`<span>${esc(x.u)}</span>`}${e==='ag'?'<em>❌ Agotado</em>':e==='po'?'<em>⚠️ Se está acabando</em>':''}</div>
-    <label>Hay<input type="number" inputmode="numeric" min="0" step="1" data-iq="${esc(x.k)}" value="${v==null?'':v}" placeholder="—"></label><label>Avisar en<input type="number" inputmode="numeric" min="0" step="1" data-im="${esc(x.k)}" value="${m==null?'':m}" placeholder="5"></label></div>`}).join('')+(tot>X.length?`<p class="note">Hay ${tot-X.length} más. Escribe en el buscador para encontrarlos.</p>`:''):'<p class="note">No hay productos en esta vista.</p>'}
+  X=X.map((x,i)=>({...x,e:estDe(x.k),i})).sort((a,b)=>rk[a.e]-rk[b.e]||(a.e&&b.e?(qDe(a.k)||0)-(qDe(b.k)||0):0)||a.i-b.i);
+  const fila=x=>{const v=qDe(x.k),m=mDe(x.k),e=x.e;return `<div class="invr ${e}"><div><b>${esc(x.n)}</b>${x.o?`<span>${esc(x.o)}</span>`:`<span>${esc(x.u)}</span>`}${e==='ag'?'<em>Agotado</em>':e==='po'?'<em>⚠️ Se está acabando</em>':''}</div>
+    <div class="ihay"><button type="button" data-imas="${esc(x.k)}" data-d="-1" aria-label="Uno menos">−</button><label>Hay<input type="number" inputmode="numeric" min="0" step="1" data-iq="${esc(x.k)}" value="${v==null?'':v}" placeholder="—"></label><button type="button" data-imas="${esc(x.k)}" data-d="1" aria-label="Uno más">+</button></div><label>Avisar en<input type="number" inputmode="numeric" min="0" step="1" data-im="${esc(x.k)}" value="${m==null?'':m}" placeholder="5"></label></div>`};
+  if(!X.length){L.innerHTML='<p class="note">No hay productos en esta vista.</p>';return}
+  /* Lo urgente hasta arriba y luego por categoría (se abren y cierran) */
+  const G=[],urg=X.filter(x=>x.e==='ag'||x.e==='po');if(urg.length)G.push(['⚠️ Atender ya',urg,'urg']);
+  const resto=X.filter(x=>!(x.e==='ag'||x.e==='po')),cats=[];resto.forEach(x=>{const k=x.c||'Otros';let g=cats.find(y=>y[0]===k);if(!g)cats.push(g=[k,[],'']);g[1].push(x)});G.push(...cats);
+  const abierto=(k,it)=>q||k==='⚠️ Atender ya'||filtro!=='todo'||INV_ABI.has(k)||(!INV_CER.has(k)&&it.some(x=>x.e));
+  L.innerHTML=G.map(([k,it,cl])=>`<details class="icat ${cl}" data-icat="${esc(k)}"${abierto(k,it)?' open':''}><summary><span>${esc(k)}</span><small>${it.length}${it.some(x=>x.e)?' · '+it.filter(x=>x.e).length+' con inventario':''}</small></summary>${it.slice(0,150).map(fila).join('')}${it.length>150?`<p class="note">Hay ${it.length-150} más. Usa el buscador.</p>`:''}</details>`).join('')}
+const INV_ABI=new Set(),INV_CER=new Set();
+inv.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.icat');if(!d)return;const k=d.dataset.icat;if(d.open){INV_ABI.add(k);INV_CER.delete(k)}else{INV_ABI.delete(k);INV_CER.add(k)}},true);
+inv.addEventListener('click',e=>{const b=e.target.closest('[data-imas]');if(!b)return;const i=b.parentNode.querySelector('[data-iq]');if(!i)return;
+  const n=Math.max(0,(parseInt(i.value)||0)+(+b.dataset.d));i.value=n;i.dispatchEvent(new Event('change',{bubbles:true}))});
 inv.addEventListener('focusout',()=>setTimeout(()=>{if(pend)pinta()},50));
 inv.addEventListener('input',e=>{if(e.target.id==='invQ')pinta()});
 inv.addEventListener('click',e=>{const b=e.target.closest('[data-if]');if(!b)return;filtro=b.dataset.if;inv.querySelectorAll('[data-if]').forEach(x=>x.classList.toggle('on',x===b));pinta()});
