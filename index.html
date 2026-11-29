@@ -1465,7 +1465,7 @@ function renderOfes(){const box=$('#ofes');if(!box)return;const L=inicio&&!q?P.f
 function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const ver=inicio&&!q;box.hidden=!ver;if(!ver)return;
   const pri=p=>p.tag?0:p.cat==='Combos'?1:(p.my||(p.v&&p.v.some(o=>o.my)))?2:3;
   /* Los que el dueño quiere vender más van primero (con su opción y precio exactos) */
-  const CASA=[['t4',0,'🌮 Para tus tacos'],['t5',0,'⭐ Montado jumbo']];
+  const CASA=[['t4',0,'🌮 Para tus tacos'],['t5',0,'⭐ Montado jumbo'],['t3',1,'🎄 Para buñuelos']];
   const C2=CASA.map(([id,vi,ch])=>{const p=P.find(x=>x.id===id);return p&&!agot(p.id)&&!agot(id+':'+vi)?{p,vi,ch}:null}).filter(Boolean);
   const L=P.filter(p=>!C2.some(c=>c.p===p)&&p.img&&!agot(p.id)&&minPr(p)!=null&&pri(p)<3&&!esOfe(p)).sort((a,b)=>pri(a)-pri(b)).slice(0,8-C2.length);
   if(!L.length&&!C2.length){box.hidden=true;return}
