@@ -443,6 +443,7 @@ html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBa
 #invAdm .ichips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#invAdm .ichips button{display:grid;gap:0;justify-items:center;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:inherit;font:600 11px Poppins,system-ui;cursor:pointer;line-height:1.2}
 #invAdm .ichips button b{font:800 18px Poppins,system-ui}#invAdm .ichips .ok b{color:#7ed957}#invAdm .ichips .po b{color:#f4b400}#invAdm .ichips .ag b{color:#c3cbd6}#invAdm .ichips button.on{border-color:#7ed957;background:#7ed95722;box-shadow:0 0 0 1px #7ed957}
 #invAdm .invq{margin:6px 0 2px}
+.grid .p.ocu{opacity:.45;border-style:dashed}.grid .p.ocu .img{filter:grayscale(.5)}.grid .p.ocu:hover,.grid .p.ocu:focus-within{opacity:.8}.tag.tocu{background:#3a4458!important;color:#fff!important}
 #invAdm .invr>.ifoto{grid-area:f;align-self:start}#invAdm .invr>div:not(.ihay){grid-area:t}#invAdm .invr>.ihay{grid-area:h}#invAdm .invr>label{grid-area:m}#invAdm .ifoto{width:68px;height:68px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}#invAdm .ifoto img,#invAdm .ifoto svg{width:100%;height:100%;object-fit:contain}
 #invAdm .invr b[data-iver]{cursor:pointer}
 #iverW{position:fixed;inset:0;z-index:400;background:#000c;display:grid;place-items:center;padding:20px}#iverW>div{background:#152036;color:#eef3f8;border-radius:16px;max-width:380px;width:100%;overflow:hidden}#iverW .im{background:#fff;aspect-ratio:1;display:grid;place-items:center}#iverW .im img,#iverW .im svg{width:100%;height:100%;object-fit:contain}#iverW .tx{padding:12px 14px 14px;display:grid;gap:4px}#iverW .tx small{opacity:.75}#iverW button{margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2a3b55;background:transparent;color:inherit;font-weight:700;cursor:pointer}.ctile .opcs{display:block;font-size:10.5px;opacity:.75;margin-top:1px}
@@ -1489,10 +1490,16 @@ function renderGrid(){
   $('#title').textContent=q?`Resultados para “${q}”`:(cat==="Todos"?"Todos los productos":cat);
   $('#banner').hidden=!(cat==="Tortillas"&&!q);repPinta(inicio&&!q);$('#tortHead').hidden=!(cat==="Tortillas"&&!q);
   $('#n').textContent=q?list.length+(list.length===1?' producto':' productos'):cuantos(list.length)+(opciones(list)?' · '+opciones(list):'');
+  /* Solo el Máster (no en vista de cliente): sus productos ocultos salen transparentes al final, con 🙈 */
+  const yo=!window.ARBA_VER&&document.body.classList.contains('dueno')&&typeof window.ARBA_OCULTOS==='function';
+  const OC=yo?window.ARBA_OCULTOS().filter(p=>!P.some(x=>x.id===p.id)&&(cat==="Todos"||p.cat===cat)&&(!q||norm(p.n+' '+(p.u||'')+' '+(p.cat||'')+' '+(p.v||[]).map(x=>x.n).join(' ')).includes(norm(q)))):[];
+  const ocH=OC.map(p=>`<article class="p ocu"><button class="img" data-edit="${p.id}" aria-label="Editar ${p.n} (oculto)"><span class="tag tocu">🙈 Oculto${p.solo?' · solo '+p.solo:''}</span>${pic(p)}</button>
+    <div class="info"><button class="plus ver" data-edit="${p.id}" aria-label="Editar ${p.n}">✏️</button>${priceHTML(p)}<h3>${p.n}</h3></div></article>`).join('');
+  if(!list.length&&OC.length){$('#grid').innerHTML=ocH;return}
   $('#grid').innerHTML=list.length?list.map(p=>`<article class="p${agot(p.id)?' ago':''}">
     <button class="img" data-open="${p.id}" aria-label="Ver ${p.n}">${agot(p.id)?'<span class="tag tago">Agotado</span>':tagDe(p)?`<span class="tag${chipC(tagDe(p))}">${tagDe(p)}</span>`:''}${pic(p)}</button>
     <div class="info">${p.v?`<button class="plus ver" data-open="${p.id}" aria-label="Ver opciones de ${p.n}">Ver</button>`:`<button class="plus" data-add="${p.id}" aria-label="Agregar ${p.n} al carrito"${agot(p.id)?' disabled':''}>+</button>`}${priceHTML(p)}<h3>${p.n}</h3></div></article>`).join('')
-    :`<div class="empty" style="grid-column:1/-1">No lo ves en el catálogo? Pregunta por él y te lo conseguimos.<br><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, busco: '+q)}" target="_blank" rel="noopener">Preguntar por “${q}” en WhatsApp</a></div>`;
+    +ocH:`<div class="empty" style="grid-column:1/-1">No lo ves en el catálogo? Pregunta por él y te lo conseguimos.<br><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, busco: '+q)}" target="_blank" rel="noopener">Preguntar por “${q}” en WhatsApp</a></div>`;
 }
 /* Clientes también llevan */
 const REL={t6:['s1','x14','s2','x13','dp24'],t8:['s1','x14','s2','x13','dp24'],t3:['f1','r1','t1','t2'],t4:['s1','dp5','dp13','dp14'],t9:['dp13','dp14','c1','s1'],t10:['f1','c1','s2','s1'],t5:['f1','x13','s2','s1'],
@@ -2348,6 +2355,9 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
    const cc={c:num(g('#edCost')),v:{}};[...ed.querySelectorAll('.edop')].filter(r=>r.querySelector('[data-on]').value.trim()).forEach((r,i)=>{const x=num(r.querySelector('[data-oc]').value);if(x!=null)cc.v[i]=x});
    try{b.disabled=true;b.textContent='Guardando…';await F.docSet('catalogo',cur,JSON.parse(JSON.stringify(d)));try{await F.docSet('costos',cur,cc)}catch(e){}msg(d.oculto?'Guardado y oculto de la tienda':'¡Publicado! Ya se ve en la tienda ✅');cerrar()}
    catch(err){console.warn(err);msg('No se pudo guardar. ¿Ya publicaste las reglas de Firebase?');b.disabled=false;b.textContent='💾 Guardar y publicar'}}});
+/* Lista de ocultos para que el Máster los vea transparentes en su tienda */
+window.ARBA_OCULTOS=()=>{const OB={};(window.ARBA_OCB||[]).forEach(p=>{if(!OV[p.id])OB[p.id]=p});
+  return [...Object.keys(OV).filter(k=>OV[k]&&OV[k].oculto).map(k=>({...((window.ARBA_OCB||[]).find(x=>x.id===k)||{}),id:k,...OV[k]})),...Object.values(OB)].filter(p=>p&&p.n)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){e.preventDefault();abrir(b.dataset.edit)}
   const a=e.target.closest('[data-du="nuevo"]');if(a)abrir(null)
   const o=e.target.closest('[data-du="ocultos"]');if(o){const OB={};(window.ARBA_OCB||[]).forEach(p=>{if(!OV[p.id])OB[p.id]=p});const ids=[...Object.keys(OV).filter(k=>OV[k].oculto),...Object.keys(OB)];if(!ids.length){T().toast('No tienes productos ocultos');return}
