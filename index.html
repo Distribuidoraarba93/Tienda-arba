@@ -3999,35 +3999,89 @@ const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2
 const kg=g=>(Math.round(g/100)/10).toLocaleString('es-MX',{minimumFractionDigits:1})+' kg';
 const cuartos=b=>{const q=Math.ceil(b*4-1e-9)/4;const e=Math.floor(q),f=q-e;return q<=0?'0':(e?e:'')+(f?(e?' ':'')+({0.25:'¼',0.5:'½',0.75:'¾'})[f]:'')};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let para='';
+let para='';const CAP={};let capR='David',capEd='',capBorra='',capErr='';
 function filas(){const d=para||ymd(new Date(Date.now()+864e5));
   return (window._fbRows||[]).filter(r=>['recibido','aceptado','pagado'].includes(r.s)&&(!r.pg||r.pg<=d))}
-function calcula(){const R=filas(),P={},rep={},sinG={};let masa=0,merma=0,nEsp=0;
-  R.forEach(r=>{let esp=false,mEsp=0;(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*'),n=+q||1,g=G[k];
+const dia=()=>para||ymd(new Date(Date.now()+864e5));
+function calcula(){const R=filas(),C=CAP[dia()]||[],P={},rep={},sinG={};let masa=0,merma=0,nEsp=0;
+  const suma=(items,rn)=>{let esp=false,mEsp=0;(items||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*'),n=+q||1,g=G[k];
       if(!g){if(/^t\d/.test(k))sinG[k]=(sinG[k]||0)+n;return}
       const m=n*g[1]*g[2];masa+=m;(P[k]=P[k]||{n:0,m:0});P[k].n+=n;P[k].m+=m;if(g[3]){esp=true;mEsp+=m}
-      const A=window.ARBA_ASIG,c=A&&A.de(r.id),rn=c?((A.rut().find(y=>y.id===c)||{}).n||'Repartidor'):(r.e==='Paso a recoger'?'Pasan a recoger':'Sin repartidor');
       ((rep[rn]=rep[rn]||{})[k]=(rep[rn][k]||0)+n)});
-    if(esp){merma+=mEsp>6000?500:300;nEsp++}});
-  return {R,P,rep,sinG,masa,merma,nEsp}}
-function html(){const d=para||ymd(new Date(Date.now()+864e5)),{R,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=masa+merma,b=tot/BATIDA,q=Math.ceil(b*4-1e-9)/4;
+    if(esp){merma+=mEsp>6000?500:300;nEsp++}};
+  R.forEach(r=>{const A=window.ARBA_ASIG,c=A&&A.de(r.id),rn=c?((A.rut().find(y=>y.id===c)||{}).n||'Repartidor'):(r.e==='Paso a recoger'?'Pasan a recoger':'Sin repartidor');suma(r.i,rn)});
+  C.forEach(c=>suma(c.i,c.r));
+  return {R,C,P,rep,sinG,masa,merma,nEsp}}
+function html(){const d=dia(),{R,C,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=masa+merma,b=tot/BATIDA,q=Math.ceil(b*4-1e-9)/4;
   const ks=Object.keys(P).sort((a,b)=>Object.keys(G).indexOf(a)-Object.keys(G).indexOf(b));
-  let h=`<label>Producción para<input type="date" id="calcPara" value="${d}"></label><p class="note" style="margin:4px 0 8px">Cuenta los pedidos de la app por hacer (nuevos, aceptados y pagados) y los programados hasta ese día.</p>`;
-  if(!ks.length)return h+'<p class="note">No hay tortillas pendientes en los pedidos de la app.</p>';
+  let h=`<label>Producción para<input type="date" id="calcPara" value="${d}"></label><p class="note" style="margin:4px 0 8px">Cuenta los pedidos de la app por hacer (nuevos, aceptados y pagados), los programados hasta ese día y lo que captures del pizarrón.</p>`;
+  if(!ks.length)return h+'<p class="note">No hay tortillas pendientes para ese día (ni de la app ni del pizarrón).</p>';
   h+=`<div style="background:#f4b40022;border:1px solid #f4b400;border-radius:12px;padding:10px;margin:8px 0"><div style="font-size:1.25em;font-weight:800">🫓 ${cuartos(b)} batida${q===1?'':'s'}</div>
     <div style="font-weight:700;margin:2px 0 4px">≈ ${Math.round(tot/G_PAQ)} paquetes de tienda (110 por batida)</div><small class="note">Masa ${kg(masa)}${merma?' + merma '+kg(merma)+' ('+nEsp+' pedido'+(nEsp===1?'':'s')+' especial'+(nEsp===1?'':'es')+')':''} = <b>${kg(tot)}</b> · exacto ${b.toFixed(2)} batidas · costo aprox. ${(q*COSTO_BATIDA).toLocaleString('es-MX')} pesos</small></div>`;
   h+=ks.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(G[k][0])}</span><b style="white-space:nowrap">${P[k].n} · ${kg(P[k].m)}</b></div>`).join('');
   if(Object.keys(sinG).length)h+=`<p class="note">⚠️ Sin gramaje (no se contó en la masa): ${Object.entries(sinG).map(([k,n])=>esc(k)+' × '+n).join(', ')}</p>`;
   h+='<h5 style="margin:14px 0 4px">🚚 Carga por repartidor</h5>'+Object.keys(rep).sort().map(n=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0"><b>${esc(n)}</b>${Object.entries(rep[n]).map(([k,c])=>`<div style="display:flex;justify-content:space-between"><span>${esc(G[k][0])}</span><b>${c}</b></div>`).join('')}</div>`).join('');
-  return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} contado${R.length===1?'':'s'}. Lo del pizarrón no entra aquí; para que cuente, captúralo en la app.</p>`}
-function pinta(){const c=document.getElementById('calcC');if(c)c.innerHTML=html()}
+  return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} de la app + ${C.length} del pizarrón.</p>`}
+/* ===== CAPTURA RÁPIDA DEL PIZARRÓN (solo Máster): se guarda en Firebase (dueno/cap-AAAA-MM-DD), por fecha de entrega ===== */
+const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t11','Burro grande (Jera)'],
+ ['t5:1','Montado 110'],['t5:2','Montado 140'],['t5:0','Montado 150'],['t8','Burro jumbo'],['t3:0','Buñuelo chico'],['t3:1','Buñuelo grande'],
+ ['t4:0','Taco chico · de 10'],['t4:1','Taco chico · de 20'],['t4:2','Taco chico · de 50'],['t12','Taco grande · de 20'],
+ ['t7:0','Integral de 10'],['t7:1','Integral de 6'],['t9','Quesibirria'],['t10','Gordita']];
+const CKn=k=>(CK.find(x=>x[0]===k)||[k,G[k]?G[k][0]:k])[1];
+const FB=()=>window.ARBA_FB,adm=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
+async function cargaCap(d,forzar){if(!adm())return;if(CAP[d]&&!forzar)return;try{const x=await FB().docGet('dueno','cap-'+d);CAP[d]=(x&&x.rows)||[];capErr=''}catch(e){CAP[d]=CAP[d]||[];capErr='No pude leer lo capturado (revisa tu internet).'}pintaTodo()}
+async function guardaCap(d){try{await FB().docSet('dueno','cap-'+d,{rows:CAP[d]||[],f:Date.now()});capErr='';return true}catch(e){capErr='No se guardó (revisa tu internet e intenta otra vez).';return false}}
+const btn='border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit;cursor:pointer';
+function lista(){const d=dia(),C=CAP[d]||[];
+  let h=`<button type="button" data-capnew style="${btn};width:100%;background:#2e7d32;color:#fff;border-color:#2e7d32;font-size:1.05em;margin:6px 0">➕ Captura rápida del pizarrón</button>`;
+  if(capErr)h+=`<p class="note" style="color:#c62828">⚠️ ${esc(capErr)}</p>`;
+  if(C.length)h+='<h5 style="margin:10px 0 4px">📝 Capturado del pizarrón</h5>'+C.map(c=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(c.c||'Pizarrón')} <small class="note">· ${esc(c.r)}</small></b>
+      <span style="white-space:nowrap"><button type="button" data-capedit="${esc(c.id)}" style="${btn};padding:4px 8px">✏️</button>
+      <button type="button" data-capdel="${esc(c.id)}" style="${btn};padding:4px 8px${capBorra===c.id?';background:#c62828;color:#fff':''}">${capBorra===c.id?'¿Borrar?':'🗑️'}</button></span></div>
+      <small class="note">${c.i.split(',').filter(Boolean).map(x=>{const [k,n]=x.split('*');return esc(CKn(k))+' × '+n}).join(' · ')}</small></div>`).join('');
+  return h}
+function forma(c){c=c||{r:capR,c:'',i:''};const v={};c.i.split(',').filter(Boolean).forEach(x=>{const [k,n]=x.split('*');v[k]=+n||0});
+  const rb=r=>`<button type="button" data-capr="${r}" style="${btn};flex:1;font-size:1.05em${c.r===r?';background:#f4b400;color:#000;border-color:#f4b400':''}">${r}</button>`;
+  return `<div style="border:2px solid #2e7d32;border-radius:12px;padding:10px;margin:6px 0">
+    <b>${capEd?'✏️ Editar':'➕ Nuevo'} · entrega ${esc(dia())}</b>
+    <div style="display:flex;gap:8px;margin:8px 0">${rb('David')}${rb('Lorenzo')}</div>
+    <input id="capCli" placeholder="Cliente (opcional)" value="${esc(c.c)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px">
+    ${CK.map(([k,n])=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">
+      <span style="flex:1">${esc(n)}</span>
+      <button type="button" data-capm="${k}" style="${btn};padding:6px 14px;font-size:1.2em">−</button>
+      <input type="number" inputmode="numeric" min="0" data-capk="${k}" value="${v[k]||''}" placeholder="0" style="width:58px;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--line);font-size:1.05em">
+      <button type="button" data-capp="${k}" style="${btn};padding:6px 14px;font-size:1.2em">+</button></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-capok style="${btn};flex:2;background:#2e7d32;color:#fff;border-color:#2e7d32">💾 Guardar</button>
+    <button type="button" data-capno style="${btn};flex:1">Cancelar</button></div></div>`}
+function pintaCap(){const f=document.getElementById('capC');if(!f||f.dataset.abierta)return;f.innerHTML=lista()}
+function pinta(){const c=document.getElementById('calcC');if(c)c.innerHTML=html();pintaCap()}
+const pintaTodo=pinta;
 function caja(){const p=document.getElementById('prodAdm');if(!p||document.getElementById('calcBox'))return;const d=document.createElement('div');d.id='calcBox';
-  d.innerHTML='<details open style="margin:8px 0"><summary style="font-weight:800;cursor:pointer">🧮 Por hacer: masa y batidas</summary><div id="calcC"></div></details>';
+  d.innerHTML='<details open style="margin:8px 0"><summary style="font-weight:800;cursor:pointer">🧮 Por hacer: masa y batidas</summary><div id="calcC"></div><div id="capC"></div></details>';
   const h4=p.querySelector('h4');h4?h4.after(d):p.prepend(d)}
-document.addEventListener('click',e=>{if(e.target.closest('#duBar [data-du="prod"]'))setTimeout(()=>{caja();pinta()},60)});
-document.addEventListener('change',e=>{if(e.target.id==='calcPara'){para=e.target.value;pinta()}});
+function abreForma(c){const f=document.getElementById('capC');if(!f)return;f.dataset.abierta='1';f.innerHTML=forma(c);f.scrollIntoView({behavior:'smooth',block:'start'})}
+function cierraForma(){const f=document.getElementById('capC');if(!f)return;delete f.dataset.abierta;capEd='';pinta()}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#duBar [data-du="prod"]')){setTimeout(()=>{caja();pinta();cargaCap(dia())},60);return}
+  const t=e.target.closest('#capC button');if(!t)return;const d=dia();
+  if(t.hasAttribute('data-capnew')){capEd='';capBorra='';abreForma();return}
+  if(t.dataset.capr){capR=t.dataset.capr;document.querySelectorAll('#capC [data-capr]').forEach(b=>{const s=b.dataset.capr===capR;b.style.background=s?'#f4b400':'transparent';b.style.color=s?'#000':'inherit';b.style.borderColor=s?'#f4b400':''});return}
+  if(t.dataset.capm||t.dataset.capp){const k=t.dataset.capm||t.dataset.capp,i=document.querySelector(`#capC [data-capk="${k}"]`);if(i)i.value=Math.max(0,(parseInt(i.value)||0)+(t.dataset.capp?1:-1))||'';return}
+  if(t.hasAttribute('data-capno')){cierraForma();return}
+  if(t.dataset.capedit){const c=(CAP[d]||[]).find(x=>x.id===t.dataset.capedit);if(c){capEd=c.id;capR=c.r;abreForma(c)}return}
+  if(t.dataset.capdel){const id=t.dataset.capdel;if(capBorra!==id){capBorra=id;pintaCap();return}
+    const antes=CAP[d]||[];CAP[d]=antes.filter(x=>x.id!==id);capBorra='';if(!(await guardaCap(d)))CAP[d]=antes;pinta();return}
+  if(t.hasAttribute('data-capok')){const i=[...document.querySelectorAll('#capC [data-capk]')].map(x=>[x.dataset.capk,parseInt(x.value)||0]).filter(x=>x[1]>0).map(x=>x[0]+'*'+x[1]).join(',');
+    if(!i){capErr='Pon al menos una tortilla.';const f=document.getElementById('capC');const n=f&&f.querySelector('.capw');if(f&&!n)f.insertAdjacentHTML('afterbegin','<p class="note capw" style="color:#c62828">⚠️ Pon al menos una tortilla.</p>');capErr='';return}
+    const c={id:capEd||('p'+Date.now().toString(36)),r:capR,c:(document.getElementById('capCli')||{}).value.trim().slice(0,60),i};
+    const antes=(CAP[d]||[]).slice();CAP[d]=capEd?antes.map(x=>x.id===capEd?c:x):antes.concat(c);
+    t.disabled=true;t.textContent='Guardando…';
+    if(await guardaCap(d))cierraForma();else{CAP[d]=antes;t.disabled=false;t.textContent='💾 Guardar';const f=document.getElementById('capC');f&&f.insertAdjacentHTML('afterbegin','<p class="note" style="color:#c62828">⚠️ No se guardó. Revisa tu internet e intenta otra vez.</p>')}}
+});
+document.addEventListener('change',e=>{if(e.target.id==='calcPara'){para=e.target.value;cierraForma();cargaCap(dia())}});
 setInterval(()=>{if(document.getElementById('calcBox')&&!document.hidden)pinta()},30000);
-window.ARBA_CALC={G,calcula,pinta};
+window.ARBA_CALC={G,calcula,pinta,CAP};
 })();
 </script>
 <script>
