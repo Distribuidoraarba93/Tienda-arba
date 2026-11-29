@@ -360,10 +360,10 @@ dibujo: charola
 descripción: Charolas redondas de plástico para pasteles, carnes frías y botanas.
 opción: #12 · paquete de 10 | 71.42 pesos | foto charola-primo-redonda
 opción: #14 · paquete de 10 | 95.09 pesos | foto charola-primo-14
-opción: #20 · paquete de 10 | 179.91 pesos
+opción: #20 · paquete de 10 | 179.91 pesos | foto charola-primo-20
 opción: #12 · caja 30/10 | 2142.37 pesos | foto charola-primo-redonda
 opción: #14 · caja 25/10 | 2377.18 pesos | foto charola-primo-14
-opción: #20 · caja 10/10 | 1799.08 pesos
+opción: #20 · caja 10/10 | 1799.08 pesos | foto charola-primo-20
 
 Aluminio para pay y tartaleta
 id: dp11
