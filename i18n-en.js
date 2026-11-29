@@ -8,6 +8,7 @@ t1:["Flour tortillas","Flour tortillas from Tortillería Los 2 Carnales, made da
 t6:["Burrito flour tortillas","Even flour tortillas, all the same size, about 25 to 26 cm, ideal for burritos. Tortillería Los 2 Carnales."],
 t2:["Butter-flavored flour tortillas","Our new line: the same flour tortilla with butter flavor."],
 t3:["Buñuelo tortillas","Thin flour tortillas, ready to fry into buñuelos. Small about 14 to 15 cm and large about 25 cm. Tortillería Los 2 Carnales."],
+t12:["Large taco flour tortillas","Large flour tortillas for tacos, thicker than the small ones. Pack of 20. Made to order: order one day ahead. Tortillería Los 2 Carnales."],
 t4:["Small taco flour tortillas","Small flour tortillas for tacos, about 11 to 12 cm. 1.50 pesos each. Choose the pack of 10, 20 or 50. Tortillería Los 2 Carnales."],
 t5:["Montado flour tortillas","Large flour tortillas for montados. Jumbo 35 to 38 cm (6 pesos each), small 28 to 30 cm (4.50 pesos each) and small jumbo 28 to 30 cm, thicker (7 pesos each). Tortillería Los 2 Carnales."],
 t7:["Whole wheat flour tortillas","Whole wheat flour tortillas, about 24 cm, freshly made by Tortillería Los 2 Carnales. Same price as the store tortilla, with wholesale price from 5 packs."],

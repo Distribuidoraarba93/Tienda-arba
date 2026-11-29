@@ -110,6 +110,14 @@ opción: Paquete de 10 piezas | 15 pesos
 opción: Paquete de 20 piezas | 30 pesos
 opción: Paquete de 50 piezas | 75 pesos
 
+Tortillas de harina para taco grande
+id: t12
+precio: 36 pesos
+presentación: Paquete de 20 piezas
+foto: tortilla-taco
+dibujo: tortilla
+descripción: Tortillas de harina para taco grande, más gruesas que las de taco chico. Paquete de 20 piezas. Se hacen al momento: pídelas con un día de anticipación. Tortillería Los 2 Carnales.
+
 Tortillas de harina para montado
 id: t5
 presentación: Paquete de 10 piezas
