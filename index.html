@@ -2781,7 +2781,19 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.'))await F.negBorrar('clientes',b.dataset.ncDel)}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya publicaste las reglas nuevas de Firebase?')}});
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
-  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC()}))}
+  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
+/* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
+const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque']]];
+let altando=false;
+async function altas(){if(altando)return;altando=true;const F=FB();
+  try{for(const [lote,ns] of ALTAS){const flag='alta-'+lote;if(await F.docGet('dueno',flag))continue;
+      await F.docSet('dueno',flag,{f:Date.now(),n:ns});
+      const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
+      for(const n of ns){if(CS.some(c=>nm(c.n)===nm(n)))continue;
+        const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4),lid='L'+rid(12);
+        await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:{}});await F.negGuardar('clientes',code,{n,l:lid});k++}
+      if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}}
+  catch(e){console.warn('altas',e)}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
 })();
 </script>
