@@ -2216,7 +2216,7 @@ window.ARBA_FB={ADMIN,
   patSuma(id,k){return fs.updateDoc(fs.doc(db,'pstats',id),{[k]:fs.increment(1)})},
   lista(cb){let pub={},priv=[];const pinta=()=>cb(priv.map(r=>({...r,...(pub[r.id]||{}),id:r.id,c:r.c})));
     const a=fs.onSnapshot(fs.query(fs.collection(db,'pedidos_priv'),fs.orderBy('c','desc'),fs.limit(40)),q=>{priv=q.docs.map(d=>({id:d.id,...d.data()}));pinta()},()=>cb([]));
-    const b=fs.onSnapshot(fs.query(fs.collection(db,'pedidos'),fs.orderBy('c','desc'),fs.limit(60)),q=>{pub={};q.docs.forEach(d=>{const x=d.data();pub[d.id]={s:x.s,t:x.t}});pinta()},()=>{});
+    const b=fs.onSnapshot(fs.query(fs.collection(db,'pedidos'),fs.orderBy('c','desc'),fs.limit(60)),q=>{pub={};q.docs.forEach(d=>{const x=d.data();pub[d.id]={s:x.s,t:x.t,...(x.vi?{vi:x.vi}:{}),...(x.f?{f:x.f}:{})}});pinta()},()=>{});
     return()=>{a();b()}}};
 au.onAuthStateChanged(auth,()=>window.dispatchEvent(new Event('arba-auth')));
 au.getRedirectResult(auth).catch(()=>{});
@@ -2359,6 +2359,10 @@ async function pinta(){const F=FB(),box=sec.querySelector('#venRes'),{fmt,item,u
    <div><small>Ganancia</small><b>${conC?fmt(r2(gan)):'—'}</b></div><div><small>Cancelados</small><b>${L.length-ok.length}</b></div></div>
    ${sinC?`<p class="note">💡 ${sinC} productos vendidos no tienen costo capturado, por eso la ganancia sale incompleta. Captura el costo en ✏️ Editar producto.</p>`:''}
    ${top.length?`<p class="note" style="margin:10px 0 4px"><b>🏆 Lo más vendido</b></p>${top.map(([n,q])=>`<div class="vrow"><span>${esc(n)}</span><b>${q}</b></div>`).join('')}`:''}
+   ${(()=>{const C={};ok.forEach(x=>{const k=x.cn?String(x.cn).split(' · ')[0]:(x.n||'').trim();if(!k)return;C[k]=C[k]||{n:0,t:0};C[k].n++;C[k].t+=num(x.T)});const L=Object.entries(C).sort((a,b)=>b[1].t-a[1].t).slice(0,5);
+     return L.length?`<p class="note" style="margin:10px 0 4px"><b>👥 Mejores clientes</b></p>${L.map(([n,v])=>`<div class="vrow"><span>${esc(n)} · ${v.n} pedido${v.n===1?'':'s'}</span><b>${fmt(r2(v.t))}</b></div>`).join('')}`:''})()}
+   ${(()=>{const AS=window.ARBA_ASIG;if(!AS)return '';const R={};ok.filter(x=>x.s==='entregado').forEach(x=>{const c=AS.de(x.id);if(!c)return;const n=(AS.rut().find(y=>y.id===c)||{}).n||c;R[n]=(R[n]||0)+1});const L=Object.entries(R).sort((a,b)=>b[1]-a[1]);
+     return L.length?`<p class="note" style="margin:10px 0 4px"><b>🚚 Entregas por repartidor</b></p>${L.map(([n,q])=>`<div class="vrow"><span>${esc(n)}</span><b>${q}</b></div>`).join('')}`:''})()}
    <p class="note" style="margin:12px 0 4px"><b>🤝 Comisiones de vendedores</b> · <label style="display:inline">Comisión <input id="venCom" type="number" min="0" max="50" step="0.5" value="${AJ.com}" style="width:64px;display:inline-block;padding:4px"> %</label></p>
    ${Object.keys(vend).length?Object.entries(vend).sort((a,b)=>b[1].t-a[1].t).map(([n,v])=>`<div class="vrow"><span>${esc(n)} · ${v.n} pedidos · ${fmt(r2(v.t))}</span><b>${fmt(r2(v.t*AJ.com/100))}</b></div>`).join(''):'<p class="note">Sin ventas de vendedores en este periodo.</p>'}
    <p class="note" style="margin:12px 0 4px"><b>🚚 Comisiones de repartidores</b> (por su liga) · <label style="display:inline">Comisión <input id="venComR" type="number" min="0" max="50" step="0.5" value="${cR}" style="width:64px;display:inline-block;padding:4px"> %</label></p>
@@ -2420,7 +2424,11 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   const SKEY='arba-sols-'+RC;const misSol=()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){return []}};
   const COBN={efectivo:'💵 Cobrar en efectivo',tarjeta:'💳 Cobrar con tarjeta · lleva la terminal',transfer:'🏦 Ya pagó por transferencia · NO cobrar',recibir:'🤝 Paga al recibir',deposito:'🏦 Cobrar depósito',nota:'📝 NOTA (crédito) · NO cobrar, que firme de recibido'};
   const cobTxt=x=>{const c=x.co;if(!c||!c.t)return `💰 <b>${esc(x.T)}</b> · ${esc(x.g||'')}${x.a?` · Anticipo ${esc(x.a)}`:''}`;const lleva=['efectivo','tarjeta','recibir','deposito'].includes(c.t);return `<b class="rcob">${COBN[c.t]||esc(c.t)}${lleva?': '+esc(c.m?c.m+' pesos':x.T):''}</b>`};
-  const st={},VIS={},visVa=new Set();let ruta=null;const subs={};let fi=0;
+  const st={},VIS={},FT={},visVa=new Set();
+  /* Mi corte de hoy: lo que ya entregó hoy y cuánto efectivo trae */
+  const miCorte=ids=>{const hoy=new Date().toDateString(),num=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};let ef=0,n=0,no=0;
+    ids.forEach(id=>{if(st[id]!=='entregado'||!FT[id]||new Date(FT[id]).toDateString()!==hoy)return;const x=ruta.e[id]||{},c=x.co||{},t=c.t||(/tarjeta/i.test(x.g||'')?'tarjeta':/transfer/i.test(x.g||'')?'transfer':'efectivo');n++;if(t==='nota')no++;if(['efectivo','recibir','deposito'].includes(t))ef+=c.m?num(c.m):num(x.T)});
+    return n?`<div class="rcob" style="display:block;margin:8px 0">💵 Mi corte de hoy: ${n} entregado${n===1?'':'s'} · traigo ${(Math.round(ef*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2})} pesos en efectivo${no?' · '+no+' nota'+(no===1?'':'s'):''}</div>`:''};let ruta=null;const subs={};let fi=0;
   /* Visto: cuando el pedido aparece en su pantalla (app abierta y visible) se anota la hora. No se le muestra nada al repartidor. */
   function marcaVistos(ids){if(document.visibilityState!=='visible'||!FB()||!FB().repaVisto)return;ids.forEach(id=>{if(VIS[id]||visVa.has(id)||!st[id]||['camino','entregado','cancelado'].includes(st[id]))return;visVa.add(id);FB().repaVisto(id,RC).then(()=>{VIS[id]=1},()=>visVa.delete(id))})}
   const FKEY='arba-repa-facil-'+RC;const esFacil=()=>{let v=null;try{v=localStorage.getItem(FKEY)}catch(e){}return v==null?!!(ruta&&ruta.f):v==='1'};
@@ -2451,8 +2459,8 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
        <div class="rfz-i"><b>📦 Lleva:</b><pre>${esc(x.i)}</pre><p>${cobTxt(x)}</p></div>
        ${s!=='camino'?`<button type="button" class="rbig rcam" data-rs="camino" data-id="${id}">🚚 Ya voy en camino</button>`:''}<button type="button" class="rbig rok" data-rs="entregado" data-id="${id}">✅ Ya lo entregué</button>
        ${pend.length>1?`<div class="rfz-nav"><button type="button" data-rfi="-1"${fi?'':' disabled'}>◀ Anterior</button><button type="button" data-rfi="1"${fi<pend.length-1?'':' disabled'}>Siguiente ▶</button></div>`:''}</div>`;return}
-    marcaVistos(pend);L.innerHTML=`<p class="note"><b>${pend.length}</b> pendientes · <b>${hech.length}</b> entregados</p>${pend.map(card).join('')||'<p class="note">🎉 No tienes pedidos pendientes.</p>'}${hech.length?'<h4 style="margin:16px 0 6px">✅ Entregados</h4>'+hech.slice(-15).map(card).join(''):''}`}
-  function vigila(){const F=FB();if(!F)return;F.repaRuta(RC,r=>{ruta=r;if(r&&r.ik&&!invSub&&F.docVer)invSub=F.docVer('inventario',r.ik,d=>{INV=d;if(!document.getElementById('rPre').hidden)precios()});(r&&r.ids||[]).forEach(id=>{if(!subs[id])subs[id]=F.escuchar(id,d=>{st[id]=d&&d.s;if(d&&d.vi)VIS[id]=1;pinta()})});pinta()})}
+    marcaVistos(pend);L.innerHTML=miCorte(ids)+`<p class="note"><b>${pend.length}</b> pendientes · <b>${hech.length}</b> entregados</p>${pend.map(card).join('')||'<p class="note">🎉 No tienes pedidos pendientes.</p>'}${hech.length?'<h4 style="margin:16px 0 6px">✅ Entregados</h4>'+hech.slice(-15).map(card).join(''):''}`}
+  function vigila(){const F=FB();if(!F)return;F.repaRuta(RC,r=>{ruta=r;if(r&&r.ik&&!invSub&&F.docVer)invSub=F.docVer('inventario',r.ik,d=>{INV=d;if(!document.getElementById('rPre').hidden)precios()});(r&&r.ids||[]).forEach(id=>{if(!subs[id])subs[id]=F.escuchar(id,d=>{st[id]=d&&d.s;FT[id]=d&&d.f&&d.f.toMillis?d.f.toMillis():0;if(d&&d.vi)VIS[id]=1;pinta()})});pinta()})}
   if(FB()&&FB().repaRuta)vigila();else window.addEventListener('arba-fb',vigila,{once:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ruta)pinta()});
   const precios=()=>{const {P,fmt,norm}=T();const q=(norm?norm(document.getElementById('rQ').value):document.getElementById('rQ').value.toLowerCase()).trim();
@@ -2534,7 +2542,7 @@ async function asignar(id,nv){const F=FB(),old=asignado(id),r=PED.find(x=>x.id==
       await F.docSet('rutas',nv,{n:n.n,m:n.m||[],f:!!n.f,ik:window.ARBA_IKV||n.ik||'',ids:[...new Set([...(n.ids||[]),id])].slice(-80),e:e2});
       if(['recibido'].includes(r.s))await F.cambiar(id,{s:'aceptado'});T().toast('Asignado a '+n.n+' 🚚')}else if(old)T().toast('Pedido sin repartidor')}
   catch(err){console.warn(err);T().toast('No se pudo asignar. ¿Ya publicaste las reglas de Firebase?')}}
-async function cobro(id,t,m){const c=asignado(id);if(!c){T().toast('Primero elige repartidor');return}try{await FB().docMerge('rutas',c,{e:{[id]:{co:{t:String(t||'').slice(0,12),m:String(m||'').slice(0,20)}}}});T().toast('💰 Cobro guardado para el repartidor')}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}}
+async function cobro(id,t,m){const c=asignado(id);if(!c){T().toast('Primero elige repartidor');return}try{await FB().docMerge('rutas',c,{e:{[id]:{co:{t:String(t||'').slice(0,12),m:String(m||'').slice(0,20)}}}});if(window.ARBA_NOTA)window.ARBA_NOTA(PED.find(x=>x.id===id),t,m);T().toast(t==='nota'?'📝 Guardado: va como nota (crédito)':'💰 Cobro guardado para el repartidor')}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}}
 window.ARBA_ASIG={rut:()=>RUT,de:asignado,asignar,cobro};
 sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB();
   try{
@@ -3396,7 +3404,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  function barra(){if(document.getElementById('duBar'))return;var b=document.createElement('div');b.id='duBar';
   b.innerHTML='<b data-master role="button" style="cursor:pointer">👑 Máster ▾</b><a href="#panel-arba" data-dped>📋 Pedidos<i id="pedN" class="dun" hidden></i></a><button type="button" data-du="inv">📦 Inventario<i id="invN" class="dun" hidden></i></button><button type="button" id="duMenuB" aria-expanded="false">☰ Menú<i id="menuN" class="dun" hidden></i></button>'
    +'<div id="duMenu" hidden><div class="dmw">'
-   +'<h5>🛒 Ventas</h5><div class="dmg"><button type="button" data-du="tienda">🛒<span>Tienda</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="prod">📝<span>Producción</span></button></div>'
+   +'<h5>🛒 Ventas</h5><div class="dmg"><button type="button" data-du="tienda">🛒<span>Tienda</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button></div>'
    +'<h5>📦 Productos</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
    +'<h5>📣 Promoción</h5><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
    +'<h5>⚙️ Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button></div>'
@@ -3417,7 +3425,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  window.ARBA_SOLO=function(el,btn){soloQuita();var tx=document.querySelector('#panel .tx'),p=document.getElementById('panel');if(!el||!tx||!tx.contains(el))return;
@@ -3909,6 +3917,69 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#duBar [data-du="prod"]')){caja();if(edo!=='listo'||!DIAS)carga();else{DIAS=null;DAT={};PREC=null;carga()}}});
 window.addEventListener('arba-auth',()=>setTimeout(()=>{if(ok()){caja()}},300));
 if(document.readyState!=='loading')caja();else document.addEventListener('DOMContentLoaded',caja);
+})();
+</script>
+<script>
+/* ===== CORTE DE CAJA Y NOTAS (solo Máster) =====
+   Corte: lo que entregó cada repartidor en el día y cuánto efectivo te debe entregar (según el 💰 Cobro de cada pedido).
+   Notas: pedidos mandados como "Nota (crédito)"; se guardan en dueno/notas y los marcas cuando te paguen. */
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{const m=String(s==null?'':s).replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};
+const pe=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' pesos';
+const FB=()=>window.ARBA_FB,T=()=>window.ARBA_T,A=()=>window.ARBA_ASIG;
+const ok=()=>{const f=FB();return !!(f&&f.admin&&f.admin()&&window.ARBA_LOCK&&window.ARBA_LOCK.ok())};
+const ms=t=>t&&t.toMillis?t.toMillis():(+t||0);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TIPO={efectivo:'💵 Efectivo',recibir:'🤝 Paga al recibir',deposito:'🏦 Depósito',tarjeta:'💳 Tarjeta',transfer:'🏦 Transferencia',nota:'📝 Nota (crédito)'};
+const tipoDe=(co,g)=>{if(co&&co.t)return co.t;const s=String(g||'').toLowerCase();return /tarjeta/.test(s)?'tarjeta':/transfer/.test(s)?'transfer':'efectivo'};
+const EFECTIVO=['efectivo','recibir','deposito'];
+let NOTAS={},dia='',vista='corte',unN=null;
+function caja(){let c=document.getElementById('corteAdm');if(c)return c;const pv=document.getElementById('pPriv');if(!pv)return null;
+  c=document.createElement('div');c.id='corteAdm';c.innerHTML='<h4 style="margin:18px 0 6px">💵 Corte y notas</h4><div id="corteC"><p class="note">Cargando…</p></div>';pv.appendChild(c);return c}
+function filas(){return window._fbRows||[]}
+function pintaCorte(){const R=A()?A().rut():[],F=filas(),hoy=dia||ymd(new Date());
+  if(!R.length)return '<p class="note">Agrega repartidores en ☰ Menú → Entregas.</p>';
+  const out=R.map(r=>{const L=(r.ids||[]).map(id=>({id,row:F.find(x=>x.id===id),e:(r.e||{})[id]||{}})).filter(x=>x.row);
+    const ent=L.filter(x=>x.row.s==='entregado'&&x.row.f&&ymd(new Date(ms(x.row.f)))===hoy);
+    const pend=L.filter(x=>['aceptado','pagado','camino'].includes(x.row.s));
+    const S={};ent.forEach(x=>{const t=tipoDe(x.e.co,x.e.g||x.row.g),m=x.e.co&&x.e.co.m?num(x.e.co.m):num(x.e.T||x.row.T);(S[t]=S[t]||{n:0,m:0});S[t].n++;S[t].m+=m});
+    const efe=EFECTIVO.reduce((s,k)=>s+(S[k]?S[k].m:0),0);
+    return `<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>🚚 ${esc(r.n)}</b><small class="note">${ent.length} entregado${ent.length===1?'':'s'}${pend.length?' · '+pend.length+' pendiente'+(pend.length===1?'':'s'):''}</small></div>
+      <div style="background:#f4b40022;border:1px solid #f4b400;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700">💵 Te debe entregar en efectivo: ${pe(efe)}</div>
+      ${Object.keys(TIPO).filter(k=>S[k]).map(k=>`<div class="vrow" style="display:flex;justify-content:space-between;padding:4px 0"><span>${TIPO[k]} · ${S[k].n}</span><b>${k==='nota'?'no cobra · '+pe(S[k].m):pe(S[k].m)}</b></div>`).join('')||'<p class="note">Sin entregas este día.</p>'}
+      ${ent.length?`<details style="margin-top:6px"><summary class="note">Ver pedidos</summary>${ent.map(x=>`<div class="vrow" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(T().pedN(x.row.p||''))} · ${esc(x.row.cn?String(x.row.cn).split(' · ')[0]:x.row.n||'')}<br><small class="note">${TIPO[tipoDe(x.e.co,x.e.g||x.row.g)]}</small></span><b>${pe(x.e.co&&x.e.co.m?num(x.e.co.m):num(x.e.T||x.row.T))}</b></div>`).join('')}</details>`:''}</div>`}).join('');
+  return `<label>Día<input type="date" id="corteDia" value="${hoy}" max="${ymd(new Date())}"></label>${out}<p class="note">El corte sale de lo que pusiste en 💰 Cobro de cada pedido. Si no pusiste nada, se toma lo que eligió el cliente.</p>`}
+function pintaNotas(){const L=Object.entries(NOTAS).filter(([k,v])=>v&&v.n).map(([id,v])=>({id,...v}));
+  const deb=L.filter(x=>!x.pag),pag=L.filter(x=>x.pag).sort((a,b)=>b.pag-a.pag).slice(0,10);
+  if(!L.length)return '<p class="note">No tienes notas. Cuando en un pedido pongas 💰 Cobro → 📝 Nota (crédito), aparece aquí lo que te deben.</p>';
+  const G={};deb.forEach(x=>{const k=x.n;(G[k]=G[k]||[]).push(x)});const tot=deb.reduce((s,x)=>s+num(x.m),0);
+  return `<div style="background:#f4b40022;border:1px solid #f4b400;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700">📝 Te deben en total: ${pe(tot)}</div>`
+   +(Object.keys(G).sort((a,b)=>G[b].reduce((s,x)=>s+num(x.m),0)-G[a].reduce((s,x)=>s+num(x.m),0)).map(c=>{const st=G[c].reduce((s,x)=>s+num(x.m),0);
+     return `<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c)}</b><b>${pe(st)}</b></div><small class="note">${G[c].length} nota${G[c].length===1?'':'s'}</small>
+      ${G[c].sort((a,b)=>(a.f||0)-(b.f||0)).map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);margin-top:6px"><span>${esc(x.p?T().pedN(x.p):'Nota')} · ${x.f?new Date(x.f).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''}<br><b>${pe(x.m)}</b></span><button type="button" class="sec" data-notapag="${esc(x.id)}">✅ Ya pagó</button></div>`).join('')}</div>`}).join('')||'<p class="note">🎉 Nadie te debe.</p>')
+   +(pag.length?`<details style="margin-top:8px"><summary class="note">Pagadas recientes (${pag.length})</summary>${pag.map(x=>`<div class="vrow" style="display:flex;justify-content:space-between;padding:4px 0"><span>${esc(x.n)} · ${esc(x.p?T().pedN(x.p):'')}</span><span>${pe(x.m)} · pagó ${new Date(x.pag).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</span></div>`).join('')}</details>`:'')}
+function pinta(){const b=document.getElementById('corteC');if(!b)return;
+  b.innerHTML=`<div class="opts" role="group" style="margin:6px 0"><button type="button" data-cortev="corte" class="${vista==='corte'?'on':''}">💵 Corte del día</button><button type="button" data-cortev="notas" class="${vista==='notas'?'on':''}">📝 Notas (crédito)</button></div>`+(vista==='corte'?pintaCorte():pintaNotas())}
+/* Lo llama el 💰 Cobro: si el pedido va como Nota se anota; si se cambia a otra cosa se quita */
+window.ARBA_NOTA=async(r,t,m)=>{const F=FB();if(!F||!r)return;const id=r.id;
+  try{if(t==='nota'){if(NOTAS[id]&&NOTAS[id].pag)return;await F.docMerge('dueno','notas',{L:{[id]:{n:(r.cn?String(r.cn).split(' · ')[0]:r.n||'Cliente').slice(0,60),tel:String(r.tel||'').slice(0,15),p:r.p||'',m:String(num(m)||num(r.T)),f:(NOTAS[id]&&NOTAS[id].f)||Date.now()}}})}
+    else if(NOTAS[id]&&!NOTAS[id].pag)await F.docMerge('dueno','notas',{L:{[id]:null}})}catch(e){console.warn('nota',e)}};
+document.addEventListener('click',async e=>{const v=e.target.closest('[data-cortev]');if(v){vista=v.dataset.cortev;pinta();return}
+  const p=e.target.closest('[data-notapag]');if(p){const id=p.dataset.notapag,x=NOTAS[id];if(!x||!confirm('¿'+x.n+' ya te pagó '+pe(x.m)+'?'))return;p.disabled=true;
+    try{await FB().docMerge('dueno','notas',{L:{[id]:{pag:Date.now()}}});T().toast('✅ Nota marcada como pagada')}catch(er){p.disabled=false;T().toast('No se pudo. Revisa tu internet.')}return}
+  if(e.target.closest('#duBar [data-du="corte"]')){caja();pinta()}});
+document.addEventListener('change',e=>{if(e.target.id==='corteDia'){dia=e.target.value;pinta()}});
+function iniciar(){if(unN){unN();unN=null}if(!ok()||!FB().docVer)return;caja();unN=FB().docVer('dueno','notas',d=>{NOTAS=(d&&d.L)||{};pinta()});pinta()}
+window.addEventListener('arba-auth',()=>setTimeout(iniciar,400));setInterval(()=>{if(document.getElementById('corteAdm')&&!document.hidden)pinta()},60000);
+if(document.readyState!=='loading')caja();else document.addEventListener('DOMContentLoaded',caja);
+/* ===== DOMINGO EN LA MAÑANA: aviso con el resumen de la semana (una vez por domingo) ===== */
+function domingo(){if(!ok())return;const d=new Date();if(d.getDay()!==0)return;const k='arba-resumen-'+ymd(d);try{if(localStorage.getItem(k))return}catch(e){}
+  const pv=document.getElementById('pPriv');if(!pv||document.getElementById('resDom'))return;const b=document.createElement('div');b.id='resDom';
+  b.innerHTML='<div style="background:linear-gradient(135deg,#0b6b35,#152036);border:1px solid #7ed957;border-radius:14px;padding:12px;margin:8px 0"><b style="font-size:1.1em">📊 ¡Buen domingo! Ya está el resumen de tu semana</b><p class="note" style="margin:4px 0 8px">Ventas, lo más vendido, tus mejores clientes y las entregas de cada repartidor.</p><button type="button" class="go" data-resver>Ver mi semana</button> <button type="button" class="sec" data-resno>Después</button></div>';
+  pv.prepend(b);document.addEventListener('click',e=>{if(e.target.closest('[data-resver],[data-resno]')){try{localStorage.setItem(k,'1')}catch(er){}b.remove();
+    if(e.target.closest('[data-resver]')){const v=document.querySelector('#duBar [data-du="ven"],#duBar [data-du="ventas"]');if(v)v.click();setTimeout(()=>{const s=document.querySelector('#venPer [data-per="sem"]');if(s)s.click();const va=document.getElementById('venAdm');if(va)va.scrollIntoView({behavior:'smooth'})},300)}}})}
+window.addEventListener('arba-auth',()=>setTimeout(domingo,1500));setInterval(domingo,10*60000);
 })();
 </script>
 <script>
