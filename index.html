@@ -3985,10 +3985,11 @@ window.addEventListener('arba-auth',()=>setTimeout(domingo,1500));setInterval(do
 <script>
 /* ===== PRODUCCIÓN POR HACER (solo Máster): suma los pedidos de tortilla pendientes y calcula masa y batidas
    Cálculo del dueño: paquetes × piezas × gramos por testal; merma por pedido especial (montados, burro jumbo y tacos): 500 g si pasa de 6 kg, si no 300 g;
-   batida = 71,300 g de masa; se redondea hacia arriba al ¼ de batida. ===== */
+   batida = 110 paquetes de tienda (≈70.4 kg de masa); se redondea hacia arriba al ¼ de batida. ===== */
 (function(){
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BATIDA=71300,MERMA=500,COSTO_BATIDA=1180;
+/* Medida del dueño: una batida completa = 110 paquetes de 10 de tienda (64 g) ≈ 70.4 kg de masa útil (de 71.3 kg de masa) */
+const PAQ_BATIDA=110,G_PAQ=640,BATIDA=PAQ_BATIDA*G_PAQ,COSTO_BATIDA=1180;
 /* clave del producto → [nombre corto, piezas por unidad, gramos por testal, especial] */
 const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t6':['Burrito · paq. 10',10,64],
  't7:0':['Integral · paq. 10',10,64],'t7:1':['Integral · paq. 6',6,64],'t3:0':['Buñuelo chico · paq. 10',10,30],'t3:1':['Buñuelo grande · paq. 10',10,64],
@@ -4014,7 +4015,7 @@ function html(){const d=para||ymd(new Date(Date.now()+864e5)),{R,P,rep,sinG,masa
   let h=`<label>Producción para<input type="date" id="calcPara" value="${d}"></label><p class="note" style="margin:4px 0 8px">Cuenta los pedidos de la app por hacer (nuevos, aceptados y pagados) y los programados hasta ese día.</p>`;
   if(!ks.length)return h+'<p class="note">No hay tortillas pendientes en los pedidos de la app.</p>';
   h+=`<div style="background:#f4b40022;border:1px solid #f4b400;border-radius:12px;padding:10px;margin:8px 0"><div style="font-size:1.25em;font-weight:800">🫓 ${cuartos(b)} batida${q===1?'':'s'}</div>
-    <small class="note">Masa ${kg(masa)}${merma?' + merma '+kg(merma)+' ('+nEsp+' pedido'+(nEsp===1?'':'s')+' especial'+(nEsp===1?'':'es')+')':''} = <b>${kg(tot)}</b> · exacto ${b.toFixed(2)} batidas · costo aprox. ${(q*COSTO_BATIDA).toLocaleString('es-MX')} pesos</small></div>`;
+    <div style="font-weight:700;margin:2px 0 4px">≈ ${Math.round(tot/G_PAQ)} paquetes de tienda (110 por batida)</div><small class="note">Masa ${kg(masa)}${merma?' + merma '+kg(merma)+' ('+nEsp+' pedido'+(nEsp===1?'':'s')+' especial'+(nEsp===1?'':'es')+')':''} = <b>${kg(tot)}</b> · exacto ${b.toFixed(2)} batidas · costo aprox. ${(q*COSTO_BATIDA).toLocaleString('es-MX')} pesos</small></div>`;
   h+=ks.map(k=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(G[k][0])}</span><b style="white-space:nowrap">${P[k].n} · ${kg(P[k].m)}</b></div>`).join('');
   if(Object.keys(sinG).length)h+=`<p class="note">⚠️ Sin gramaje (no se contó en la masa): ${Object.entries(sinG).map(([k,n])=>esc(k)+' × '+n).join(', ')}</p>`;
   h+='<h5 style="margin:14px 0 4px">🚚 Carga por repartidor</h5>'+Object.keys(rep).sort().map(n=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0"><b>${esc(n)}</b>${Object.entries(rep[n]).map(([k,c])=>`<div style="display:flex;justify-content:space-between"><span>${esc(G[k][0])}</span><b>${c}</b></div>`).join('')}</div>`).join('');
