@@ -867,6 +867,7 @@ opción: Grande | 175.89 pesos
 
 Papel aluminio Modelo 7
 id: dp28
+oculto: sí
 precio: 364.61 pesos
 presentación: Caja con 24 piezas
 foto: aluminio-modelo-7
