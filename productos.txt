@@ -824,7 +824,7 @@ opción: 14 a la 90 · caja 10 kg | 799.77 pesos
 Bolsa pana natural kileada
 id: dp32
 presentación: Bulto de 25 kg · escoge la medida
-foto: pana-10x20
+foto: pana-logo
 dibujo: bolsa
 descripción: Bolsa pana natural kileada, ideal para empacar tortillas, pan y comida. Bulto de 25 kg. Escoge la medida.
 opción: 10x20 · bulto 25 kg | 1900.32 pesos | foto pana-10x20
