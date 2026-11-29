@@ -2440,7 +2440,8 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     const facil=esFacil();document.body.classList.toggle('rfacil',facil);{const fb=document.getElementById('rFacB');if(fb)fb.textContent=facil?'📋 Normal':'🔠 Fácil'}
     const ids=(ruta.ids||[]).filter(id=>ruta.e&&ruta.e[id]);const pend=ids.filter(id=>!['entregado','cancelado'].includes(st[id]));document.body.classList.toggle('rhaynuevo',pend.some(id=>(st[id]||'aceptado')!=='camino'));const hech=ids.filter(id=>st[id]==='entregado');
     const card=id=>{const x=ruta.e[id],s=st[id]||'aceptado',tel=(x.tel||'').replace(/\D/g,''),mp=mapa(x);
-      return `<div class="rc ${s}${s!=='camino'?' rnuevo':''}"><div class="rt"><b>${s!=='camino'?'🔴 ':''}${esc(T().pedN(x.p))}</b><span>${ESTN[s]||s}</span></div><p><b>${esc(x.n)}</b>${tel?` · <a href="tel:${tel}">📞 ${esc(x.tel)}</a> · <a href="https://wa.me/52${tel.slice(-10)}" target="_blank" rel="noopener">💬</a>`:''}</p>
+      const nv=!['camino','entregado','cancelado'].includes(s);
+      return `<div class="rc ${s}${nv?' rnuevo':''}"><div class="rt"><b>${nv?'🔴 ':''}${esc(T().pedN(x.p))}</b><span>${ESTN[s]||s}</span></div><p><b>${esc(x.n)}</b>${tel?` · <a href="tel:${tel}">📞 ${esc(x.tel)}</a> · <a href="https://wa.me/52${tel.slice(-10)}" target="_blank" rel="noopener">💬</a>`:''}</p>
       ${x.d?`<p>📍 ${esc(x.d)}</p>`:''}${mp?`<a class="rmap" href="${esc(mp)}" target="_blank" rel="noopener">🗺️ Cómo llegar${x.u?' <small>(ubicación del cliente)</small>':''}</a>`:''}
       <pre>${esc(x.i)}</pre><p>${cobTxt(x)}</p>
       ${s==='entregado'?'':`<div class="rb">${s!=='camino'?`<button type="button" class="sec" data-rs="camino" data-id="${id}">🚚 Salí en camino</button>`:''}<button type="button" class="go" data-rs="entregado" data-id="${id}">✅ Entregado</button></div>`}</div>`};
