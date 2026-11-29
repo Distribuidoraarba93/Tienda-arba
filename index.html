@@ -2693,6 +2693,10 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB;
 const r2=x=>Math.round(x*100)/100;
 function aplicar(c){const {P,renderGrid,renderCart}=T();
+  /* Productos ocultos (oculto: sí) que salen solo al cliente que tiene precio especial para ellos en su lista */
+  for(let i=P.length-1;i>=0;i--)if(P[i]._solo)P.splice(i,1);
+  if(c&&c.p)(window.ARBA_OCB||[]).forEach(p=>{if(P.some(x=>x.id===p.id))return;
+    if(c.p[p.id]!=null||(p.v||[]).some((o,i)=>c.p[p.id+':'+i]!=null)){p._solo=1;P.push(p)}});
   P.forEach(p=>{const one=(o,k)=>{if(!o._o)o._o={pr:o.pr,my:o.my};const b=o._o;let np=null;
       if(c&&c.p&&c.p[k]!=null)np=+c.p[k];else if(c&&c.d>0&&b.pr!=null)np=r2(b.pr*(1-c.d/100));
       if(np!=null){o.pr=np;o.my=b.my&&b.my[1]<np?b.my:null;return true}o.pr=b.pr;o.my=b.my;return false};
@@ -2740,7 +2744,9 @@ function pintaL(){$$('#negListas').innerHTML=LS.length?LS.map(l=>`<div class="ne
   $$('#ncLis').innerHTML='<option value="__propia">⭐ Precios solo para este cliente</option>'+LS.map(l=>`<option value="${l.id}">Usar lista: ${esc(l.n)}</option>`).join('')}
 function pintaC(){const U=location.origin+location.pathname;$$('#negCli').innerHTML=CS.length?CS.map(c=>{const l=LS.find(x=>x.id===c.l);return `<div class="negrow"><div><b>${esc(c.n)}</b><span>Código <b>${c.id}</b> · ${l?esc(l.n):'sin lista'}${c.nt?' · 📌 '+esc(c.nt):''}</span></div><button type="button" class="sec" data-nl-ed="${c.l}">💲 Precios</button><button type="button" class="sec" data-nc-nt="${c.id}">📌 Condiciones</button><button type="button" class="sec" data-nc-wa="${c.id}">📤 Mandar liga</button><button type="button" class="sec" data-nc-del="${c.id}">Borrar</button></div>`}).join(''):'<p class="note">Todavía no tienes clientes de negocio.</p>';pintaL()}
 function editor(l){const {P,fmt}=T();const ed=$$('#negEd');ed.hidden=false;
-  const rows=[];P.forEach(p=>{if(p.v)p.v.forEach((o,i)=>rows.push([p.id+':'+i,p.n+' · '+o.n,(o._o||o).pr]));else rows.push([p.id,p.n+(p.u?' · '+p.u:''),(p._o||p).pr])});
+  const rows=[],vis=P.filter(p=>!p._solo),ocb=(window.ARBA_OCB||[]).filter(p=>!vis.some(x=>x.id===p.id));
+  const add=(p,pre)=>{if(p.v)p.v.forEach((o,i)=>rows.push([p.id+':'+i,pre+p.n+' · '+o.n,(o._o||o).pr]));else rows.push([p.id,pre+p.n+(p.u?' · '+p.u:''),(p._o||p).pr])};
+  vis.forEach(p=>add(p,''));ocb.forEach(p=>add(p,'🙈 (oculto: solo lo ve quien tenga precio aquí) '));
   ed.innerHTML=`<div class="neged"><label>Nombre de la lista<input id="nlN" value="${esc(l.n)}"></label>
   <label>Descuento general en todo (%)<input id="nlD" type="number" min="0" max="50" step="0.5" value="${l.d||0}"></label>
   <p class="note">Precios especiales: escribe el precio solo en los productos que quieras. Los que dejes vacíos llevan el descuento general.</p>
