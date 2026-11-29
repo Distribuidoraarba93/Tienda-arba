@@ -1666,7 +1666,9 @@ function avPinta(){const b=document.getElementById('avisoBar');if(!b)return;cons
   b.className='avisob '+(a.tipo||'aviso')+(leido===String(a.f)?'':' nuevo');b.innerHTML=`<span class="avi">${ic}</span><div><b>${a.tipo==='cierre'?ti+(r?' '+esc(r):''):ti+(r?' · '+esc(r):'')}</b><span>${esc(a.t)}</span></div><button type="button" data-avx aria-label="Cerrar aviso">✕</button>`;b.hidden=false}
 window.ARBA_AVPINTA=avPinta;
 /* Al tocar el aviso deja de parpadear (se guarda en ese celular) */
-document.addEventListener('click',e=>{const b=e.target.closest('#avisoBar.nuevo');if(!b)return;const a=avVivo();try{if(a)localStorage.setItem('arba-aviso-leido',String(a.f))}catch(er){}b.classList.remove('nuevo')});
+document.addEventListener('click',e=>{const b=e.target.closest('#avisoBar.nuevo');if(!b)return;const a=avVivo();try{if(a)localStorage.setItem('arba-aviso-leido',String(a.f))}catch(er){}b.classList.remove('nuevo');
+  const bc=document.body.classList,yo=(bc.contains('dueno')||bc.contains('repa'))&&!window.ARBA_VER;let md='';try{md=localStorage.getItem('arba-modo')||''}catch(er){}
+  if(a&&!yo&&md!=='dueno'&&window.ARBA_FB&&window.ARBA_FB.patSuma)window.ARBA_FB.patSuma('av-'+a.f,'v').catch(()=>{})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-avx]')){const a=avVivo();try{if(a)localStorage.setItem('arba-aviso-visto',String(a.f))}catch(er){}avPinta()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-hduen]')&&window.ARBA_ABREPANEL){window.ARBA_ABREPANEL('prg');return}});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-hprog]'))return;
@@ -3261,13 +3263,14 @@ const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style=
 let avTipo='cierre';
 const avFill=a=>{if(!a)return;avTipo=a.tipo||'aviso';avd.querySelectorAll('[data-avt]').forEach(x=>x.classList.toggle('on',x.dataset.avt===avTipo));avd.querySelector('#avTxt').value=a.t||'';avd.querySelector('#avDe').value=a.desde||'';avd.querySelector('#avHa').value=a.hasta||'';
   const hoy=new Date(),h=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
-  avd.querySelector('#avEst').innerHTML=a.off||!a.t?'Sin comunicado publicado.':a.hasta&&h>a.hasta?'⏱️ El comunicado ya venció y no se muestra.':'✅ <b>Publicado:</b> tus clientes lo están viendo.'};
+  avd.querySelector('#avEst').innerHTML=a.off||!a.t?'Sin comunicado publicado.':a.hasta&&h>a.hasta?'⏱️ El comunicado ya venció y no se muestra.':'✅ <b>Publicado:</b> tus clientes lo están viendo.<br><span id="avVis">👀 Contando quién lo vio…</span>';
+  if(!a.off&&a.t&&a.f)FB().docGet('pstats','av-'+a.f).then(x=>{const e=avd.querySelector('#avVis');if(e)e.innerHTML=x?'👀 <b>Lo han visto '+(x.v||0)+' '+((x.v||0)===1?'cliente':'clientes')+'</b> (cuenta cuando lo tocan)':'👀 Este comunicado se publicó antes del contador; vuelve a publicarlo para empezar a contar.'}).catch(()=>{const e=avd.querySelector('#avVis');if(e)e.textContent=''})};
 avd.addEventListener('click',async e=>{const t=e.target.closest('[data-avt]');if(t){avTipo=t.dataset.avt;avd.querySelectorAll('[data-avt]').forEach(x=>x.classList.toggle('on',x===t));return}
   const pb=e.target.closest('[data-avpub]'),of=e.target.closest('[data-avoff]');if(!pb&&!of)return;
   const txt=avd.querySelector('#avTxt').value.trim(),de=avd.querySelector('#avDe').value,ha=avd.querySelector('#avHa').value;
   if(pb&&!txt){T().toast('Escribe el mensaje del comunicado');return}if(pb&&de&&ha&&ha<de){T().toast('La fecha "hasta" debe ser después de "desde"');return}
   const d=of?{off:true,f:Date.now()}:{t:txt.slice(0,220),tipo:avTipo,desde:de||'',hasta:ha||(avTipo==='cierre'?de:'')||'',f:Date.now()};
-  (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);T().toast(of?'Comunicado quitado':'📢 Comunicado publicado')}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
+  (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);if(pb)await FB().docSet('pstats','av-'+d.f,{v:0,c:0}).catch(()=>{});T().toast(of?'Comunicado quitado':'📢 Comunicado publicado')}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
 const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style="margin:18px 0 6px">📅 Pedidos programados</h4><p class="note">Pedidos que tus clientes apartaron para otro día. Te llega un aviso al recibirlo y otro <b>un día antes a las 8 am</b>. Confírmalo con el cliente antes de prepararlo.</p><div id="prgL"><p class="note">Cargando…</p></div>`;
 const sol=document.createElement('div');sol.id='solAdm';sol.innerHTML=`<h4 style="margin:18px 0 6px">🙋 Solicitudes de repartidores</h4><p class="note">Lo que tus repartidores te piden con <b>“Ocupo esto”</b> y sus avisos de que algo se está acabando.</p><div id="solL"><p class="note">Cargando…</p></div>`;
 {const anc=document.getElementById('entAdm')||document.getElementById('venAdm');if(anc&&anc.parentNode===pv){pv.insertBefore(avd,anc.nextSibling);pv.insertBefore(sol,anc.nextSibling);pv.insertBefore(inv,anc.nextSibling);pv.insertBefore(prg,anc.nextSibling)}else{pv.prepend(avd);pv.prepend(sol);pv.prepend(inv);pv.prepend(prg)}}
