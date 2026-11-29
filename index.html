@@ -230,7 +230,7 @@ main{padding-top:14px}
   .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0b1525;border-top:2px solid #7ed957;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .bnav button,.bnav a{display:grid;justify-items:center;gap:1px;background:none;border:0;color:#cfd9e8;font-size:11px;font-weight:600;text-decoration:none;padding:6px 0;position:relative;min-height:52px}
   .bnav .bi{font-size:22px;line-height:1.1}
-  .bnav .on{color:#f4b400}
+  .bnav .on{color:#7ed957}
   .bnav b{position:absolute;top:2px;left:calc(50% + 6px);background:#ef4444;color:#fff;border-radius:99px;min-width:18px;height:18px;font-size:11px;display:grid;place-items:center;padding:0 5px}
   .promise{display:none}
   .trust{display:flex}
@@ -422,7 +422,7 @@ body.dlock #panel{display:block!important;position:fixed;inset:0;background:#0b1
 body.dlock #panel .box{max-width:640px;width:100%;height:100%;max-height:none;margin:0 auto;border-radius:0;border:0;box-shadow:none}
 body.dlock #panel [data-closep],body.dlock #veil{display:none!important}
 body.dueno #panel h3:first-of-type::before{content:"👑 ARBA Máster · ";color:#f4b400}
-body.dueno .modal{top:var(--duh,60px)}body.dlock #duBar [data-du=tienda]{display:none}
+body.dueno .modal{top:var(--duh,60px)}body.dueno>header{top:var(--duh,60px)}body.dlock #duBar [data-du=tienda]{display:none}
 #duBar{position:sticky;top:0;z-index:61;background:linear-gradient(90deg,#0b1220,#1a2540);border-bottom:1px solid #ffffff1f;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #duBar::-webkit-scrollbar{display:none}
 #duMenu{position:fixed;left:0;right:0;top:var(--duh,60px);bottom:0;z-index:62;background:#060b15e8;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 30px}
@@ -523,7 +523,7 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 @media(max-width:760px){
   .bnav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;padding:6px!important;border:1px solid #ffffff1f!important;border-radius:30px!important;background:#0b1525ee!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px #000c,0 0 0 1px #7ed95733}
   .bnav button,.bnav a{min-height:50px!important;border-radius:22px;padding:5px 0!important;transition:background .2s,color .2s}
-  .bnav .on{background:#f4b40022;color:#f4b400}
+  .bnav .on{background:#7ed95722;color:#7ed957}
   .bnav .bi{font-size:21px!important}
   .bnav b{top:0!important}
   body{padding-bottom:92px!important}
@@ -570,11 +570,12 @@ body.home .hist{margin-top:4px}
 body.encat .hero,body.encat section.promo,body.encat #hist,body.encat .hist,body.encat #catHome,body.encat .trust,body.encat .promise,body.encat #promos,body.encat #ofes,body.encat #rep{display:none!important}
 .cathome{max-width:1240px;margin:14px auto 4px;padding:0 max(3vw,12px)}
 .cathome h2{margin:0 0 10px;font:800 19px Poppins,sans-serif}
-.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:759px){.cgrid .ctile{padding:10px 3px 9px;border-radius:14px}.cgrid .ctile b{font-size:11.5px}.cgrid .ctile small{font-size:10px}.cgrid .ctile .cti{width:54px;height:54px;font-size:26px}.cgrid .ctile .cti.fot{width:56px;height:56px}.cgrid .ctile .cti.fot .cem{width:22px;height:22px;font-size:12px}.cgrid .ctile .ctag{top:3px;right:3px;font-size:9px;padding:3px 5px}}
 @media(min-width:760px){.cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .ctile{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:14px 6px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:center;font-family:Poppins,sans-serif;cursor:pointer;transition:transform .12s}
 .ctile:active{transform:scale(.96)}
-.ctile .cti{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:#f4b40018}
+.ctile .cti{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:#ffffff10}
 .ctile .cti.ic2c{background:#fff;overflow:hidden}.ctile .cti img{width:100%;height:100%;object-fit:cover}
 .ctile b{font-size:13px;line-height:1.2}
 .ctile small{font-size:11px;color:var(--mute)}
@@ -602,7 +603,7 @@ html.f-chicas .grid .p .price{font-size:17px}html.f-chicas .plus{width:36px;heig
 html.f-grandes .grid .p .price{font-size:26px}html.f-grandes .grid .p h3{font-size:16px}
 html.claro .ctile .cti{background:#f4b40022}html.claro .ctile.todo{color:#fff}
 /* ¿Dudas? como circulito en el celular */
-@media(max-width:760px){.ab-btn{padding:4px!important;border-radius:50%!important}.ab-btn span.tm,.ab-btn span.t{display:none!important}.ab-btn img{width:44px!important;height:44px!important}.ab-btn .dot{left:38px!important;top:2px!important}}
+@media(max-width:760px){.ab-btn{padding:4px!important;border-radius:50%!important}.ab-btn span.tm,.ab-btn span.t{display:none!important}.ab-btn img{width:38px!important;height:38px!important}.ab-btn .dot{left:32px!important;top:2px!important}.ab-btn{right:8px!important;transition:opacity .25s,transform .25s}body.desliza .ab-btn{opacity:0;transform:translateX(40px);pointer-events:none}}
 
 /* Tortillas: encabezado compacto */
 body.encat #banner{display:none!important}
@@ -690,7 +691,7 @@ body.repa .avisob{display:none!important}
 .avf{display:grid;gap:8px}.avf .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.avf .opts button{padding:10px 4px;font-size:13px;text-align:center}.avf .ed2{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.dlock .avisob{display:none!important}.avf textarea{min-height:70px}.avbtns{display:grid;grid-template-columns:1fr auto;gap:8px}.avbtns .sec{padding:0 16px}
 .histv{display:block;width:min(100%,300px);aspect-ratio:9/16;margin:6px auto 12px;border-radius:16px;background:#000;box-shadow:0 10px 24px #0007}
 
-.ctile .cti.fot{position:relative;width:78px;height:78px;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #f4b40066}
+.ctile .cti.fot{position:relative;width:64px;height:64px;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #ffffff26}
 .ctile .cti.fot img.cf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease,transform 3s ease;transform:scale(1.08)}
 .ctile .cti.fot img.cf.on{opacity:1;transform:scale(1)}
 .ctile .cti.fot .cem{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px;font-style:normal;box-shadow:0 2px 6px #0006;z-index:2;overflow:hidden}
@@ -850,7 +851,7 @@ html.claro .cats button.on{color:#9a6b00}
 html.claro .cats button.on .ic{background:#fff3cc}
 @media(max-width:760px){html.claro .bnav{background:#ffffff}}
 @media(max-width:760px){html.claro .bnav button,html.claro .bnav a{color:#3a475a}}
-@media(max-width:760px){html.claro .bnav .on{color:#9a6b00}}
+@media(max-width:760px){html.claro .bnav .on{color:#1f6b2a}}
 html.claro .gracias>div{background:linear-gradient(135deg,#e7f4ea,#ffffff);color:#1b2433}
 html.claro .gracias h2{color:#9a6b00}
 html.claro .rep{background:linear-gradient(135deg,#2a2208,#ffffff)}
@@ -950,7 +951,7 @@ html.claro .progbox input[type=date]{color-scheme:light}
 html.claro #pgTxt b{color:#9a6b00}
 html.claro .bnav{background:#ffffffee!important;border-color:#0b15251f!important;box-shadow:0 10px 30px #0b152530!important}
 html.claro .bnav button,html.claro .bnav a{color:#3a475a}
-html.claro .bnav .on{background:#f4b40030;color:#8a5a00}
+html.claro .bnav .on{background:#2e7d3220;color:#1f6b2a}
 html.claro .rep{background:linear-gradient(135deg,#fff4cc,#ffffff)}
 html.claro #duBar{background:#ffffff;border-bottom:1px solid #e3e8ee}
 /* ===== FIN MODO CLARO ===== */
@@ -1471,7 +1472,7 @@ function renderCatHome(){const g=document.getElementById('cgrid');if(!g)return;
   const n=c=>P.filter(p=>p.cat===c).length;
   const fotos=c=>[...new Set(P.filter(p=>p.cat===c&&p.img&&!agot(p.id)).map(p=>SRC(p.img)))];
   window._catFotos={};
-  g.innerHTML=CATS.filter(c=>c!=='Todos'&&n(c)).map(c=>{const F=fotos(c);window._catFotos[c]=F;const f0=F.length?F[Math.floor(Math.random()*F.length)]:'';
+  g.innerHTML=CATS.filter(c=>c!=='Todos'&&n(c)).sort((a,b)=>(a==='Tortillas')-(b==='Tortillas')).map(c=>{const F=fotos(c);window._catFotos[c]=F;const f0=F.length?F[Math.floor(Math.random()*F.length)]:'';
    return `<button type="button" class="ctile" data-cat="${c}">${CTAG(c)?`<span class="ctag${chipC(CTAG(c))}">${CTAG(c)}</span>`:''}<span class="cti${F.length?' fot':c==='Tortillas'?' ic2c':''}">${F.length?`<img class="cf on" src="${f0}" alt="" loading="lazy"><img class="cf" alt=""><i class="cem">${c==='Tortillas'?'<img src="img/logo-2c.webp" alt="">':(CAT_IC[c]||'📦')}</i>`:c==='Tortillas'?'<img src="img/logo-2c.webp" alt="">':(CAT_IC[c]||'📦')}</span><b>${c}</b><small>${cuantos(n(c))}</small></button>`}).join('')+
   `<button type="button" class="ctile todo" data-cat="Todos"><span class="cti">🛍️</span><b>Ver todo</b><small>${cuantos(P.length)}</small>${opciones(P)?`<small class="opcs">${opciones(P)} para escoger</small>`:''}</button>`}
 /* Fotos de productos que van cambiando al azar en los cuadros de categorías */
@@ -3066,7 +3067,7 @@ function heart(x,y,r){cx.beginPath();cx.moveTo(x,y+r*.3);cx.bezierCurveTo(x,y-r*
 const T=window.ARBA_T,{$,P,fmt,add,openModal}=T;
 const CLIPS=[
  {v:'clips/promo.mp4?v=2',img:'clips/promo.jpg?v=2',t:'Tortillas Los 2 Carnales 💛',d:'Recién hechas, para cada antojo y desde taco hasta montado jumbo. Hechas con amor por Los 2 Carnales 💛',p:'t1',n:'Tortillas'},
- {v:'clips/taco.mp4?v=2',img:'clips/taco.jpg?v=2',t:'Tortillas para taco 🌮',d:'Chiquitas, suavecitas y del tamaño perfecto para tus tacos. Hechas con amor por Los 2 Carnales 💛',p:'t4',n:'Taco'},
+ {v:'clips/taco.mp4?v=2',img:'clips/taco.jpg?v=3',t:'Tortillas para taco 🌮',d:'Chiquitas, suavecitas y del tamaño perfecto para tus tacos. Hechas con amor por Los 2 Carnales 💛',p:'t4',n:'Taco'},
  {v:'clips/montado.mp4?v=3',img:'clips/montado.jpg?v=2',t:'Tortillas para montado',d:'Tres presentaciones: chico de 28 a 30 cm (4.50 pesos), jumbo de 35 a 38 cm (6 pesos) y jumbo chico de 28 a 30 cm, más gruesa (7 pesos). Hechas con amor por Los 2 Carnales 💛',p:'t5',n:'Montado'},
  {v:'clips/integrales.mp4?v=2',img:'clips/integrales.jpg?v=2',t:'Tortillas integrales',d:'De la masa a tu mesa. Hechas con amor por Los 2 Carnales 💛',p:'t7',n:'Integrales'},
  {v:'clips/quesibirrias.mp4',img:'clips/quesibirrias.jpg',t:'Tortillas para quesibirrias 🧀',d:'De harina, recién hechas, de 15 a 16 cm. Paquete de 10 a 20 pesos. Para tu negocio o tu casa. Hechas con amor por Los 2 Carnales 💛',p:'t9',n:'Quesibirrias',sinNav:true}
@@ -5774,6 +5775,10 @@ document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]')
   const tick=()=>{if(!pend){pend=true;requestAnimationFrame(set)}};
   new MutationObserver(tick).observe(b,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','style']});
   const st=document.createElement('style');st.textContent='.modal .box,#drawer,#panel,#estado,.calc>*,#ocW,#edProd,.cstlk>div,#mstW>*,#ajW>*{overscroll-behavior:contain}';document.head.appendChild(st)})();
+</script>
+<script>
+/* Mientras deslizas se esconde la burbuja de ayuda para no tapar productos */
+(()=>{let t;addEventListener('scroll',()=>{document.body.classList.add('desliza');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('desliza'),700)},{passive:true})})();
 </script>
 </body>
 </html>
