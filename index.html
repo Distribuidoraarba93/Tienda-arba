@@ -409,7 +409,7 @@ body.neg #cliHola{display:none}
 .negp{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:999px;background:#f4b400;color:#152016;font:700 10px Poppins,system-ui}
 .negfoot{margin-bottom:10px}.negfoot button{border:1px solid #f4b400;background:transparent;color:#f4b400;border-radius:999px;padding:8px 14px;font:600 13px Poppins,system-ui;cursor:pointer}
 #negAdm .negrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #0001}#negAdm .negrow>div{flex:1}#negAdm .negrow span{display:block;font-size:12px;opacity:.75}
-#negAdm .negrow button{width:auto;padding:6px 10px;font-size:13px}#negAdm .negnew{display:grid;gap:6px;margin-top:8px}
+#negAdm .negrow button{width:auto;padding:6px 10px;font-size:13px}#negCli .negrow{flex-wrap:wrap}#negCli .negrow>div{flex:1 1 100%;min-width:0}#negCli .negrow span{overflow-wrap:anywhere}#negAdm .negnew{display:grid;gap:6px;margin-top:8px}
 #negAdm .nlrows{max-height:340px;overflow:auto;border:1px solid #0002;border-radius:10px;padding:4px 8px}#negAdm .nlr{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #0001;margin:0}#negAdm .nlr span{flex:1;font-size:13px}#negAdm .nlr small{display:block;opacity:.7}#negAdm .nlr input{width:96px;margin:0}
 
 .lkbox h4{margin:4px 0 8px}.lkpin{letter-spacing:.5em;text-align:center;font-size:22px;margin:6px 0}.lkpin::placeholder{letter-spacing:normal;font-size:15px}
@@ -2783,17 +2783,21 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
-const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque']]];
+const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']]];
 let altando=false;
+/* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
+   La marca de "ya hecho" se pone hasta el final, así no se vuelven a crear los que borres después. */
 async function altas(){if(altando)return;altando=true;const F=FB();
-  try{for(const [lote,ns] of ALTAS){const flag='alta-'+lote;if(await F.docGet('dueno',flag))continue;
-      await F.docSet('dueno',flag,{f:Date.now(),n:ns});
+  try{for(const [lote,ns] of ALTAS){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
       for(const n of ns){if(CS.some(c=>nm(c.n)===nm(n)))continue;
-        const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4),lid='L'+rid(12);
-        await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:{}});await F.negGuardar('clientes',code,{n,l:lid});k++}
+        const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);
+        let lid=(LS.find(l=>nm(l.n)===nm('Precios de '+n))||{}).id;
+        if(!lid){lid='L'+rid(12);await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:{}})}
+        await F.negGuardar('clientes',code,{n,l:lid});CS.push({id:code,n,l:lid});k++}
+      await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns});
       if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}}
-  catch(e){console.warn('altas',e)}}
+  catch(e){console.warn('altas',e)}finally{altando=false}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
 })();
 </script>
