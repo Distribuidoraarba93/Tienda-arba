@@ -238,7 +238,7 @@ main{padding-top:14px}
   .toast{bottom:84px}
 }
 
-.entr{margin:0;padding:10px 12px;border-radius:10px;background:#7ed95718;border:1px solid #7ed95755;font-size:13.5px;line-height:1.4}.entr.ant{background:#f4b40018;border-color:#f4b40077}
+.entr{margin:0;padding:10px 12px;border-radius:10px;background:#7ed95718;border:1px solid #7ed95755;font-size:13.5px;line-height:1.4}.entr.ant{background:#60a5fa14;border-color:#60a5fa55}
 .gracias{padding:28px max(3vw,14px) 34px}.gracias>div{max-width:760px;margin:auto;text-align:center;padding:26px 22px;border-radius:18px;background:linear-gradient(135deg,#14301d,#0b1525);border:1px solid #f4b40066;color:#e6eef8}
 .gracias img{width:86px;height:86px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #7ed957}
 .gracias h2{font:clamp(24px,6vw,34px)/1.1 Anton,Impact,sans-serif;text-transform:uppercase;color:#f4b400;margin:14px 0 10px}
@@ -276,7 +276,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;user-select
 .p .img,.box .img,.li .th,.ab-p .th{background:#f4f5f1!important}
 .p .img img.foto,.box .img img.foto,.li .th img,.ab-p .th img{background:transparent!important;mix-blend-mode:multiply}
 .rel{grid-column:1/-1;margin:14px 0 4px;padding:12px;border-radius:14px;background:#0b1525;border:1px solid #ffffff14}
-.rel>b{display:block;font-size:14.5px;color:#f4b400;margin-bottom:10px}
+.rel>b{display:block;font-size:14.5px;color:#fff;margin-bottom:10px}html.claro .rel>b{color:#1b2433}
 .rel-row{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .rel-c{display:flex;flex-direction:column;gap:3px;background:#13233d;border-radius:12px;padding:8px}
 .rel-im{border:0;padding:0;border-radius:9px;overflow:hidden;background:#f4f5f1;aspect-ratio:1;cursor:pointer}.rel-im img,.rel-im svg{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:4px}
@@ -360,7 +360,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;user-select
 #temaFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:28}
 .logo-hat{position:relative;display:inline-flex;flex:none}
 .logo-hat .hat{position:absolute;width:56%;left:2%;top:-18%;transform:rotate(-12deg);filter:drop-shadow(0 2px 2px #0006);pointer-events:none}
-.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.share{display:grid;grid-template-columns:1.4fr 1.4fr .6fr .6fr;gap:6px;margin:4px 0}
 .share button,.share a{flex:1 1 0;min-width:0;white-space:nowrap;display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid #24385a;background:#0b1525;color:#e6eef8;border-radius:999px;padding:9px 8px;font:700 12.5px Poppins,sans-serif;text-decoration:none;cursor:pointer}
 .share a[href*="wa.me"]{border-color:#25d36677;color:#7ed957}.share a[href*="instagram"]{border-color:#e1306c77;color:#ff7aa8}
 .igbtn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:11px 18px;border-radius:999px;color:#fff;text-decoration:none;font:700 14.5px Poppins,sans-serif;background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)}
@@ -443,6 +443,10 @@ html.claro #duMenu .dmw{background:#ffffff;border-color:#e3e8ee}html.claro #duBa
 #invAdm .ichips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#invAdm .ichips button{display:grid;gap:0;justify-items:center;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:inherit;font:600 11px Poppins,system-ui;cursor:pointer;line-height:1.2}
 #invAdm .ichips button b{font:800 18px Poppins,system-ui}#invAdm .ichips .ok b{color:#7ed957}#invAdm .ichips .po b{color:#f4b400}#invAdm .ichips .ag b{color:#c3cbd6}#invAdm .ichips button.on{border-color:#7ed957;background:#7ed95722;box-shadow:0 0 0 1px #7ed957}
 #invAdm .invq{margin:6px 0 2px}
+/* Detalle del producto: precio tachado discreto y botón de editar sin robar atención */
+.box .price s{font-size:.5em!important;font-weight:500!important;color:#9fb0c8!important;opacity:1!important;vertical-align:middle}
+.box .go[data-edit]{background:transparent!important;border:1px solid #ffffff33!important;color:#cfd9e8!important;padding:8px!important;font-size:13.5px!important;box-shadow:none!important}
+html.claro .box .go[data-edit]{border-color:#0b152530!important;color:#1b2433!important}
 /* Tarjetas: primero el nombre, luego el precio; el IVA solo al abrir el producto */
 .grid .p .info h3{order:-1}.grid .p .ivat{display:none!important}
 .grid .p.ocu{opacity:.45;border-style:dashed}.grid .p.ocu .img{filter:grayscale(.5)}.grid .p.ocu:hover,.grid .p.ocu:focus-within{opacity:.8}.tag.tocu{background:#3a4458!important;color:#fff!important}
@@ -1580,7 +1584,7 @@ function openModal(id){
   <div class="tx">${p.tag?`<span class="tag" style="position:static;justify-self:start">${p.tag}</span>`:''}<h3>${p.n}</h3><span class="unit">${p.u} · ${p.cat}</span>
   ${pr==null?'<div class="quote">Pide tu precio</div>':(()=>{const of=ofeOn(p)&&pr<p.an,nb=of?null:negBase(p.v?p.v[vi]:p),bs=of?p.an:(nb&&pr<nb?nb:null);return `<div class="price">${bs?`<s>${fmt(bs)}</s>`:''}${fmt(pr).replace(' pesos','')} <small>pesos</small>${bs?`<span class="ofp">-${Math.round((1-pr/bs)*100)}%</span>`:''}</div>${!of&&bs?`<p class="note" style="margin:2px 0 6px">🏪 <b>Precio especial para ti:</b> ahorras ${fmt(Math.round((bs-pr)*100)/100)} por ${p.v?'cada uno':'pieza'}.</p>`:''}${ivaLinea(p,pr)}${ofeOn(p)&&p.oh?`<p class="note" style="margin:2px 0 6px">🔥 Oferta válida hasta el ${new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'})}</p>`:''}`})()}${myTxt(p,p.v?vi:null)}<p style="margin:0">${p.d}</p>${p.min?'<p class="entr ant">🛒 <b>Compra mínima: '+p.min+' piezas.</b></p>':''}<p class="entr${ANTIC(p)?' ant':''}">${ANTIC(p)?'📅 <b>Sobre pedido.</b> '+T_ANT:'🚚 '+T_HOY}</p>
   ${p.v?`<div class="opts" role="group" aria-label="Opciones">${p.v.map((o,i)=>`<button class="${i===vi?'on':''}${agot(id+':'+i)?' ago':''}" data-vi="${i}">${o.n}<small>${agot(id+':'+i)?'Agotado':(negBase(o)?`<s style="opacity:.6">${fmt(o._o.pr)}</s> `:'')+fmt(o.pr)}</small></button>`).join('')}</div>`:''}
-  ${window.ARBA_EDIT?`<button type="button" class="go" data-edit="${p.id}" style="width:100%;margin:6px 0">✏️ Editar este producto</button>`:''}<div class="share"><button type="button" data-share="${p.id}">📤 Compartir</button><a href="https://wa.me/?text=${encodeURIComponent('Mira esto en Distribuidora ARBA 👉 '+p.n+' '+TIENDA_URL+'?p='+p.id)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://instagram.com/2car_nales" target="_blank" rel="noopener">📸 Instagram</a><a href="https://www.facebook.com/share/1EWD4bP4aJ/" target="_blank" rel="noopener">👍 Facebook</a></div>
+  ${window.ARBA_EDIT?`<button type="button" class="go" data-edit="${p.id}" style="width:100%;margin:6px 0">✏️ Editar este producto</button>`:''}<div class="share"><button type="button" data-share="${p.id}">📤 Compartir</button><a href="https://wa.me/?text=${encodeURIComponent('Mira esto en Distribuidora ARBA 👉 '+p.n+' '+TIENDA_URL+'?p='+p.id)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://instagram.com/2car_nales" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">📸</a><a href="https://www.facebook.com/share/1EWD4bP4aJ/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">👍</a></div>
   ${relHTML([p.id],'🛒 Clientes también llevan')}
   <div class="buy"><div class="qty"><button data-m="-1" aria-label="Menos">−</button><span>${c}</span><button data-m="1" aria-label="Más">+</button></div>
   <button class="add" id="madd"${agot(p.v?id+':'+vi:id)?' disabled':''}>${agot(p.v?id+':'+vi:id)?'😔 Agotado por ahora':(pr==null?'Agregar para cotizar':'Agregar')+(pr!=null?' · '+fmt(Math.round(pr*c*100)/100):'')}</button></div></div>`;
