@@ -1768,7 +1768,8 @@ function estGuarda(p,s,e,t,f,k){if(!/^ARBA-[\d-]+$/.test(p||'')||!EST_ORDEN[s])r
   if(o.s&&o.f&&fecha<o.f){/* link viejo: no regresa el estatus */}
   else{o.s=s;o.f=fecha;if(t)o.t=t;else if(s!=='aceptado'&&s!=='camino'&&s!=='listo')delete o.t}
   if(e)o.e=e;if(!o.c)o.c=Date.now();all[p]=o;
-  const ks=Object.keys(all).sort((a,b)=>(all[b].c||0)-(all[a].c||0));ks.slice(15).forEach(k=>delete all[k]);
+  const ks=Object.keys(all).sort((a,b)=>(all[b].c||0)-(all[a].c||0)),fin=x=>['entregado','cancelado'].includes(all[x].s);
+  const kF=ks.filter(fin),kA=ks.filter(k=>!fin(k));kF.slice(7).forEach(k=>delete all[k]);kA.slice(15).forEach(k=>delete all[k]);
   try{localStorage.setItem('arba-pedidos',JSON.stringify(all))}catch(err){}estBoton()}
 /* ===== CORREGIR PEDIDO: el cliente lo cambia mientras sigue en "Recibido"; sale como pedido nuevo que reemplaza al anterior ===== */
 function corrU(p){try{return (JSON.parse(localStorage.getItem('arba-hist')||'[]')).find(u=>u&&u.p===p&&u.c)||null}catch(e){return null}}
@@ -1842,7 +1843,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-notif]');i
 function estAbrir(p){if(p==='*')p='';closeAll();const all=estTodos(),ks=Object.keys(all).sort((a,b)=>(all[b].c||0)-(all[a].c||0));
   if(!p&&ks.length===1)p=ks[0];
   $('#estBox').innerHTML=p?estHtml(p)+(ks.length>1?'<p style="margin-top:14px"><button class="sec" style="padding:0 14px" data-estver="*">Ver mis otros pedidos</button></p>':'')
-    :'<h3>Mis pedidos</h3><div class="estlist">'+ks.map(k=>{const o=all[k];const nm={recibido:'Recibido',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Cancelado'}[o.s]||'';return `<button data-estver="${k}">Pedido ${pedN(k)} · ${o.rp&&(o.s==='cancelado'||o.s==='recibido')?'Corregido → '+pedN(o.rp):nm}</button>`}).join('')+'</div>';
+    :(()=>{const NM={recibido:'Recibido',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Cancelado'};
+      const bt=k=>{const o=all[k];return `<button data-estver="${k}">Pedido ${pedN(k)} · ${o.rp&&(o.s==='cancelado'||o.s==='recibido')?'Corregido → '+pedN(o.rp):(o.s==='entregado'?'✅ ':'')+(NM[o.s]||'')}</button>`};
+      const fin=k=>['entregado','cancelado'].includes(all[k].s),act=ks.filter(k=>!fin(k)),hech=ks.filter(fin).slice(0,7);
+      return '<h3>Mis pedidos</h3>'+(act.length?'<div class="estlist">'+act.map(bt).join('')+'</div>':'')
+        +(hech.length?'<h4 style="margin:14px 0 6px">✅ Entregados</h4><div class="estlist">'+hech.slice(0,3).map(bt).join('')+'</div>'
+          +(hech.length>3?'<div class="estlist" id="estMas" hidden>'+hech.slice(3).map(bt).join('')+'</div><p style="margin-top:8px"><button type="button" class="sec" style="padding:0 14px" onclick="const m=document.getElementById(\'estMas\');m.hidden=!m.hidden;this.textContent=m.hidden?\'Ver anteriores ('+(hech.length-3)+')\':\'Ocultar anteriores\'">Ver anteriores ('+(hech.length-3)+')</button></p>':''):'')})();
   $('#estBox').insertAdjacentHTML('beforeend','<p style="margin-top:14px"><button type="button" class="sec" style="padding:0 14px" data-misfact>🧾 Mis facturas</button></p>');
   $('#estado').classList.add('on');$('#veil').classList.add('on');estVivo(p)}
 function estCerrar(){estVivo('');$('#estado').classList.remove('on');$('#veil').classList.remove('on');if(location.hash.indexOf('#estatus')===0)history.replaceState(null,'',location.pathname+location.search)}
