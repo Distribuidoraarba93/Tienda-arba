@@ -663,7 +663,7 @@ html.claro .dirnew{color:#0b6b35}html.claro .dirnew[data-dirolv]{color:#5d6b7a}
 /* Conoce más sobre nosotros */
 .mas{max-width:820px;margin:26px auto 10px;padding:0 max(3vw,12px)}
 .shapp{max-width:820px;margin:22px auto 0;padding:0 max(3vw,12px)}.shapp button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid #2fb35a88;background:linear-gradient(135deg,#0d2a18,#0b1525);color:#eef2f8;cursor:pointer}.shapp i{font-style:normal;font-size:28px}.shapp b{display:block;font:800 17px Poppins,sans-serif;color:#7ed957}.shapp small{display:block;font-size:13px;opacity:.85}html.claro .shapp button{background:linear-gradient(135deg,#e6f6ea,#fff);color:#152016}html.claro .shapp b{color:#1f8a43}body.encat .shapp{display:none}
-.ajshare{width:100%;margin:0 0 12px;padding:12px;border-radius:12px;border:0;background:#2fb35a;color:#fff;font:800 16px Poppins,sans-serif;cursor:pointer}
+.ajshare{width:100%;margin:8px 0 0;padding:10px;border-radius:12px;border:1px solid #2fb35a;background:#2fb35a22;color:#fff;font:700 14px Poppins,sans-serif;cursor:pointer}html.claro .ajshare{color:#1b2433}
 .mas>details{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 .mas>details>summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:16px 46px 16px 18px;position:relative}
 .mas summary::-webkit-details-marker{display:none}
@@ -962,12 +962,12 @@ html.claro #duBar{background:#ffffff;border-bottom:1px solid #e3e8ee}
 header .bar{position:relative}
 .ajbtn{position:absolute;top:8px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0b1525;font-size:20px;display:grid;place-items:center;cursor:pointer;z-index:3}
 #ajW{position:fixed;inset:0;background:#000b;z-index:95;display:flex;align-items:flex-end;justify-content:center}
-#ajW>div{background:#152036;color:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px 22px;display:grid;gap:10px;border-top:2px solid #f4b400;font-family:Poppins,system-ui}
+#ajW>div{background:#152036;color:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:7px;border-top:1px solid #ffffff22;font-family:Poppins,system-ui;max-height:92vh;overflow:auto}
 #ajW h3{margin:0;font:800 18px Poppins,system-ui;display:flex;justify-content:space-between;align-items:center}
-#ajW h3 button{background:none;border:0;color:#f4b400;font-size:26px;cursor:pointer}
+#ajW h3 button{background:#ffffff12;border:0;color:#cfd9e8;font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%;cursor:pointer}
 #ajW .lbl{font-size:13px;font-weight:700;opacity:.85;margin-top:4px}
-#ajW .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#ajW .ops2{grid-template-columns:1fr 1fr}#ajW .ajn{margin:0;font-size:13px;opacity:.9}#ajW .ajn.ok{color:#7ed957;font-weight:700}#ajW .ajb{padding:11px;border-radius:12px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 14px Poppins,system-ui;cursor:pointer}#ajW .ajb.on{background:#f4b400;color:#152016;border-color:#f4b400}
-#ajW .ops button{padding:11px 6px;border-radius:12px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 14px Poppins,system-ui;cursor:pointer}
+#ajW .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#ajW .ops2{grid-template-columns:1fr 1fr}#ajW .ajn{margin:0;font-size:13px;opacity:.9}#ajW .ajn.ok{color:#7ed957;font-weight:700}#ajW .ajb{padding:11px;border-radius:12px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 14px Poppins,system-ui;cursor:pointer}#ajW .ajb.on{background:#2fb35a;color:#fff;border-color:#2fb35a}
+#ajW .ops4{grid-template-columns:repeat(4,1fr)}#ajW .ajlink{color:#9fb0c8;font-weight:500;text-decoration:underline}#ajW .ops button{padding:8px 4px;border-radius:12px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 14px Poppins,system-ui;cursor:pointer}
 #ajW .ops button.on{border:2px solid #7ed957;background:#14301d}
 #ajW .ops button small{display:block;font-weight:500;opacity:.7;font-size:11px}
 </style>
@@ -3138,18 +3138,21 @@ function aplica(A){const c=document.documentElement.classList;['l-chica','l-gran
   document.querySelectorAll('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===(A.v==='lista'?'lista':'cuadricula')));
   if(A.l&&A.l!=='normal')c.add('l-'+A.l);if(A.f&&A.f!=='normales')c.add('f-'+A.f);if(A.t==='claro'||(A.t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))c.add('claro');
   const m=document.querySelector('meta[name=theme-color]');if(m&&!document.body.classList.contains('dueno'))m.content=c.contains('claro')?'#f4f4f4':'#0b1525'}
+/* Una sola fila: Lista o cuadrícula con su tamaño de foto */
+function vfRow(A){const cur=A.v==='lista'?'lista':(A.f||'normales');const O=[['lista','Lista','uno abajo del otro'],['chicas','Chicas','3 por fila'],['normales','Normales','2 por fila'],['grandes','Grandes','1 por fila']];
+  return `<span class="lbl">Ver productos</span><div class="ops ops4">${O.map(([v,n,sm])=>`<button type="button" data-k="vf" data-v="${v}" class="${cur===v?'on':''}">${n}<small>${sm}</small></button>`).join('')}</div>`}
 function abre(){const A=Object.assign({i:'es',l:'normal',f:'normales',v:'cuadricula',t:'oscuro'},ld());let w=document.getElementById('ajW');if(w)w.remove();w=document.createElement('div');w.id='ajW';
   const g=(k,t)=>`<span class="lbl">${t}</span><div class="ops">${OPS[k].map(([v,n,s])=>`<button type="button" data-k="${k}" data-v="${v}" class="${A[k]===v?'on':''}"${k==='l'?` style="font-size:${v==='chica'?12.5:v==='grande'?17:14.5}px"`:''}>${n}${s&&k!=='l'?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
-  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3><button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${g('v','Ver productos en').replace('class="ops"','class="ops ops2"')}${g('f','Tamaño de fotos')}${g('t','Modo')}<p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular.</p></div>`;
+  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular.</p></div>`;
   document.body.appendChild(w);
-  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-k]');if(!b)return;const A2=ld();const cambiaIdioma=b.dataset.k==='i'&&(A2.i||'es')!==b.dataset.v;A2[b.dataset.k]=b.dataset.v;try{localStorage.setItem(K,JSON.stringify(A2))}catch(er){}if(cambiaIdioma){location.reload();return}aplica(A2);
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-k]');if(!b)return;const A2=ld();const cambiaIdioma=b.dataset.k==='i'&&(A2.i||'es')!==b.dataset.v;if(b.dataset.k==='vf'){if(b.dataset.v==='lista')A2.v='lista';else{A2.v='cuadricula';A2.f=b.dataset.v}}else A2[b.dataset.k]=b.dataset.v;try{localStorage.setItem(K,JSON.stringify(A2))}catch(er){}if(cambiaIdioma){location.reload();return}aplica(A2);
     w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))})}
 /* Notificaciones dentro de Ajustes (tienda, dueño o reparto) */
 function rolPush(){const b=document.body.classList;if(b.contains('dueno'))return {rol:'dueno',n:/iPhone/.test(navigator.userAgent)?'iPhone':'Android'};
   let r=null;try{r=localStorage.getItem('arba-repa')}catch(e){}if(window.ARBA_VER)return {rol:'cliente'};if(b.contains('repa')&&r)return {rol:'repa',r};return {rol:'cliente'}}
 function notifRow(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   let h;if(!('Notification' in window)||!navigator.serviceWorker)h=ios&&!app?'<p class="ajn">En iPhone primero agrega la app a tu inicio (Compartir ⬆️ → Agregar a inicio) y ábrela desde ahí.</p>':'<p class="ajn">Este navegador no permite notificaciones.</p>';
-  else if(Notification.permission==='granted')h='<p class="ajn ok">✅ Activadas en este celular</p><button type="button" class="ajb" data-ajpush>🔄 Volver a registrar este celular</button>';
+  else if(Notification.permission==='granted')h='<p class="ajn ok">✅ Activadas en este celular · <a href="#" class="ajlink" data-ajpush>volver a registrar</a></p>';
   else if(Notification.permission==='denied')h='<p class="ajn">🔕 Bloqueadas. Actívalas en los ajustes del navegador para esta página.</p>';
   else h='<button type="button" class="ajb on" data-ajpush>🔔 Activar notificaciones</button>';
   return `<span class="lbl">Notificaciones</span>${h}`}
@@ -3162,7 +3165,7 @@ function activaPush(btn){const o=rolPush();
   return pr.then(r=>{if(r!=='granted'){window.ARBA_T.toast('No diste permiso para notificaciones.');btn.disabled=false;btn.textContent='🔔 Activar notificaciones';return}
     const F=window.ARBA_FB;act.forEach(([p,x])=>F&&F.pushActivar&&F.pushActivar({rol:'cliente',p:p+'_'+x.k},Promise.resolve('granted')).catch(()=>{}));
     window.ARBA_T.toast('🔔 Listo, te avisamos cuando cambien tus pedidos');abre()})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ajpush]');if(b)activaPush(b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ajpush]');if(b){e.preventDefault();activaPush(b)}});
 window.ARBA_AJ=abre;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vista]');if(!b)return;const A=ld();A.v=b.dataset.vista;try{localStorage.setItem(K,JSON.stringify(A))}catch(er){}aplica(A)});
 document.addEventListener('click',e=>{if(e.target.closest('#ajBtn,[data-du="aj"],[data-raj]'))abre()});
