@@ -2783,19 +2783,19 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
-const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',['Aguayo']]];
+const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9},'Sin devoluciones']]]];
 let altando=false;
 /* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
    La marca de "ya hecho" se pone hasta el final, así no se vuelven a crear los que borres después. */
 async function altas(){if(altando)return;altando=true;const F=FB();
   try{for(const [lote,ns] of ALTAS){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
-      for(const n of ns){if(CS.some(c=>nm(c.n)===nm(n)))continue;
+      for(const it of ns){const n=Array.isArray(it)?it[0]:it,pr=Array.isArray(it)?it[1]:{},nt=Array.isArray(it)&&it[2]||'';if(CS.some(c=>nm(c.n)===nm(n)))continue;
         const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);
         let lid=(LS.find(l=>nm(l.n)===nm('Precios de '+n))||{}).id;
-        if(!lid){lid='L'+rid(12);await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:{}})}
-        await F.negGuardar('clientes',code,{n,l:lid});CS.push({id:code,n,l:lid});k++}
-      await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns});
+        if(!lid){lid='L'+rid(12);await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:pr})}
+        await F.negGuardar('clientes',code,{n,l:lid,...(nt?{nt}:{})});CS.push({id:code,n,l:lid});k++}
+      await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns.map(it=>Array.isArray(it)?it[0]:it)});
       if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}}
   catch(e){console.warn('altas',e)}finally{altando=false}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
