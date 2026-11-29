@@ -355,6 +355,7 @@ descripción: Charola de plástico transparente para botanas.
 Charola redonda de plástico Primo
 id: dp10
 presentación: Escoge paquete o caja
+foto: charola-primo-redonda
 dibujo: charola
 descripción: Charolas redondas de plástico para pasteles, carnes frías y botanas.
 opción: #12 · paquete de 10 | 71.42 pesos
