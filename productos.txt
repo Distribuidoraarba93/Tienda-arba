@@ -698,10 +698,10 @@ presentación: Pieza
 dibujo: rollo
 descripción: Rollo de papel aluminio grueso de 45 cm, resistente para cocina, asados y envolver comida.
 
-Papel aluminio precortado
+Papel aluminio precortado Mega Max
 id: x13
 precio: 211.21 pesos
-presentación: 500 piezas
+presentación: Caja con 500 hojas · 30 x 27.3 cm
 foto: aluminio-precortado
 dibujo: papel
 descripción: Hojas de papel aluminio ya cortadas, listas para envolver burritos, tortas y tacos rápido.
