@@ -1656,7 +1656,7 @@ const avRango=a=>a.desde&&a.hasta?(a.desde===a.hasta?'el '+fBon(a.desde):'del '+
 const avVivo=()=>{const a=window.ARBA_AVISO;if(!a||!a.t||a.off)return null;const h=ymd(new Date());if(a.hasta&&h>a.hasta)return null;return a};
 const cerradoEl=v=>{const a=avVivo();return !!(a&&a.tipo==='cierre'&&a.desde&&v>=a.desde&&v<=(a.hasta||a.desde))};
 function avPinta(){const b=document.getElementById('avisoBar');if(!b)return;const a=avVivo();let visto='';try{visto=localStorage.getItem('arba-aviso-visto')||''}catch(e){}
-  if(!a||visto===String(a.f)){b.hidden=true;return}const [ic,ti]=AVT[a.tipo]||AVT.aviso,r=avRango(a);
+  if(!a||visto===String(a.f)){b.hidden=true;return}const [ic,ti]=AVT[a.tipo]||AVT.aviso,r=(a.tipo!=='cierre'&&!a.hasta)?'':avRango(a);/* un aviso sin fecha final no dice "desde hoy": confunde */
   b.className='avisob '+(a.tipo||'aviso');b.innerHTML=`<span class="avi">${ic}</span><div><b>${a.tipo==='cierre'?ti+(r?' '+esc(r):''):ti+(r?' · '+esc(r):'')}</b><span>${esc(a.t)}</span></div><button type="button" data-avx aria-label="Cerrar aviso">✕</button>`;b.hidden=false}
 window.ARBA_AVPINTA=avPinta;
 document.addEventListener('click',e=>{if(e.target.closest('[data-avx]')){const a=avVivo();try{if(a)localStorage.setItem('arba-aviso-visto',String(a.f))}catch(er){}avPinta()}});
