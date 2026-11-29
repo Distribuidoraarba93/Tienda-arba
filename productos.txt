@@ -702,6 +702,7 @@ Papel aluminio precortado
 id: x13
 precio: 211.21 pesos
 presentación: 500 piezas
+foto: aluminio-precortado
 dibujo: papel
 descripción: Hojas de papel aluminio ya cortadas, listas para envolver burritos, tortas y tacos rápido.
 
