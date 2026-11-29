@@ -1360,6 +1360,8 @@ const sin666=x=>{if(typeof x!=='number'||!isFinite(x))return x;let c=Math.round(
 const fmt = n=>{n=sin666(n);return n.toLocaleString('es-MX',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' pesos'};
 const pedN=p=>{const m=/^ARBA-(\d+)$/.exec(p||'');return m?'#'+m[1]:(p||'')};
 const minPr=p=>p.v?Math.min(...p.v.map(x=>x.pr)):p.pr;
+/* Precio normal antes del precio de negocio (para tacharlo y que el cliente vea su descuento) */
+const negBase=(o)=>o&&o._o&&o._o.pr!=null&&o.pr!=null&&o.pr<o._o.pr?o._o.pr:null;
 /* Ofertas: en productos.txt "antes: 106" (precio de antes, sale tachado) y opcional "oferta hasta: 2026-12-24" (se quita sola después de ese día) */
 const hoyYMD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ofeVence=p=>!!(p.oh&&hoyYMD()>p.oh);
@@ -1398,7 +1400,8 @@ const agot=k=>{const S=window.ARBA_AGO;if(!S||!S.size||!k)return false;if(S.has(
 const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
 const myTxt=(p,vi)=>{const m=myOf(p,vi);if(m)return `<span class="free">Mayoreo: ${fmt(m[1])} desde ${m[0]} ${p.myu||'paquetes'}</span>`;if(vi==null&&p.v&&p.v.some(o=>o.my))return `<span class="free">Precio de mayoreo desde ${p.v.find(o=>o.my).my[0]} ${p.myu||'paquetes'}</span>`;return ''};
 const priceHTML=p=>{const m=minPr(p);if(m==null)return `<div class="quote">Pide tu precio</div>`;
-  const [e,c]=m.toFixed(2).split('.');return `<div class="price">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:''}${p.v&&p.v.length>1&&p.v.some(x=>x.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small></div>${p._neg?'<span class="negp">🏪 Precio negocio</span>':''}${sinIvaHTML(p)}`};
+  const nb=!ofeOn(p)&&p._neg?negBase(p.v?p.v.find(x=>x.pr===m):p):null;
+  const [e,c]=m.toFixed(2).split('.');return `<div class="price">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:nb?`<s>${fmt(nb)}</s>`:''}${p.v&&p.v.length>1&&p.v.some(x=>x.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small>${nb?`<span class="ofp">-${Math.round((1-m/nb)*100)}%</span>`:''}</div>${p._neg?'<span class="negp">🏪 Precio negocio</span>':''}${sinIvaHTML(p)}`};
 
 
 const ANTIC=p=>['Repostería','Combos'].includes(p.cat)||(p.cat==='Tortillas'&&p.id!=='t1');
@@ -1530,8 +1533,8 @@ function openModal(id){
   const G=GAL(p);
   $('#box').innerHTML=`<button class="x" data-close aria-label="Cerrar">×</button><div class="img">${G.length>1?`<div class="gal" id="gal">${G.map(im=>`<img class="foto" draggable="false" src="${SRC(im)}" alt="${p.n}">`).join('')}</div><div class="gdots">${G.map((_,i)=>`<i data-gi="${i}"></i>`).join('')}</div>`:pic(p,p.v?vi:null)}</div>
   <div class="tx">${p.tag?`<span class="tag" style="position:static;justify-self:start">${p.tag}</span>`:''}<h3>${p.n}</h3><span class="unit">${p.u} · ${p.cat}</span>
-  ${pr==null?'<div class="quote">Pide tu precio</div>':`<div class="price">${ofeOn(p)&&pr<p.an?`<s>${fmt(p.an)}</s>`:''}${fmt(pr).replace(' pesos','')} <small>pesos</small>${ofeOn(p)&&pr<p.an?`<span class="ofp">-${Math.round((1-pr/p.an)*100)}%</span>`:''}</div>${ivaLinea(p,pr)}${ofeOn(p)&&p.oh?`<p class="note" style="margin:2px 0 6px">🔥 Oferta válida hasta el ${new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'})}</p>`:''}`}${myTxt(p,p.v?vi:null)}<p style="margin:0">${p.d}</p>${p.min?'<p class="entr ant">🛒 <b>Compra mínima: '+p.min+' piezas.</b></p>':''}<p class="entr${ANTIC(p)?' ant':''}">${ANTIC(p)?'📅 <b>Sobre pedido.</b> '+T_ANT:'🚚 '+T_HOY}</p>
-  ${p.v?`<div class="opts" role="group" aria-label="Opciones">${p.v.map((o,i)=>`<button class="${i===vi?'on':''}${agot(id+':'+i)?' ago':''}" data-vi="${i}">${o.n}<small>${agot(id+':'+i)?'Agotado':fmt(o.pr)}</small></button>`).join('')}</div>`:''}
+  ${pr==null?'<div class="quote">Pide tu precio</div>':(()=>{const of=ofeOn(p)&&pr<p.an,nb=of?null:negBase(p.v?p.v[vi]:p),bs=of?p.an:(nb&&pr<nb?nb:null);return `<div class="price">${bs?`<s>${fmt(bs)}</s>`:''}${fmt(pr).replace(' pesos','')} <small>pesos</small>${bs?`<span class="ofp">-${Math.round((1-pr/bs)*100)}%</span>`:''}</div>${!of&&bs?`<p class="note" style="margin:2px 0 6px">🏪 <b>Precio especial para ti:</b> ahorras ${fmt(Math.round((bs-pr)*100)/100)} por ${p.v?'cada uno':'pieza'}.</p>`:''}${ivaLinea(p,pr)}${ofeOn(p)&&p.oh?`<p class="note" style="margin:2px 0 6px">🔥 Oferta válida hasta el ${new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'})}</p>`:''}`})()}${myTxt(p,p.v?vi:null)}<p style="margin:0">${p.d}</p>${p.min?'<p class="entr ant">🛒 <b>Compra mínima: '+p.min+' piezas.</b></p>':''}<p class="entr${ANTIC(p)?' ant':''}">${ANTIC(p)?'📅 <b>Sobre pedido.</b> '+T_ANT:'🚚 '+T_HOY}</p>
+  ${p.v?`<div class="opts" role="group" aria-label="Opciones">${p.v.map((o,i)=>`<button class="${i===vi?'on':''}${agot(id+':'+i)?' ago':''}" data-vi="${i}">${o.n}<small>${agot(id+':'+i)?'Agotado':(negBase(o)?`<s style="opacity:.6">${fmt(o._o.pr)}</s> `:'')+fmt(o.pr)}</small></button>`).join('')}</div>`:''}
   ${window.ARBA_EDIT?`<button type="button" class="go" data-edit="${p.id}" style="width:100%;margin:6px 0">✏️ Editar este producto</button>`:''}<div class="share"><button type="button" data-share="${p.id}">📤 Compartir</button><a href="https://wa.me/?text=${encodeURIComponent('Mira esto en Distribuidora ARBA 👉 '+p.n+' '+TIENDA_URL+'?p='+p.id)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://instagram.com/2car_nales" target="_blank" rel="noopener">📸 Instagram</a><a href="https://www.facebook.com/share/1EWD4bP4aJ/" target="_blank" rel="noopener">👍 Facebook</a></div>
   ${relHTML([p.id],'🛒 Clientes también llevan')}
   <div class="buy"><div class="qty"><button data-m="-1" aria-label="Menos">−</button><span>${c}</span><button data-m="1" aria-label="Más">+</button></div>
@@ -2783,7 +2786,8 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
-const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9},'Sin devoluciones']]]];
+const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9},'Sin devoluciones']]]];
+const PUPD=[['2026-11-29c','Aguayo',{'t3:0':9}]];
 let altando=false;
 /* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
    La marca de "ya hecho" se pone hasta el final, así no se vuelven a crear los que borres después. */
@@ -2796,7 +2800,12 @@ async function altas(){if(altando)return;altando=true;const F=FB();
         if(!lid){lid='L'+rid(12);await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:pr})}
         await F.negGuardar('clientes',code,{n,l:lid,...(nt?{nt}:{})});CS.push({id:code,n,l:lid});k++}
       await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns.map(it=>Array.isArray(it)?it[0]:it)});
-      if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}}
+      if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}
+    /* Precios que se agregan a la lista de un cliente que ya existe (se mezclan con los que ya tenga) */
+    for(const [lote,n,pr] of PUPD){const flag='pupd-'+lote;if(await F.docGet('dueno',flag))continue;
+      const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+      const c=CS.find(x=>nm(x.n)===nm(n)),l=c&&LS.find(x=>x.id===c.l);if(!l)continue;
+      await F.negGuardar('listas',l.id,{n:l.n,d:l.d||0,p:{...(l.p||{}),...pr}});await F.docSet('dueno',flag,{f:Date.now()})}}
   catch(e){console.warn('altas',e)}finally{altando=false}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
 })();
@@ -4055,7 +4064,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* Medida del dueño: una batida completa = 110 paquetes de 10 de tienda (64 g) ≈ 70.4 kg de masa útil (de 71.3 kg de masa) */
 const PAQ_BATIDA=110,G_PAQ=640,BATIDA=PAQ_BATIDA*G_PAQ,COSTO_BATIDA=1180;
 /* clave del producto → [nombre corto, piezas por unidad, gramos por testal, especial] */
-const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t6':['Burrito · paq. 10',10,64],
+const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t13':['Mantequilla · paq. 6',6,64],'t6':['Burrito · paq. 10',10,64],
  't7:0':['Integral · paq. 10',10,64],'t7:1':['Integral · paq. 6',6,64],'t3:0':['Buñuelo chico · paq. 10',10,30],'t3:1':['Buñuelo grande · paq. 10',10,64],
  't4:0':['Taco chico · paq. 10',10,14,1],'t4:1':['Taco chico · paq. 20',20,14,1],'t4:2':['Taco chico · paq. 50',50,14,1],'t12':['Taco grande · paq. 20',20,20,1],
  't5:0':['Montado jumbo (150) · paq. 10',10,150,1],'t5:1':['Montado chico (110) · paq. 10',10,110,1],'t5:2':['Montado jumbo chica (140) · paq. 10',10,140,1],
@@ -4087,7 +4096,7 @@ function html(){const d=dia(),{R,C,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=mas
   h+='<h5 style="margin:14px 0 4px">🚚 Carga por repartidor</h5>'+Object.keys(rep).sort().map(n=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0"><b>${esc(n)}</b>${Object.entries(rep[n]).map(([k,c])=>`<div style="display:flex;justify-content:space-between"><span>${esc(G[k][0])}</span><b>${c}</b></div>`).join('')}</div>`).join('');
   return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} de la app + ${C.length} del pizarrón.</p>`}
 /* ===== CAPTURA RÁPIDA DEL PIZARRÓN (solo Máster): se guarda en Firebase (dueno/cap-AAAA-MM-DD), por fecha de entrega ===== */
-const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t11','Burro grande (Jera)'],
+const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t13','Mantequilla de 6'],['t11','Burro grande (Jera)'],
  ['t5:1','Montado 110'],['t5:2','Montado 140'],['t5:0','Montado 150'],['t8','Burro jumbo'],['t3:0','Buñuelo chico'],['t3:1','Buñuelo grande'],
  ['t4:0','Taco chico · de 10'],['t4:1','Taco chico · de 20'],['t4:2','Taco chico · de 50'],['t12','Taco grande · de 20'],
  ['t7:0','Integral de 10'],['t7:1','Integral de 6'],['t9','Quesibirria'],['t10','Gordita']];

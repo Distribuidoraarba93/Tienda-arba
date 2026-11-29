@@ -91,6 +91,16 @@ foto: tortilla-mantequilla-etiqueta
 dibujo: mantequilla
 descripción: Nuestra nueva línea: la misma tortilla de harina con sabor a mantequilla.
 
+Tortillas de harina sabor mantequilla · paquete de 6
+id: t13
+oculto: sí
+solo para: Aguayo
+precio: 9 pesos
+presentación: Paquete de 6 piezas
+foto: tortilla-mantequilla-etiqueta
+dibujo: mantequilla
+descripción: La misma tortilla de harina con sabor a mantequilla, en paquete de 6 piezas.
+
 Tortillas para buñuelo
 id: t3
 presentación: Paquete de 10 piezas
