@@ -3232,7 +3232,7 @@ function badge(id,n){const e=document.getElementById(id);if(e){e.hidden=!n;e.tex
 function pinta(){const L=inv.querySelector('#invL');if(!L)return;if(L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){pend=true;return}pend=false;
   const {norm}=T(),q=norm(inv.querySelector('#invQ').value||'').trim(),c=cuenta();
   const tot0=claves().length;
-  inv.querySelector('#invRes').innerHTML=`<div class="ichips" role="group">${[['todo','Todos',tot0,''],['con','Con inventario',c.con,'ok'],['po','⚠️ Por acabarse',c.po,'po'],['ag','Agotados',c.ag,'ag']].map(([k,t,n,cl])=>`<button type="button" data-if="${k}" class="${cl}${filtro===k?' on':''}"><b>${n}</b>${t}</button>`).join('')}</div>+`<p class="note" style="margin:4px 0 0;font-size:11.5px">${T().P.length} productos en la tienda · ${tot0} presentaciones (cada paquete, caja o medida se cuenta aparte)</p>`;
+  inv.querySelector('#invRes').innerHTML=`<div class="ichips" role="group">${[['todo','Todos',tot0,''],['con','Con inventario',c.con,'ok'],['po','⚠️ Por acabarse',c.po,'po'],['ag','Agotados',c.ag,'ag']].map(([k,t,n,cl])=>`<button type="button" data-if="${k}" class="${cl}${filtro===k?' on':''}"><b>${n}</b>${t}</button>`).join('')}</div>`+`<p class="note" style="margin:4px 0 0;font-size:11.5px">${T().P.length} productos en la tienda · ${tot0} presentaciones (cada paquete, caja o medida se cuenta aparte)</p>`;
   badge('invN',c.po+c.ag);botonInv();
   const rk={ag:0,po:1,ok:2,'':3};
   let X=claves().filter(x=>{const e=estDe(x.k);if(filtro==='po'&&e!=='po')return false;if(filtro==='ag'&&e!=='ag')return false;if(filtro==='con'&&!e)return false;return !q||norm(x.n+' '+x.o+' '+x.u+' '+x.c).includes(q)});
