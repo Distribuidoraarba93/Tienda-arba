@@ -1754,7 +1754,7 @@ descripción: Coca-Cola sin azúcar (Zero), paquete de 12.
 Agua purificada Bonafont 600 ml
 id: d10
 iva: 0
-precio: 94.37 pesos
+precio: 102.58 pesos
 presentación: Paquete de 12 botellas de 600 ml
 dibujo: botella
 descripción: Agua purificada Bonafont en botella de 600 ml, paquete de 12.
@@ -1811,7 +1811,7 @@ descripción: Recogedor tipo bote con mango largo, para barrer sin agacharte. Id
 
 Jabón líquido para trastes
 id: l6
-precio: 415.5 pesos
+precio: 459.36 pesos
 presentación: Porrón de 20 litros
 foto: jabon-trastes-arba
 dibujo: botella
@@ -1876,35 +1876,35 @@ descripción: Tela multiusos Magitel, absorbente y lavable, para limpiar y secar
 
 Multilimpiador Genesis Mar Fresco
 id: l16
-precio: 241.2 pesos
+precio: 262.18 pesos
 presentación: Porrón
 dibujo: botella
 descripción: Multilimpiador Genesis aroma mar fresco, en porrón.
 
 Jabón líquido para manos Genesis rosa
 id: l17
-precio: 57.29 pesos
+precio: 62.28 pesos
 presentación: 1 galón
 dibujo: botella
 descripción: Jabón líquido para manos Genesis rosa, galón.
 
 Cloralex 1 galón
 id: l18
-precio: 57.5 pesos
+precio: 62.5 pesos
 presentación: 1 galón
 dibujo: botella
 descripción: Blanqueador Cloralex en galón.
 
 Piedra para limpiar plancha
 id: l19
-precio: 45.97 pesos
+precio: 49.96 pesos
 presentación: Pieza
 dibujo: caja
 descripción: Piedra para limpiar la plancha o comal; quita la grasa y el cochambre.
 
 Toalla de microfibra 40x40 cm
 id: l20
-precio: 15.15 pesos
+precio: 16.48 pesos
 presentación: Pieza
 dibujo: servilleta
 descripción: Toalla de microfibra de 40x40 cm para limpiar.
