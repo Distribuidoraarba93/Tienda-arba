@@ -203,7 +203,8 @@ service cloud.firestore {
     match /registros/{tel} {
       allow get, list, delete: if esAdmin();
       allow create, update: if tel.matches('^[0-9]{10}$')
-        && request.resource.data.keys().hasOnly(['n', 'tel', 'i', 'f', 'o', 'tc', 'tf'])
+        && request.resource.data.keys().hasOnly(['n', 'tel', 'i', 'f', 'o', 'tc', 'tf', 'av'])
+        && (!('av' in request.resource.data) || request.resource.data.av in ['si', 'no'])
         && (!('o' in request.resource.data) || request.resource.data.o is bool)
         && (!('tc' in request.resource.data) || (request.resource.data.tc is string && request.resource.data.tc.size() <= 20))
         && (!('tf' in request.resource.data) || request.resource.data.tf is number)
