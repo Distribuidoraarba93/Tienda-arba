@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='153'</script>
+<script>window.ARBA_APPV='154'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -5865,6 +5865,10 @@ if(window.ARBA_QRPEND)window.ARBA_QRGO();
 document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]');if(!i)return;const v=parseFloat(String(i.value).replace(/[^\d.]/g,''));
   LIN[+i.dataset.ocpr].pr=isFinite(v)?v:null;pinta()});
 })();
+</script>
+<script>
+/* Entrada oculta al Máster: tocar el logo 5 veces seguidas (sirve dentro de la app instalada, que no comparte datos con Safari). Igual pide tu cuenta de Google. */
+(()=>{const l=document.querySelector('header .logo,.logo');if(!l)return;let n=0,t=0;l.addEventListener('click',()=>{const a=Date.now();n=a-t<700?n+1:1;t=a;if(n>=5){n=0;try{localStorage.setItem('arba-modo','dueno');sessionStorage.removeItem('arba-ver')}catch(e){}location.replace(location.pathname+'?dueno=1')}})})();
 </script>
 <script>
 /* Que la pantalla de atrás NO se mueva cuando hay algo abierto encima (ventanas, menús, paneles) */
