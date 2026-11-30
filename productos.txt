@@ -1251,7 +1251,7 @@ Piña rebanada Clemente Jacques
 id: a72
 precio: 79.04 pesos
 presentación: Lata de 800 g
-foto: pina-clemente
+foto: pina-clemente-pro
 dibujo: caja
 descripción: Piña en rebanadas Clemente Jacques en almíbar, lata de 800 g. Ideal para postres, tacos al pastor y ensaladas.
 
