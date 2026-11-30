@@ -2313,3 +2313,12 @@ foto: arreglo-navideno
 fotos: arreglo-abierto
 dibujo: tortilla
 descripción: Regala sabor casero esta Navidad. Incluye pay de manzana casero, buñuelos chicos, Kisses de chocolate y pretzels con chocolate, todo en caja de regalo con moño. Ideal para familia, amigos y clientes. Hecho por Los 2 Carnales.
+
+Buñuelos caseros
+id: r3
+precio: 110 pesos
+presentación: Bolsa
+etiqueta: Navidad
+foto: bunuelos-bolsa
+dibujo: tortilla
+descripción: Buñuelos caseros ya listos para comer, crujientes y con azúcar. Vienen en bolsa con moño, ideales para la cena navideña o para regalar. Hechos por Los 2 Carnales.
