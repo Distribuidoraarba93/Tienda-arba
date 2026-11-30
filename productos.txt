@@ -2321,4 +2321,4 @@ presentación: Bolsa con 10 piezas
 etiqueta: Navidad
 foto: bunuelos-bolsa
 dibujo: tortilla
-descripción: Buñuelos caseros ya listos para comer, crujientes y con azúcar. Bolsa con 10 piezas y moño, ideales para la cena navideña o para regalar. Hechos por Los 2 Carnales.
+descripción: Buñuelos caseros ya listos para comer, crujientes y con azúcar. Bolsa con 10 piezas y moño, ideales para la cena navideña o para regalar. Normalmente hay en existencia; si se acaban, se hacen sobre pedido con un día de anticipación. Hechos por Los 2 Carnales.
