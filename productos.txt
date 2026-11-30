@@ -733,7 +733,7 @@ descripción: Hojas de papel aluminio ya cortadas, listas para envolver burritos
 
 Papel menú deli
 id: x14
-precio: 203 pesos
+precio: 212.21 pesos
 presentación: 1,000 piezas
 foto: papel-deli
 dibujo: papel
@@ -749,7 +749,7 @@ descripción: Servilleta interdoblada blanca Dalia para despachador. Práctica p
 
 Toalla interdoblada blanca Dalia
 id: x23
-precio: 414 pesos
+precio: 440.54 pesos
 presentación: 12/250
 foto: toalla-interdoblada
 dibujo: servilleta
@@ -978,7 +978,7 @@ descripción: Cubrebocas tricapa negro desechable, cómodo para cocina y atenci�
 
 Cuchara sopera americana
 id: x26
-precio: 167 pesos
+precio: 195.25 pesos
 presentación: Caja con 1,000 piezas
 foto: cuchara
 dibujo: palillo
@@ -1384,7 +1384,7 @@ descripción: Sal con ajo por kilo, para sazonar carnes, papas y verduras.
 
 Sal individual de mar en sobres
 id: a46
-precio: 282.5 pesos
+precio: 292.05 pesos
 presentación: 3,000 piezas
 dibujo: caja
 descripción: Sobres individuales de sal de mar, prácticos para comida para llevar.
