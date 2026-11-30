@@ -1657,9 +1657,10 @@ descripción: Maíz palomero en bulto de 20 kg, revienta parejo. Ideal para cine
 Chile botanero Chiligrin 25 kg
 id: lb39
 precio: 1753.52 pesos
-presentación: Bulto de 25 kg
+presentación: Bulto de 25 kg · natural
+foto: chiligrin-25kg
 dibujo: caja
-descripción: Chile botanero Chiligrin en bulto de 25 kg, para botanas y frituras.
+descripción: Chile botanero Chiligrin natural en bulto de 25 kg, para botanas y frituras.
 
 Cereal a granel Sun Cereal
 id: lb40
