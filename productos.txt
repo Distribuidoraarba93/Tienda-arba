@@ -1247,6 +1247,13 @@ presentación: Lata de 3 kg
 dibujo: caja
 descripción: Elote dorado en granos Herdez en lata grande de 3 kg, para esquites, ensaladas y guisos.
 
+Piña rebanada Clemente Jacques
+id: a72
+precio: 79.04 pesos
+presentación: Lata de 800 g
+dibujo: caja
+descripción: Piña en rebanadas Clemente Jacques en almíbar, lata de 800 g. Ideal para postres, tacos al pastor y ensaladas.
+
 Empanizador Cuétara (galleta salada molida)
 id: a28
 precio: 386 pesos
