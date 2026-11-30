@@ -682,7 +682,7 @@ dibujo: bolsa
 descripción: Bolsas de plástico sueltas, se venden por kilo. Escoge la medida que necesitas.
 opción: Camiseta mediana | 55 pesos
 opción: 15x25 | 88 pesos
-opción: 70x90 | 76.5 pesos
+opción: 70x90 | 82.65 pesos
 
 Bolsas de plástico en rollo
 id: br
