@@ -163,11 +163,11 @@ opción: Paquete de 6 piezas | 15 pesos | mayoreo desde 5, 12 pesos
 Tortillas para burro jumbo
 id: t8
 precio: 3.5 pesos
-presentación: Por pieza · 28 cm aprox. · mínimo 10, luego de 5 en 5
+presentación: Por pieza · 26 a 28 cm · mínimo 10, luego de 5 en 5
 mínimo: 10
 paso: 5
 foto: burro-jumbo
-descripción: Tortillas de harina grandes de 28 cm aprox., para burros jumbo bien servidos. Tortillería Los 2 Carnales.
+descripción: Tortillas de harina grandes de 26 a 28 cm, para burros jumbo bien servidos. Tortillería Los 2 Carnales.
 
 Tortillas para quesibirrias
 id: t9
