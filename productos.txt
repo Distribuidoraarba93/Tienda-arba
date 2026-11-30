@@ -1254,6 +1254,57 @@ presentación: Lata de 800 g
 dibujo: caja
 descripción: Piña en rebanadas Clemente Jacques en almíbar, lata de 800 g. Ideal para postres, tacos al pastor y ensaladas.
 
+Aceite de oliva extra virgen Ines
+id: a73
+precio: 588.04 pesos
+presentación: Galón de 3.78 litros
+dibujo: botella
+descripción: Aceite de oliva extra virgen Ines en galón de 3.78 litros, rendidor para cocinas, restaurantes y ensaladas.
+
+Aceite de ajonjolí extra virgen Ines
+id: a74
+precio: 68.61 pesos
+presentación: Botella de 250 ml
+dibujo: botella
+descripción: Aceite de ajonjolí extra virgen Ines, botella de 250 ml. Da sabor a comida oriental, aderezos y marinados.
+
+Pasta tallarín Yemina
+id: a75
+precio: 232.12 pesos
+presentación: Caja con 24 paquetes de 200 g
+dibujo: caja
+descripción: Pasta tallarín Yemina, caja con 24 paquetes de 200 g. Para sopas, guisados y platillos de fonda.
+
+Tapioca perla
+id: a76
+precio: 79.75 pesos
+presentación: 1 kg a granel
+dibujo: caja
+descripción: Tapioca perla a granel, para atoles, postres y bebidas.
+
+Maicena (fécula de maíz)
+id: a77
+precio: 53.67 pesos
+presentación: 1 kg a granel
+dibujo: caja
+descripción: Fécula de maíz a granel para atoles, salsas, rebozados y repostería.
+
+Ajo extra grande
+id: a78
+presentación: A granel · escoge cantidad
+dibujo: caja
+opción: 1 kg | 155.25 pesos
+opción: 1/2 kg | 77.63 pesos
+descripción: Ajo entero extra grande a granel, fresco y de buen tamaño para cocinas y restaurantes.
+
+Canela C4 5 pulgadas
+id: a79
+presentación: Raja a granel · escoge cantidad
+dibujo: caja
+opción: 1/4 kg | 172.50 pesos
+opción: 1 kg | 690 pesos
+descripción: Canela en raja C4 de 5 pulgadas, aromática, para café de olla, atoles, buñuelos y postres.
+
 Empanizador Cuétara (galleta salada molida)
 id: a28
 precio: 386 pesos
