@@ -4148,7 +4148,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* Medida del dueño: una batida completa = 110 paquetes de 10 de tienda (64 g) ≈ 70.4 kg de masa útil (de 71.3 kg de masa) */
 const PAQ_BATIDA=110,G_PAQ=640,BATIDA=PAQ_BATIDA*G_PAQ,COSTO_BATIDA=1180;
 /* clave del producto → [nombre corto, piezas por unidad, gramos por testal, especial] */
-const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t13':['Mantequilla · paq. 6',6,64],'t6':['Burrito · paq. 10',10,64],
+const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t13':['Mantequilla · paq. 6',6,64],'t14':['Burrito · paq. 20',20,64],'t6':['Burrito · paq. 10',10,64],
  't7:0':['Integral · paq. 10',10,64],'t7:1':['Integral · paq. 6',6,64],'t3:0':['Buñuelo chico · paq. 10',10,30],'t3:1':['Buñuelo grande · paq. 10',10,64],
  't4:0':['Taco chico · paq. 10',10,14,1],'t4:1':['Taco chico · paq. 20',20,14,1],'t4:2':['Taco chico · paq. 50',50,14,1],'t12':['Taco grande · paq. 20',20,20,1],
  't5:0':['Montado jumbo (150) · paq. 10',10,150,1],'t5:1':['Montado chico (110) · paq. 10',10,110,1],'t5:2':['Montado jumbo chica (140) · paq. 10',10,140,1],
@@ -4180,7 +4180,7 @@ function html(){const d=dia(),{R,C,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=mas
   h+='<h5 style="margin:14px 0 4px">🚚 Carga por repartidor</h5>'+Object.keys(rep).sort().map(n=>`<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0"><b>${esc(n)}</b>${Object.entries(rep[n]).map(([k,c])=>`<div style="display:flex;justify-content:space-between"><span>${esc(G[k][0])}</span><b>${c}</b></div>`).join('')}</div>`).join('');
   return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} de la app + ${C.length} del pizarrón.</p>`}
 /* ===== CAPTURA RÁPIDA DEL PIZARRÓN (solo Máster): se guarda en Firebase (dueno/cap-AAAA-MM-DD), por fecha de entrega ===== */
-const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t13','Mantequilla de 6'],['t11','Burro grande (Jera)'],
+const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t13','Mantequilla de 6'],['t14','Burrito de 20 (Luján)'],['t11','Burro grande (Jera)'],
  ['t5:1','Montado 110'],['t5:2','Montado 140'],['t5:0','Montado 150'],['t8','Burro jumbo'],['t3:0','Buñuelo chico'],['t3:1','Buñuelo grande'],
  ['t4:0','Taco chico · de 10'],['t4:1','Taco chico · de 20'],['t4:2','Taco chico · de 50'],['t12','Taco grande · de 20'],
  ['t7:0','Integral de 10'],['t7:1','Integral de 6'],['t9','Quesibirria'],['t10','Gordita']];

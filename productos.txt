@@ -81,6 +81,16 @@ foto: burrito
 dibujo: tortilla
 descripción: Tortillas de harina parejitas, todas del mismo tamaño, de 25 a 26 cm aprox., ideales para burritos. Tortillería Los 2 Carnales.
 
+Tortillas de harina para burrito · paquete de 20
+id: t14
+oculto: sí
+solo para: Luján
+precio: 46 pesos
+presentación: Paquete de 20 piezas · 25 a 26 cm aprox. · todas del mismo tamaño
+foto: burrito
+dibujo: tortilla
+descripción: Las mismas tortillas para burrito, empacadas en paquete de 20 piezas. Tortillería Los 2 Carnales.
+
 Tortillas de harina sabor mantequilla
 id: t2
 precio: 26 pesos
