@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='154'</script>
+<script>window.ARBA_APPV='155'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2663,7 +2663,7 @@ const marca=()=>{try{sessionStorage.setItem('arba-unl',String(Date.now()))}catch
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(ok())marca()},{passive:true}));
 const refrescar=()=>window.dispatchEvent(new Event('arba-auth'));
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nombreDisp=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?((u.match(/Android[^;]*;\s*([^;)]+)/)||[])[1]||'Android').trim():/Mac/.test(u)?'Mac':/Windows/.test(u)?'Computadora Windows':'Aparato'};
+const nombreDisp=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(m=>!m||m.length<3||m==='K'?(/SamsungBrowser|SM-/.test(u)?'Samsung':'Android'):m)(((u.match(/Android[^;]*;\s*([^;)]+)/)||[])[1]||'').trim()):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Computadora Windows':'Aparato'};
 const fallos=()=>+(LS.g('arba-pinf')||0);
 // huella / Face ID (WebAuthn del propio celular)
 const bioSi=()=>!!(window.PublicKeyCredential&&navigator.credentials&&LS.g('arba-bio'));
@@ -2750,7 +2750,7 @@ pv.appendChild(sec);let un=null;
 function verDisp(){if(un){un();un=null}const F=FB();if(!F||!F.admin()||!ok())return;
   un=F.negVer('dueno_disp',L=>{if(!L)return;const box=sec.querySelector('#segDisp');
     if(!L.some(d=>d.id===DEV&&d.ok)){window.ARBA_LOCK.bloquear();return}
-    box.innerHTML=L.sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)).map(d=>`<div class="negrow"><div><b>${esc(d.n)}${d.id===DEV?' (este)':''}</b><span>${d.ok?'✅ Aprobado':'⏳ Esperando aprobación'} · ${new Date(d.f||0).toLocaleDateString('es-MX')}</span></div>${d.ok?'':`<button type="button" class="go" data-sg-ok="${d.id}">Aprobar</button>`}${d.id===DEV?'':`<button type="button" class="sec" data-sg-del="${d.id}">Borrar</button>`}</div>`).join('')})}
+    box.innerHTML=L.sort((a,b)=>(b.ok?1:0)-(a.ok?1:0)).map(d=>`<div class="negrow"><div><b>${esc(d.n==='K'?'Android':d.n)}${d.id===DEV?' (este)':''}</b><span>${d.ok?'✅ Aprobado':'⏳ Esperando aprobación'} · ${new Date(d.f||0).toLocaleDateString('es-MX')}</span></div>${d.ok?'':`<button type="button" class="go" data-sg-ok="${d.id}">Aprobar</button>`}${d.id===DEV?'':`<button type="button" class="sec" data-sg-del="${d.id}">Borrar</button>`}</div>`).join('')})}
 window.addEventListener('arba-auth',verDisp);
 setTimeout(refrescar,0);
 sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB(),msg=t=>T().toast(t);
