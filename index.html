@@ -1703,8 +1703,11 @@ function redAviso(){let b=document.getElementById('redBar');if(RED){if(b)b.remov
 function pruebaRed(){if(!navigator.onLine){RED=false;redAviso();return}
   /* Prueba de verdad (con datos agotados el celular dice "conectado" pero no carga nada): la tienda misma o Firebase */
   const ping=(u,o)=>fetch(u,{cache:'no-store',...o}).then(()=>true,()=>false);
-  Promise.race([Promise.all([ping('manifest.json?ping='+Date.now(),{method:'HEAD'}),ping('https://firestore.googleapis.com/?ping='+Date.now(),{mode:'no-cors'})]).then(([a,b])=>a||b),new Promise(r=>setTimeout(()=>r(false),5000))])
-   .then(v=>{RED=v;redAviso();if(v){obMandar();fotosWifi()}})}
+  /* Basta con que UNA de las dos pruebas conteste (antes esperaba a las dos y en iPhone se quedaba "sin internet") */
+  const una=new Promise(r=>{let n=0;const f=v=>{if(v)r(true);else if(++n===2)r(false)};ping('manifest.json?ping='+Date.now(),{method:'HEAD'}).then(f);ping('https://firestore.googleapis.com/?ping='+Date.now(),{mode:'no-cors'}).then(f)});
+  Promise.race([una,new Promise(r=>setTimeout(()=>r(false),8000))])
+   .then(v=>{if(v){redFallas=0;RED=true}else if(++redFallas>=2)RED=false;else setTimeout(pruebaRed,4000);redAviso();if(v){obMandar();fotosWifi()}})}
+let redFallas=0;
 /* Con wifi (Android), guarda de una vez todas las fotos para verlas sin internet. Con datos solo guarda las que el cliente ve. */
 function fotosWifi(){try{const c=navigator.connection,sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c||c.type!=='wifi'||c.saveData||!sw)return;
   if(Date.now()-(+localStorage.getItem('arba-fotos-f')||0)<864e5)return;const f=new Set(),ad=x=>{if(x&&!/^data:|^https?:/.test(x))f.add(SRC(x))};
