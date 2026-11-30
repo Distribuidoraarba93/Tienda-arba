@@ -759,7 +759,7 @@ descripción: Toalla interdoblada blanca Dalia para secado de manos en baños y 
 
 Toalla en rollo café Dalia
 id: x24
-precio: 65.64 pesos
+precio: 72.58 pesos
 presentación: Rollo
 foto: toalla-rollo-cafe-dalia
 dibujo: rollo
