@@ -500,7 +500,8 @@ opción: #7 Solo Cup · 20/50 piezas | 2500.43 pesos
 Vasitos de plástico para salsa (soufflé)
 id: dp13
 presentación: Caja
-foto: souffle
+foto: souffle-colores
+fotos: souffle-pila
 dibujo: vaso
 descripción: Vasitos chicos para salsa, aderezos y muestras.
 opción: #0 · 2,000 piezas (20/100) | 477.78 pesos
@@ -512,7 +513,7 @@ opción: 2 oz negro · 1,200 piezas (12/100) | 463.11 pesos | foto vasito-2oz-ne
 Tapa para vasito de salsa
 id: dp14
 presentación: Caja
-foto: souffle
+foto: tapa-souffle-solo
 dibujo: tapa
 descripción: Tapas para vasitos de salsa.
 opción: Para vasito #0 · 2,000 piezas (40/50) | 330.35 pesos
@@ -586,7 +587,8 @@ opción: Tapa Primo #0 · caja con 2,000 piezas (40/50) | 310.24 pesos | foto ta
 Bowl café
 id: e1
 presentación: Caja
-foto: bowl-kraft-set
+foto: bowl-kraft-ensalada
+fotos: bowl-kraft-set
 dibujo: bowl
 descripción: Bowl café para sopas, ensaladas y comida para llevar.
 opción: 26 oz con tapa · 600 piezas | 3231.62 pesos
@@ -1830,7 +1832,8 @@ id: l8
 precio: 16 pesos
 presentación: Pieza · aroma surtido
 mayoreo: desde 5 piezas, 13.5 pesos
-foto: wiese-pastillas
+foto: wiese-surtido
+fotos: wiese-caja, wiese-pastillas
 dibujo: caja
 descripción: Pastilla aromatizante para WC. El aroma es surtido y se entrega el que haya disponible; no se puede elegir.
 
