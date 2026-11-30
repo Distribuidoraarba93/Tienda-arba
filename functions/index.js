@@ -2,7 +2,8 @@
    Lee los celulares registrados en la colección "push" y les manda el aviso:
    · Al dueño: pedido nuevo y solicitudes de repartidores.
    · Al cliente: cada cambio de estatus de su pedido.
-   · Al repartidor: entrega nueva asignada y avisos que le manda el dueño. */
+   · Al repartidor: entrega nueva asignada y avisos que le manda el dueño.
+   · A los clientes que aceptaron avisos: comunicados del dueño y el recordatorio diario de las 5 pm. */
 const {onDocumentCreated, onDocumentUpdated} = require('firebase-functions/v2/firestore');
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {setGlobalOptions} = require('firebase-functions/v2');
@@ -26,7 +27,7 @@ async function tokens(campos) {
 
 async function enviar(lista, {title, body, url, tag}) {
   const vistos = new Set(); lista = lista.filter(x => !vistos.has(x.t) && vistos.add(x.t));
-  if (!lista.length) { console.log('Sin celulares registrados para', title); return; }
+  if (!lista.length) { console.log('Sin celulares registrados para', title); return 0; }
   const r = await getMessaging().sendEachForMulticast({
     tokens: lista.map(x => x.t),
     webpush: {headers: {Urgency: 'high', TTL: '86400'}, data: {title, body, url: url || TIENDA, tag: tag || ''}},
@@ -37,6 +38,7 @@ async function enviar(lista, {title, body, url, tag}) {
     const c = x.error && x.error.code || '';
     if (!x.success && /not-registered|invalid-registration|invalid-argument/.test(c)) return db.doc('push/' + lista[i].id).delete().catch(() => {});
   }));
+  return r.successCount;
 }
 
 // 1) Pedido nuevo → al dueño
@@ -123,4 +125,25 @@ exports.recordatorioProgramados = onSchedule({schedule: '0 8 * * *', timeZone: '
     body: sinConf.map(x => num(x.p) + ' ' + (x.n || '') + ' · ' + fechaB(x.pg)).join(' · '),
     url: TIENDA + '?dueno=1#panel-arba', tag: 'prg-sc-' + f(0),
   });
+});
+
+// 6) Comunicado del dueño → a todos los clientes que aceptaron avisos
+exports.difusion = onDocumentCreated('difusion/{id}', async e => {
+  const d = e.data && e.data.data(); if (!d || !d.b) return;
+  const n = await enviar(await tokens({rol: 'avisos'}), {title: d.t || 'Distribuidora ARBA', body: String(d.b).slice(0, 220), url: TIENDA, tag: 'dif-' + e.params.id});
+  await e.data.ref.update({ok: n || 0}).catch(() => {});
+});
+
+// 7) Recordatorio diario 5 pm (domingo a viernes) a los clientes que aceptaron avisos.
+//    Se apaga desde el Máster (estado/recordatorio.on = false) y no sale si mañana es día de cierre.
+const RECORDATORIO = '¡Buenas tardes! ¿Se le ofrece algo para mañana? Haga su pedido aquí antes de las 8 pm y se lo llevamos temprano. 🌮';
+exports.recordatorioClientes = onSchedule({schedule: '0 17 * * 0-5', timeZone: 'America/Chihuahua'}, async () => {
+  const cfg = (await db.doc('estado/recordatorio').get()).data() || {};
+  if (cfg.on === false) { console.log('Recordatorio apagado'); return; }
+  const hoy = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Chihuahua'}));
+  const m = new Date(hoy); m.setDate(m.getDate() + 1);
+  const manana = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
+  const av = (await db.doc('estado/aviso').get()).data() || {};
+  if (!av.off && av.tipo === 'cierre' && av.desde && manana >= av.desde && manana <= (av.hasta || av.desde)) { console.log('Mañana cerramos: sin recordatorio'); return; }
+  await enviar(await tokens({rol: 'avisos'}), {title: '🌮 Distribuidora ARBA', body: String(cfg.t || RECORDATORIO).slice(0, 220), url: TIENDA, tag: 'rec-' + manana});
 });

@@ -189,7 +189,14 @@ service cloud.firestore {
           || (request.resource.data.rol == 'repa' && request.resource.data.r is string && request.resource.data.r.size() < 40
               && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r)))
           || (request.resource.data.rol == 'cliente' && request.resource.data.p is string && request.resource.data.p.size() < 60
-              && exists(/databases/$(database)/documents/pedidos/$(request.resource.data.p))));
+              && exists(/databases/$(database)/documents/pedidos/$(request.resource.data.p)))
+          || (request.resource.data.rol in ['avisos', 'avisosno'] && !('p' in request.resource.data) && !('r' in request.resource.data)
+              && (!('n' in request.resource.data) || (request.resource.data.n is string && request.resource.data.n.size() <= 40))));
+    }
+
+    // Comunicados que el dueño manda como notificación a los clientes con avisos activados (solo el dueño)
+    match /difusion/{id} {
+      allow read, write: if esAdmin();
     }
 
     // Clientes registrados en la bienvenida (nombre, WhatsApp, si aceptó ofertas y la versión de términos que aceptó). Cualquiera se registra; solo tú ves la lista

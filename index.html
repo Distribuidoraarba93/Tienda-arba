@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='143'</script>
+<script>window.ARBA_APPV='144'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -705,7 +705,7 @@ html.claro [data-negcod]{color:#8a5a00!important;border-color:#d9a400!important}
 .avisob .avi{font-size:22px;line-height:1.2}.avisob div{flex:1;display:grid;gap:2px}.avisob b{font-size:14.5px;line-height:1.3}.avisob b:first-letter{text-transform:uppercase}.avisob div span{font-size:13.5px;line-height:1.4;opacity:.92}
 .avisob button{border:0;background:none;color:inherit;font-size:16px;opacity:.6;padding:2px 4px}
 body.repa .avisob{display:none!important}
-.avf{display:grid;gap:8px}.avf .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.avf .opts button{padding:10px 4px;font-size:13px;text-align:center}.avf .ed2{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.dlock .avisob{display:none!important}.avf textarea{min-height:70px}.avbtns{display:grid;grid-template-columns:1fr auto;gap:8px}.avbtns .sec{padding:0 16px}
+.avf{display:grid;gap:8px}.avpush{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}.avpush input{width:20px;height:20px;accent-color:#1f7a4d}.avpush .note{margin:0;font-weight:400}#avAdm .avf .opts:not(#avTipo){grid-template-columns:1fr 1fr}.avf .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.avf .opts button{padding:10px 4px;font-size:13px;text-align:center}.avf .ed2{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.dlock .avisob{display:none!important}.avf textarea{min-height:70px}.avbtns{display:grid;grid-template-columns:1fr auto;gap:8px}.avbtns .sec{padding:0 16px}
 .histv{display:block;width:min(100%,300px);aspect-ratio:9/16;margin:6px auto 12px;border-radius:16px;background:#000;box-shadow:0 10px 24px #0007}
 
 .ctile .cti.fot{position:relative;width:64px;height:64px;background:#fff;overflow:hidden;box-shadow:0 0 0 2px #ffffff26}
@@ -2264,6 +2264,13 @@ window.ARBA_FB={ADMIN,
     const id=(o.rol+'_'+(o.p||o.r||'d')+'_'+t.slice(-32)).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,140);
     await fs.setDoc(fs.doc(db,'push',id),{t,rol:o.rol,...(o.p?{p:o.p}:{}),...(o.r?{r:o.r}:{}),...(o.n?{n:String(o.n).slice(0,40)}:{}),f:fs.serverTimestamp()});return true},
   pushListo(){return VAPID&&'Notification' in window&&Notification.permission==='granted'},
+  /* Avisos generales (promociones y recordatorio de las 5 pm): on=true se suscribe, false se da de baja */
+  async avisosSet(on,n,pr){if(!VAPID)throw new Error('sin-vapid');const perm=await(pr||Promise.resolve(Notification.permission));if(perm!=='granted')throw new Error('permiso');
+    const mm=await import(BASE+'firebase-messaging.js');if(!(await mm.isSupported()))throw new Error('nosoporta');
+    const reg=await navigator.serviceWorker.ready;const t=await mm.getToken(mm.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});if(!t)throw new Error('sin-token');
+    const id=('avisos_'+t.slice(-40)).replace(/[^A-Za-z0-9_-]/g,'_');
+    await fs.setDoc(fs.doc(db,'push',id),{t,rol:on?'avisos':'avisosno',...(n?{n:String(n).slice(0,40)}:{}),f:fs.serverTimestamp()});return true},
+  avisosCuenta(){return fs.getCountFromServer(fs.query(fs.collection(db,'push'),fs.where('rol','==','avisos'))).then(s=>s.data().count)},
   folio(){const r=fs.doc(db,'contador','pedidos');return fs.runTransaction(db,async tx=>{const d=await tx.get(r);let n=d.exists()?d.data().n+1:777;while(String(n).includes('666'))n++;if(d.exists())tx.update(r,{n});else tx.set(r,{n});return n})},
   invNueva(t,r){return fs.setDoc(fs.doc(db,'invitaciones',t),{r,c:fs.serverTimestamp()})},
   invLee(t){return fs.getDoc(fs.doc(db,'invitaciones',t)).then(d=>d.exists()?d.data():null,()=>null)},
@@ -3177,7 +3184,20 @@ function notifRow(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=m
   else if(Notification.permission==='granted')h='<p class="ajn ok">✅ Activadas en este celular · <a href="#" class="ajlink" data-ajpush>volver a registrar</a></p>';
   else if(Notification.permission==='denied')h='<p class="ajn">🔕 Bloqueadas. Actívalas en los ajustes del navegador para esta página.</p>';
   else h='<button type="button" class="ajb on" data-ajpush>🔔 Activar notificaciones</button>';
-  return `<span class="lbl">Notificaciones</span>${h}`}
+  let av='';if('Notification' in window&&navigator.serviceWorker&&Notification.permission!=='denied'&&rolPush().rol==='cliente'){let on=false;try{on=localStorage.getItem('arba-avisos')==='1'}catch(e){}
+    av=on?'<p class="ajn ok">📣 Recibes promociones y el recordatorio de las 5 pm · <a href="#" class="ajlink" data-ajav="0">ya no quiero</a></p>'
+      :'<button type="button" class="ajb" data-ajav="1">📣 Recibir promociones y recordatorios</button><p class="ajn">Te avisamos de ofertas y, a las 5 pm, para que hagas tu pedido de mañana.</p>'}
+  return `<span class="lbl">Notificaciones</span>${h}${av}`}
+function avNombre(){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');return r&&r.n?String(r.n).trim():''}catch(e){return ''}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ajav]');if(!b)return;e.preventDefault();const on=b.dataset.ajav==='1',F=window.ARBA_FB;
+  if(!F||!F.avisosSet){window.ARBA_T.toast('Espera unos segundos y vuelve a intentar.');return}
+  const pr=on?Notification.requestPermission():Promise.resolve(Notification.permission);b.disabled=true;
+  F.avisosSet(on,avNombre(),pr).then(()=>{try{localStorage.setItem('arba-avisos',on?'1':'0');localStorage.setItem('arba-avisos-f',String(Date.now()))}catch(er){}
+    window.ARBA_T.toast(on?'📣 Listo, te avisaremos de promociones y recordatorios':'Ya no te mandaremos promociones');abre()})
+  .catch(er=>{b.disabled=false;window.ARBA_T.toast(String(er&&er.message)==='permiso'?'No diste permiso para notificaciones.':'No se pudo. Revisa tu internet e intenta de nuevo.')})});
+/* Si aceptó avisos, renueva su registro cada 3 días (el celular a veces cambia su llave de notificaciones) */
+setTimeout(()=>{let on=false,f=0;try{on=localStorage.getItem('arba-avisos')==='1';f=+localStorage.getItem('arba-avisos-f')||0}catch(e){}
+  const F=window.ARBA_FB;if(on&&Date.now()-f>3*864e5&&F&&F.avisosSet&&'Notification' in window&&Notification.permission==='granted')F.avisosSet(true,avNombre()).then(()=>{try{localStorage.setItem('arba-avisos-f',String(Date.now()))}catch(e){}}).catch(()=>{})},8000);
 function activaPush(btn){const o=rolPush();
   if(o.rol!=='cliente')return window.ARBA_PUSH(o,btn);
   /* Cliente: registra sus pedidos activos (y los que haga después se registran solos) */
@@ -3238,6 +3258,7 @@ const esRepa=()=>document.body.classList.contains('repa')||!!LS.g('arba-repa')||
 /* ---------- 1) Agotados: lo ven todos ---------- */
 let AGO_PUB=null;
 function agoVigila(){const F=FB();if(!F||!F.docVer||agoVigila.on)return;agoVigila.on=1;
+  F.docVer('estado','recordatorio',d=>{try{recPinta(d)}catch(e){}});setTimeout(()=>{try{avSubs()}catch(e){}},1500);
   F.docVer('estado','aviso',d=>{window.ARBA_AVISO=d;try{window.ARBA_AVPINTA&&window.ARBA_AVPINTA()}catch(e){}try{avFill(d)}catch(e){}});
   F.docVer('estado','agotados',d=>{AGO_PUB=d&&d.ids||[];window.ARBA_AGO=new Set(AGO_PUB);try{T().renderGrid();T().renderCart()}catch(e){}})}
 
@@ -3263,7 +3284,19 @@ const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style=
 <div class="avf"><div class="opts" role="group" id="avTipo"><button type="button" data-avt="cierre" class="on">🔒 Cierre</button><button type="button" data-avt="aviso">📢 Aviso</button><button type="button" data-avt="promo">🎉 Promoción</button></div>
 <label>Mensaje<textarea id="avTxt" maxlength="220" placeholder="Ej. Cerramos por Navidad. Haz tu pedido antes del 23 🎄"></textarea></label>
 <div class="ed2"><label>Desde (opcional)<input id="avDe" type="date"></label><label>Hasta (opcional)<input id="avHa" type="date"></label></div>
-<div class="avbtns"><button type="button" class="go" data-avpub>📢 Publicar comunicado</button><button type="button" class="sec" data-avoff>Quitar</button></div><div id="avEst" class="note"></div></div>`;
+<label class="avpush"><input type="checkbox" id="avPush" checked> 📲 Mandar también como notificación <span id="avSubs" class="note"></span></label>
+<div class="avbtns"><button type="button" class="go" data-avpub>📢 Publicar comunicado</button><button type="button" class="sec" data-avoff>Quitar</button></div><div id="avEst" class="note"></div></div>
+<h4 style="margin:18px 0 6px">⏰ Recordatorio diario · 5 pm</h4><p class="note">De domingo a viernes a las 5 pm les llega a tus clientes con avisos activados, para que hagan su pedido de mañana. No sale si mañana es día de cierre.</p>
+<div class="avf"><div class="opts" role="group"><button type="button" data-rec="1" class="on">✅ Activado</button><button type="button" data-rec="0">⏸️ Apagado</button></div>
+<label>Mensaje<textarea id="recTxt" maxlength="220"></textarea></label><div class="avbtns"><button type="button" class="go" data-recsave>💾 Guardar recordatorio</button></div><div id="recEst" class="note"></div></div>`;
+const REC0='¡Buenas tardes! ¿Se le ofrece algo para mañana? Haga su pedido aquí antes de las 8 pm y se lo llevamos temprano. 🌮';let recOn=true;
+const recPinta=d=>{recOn=!(d&&d.on===false);avd.querySelectorAll('[data-rec]').forEach(x=>x.classList.toggle('on',(x.dataset.rec==='1')===recOn));const t=avd.querySelector('#recTxt');if(t&&document.activeElement!==t)t.value=(d&&d.t)||REC0;
+  const e=avd.querySelector('#recEst');if(e)e.textContent=recOn?'✅ Sale todos los días a las 5 pm (menos sábado).':'⏸️ Apagado: no se manda hasta que lo actives.'};
+recPinta(null);
+const avSubs=()=>{const F=FB();if(!F||!F.avisosCuenta)return;F.avisosCuenta().then(n=>{const e=avd.querySelector('#avSubs');if(e)e.textContent='· '+n+(n===1?' cliente lo recibe':' clientes lo reciben')}).catch(()=>{})};
+avd.addEventListener('click',async e=>{const r=e.target.closest('[data-rec]');if(r){recOn=r.dataset.rec==='1';avd.querySelectorAll('[data-rec]').forEach(x=>x.classList.toggle('on',x===r));return}
+  const sv=e.target.closest('[data-recsave]');if(!sv)return;const t=(avd.querySelector('#recTxt').value||'').trim()||REC0;sv.disabled=true;
+  try{await FB().docSet('estado','recordatorio',{on:recOn,t:t.slice(0,220),f:Date.now()});T().toast(recOn?'⏰ Recordatorio guardado':'⏸️ Recordatorio apagado')}catch(er){T().toast('No se pudo guardar. Revisa tu internet.')}sv.disabled=false});
 let avTipo='cierre';
 const avFill=a=>{if(!a)return;avTipo=a.tipo||'aviso';avd.querySelectorAll('[data-avt]').forEach(x=>x.classList.toggle('on',x.dataset.avt===avTipo));avd.querySelector('#avTxt').value=a.t||'';avd.querySelector('#avDe').value=a.desde||'';avd.querySelector('#avHa').value=a.hasta||'';
   const hoy=new Date(),h=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
@@ -3274,7 +3307,10 @@ avd.addEventListener('click',async e=>{const t=e.target.closest('[data-avt]');if
   const txt=avd.querySelector('#avTxt').value.trim(),de=avd.querySelector('#avDe').value,ha=avd.querySelector('#avHa').value;
   if(pb&&!txt){T().toast('Escribe el mensaje del comunicado');return}if(pb&&de&&ha&&ha<de){T().toast('La fecha "hasta" debe ser después de "desde"');return}
   const d=of?{off:true,f:Date.now()}:{t:txt.slice(0,220),tipo:avTipo,desde:de||'',hasta:ha||(avTipo==='cierre'?de:'')||'',f:Date.now()};
-  (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);if(pb)await FB().docSet('pstats','av-'+d.f,{v:0,c:0}).catch(()=>{});T().toast(of?'Comunicado quitado':'📢 Comunicado publicado')}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
+  (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);if(pb)await FB().docSet('pstats','av-'+d.f,{v:0,c:0}).catch(()=>{});
+    let np='';if(pb&&avd.querySelector('#avPush').checked){const TT={cierre:'🔒 Aviso de cierre',promo:'🎉 Promoción',aviso:'📢 Aviso'};
+      np=await FB().docSet('difusion',String(d.f),{t:(TT[avTipo]||'📢 Aviso')+' · Distribuidora ARBA',b:d.t,f:d.f}).then(()=>' y notificación enviada 📲',()=>' (la notificación no salió)')}
+    T().toast(of?'Comunicado quitado':'📢 Comunicado publicado'+np)}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
 const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style="margin:18px 0 6px">📅 Pedidos programados</h4><p class="note">Pedidos que tus clientes apartaron para otro día. Te llega un aviso al recibirlo y otro <b>un día antes a las 8 am</b>. Confírmalo con el cliente antes de prepararlo.</p><div id="prgL"><p class="note">Cargando…</p></div>`;
 const sol=document.createElement('div');sol.id='solAdm';sol.innerHTML=`<h4 style="margin:18px 0 6px">🙋 Solicitudes de repartidores</h4><p class="note">Lo que tus repartidores te piden con <b>“Ocupo esto”</b> y sus avisos de que algo se está acabando.</p><div id="solL"><p class="note">Cargando…</p></div>`;
 {const anc=document.getElementById('entAdm')||document.getElementById('venAdm');if(anc&&anc.parentNode===pv){pv.insertBefore(avd,anc.nextSibling);pv.insertBefore(sol,anc.nextSibling);pv.insertBefore(inv,anc.nextSibling);pv.insertBefore(prg,anc.nextSibling)}else{pv.prepend(avd);pv.prepend(sol);pv.prepend(inv);pv.prepend(prg)}}
