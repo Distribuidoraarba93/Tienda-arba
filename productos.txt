@@ -1240,6 +1240,13 @@ foto: elote-delmonte-29
 dibujo: caja
 descripción: Elote dorado en granos Del Monte en lata grande, para esquites, ensaladas y guisos.
 
+Elote dorado Herdez
+id: a71
+precio: 139 pesos
+presentación: Lata de 3 kg
+dibujo: caja
+descripción: Elote dorado en granos Herdez en lata grande de 3 kg, para esquites, ensaladas y guisos.
+
 Empanizador Cuétara (galleta salada molida)
 id: a28
 precio: 386 pesos
