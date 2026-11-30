@@ -1267,7 +1267,7 @@ Aceite de ajonjolí extra virgen Ines
 id: a74
 precio: 68.61 pesos
 presentación: Botella de 250 ml
-foto: aceite-ajonjoli-ines
+foto: aceite-ajonjoli-ines-pro
 dibujo: botella
 descripción: Aceite de ajonjolí extra virgen Ines, botella de 250 ml. Da sabor a comida oriental, aderezos y marinados.
 
