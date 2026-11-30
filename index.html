@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='162'</script>
+<script>window.ARBA_APPV='163'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -452,7 +452,7 @@ html.claro .box .go[data-edit]{border-color:#0b152530!important;color:#1b2433!im
 /* Tarjetas: primero el nombre, luego el precio; el IVA solo al abrir el producto */
 .grid .p .info h3{order:-1}.grid .p .ivat{display:none!important}
 .grid .p.ocu{opacity:.45;border-style:dashed}.grid .p.ocu .img{filter:grayscale(.5)}.grid .p.ocu:hover,.grid .p.ocu:focus-within{opacity:.8}.tag.tocu{background:#3a4458!important;color:#fff!important}
-#invAdm .invr>.ifoto{grid-area:f;align-self:start}#invAdm .invr>div:not(.ihay){grid-area:t}#invAdm .invr>.ihay{grid-area:h}#invAdm .invr>label{grid-area:m}#invAdm .ifoto{width:68px;height:68px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}#invAdm .ifoto img,#invAdm .ifoto svg{width:100%;height:100%;object-fit:contain}
+#invAdm .iprov{display:block;font-size:11.5px;color:#7ed957;margin-top:2px}#invAdm .invr>.ifoto{grid-area:f;align-self:start}#invAdm .invr>div:not(.ihay){grid-area:t}#invAdm .invr>.ihay{grid-area:h}#invAdm .invr>label{grid-area:m}#invAdm .ifoto{width:68px;height:68px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;display:grid;place-items:center}#invAdm .ifoto img,#invAdm .ifoto svg{width:100%;height:100%;object-fit:contain}
 #invAdm .invr b[data-iver]{cursor:pointer}
 #iverW{position:fixed;inset:0;z-index:400;background:#000c;display:grid;place-items:center;padding:20px}#iverW>div{background:#152036;color:#eef3f8;border-radius:16px;max-width:380px;width:100%;overflow:hidden}#iverW .im{background:#fff;aspect-ratio:1;display:grid;place-items:center}#iverW .im img,#iverW .im svg{width:100%;height:100%;object-fit:contain}#iverW .tx{padding:12px 14px 14px;display:grid;gap:4px}#iverW .tx small{opacity:.75}#iverW button{margin-top:8px;padding:10px;border-radius:10px;border:1px solid #2a3b55;background:transparent;color:inherit;font-weight:700;cursor:pointer}.ctile .opcs{display:block;font-size:10.5px;opacity:.75;margin-top:1px}
 #invAdm .invr{grid-template-columns:68px minmax(0,1fr) auto 58px;grid-template-areas:'f t t t' 'f . h m';row-gap:4px;gap:6px;padding:6px 8px 6px 10px;margin:5px 0;border-left-width:5px}
@@ -2355,6 +2355,7 @@ function abrir(id){if(!libre()){T().toast('Desbloquea tu app Máster primero �
   <label>Etiqueta (opcional, ej. Nuevo, Oferta)<input id="edTag" value="${esc(p&&p.tag)}"></label>
   <div class="ed2"><label>🔥 Precio de antes (oferta)<input id="edAn" type="number" step="0.01" value="${p&&p.an||''}" placeholder="Sale tachado"></label><label>Oferta hasta<input id="edOh" type="date" value="${esc(p&&p.oh||'')}"></label></div>
   <label>🔒 Costo tuyo (pesos, privado: los clientes no lo ven)<input id="edCost" type="number" step="0.01" value="${(window.ARBA_COST&&window.ARBA_COST[cur]&&window.ARBA_COST[cur].c!=null)?window.ARBA_COST[cur].c:''}" placeholder="Para calcular tu ganancia"></label>
+  <label>🏪 ¿Dónde lo compras? (privado)<input id="edProv" maxlength="120" value="${esc((window.ARBA_COST&&window.ARBA_COST[cur]&&window.ARBA_COST[cur].p)||'')}" placeholder="Ej. proveedor, tienda o teléfono"></label>
   <p class="note" style="margin:10px 0 4px"><b>Opciones</b> (tamaños, medidas o sabores). Si tiene opciones, el precio de arriba no se usa.</p>
   <div id="edOps">${v.map(opRow).join('')}</div><button type="button" class="sec" data-oadd style="margin:4px 0 10px">+ Agregar opción</button>
   <label class="edchk"><input type="checkbox" id="edHide" ${p&&p.oculto?'checked':''}> Ocultar de la tienda (agotado o ya no lo vendo)</label>
@@ -2392,7 +2393,7 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
       const [tn,td]=await Promise.all([(!nE||(en.a&&cambioN))?window.ARBA_TRAD(n):nE,(!dE||(en.a&&cambioD))?window.ARBA_TRAD(d.d):dE]);
       en={n:tn||nE||'',d:td||dE||'',a:true}}
     if(en.n)d.en=en}
-   const cc={c:num(g('#edCost')),v:{}};[...ed.querySelectorAll('.edop')].filter(r=>r.querySelector('[data-on]').value.trim()).forEach((r,i)=>{const x=num(r.querySelector('[data-oc]').value);if(x!=null)cc.v[i]=x});
+   const cc={c:num(g('#edCost')),v:{}};{const pv=(g('#edProv')||'').trim();if(pv)cc.p=pv.slice(0,120)}[...ed.querySelectorAll('.edop')].filter(r=>r.querySelector('[data-on]').value.trim()).forEach((r,i)=>{const x=num(r.querySelector('[data-oc]').value);if(x!=null)cc.v[i]=x});
    try{b.disabled=true;b.textContent='Guardando…';await F.docSet('catalogo',cur,JSON.parse(JSON.stringify(d)));try{await F.docSet('costos',cur,cc)}catch(e){}msg(d.oculto?'Guardado y oculto de la tienda':'¡Publicado! Ya se ve en la tienda ✅');cerrar()}
    catch(err){console.warn(err);msg('No se pudo guardar. ¿Ya publicaste las reglas de Firebase?');b.disabled=false;b.textContent='💾 Guardar y publicar'}}});
 /* Lista de ocultos para que el Máster los vea transparentes en su tienda */
@@ -2452,7 +2453,7 @@ async function pinta(){const F=FB(),box=sec.querySelector('#venRes'),{fmt,item,u
 sec.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;per=b.dataset.per;sec.querySelectorAll('[data-per]').forEach(x=>x.classList.toggle('on',x===b));pinta()});
 async function iniciar(){const F=FB();un.forEach(f=>f());un=[];if(!F||!F.admin||!F.admin()||!(window.ARBA_LOCK&&window.ARBA_LOCK.ok()))return;
   try{const a=await F.docGet('dueno','ajustes');if(a)AJ=a}catch(e){}
-  un.push(F.negVer('costos',L=>{COST={};(L||[]).forEach(d=>{const {id,...r}=d;COST[id]=r});window.ARBA_COST=COST;pinta()}));pinta()}
+  un.push(F.negVer('costos',L=>{COST={};(L||[]).forEach(d=>{const {id,...r}=d;COST[id]=r});window.ARBA_COST=COST;pinta();window.dispatchEvent(new Event('arba-cost'))}));pinta()}
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,100));window.addEventListener('arba-rn',()=>{if(FB()&&FB().admin&&FB().admin())pinta()});
 })();
 </script>
@@ -2864,6 +2865,7 @@ function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
 const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9,'t13':9},'Sin devoluciones']]],['2026-11-29e',['El Viejón']],['2026-11-29f',[['Nova',{'t1:0':17}],'Ángel','Salo','Luján']]];
+const COSUPD=[['2026-11-30f',{a15:{c:193.17,p:'Factura RFC ICA050422AA6 · tel. 614 424 0025 ext. 115 y 117'},a71:{c:116.45,p:'Factura RFC ICA050422AA6 · tel. 614 424 0025 ext. 115 y 117'},a72:{c:64.38,p:'Factura RFC ICA050422AA6 · tel. 614 424 0025 ext. 115 y 117'},x24:{c:52.51,p:'Factura RFC ICA050422AA6 · tel. 614 424 0025 ext. 115 y 117'},dp31:{v:{1:315.08},p:'Factura RFC ICA050422AA6 · tel. 614 424 0025 ext. 115 y 117'}}]];
 const PUPD=[['2026-11-29c','Aguayo',{'t3:0':9}],['2026-11-29d','Aguayo',{'t13':9}]];
 let altando=false;
 /* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
@@ -2882,7 +2884,10 @@ async function altas(){if(altando)return;altando=true;const F=FB();
     for(const [lote,n,pr] of PUPD){const flag='pupd-'+lote;if(await F.docGet('dueno',flag))continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
       const c=CS.find(x=>nm(x.n)===nm(n)),l=c&&LS.find(x=>x.id===c.l);if(!l)continue;
-      await F.negGuardar('listas',l.id,{n:l.n,d:l.d||0,p:{...(l.p||{}),...pr}});await F.docSet('dueno',flag,{f:Date.now()})}}
+      await F.negGuardar('listas',l.id,{n:l.n,d:l.d||0,p:{...(l.p||{}),...pr}});await F.docSet('dueno',flag,{f:Date.now()})}
+    /* Costos y proveedor de facturas (privado): se mezclan con lo que ya tenga cada producto */
+    for(const [lote,M] of COSUPD){const flag='cos-'+lote;if(await F.docGet('dueno',flag))continue;
+      for(const [id,d] of Object.entries(M))await F.docMerge('costos',id,d);await F.docSet('dueno',flag,{f:Date.now()})}}
   catch(e){console.warn('altas',e)}finally{altando=false}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
 })();
@@ -3343,6 +3348,7 @@ function cuenta(){let po=0,ag=0,con=0;claves().forEach(x=>{const e=estDe(x.k);if
 /* Botón de Inventario parpadeando: amarillo si algo se está acabando, rojo si algo ya se agotó */
 function botonInv(){const b=document.querySelector('#duBar [data-du="inv"]');if(!b)return;const c=cuenta();b.classList.toggle('parpa-ro',c.ag>0);b.classList.toggle('parpa-am',!c.ag&&c.po>0);
   b.title=c.ag?c.ag+' agotados'+(c.po?' y '+c.po+' por acabarse':''):c.po?c.po+' por acabarse':''}
+window.addEventListener('arba-cost',()=>{try{pinta()}catch(e){}});
 function badge(id,n){const e=document.getElementById(id);if(e){e.hidden=!n;e.textContent=n}}
 function pinta(){const L=inv.querySelector('#invL');if(!L)return;if(L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){pend=true;return}pend=false;
   const {norm}=T(),q=norm(inv.querySelector('#invQ').value||'').trim(),c=cuenta();
@@ -3350,10 +3356,10 @@ function pinta(){const L=inv.querySelector('#invL');if(!L)return;if(L.contains(d
   inv.querySelector('#invRes').innerHTML=`<div class="ichips" role="group">${[['todo','Todos',tot0,''],['con','Con inventario',c.con,'ok'],['po','⚠️ Por acabarse',c.po,'po'],['ag','Agotados',c.ag,'ag']].map(([k,t,n,cl])=>`<button type="button" data-if="${k}" class="${cl}${filtro===k?' on':''}"><b>${n}</b>${t}</button>`).join('')}</div>`+`<p class="note" style="margin:4px 0 0;font-size:11.5px">${T().P.length} productos en la tienda · ${tot0} presentaciones (cada paquete, caja o medida se cuenta aparte)</p>`;
   badge('invN',c.po+c.ag);botonInv();
   const rk={ag:0,po:1,ok:2,'':3};
-  let X=claves().filter(x=>{const e=estDe(x.k);if(filtro==='po'&&e!=='po')return false;if(filtro==='ag'&&e!=='ag')return false;if(filtro==='con'&&!e)return false;return !q||norm(x.n+' '+x.o+' '+x.u+' '+x.c).includes(q)});
+  let X=claves().filter(x=>{const e=estDe(x.k);if(filtro==='po'&&e!=='po')return false;if(filtro==='ag'&&e!=='ag')return false;if(filtro==='con'&&!e)return false;const pv=(window.ARBA_COST&&window.ARBA_COST[x.k.split(':')[0]]||{}).p||'';return !q||norm(x.n+' '+x.o+' '+x.u+' '+x.c+' '+pv).includes(q)});
   X=X.map((x,i)=>({...x,e:estDe(x.k),i})).sort((a,b)=>rk[a.e]-rk[b.e]||(a.e&&b.e?(qDe(a.k)||0)-(qDe(b.k)||0):0)||a.i-b.i);
   const TT=T(),fila=x=>{const v=qDe(x.k),m=mDe(x.k),e=x.e,[pid,vi]=x.k.split(':'),pp=TT.P.find(y=>y.id===pid),pr=pp?(pp.v&&vi!=null&&pp.v[+vi]?pp.v[+vi].pr:pp.pr):null;
-    return `<div class="invr ${e}"><button type="button" class="ifoto" data-iver="${esc(x.k)}" aria-label="Ver foto">${pp?TT.pic(pp,vi!=null?+vi:null):'📦'}</button><div><b data-iver="${esc(x.k)}">${esc(x.n)}</b><span>${esc(x.o||x.u||'')}${pr!=null?' · '+esc(TT.fmt(pr)):''}</span>${e==='ag'?'<em>Agotado</em>':e==='po'?'<em>⚠️ Se está acabando</em>':''}</div>
+    return `<div class="invr ${e}"><button type="button" class="ifoto" data-iver="${esc(x.k)}" aria-label="Ver foto">${pp?TT.pic(pp,vi!=null?+vi:null):'📦'}</button><div><b data-iver="${esc(x.k)}">${esc(x.n)}</b><span>${esc(x.o||x.u||'')}${pr!=null?' · '+esc(TT.fmt(pr)):''}</span>${(()=>{const C=window.ARBA_COST&&window.ARBA_COST[pid];if(!C)return'';const cs=vi!=null&&C.v&&C.v[vi]!=null?C.v[vi]:(vi==null?C.c:null);return (C.p||cs!=null)?`<small class="iprov">🏪 ${C.p?esc(C.p):'Sin proveedor'}${cs!=null?' · costo '+esc(TT.fmt(+cs)):''}</small>`:''})()}${e==='ag'?'<em>Agotado</em>':e==='po'?'<em>⚠️ Se está acabando</em>':''}</div>
     <div class="ihay"><button type="button" data-imas="${esc(x.k)}" data-d="-1" aria-label="Uno menos">−</button><label>Hay<input type="number" inputmode="numeric" min="0" step="1" data-iq="${esc(x.k)}" value="${v==null?'':v}" placeholder="—"></label><button type="button" data-imas="${esc(x.k)}" data-d="1" aria-label="Uno más">+</button></div><label>Avisar en<input type="number" inputmode="numeric" min="0" step="1" data-im="${esc(x.k)}" value="${m==null?'':m}" placeholder="5"></label></div>`};
   if(!X.length){L.innerHTML='<p class="note">No hay productos en esta vista.</p>';return}
   /* Lo urgente hasta arriba y luego por categoría (se abren y cierran) */
