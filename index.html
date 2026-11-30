@@ -1362,7 +1362,7 @@ function leerProductos(txt){const N=s=>{if(s==null)return null;const m=String(s)
    if(!kv){p.d+=(p.d?' ':'')+l;return}
    const k=key(kv[1]),v=kv[2].trim();
    if(k==='id')p.id=v;else if(k==='precio')p.pr=/cotiz/i.test(v)?null:N(v);else if(k==='presentacion')p.u=v;
-   else if(k==='mayoreo'){const r=MY(v);if(r){p.my=r.m;if(r.u)p.myu=r.u}}else if(k==='etiqueta')p.tag=v;else if(k==='minimo'){const m=N(v);if(m>1)p.min=m}else if(k==='iva'){const m=N(v);if([0,8,16].includes(m))p.iva=m}else if(k==='foto')p.img=v;else if(k==='fotos')p.gal=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='dibujo')p.art=v;else if(k==='oculto')p.oculto=/^(s|y|1|true)/i.test(v);else if(k==='solo para')p.solo=v;else if(k==='antes'){const m=N(v);if(m)p.an=m}else if(k==='oferta hasta'&&/^\d{4}-\d{2}-\d{2}$/.test(v))p.oh=v;
+   else if(k==='mayoreo'){const r=MY(v);if(r){p.my=r.m;if(r.u)p.myu=r.u}}else if(k==='etiqueta')p.tag=v;else if(k==='minimo'){const m=N(v);if(m>1)p.min=m}else if(k==='paso'){const m=N(v);if(m>1)p.paso=m}else if(k==='iva'){const m=N(v);if([0,8,16].includes(m))p.iva=m}else if(k==='foto')p.img=v;else if(k==='fotos')p.gal=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='dibujo')p.art=v;else if(k==='oculto')p.oculto=/^(s|y|1|true)/i.test(v);else if(k==='solo para')p.solo=v;else if(k==='antes'){const m=N(v);if(m)p.an=m}else if(k==='oferta hasta'&&/^\d{4}-\d{2}-\d{2}$/.test(v))p.oh=v;
    else if(k==='descripcion')p.d=v;
    else if(k==='opcion'){const a=v.split('|').map(s=>s.trim());const o={n:a[0],pr:/cotiz/i.test(a[1]||'')?null:N(a[1]),img:null,my:null};a.slice(2).forEach(s=>{if(/^mayoreo/i.test(s)){const r=MY(s);if(r)o.my=r.m}else if(/^foto/i.test(s))o.img=s.replace(/^foto\s*:?\s*/i,'')});(p.v=p.v||[]).push(o)}});
   if(p&&p.n){if(!p.id)p.id='p'+(++n)+'-'+p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,20);if(!p.art)p.art='caja';if(!p.v&&p.pr===undefined)p.pr=null;if(!p.d)p.d='Pídelo y te confirmamos precio y disponibilidad por WhatsApp.';out.push(p)}});
@@ -1436,7 +1436,7 @@ const myOf=(p,vi)=>vi!=null&&p.v?p.v[vi].my:p.my;
 const upI=(it,c)=>{const m=myOf(it.p,it.vi);return m&&c>=m[0]?m[1]:it.pr};
 window.ARBA_AGO=window.ARBA_AGO||new Set();
 const agot=k=>{const S=window.ARBA_AGO;if(!S||!S.size||!k)return false;if(S.has(k))return true;const [id,vi]=String(k).split(':');if(vi==null){const p=P.find(x=>x.id===id);if(p&&p.v&&p.v.length)return p.v.every((_,i)=>S.has(id+':'+i))}return false};
-const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
+const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas'+(p.paso>1?', luego de '+p.paso+' en '+p.paso:'')+'</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
 const myTxt=(p,vi)=>{const m=myOf(p,vi);if(m)return `<span class="free">Mayoreo: ${fmt(m[1])} desde ${m[0]} ${p.myu||'paquetes'}</span>`;if(vi==null&&p.v&&p.v.some(o=>o.my))return `<span class="free">Precio de mayoreo desde ${p.v.find(o=>o.my).my[0]} ${p.myu||'paquetes'}</span>`;return ''};
 const priceHTML=p=>{const m=minPr(p);if(m==null)return `<div class="quote">Pide tu precio</div>`;
   const nb=!ofeOn(p)&&p._neg?negBase(p.v?p.v.find(x=>x.pr===m):p):null;
@@ -1579,7 +1579,7 @@ function minPinta(){const b=$('#minBox');if(!b)return;const f=faltaMin();if(entr
 let FOLIO=null;
 function pideFolio(){if(FOLIO)return;const F=window.ARBA_FB;if(!F||!F.folio)return;const t0=FOLIO=Promise.race([F.folio(),new Promise((_,r)=>setTimeout(()=>r('tarde'),6000))]).then(n=>{FOLIO=n;return n},e=>{console.warn('folio',e);if(FOLIO===t0)FOLIO=null;return null})}
 function toast(t){if(/^Agregad/.test(t)&&!document.getElementById('cbar').hidden)return;const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
-function add(k,n=1){if(n>0&&agot(k)){toast('😔 Ese producto está agotado por ahora');return}const it=item(k),mn=(it&&it.p.min)||1;if(!cart[k]&&n>0){cart[k]=Math.max(n,mn);if(mn>1)toast('Compra mínima: '+mn+' piezas 👍')}else cart[k]=(cart[k]||0)+n;if(cart[k]<mn)delete cart[k];save();renderCart();if(n>0)barra()}
+function add(k,n=1){if(n>0&&agot(k)){toast('😔 Ese producto está agotado por ahora');return}const it=item(k),mn=(it&&it.p.min)||1,ps=(it&&it.p.paso)||1;if(ps>1&&Math.abs(n)===1)n*=ps;/* de 5 en 5, etc. */if(!cart[k]&&n>0){cart[k]=Math.max(n,mn);if(mn>1)toast('Compra mínima: '+mn+' piezas 👍')}else cart[k]=(cart[k]||0)+n;if(cart[k]<mn)delete cart[k];save();renderCart();if(n>0)barra()}
 function openDrawer(){closeModal();$('#drawer').classList.add('on');$('#veil').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 function closeAll(){$('#drawer').classList.remove('on');closeModal();$('#panel')&&$('#panel').classList.remove('on');$('#veil').classList.remove('on');if(location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}
@@ -1599,7 +1599,7 @@ function openModal(id){
     const mark=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);ds.forEach((d,k)=>d.classList.toggle('on',k===i))};
     requestAnimationFrame(()=>{g.scrollLeft=ix*g.clientWidth;mark()});g.addEventListener('scroll',mark,{passive:true});
     ds.forEach(d=>d.onclick=e=>{e.stopPropagation();g.scrollTo({left:+d.dataset.gi*g.clientWidth,behavior:'smooth'})})}
-  $('#box').querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();c=Math.max(p.min||1,c+ +b.dataset.m);draw()});
+  $('#box').querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();c=Math.max(p.min||1,c+ (+b.dataset.m)*(p.paso||1));draw()});
   $('#box').querySelectorAll('[data-vi]').forEach(b=>b.onclick=e=>{e.stopPropagation();vi=+b.dataset.vi;draw()});
   $('#madd').onclick=e=>{e.stopPropagation();if(agot(p.v?id+':'+vi:id))return;vuela($('#box .img img.foto')||$('#box .img svg'));add(p.v?id+':'+vi:id,c);closeModal();$('#veil').classList.remove('on');toast('Agregado al carrito')};
 };
@@ -4151,8 +4151,8 @@ const PAQ_BATIDA=110,G_PAQ=640,BATIDA=PAQ_BATIDA*G_PAQ,COSTO_BATIDA=1180;
 const G={'t1:0':['Tienda · paq. 10',10,64],'t1:1':['Tienda · paq. 6',6,64],'t2':['Mantequilla · paq. 10',10,64],'t13':['Mantequilla · paq. 6',6,64],'t14':['Burrito · paq. 20',20,64],'t6':['Burrito · paq. 10',10,64],
  't7:0':['Integral · paq. 10',10,64],'t7:1':['Integral · paq. 6',6,64],'t3:0':['Buñuelo chico · paq. 10',10,30],'t3:1':['Buñuelo grande · paq. 10',10,64],
  't4:0':['Taco chico · paq. 10',10,14,1],'t4:1':['Taco chico · paq. 20',20,14,1],'t4:2':['Taco chico · paq. 50',50,14,1],'t12':['Taco grande · paq. 20',20,20,1],
- 't5:0':['Montado jumbo (150) · paq. 10',10,150,1],'t5:1':['Montado chico (110) · paq. 10',10,110,1],'t5:2':['Montado jumbo chica (140) · paq. 10',10,140,1],
- 't8':['Burro jumbo (90) · paq. 10',10,90,1],'t11':['Tortilla grande / Jera (77.8) · paq. 10',10,2800/36],'t9':['Quesibirria (35) · paq. 10',10,35],'t10':['Gordita (55) · paq. 10',10,55]};
+ 't5:0':['Montado jumbo (150) · pieza',1,150,1],'t5:1':['Montado chico (110) · pieza',1,110,1],'t5:2':['Montado jumbo chica (140) · pieza',1,140,1],
+ 't8':['Burro jumbo (90) · pieza',1,90,1],'t11':['Tortilla grande / Jera (77.8) · paq. 10',10,2800/36],'t9':['Quesibirria (35) · paq. 10',10,35],'t10':['Gordita (55) · paq. 10',10,55]};
 const kg=g=>(Math.round(g/100)/10).toLocaleString('es-MX',{minimumFractionDigits:1})+' kg';
 const cuartos=b=>{const q=Math.ceil(b*4-1e-9)/4;const e=Math.floor(q),f=q-e;return q<=0?'0':(e?e:'')+(f?(e?' ':'')+({0.25:'¼',0.5:'½',0.75:'¾'})[f]:'')};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -4181,7 +4181,7 @@ function html(){const d=dia(),{R,C,P,rep,sinG,masa,merma,nEsp}=calcula(),tot=mas
   return h+`<p class="note" style="margin-top:8px">${R.length} pedido${R.length===1?'':'s'} de la app + ${C.length} del pizarrón.</p>`}
 /* ===== CAPTURA RÁPIDA DEL PIZARRÓN (solo Máster): se guarda en Firebase (dueno/cap-AAAA-MM-DD), por fecha de entrega ===== */
 const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['t2','Mantequilla'],['t13','Mantequilla de 6'],['t14','Burrito de 20 (Luján)'],['t11','Burro grande (Jera)'],
- ['t5:1','Montado 110'],['t5:2','Montado 140'],['t5:0','Montado 150'],['t8','Burro jumbo'],['t3:0','Buñuelo chico'],['t3:1','Buñuelo grande'],
+ ['t5:1','Montado 110 (piezas)'],['t5:2','Montado 140 (piezas)'],['t5:0','Montado 150 (piezas)'],['t8','Burro jumbo (piezas)'],['t3:0','Buñuelo chico'],['t3:1','Buñuelo grande'],
  ['t4:0','Taco chico · de 10'],['t4:1','Taco chico · de 20'],['t4:2','Taco chico · de 50'],['t12','Taco grande · de 20'],
  ['t7:0','Integral de 10'],['t7:1','Integral de 6'],['t9','Quesibirria'],['t10','Gordita']];
 const CKn=k=>(CK.find(x=>x[0]===k)||[k,G[k]?G[k][0]:k])[1];
