@@ -1481,12 +1481,13 @@ foto: salchicha-bafar-frankfurt
 dibujo: caja
 descripción: Salchicha de pavo tipo Frankfurt, para hot dogs, desayunos y botanas.
 
-Salsa botanera
+Salsa La Botanera clásica
 id: a49
 precio: 123 pesos
-presentación: Galón
+presentación: Galón de 3.9 litros
+foto: salsa-la-botanera
 dibujo: botella
-descripción: Salsa botanera en galón, para papas, cueritos, frutas y botanas.
+descripción: Salsa picante La Botanera clásica en galón de 3.9 litros, para papas, cueritos, frutas y botanas.
 
 Salsa chamoy Guacamaya
 id: a50
