@@ -2370,6 +2370,62 @@ presentación: Bolsa con 20 piezas
 dibujo: caja
 descripción: Serpentina Mega de tamarindo La Orquídea, bolsa con 20 piezas.
 
+Gomitas Lucky Gotitas
+id: b23
+precio: 85.68 pesos
+presentación: Bolsa de 1 kg
+dibujo: caja
+descripción: Gomitas Lucky en forma de gotitas, bolsa de 1 kg. Para dulceros, fiestas y para revender.
+
+Gomitas Lucky Ositos
+id: b16
+precio: 95.8 pesos
+presentación: Bolsa de 1 kg
+dibujo: caja
+descripción: Gomitas Lucky en forma de ositos, bolsa de 1 kg. Para dulceros, fiestas y para revender.
+
+Gomitas Lucky Tiburones
+id: b17
+precio: 99.12 pesos
+presentación: Bolsa de 1 kg
+dibujo: caja
+descripción: Gomitas Lucky en forma de tiburones, bolsa de 1 kg. Para dulceros, fiestas y para revender.
+
+Paleta Rocaleta
+id: b18
+precio: 137.31 pesos
+presentación: Bolsa con 18 paletas
+dibujo: caja
+descripción: Paleta de chile Rocaleta, bolsa con 18 piezas.
+
+Paleta Vero Bomba con chile
+id: b19
+precio: 69.58 pesos
+presentación: Bolsa con 40 paletas
+dibujo: caja
+descripción: Paleta Vero Bomba enchilada, bolsa con 40 piezas.
+
+Rocka Bola
+id: b20
+precio: 47.38 pesos
+presentación: Bolsa con 20 piezas
+dibujo: caja
+descripción: Dulce Rocka Bola, bolsa con 20 piezas.
+
+Paletas Vero Mix chico Fuego
+id: b21
+precio: 50.26 pesos
+presentación: Bolsa con 20 paletas
+dibujo: caja
+descripción: Paletas surtidas Vero Mix Fuego tamaño chico, bolsa con 20 piezas.
+
+Paletas Vero Mix chico Club
+id: b22
+precio: 50.26 pesos
+presentación: Bolsa con 20 paletas
+dibujo: caja
+descripción: Paletas surtidas Vero Mix Club tamaño chico, bolsa con 20 piezas.
+
 ==================== Repostería ====================
 
 Pay de manzana
