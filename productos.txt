@@ -1251,6 +1251,7 @@ Piña rebanada Clemente Jacques
 id: a72
 precio: 79.04 pesos
 presentación: Lata de 800 g
+foto: pina-clemente
 dibujo: caja
 descripción: Piña en rebanadas Clemente Jacques en almíbar, lata de 800 g. Ideal para postres, tacos al pastor y ensaladas.
 
@@ -1258,6 +1259,7 @@ Aceite de oliva extra virgen Ines
 id: a73
 precio: 588.04 pesos
 presentación: Galón de 3.78 litros
+foto: aceite-oliva-ines
 dibujo: botella
 descripción: Aceite de oliva extra virgen Ines en galón de 3.78 litros, rendidor para cocinas, restaurantes y ensaladas.
 
@@ -1265,6 +1267,7 @@ Aceite de ajonjolí extra virgen Ines
 id: a74
 precio: 68.61 pesos
 presentación: Botella de 250 ml
+foto: aceite-ajonjoli-ines
 dibujo: botella
 descripción: Aceite de ajonjolí extra virgen Ines, botella de 250 ml. Da sabor a comida oriental, aderezos y marinados.
 
