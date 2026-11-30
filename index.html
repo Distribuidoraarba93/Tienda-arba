@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='144'</script>
+<script>window.ARBA_APPV='145'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -3195,6 +3195,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ajav]');if
   F.avisosSet(on,avNombre(),pr).then(()=>{try{localStorage.setItem('arba-avisos',on?'1':'0');localStorage.setItem('arba-avisos-f',String(Date.now()))}catch(er){}
     window.ARBA_T.toast(on?'📣 Listo, te avisaremos de promociones y recordatorios':'Ya no te mandaremos promociones');abre()})
   .catch(er=>{b.disabled=false;window.ARBA_T.toast(String(er&&er.message)==='permiso'?'No diste permiso para notificaciones.':'No se pudo. Revisa tu internet e intenta de nuevo.')})});
+/* Nota al abrir la app instalada: invita (sin obligar) a aceptar los avisos. Si dice "Ahora no", se vuelve a mostrar en 7 días, máximo 3 veces */
+(function(){const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!app||!('Notification' in window)||!navigator.serviceWorker||Notification.permission==='denied')return;
+  let on='',no=0,veces=0;try{on=localStorage.getItem('arba-avisos')||'';no=+localStorage.getItem('arba-avnota')||0;veces=+localStorage.getItem('arba-avnota-n')||0}catch(e){}
+  if(on||veces>=3||Date.now()-no<7*864e5)return;let int=0;
+  const ocupado=()=>[...document.querySelectorAll('[role=dialog],.welcome,#bienv,#reg')].some(x=>x.offsetParent!==null&&getComputedStyle(x).visibility!=='hidden');
+  const t=setInterval(()=>{if(++int>24){clearInterval(t);return}if(document.body.classList.contains('dueno')||document.body.classList.contains('repa')){clearInterval(t);return}
+    if(ocupado()||!(window.ARBA_FB&&window.ARBA_FB.avisosSet))return;clearInterval(t);
+    const w=document.createElement('div');w.id='avNota';w.setAttribute('role','dialog');w.setAttribute('aria-label','Avisos');
+    w.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;background:#14233a;color:#fff;border:1px solid #2e7d4f;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px;line-height:1.4';
+    w.innerHTML='<b style="font-size:16px">🔔 ¿Te recordamos tu pedido?</b><p style="margin:6px 0 12px">Acepta los avisos para que te recordemos hacer tu pedido de mañana y te enteres de promociones. Solo si así lo deseas; lo puedes quitar cuando quieras en ⚙️ Ajustes.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" data-avn="0" style="padding:12px;border-radius:12px;border:1px solid #3a4a63;background:transparent;color:#cfd8e3;font-weight:700">Ahora no</button><button type="button" data-avn="1" style="padding:12px;border-radius:12px;border:0;background:#2e9b5f;color:#fff;font-weight:800">Sí, acepto</button></div>';
+    document.body.appendChild(w);
+    w.addEventListener('click',e=>{const b=e.target.closest('[data-avn]');if(!b)return;try{localStorage.setItem('arba-avnota',String(Date.now()));localStorage.setItem('arba-avnota-n',String(veces+1))}catch(er){}
+      if(b.dataset.avn!=='1'){w.remove();return}
+      const pr=Notification.requestPermission();b.disabled=true;b.textContent='Activando…';
+      window.ARBA_FB.avisosSet(true,avNombre(),pr).then(()=>{try{localStorage.setItem('arba-avisos','1');localStorage.setItem('arba-avisos-f',String(Date.now()))}catch(er){}w.remove();window.ARBA_T.toast('📣 Listo, te recordaremos tu pedido y las promociones')})
+        .catch(er=>{w.remove();window.ARBA_T.toast(String(er&&er.message)==='permiso'?'Está bien, no activamos los avisos.':'No se pudo ahorita; puedes activarlo en ⚙️ Ajustes.')})})},5000)})();
 /* Si aceptó avisos, renueva su registro cada 3 días (el celular a veces cambia su llave de notificaciones) */
 setTimeout(()=>{let on=false,f=0;try{on=localStorage.getItem('arba-avisos')==='1';f=+localStorage.getItem('arba-avisos-f')||0}catch(e){}
   const F=window.ARBA_FB;if(on&&Date.now()-f>3*864e5&&F&&F.avisosSet&&'Notification' in window&&Notification.permission==='granted')F.avisosSet(true,avNombre()).then(()=>{try{localStorage.setItem('arba-avisos-f',String(Date.now()))}catch(e){}}).catch(()=>{})},8000);
