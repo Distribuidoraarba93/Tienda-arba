@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='151'</script>
+<script>window.ARBA_APPV='152'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -3121,7 +3121,7 @@ const CLIPS=[
  {v:'clips/taco.mp4?v=2',img:'clips/taco.jpg?v=3',t:'Tortillas para taco 🌮',d:'Chiquitas, suavecitas y del tamaño perfecto para tus tacos. Hechas con amor por Los 2 Carnales 💛',p:'t4',n:'Taco'},
  {v:'clips/montado.mp4?v=3',img:'clips/montado.jpg?v=2',t:'Tortillas para montado',d:'Tres presentaciones: chico de 28 a 30 cm (4.50 pesos), jumbo de 35 a 38 cm (6 pesos) y jumbo chico de 28 a 30 cm, más gruesa (7 pesos). Hechas con amor por Los 2 Carnales 💛',p:'t5',n:'Montado'},
  {v:'clips/integrales.mp4?v=2',img:'clips/integrales.jpg?v=2',t:'Tortillas integrales',d:'De la masa a tu mesa. Hechas con amor por Los 2 Carnales 💛',p:'t7',n:'Integrales'},
- {v:'clips/bunuelos.mp4',img:'clips/bunuelos.jpg',sinNav:true,t:'Buñuelos caseros 🎄',d:'Crujientes, con azúcar y listos para tu cena navideña. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:'Buñuelos'},
+ {v:'clips/bunuelos.mp4?v=2',img:'clips/bunuelos.jpg?v=2',sinNav:true,t:'Buñuelos caseros 🎄',d:'Crujientes, con azúcar y listos para tu cena navideña. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:'Buñuelos'},
  {v:'clips/quesibirrias.mp4',img:'clips/quesibirrias.jpg',t:'Tortillas para quesibirrias 🧀',d:'De harina, recién hechas, de 15 a 16 cm. Paquete de 10 a 20 pesos. Para tu negocio o tu casa. Hechas con amor por Los 2 Carnales 💛',p:'t9',n:'Quesibirrias',sinNav:true}
 ];
 if(window.ARBA_TEMA==='navidad')CLIPS.forEach(c=>{if(c.sinNav)return;c.v=c.v.replace('.mp4','-nav.mp4');c.img=c.img.replace('.jpg','-nav.jpg')});
