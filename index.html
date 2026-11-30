@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>window.ARBA_APPV='142'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -1698,7 +1699,7 @@ function obMandar(){const F=window.ARBA_FB;if(!F||!F.crearPend)return;obTodos().
    e=>{console.warn('pendiente',e);if(e==='id'||/invalid-argument/.test(e&&e.code||''))obPon(obTodos().filter(y=>y.id!==x.id))}).finally(()=>obVuela.delete(x.id))})}
 function redAviso(){let b=document.getElementById('redBar');if(RED){if(b)b.remove();document.body.style.paddingTop='';return}
   if(!b){b=document.createElement('div');b.id='redBar';document.body.appendChild(b)}
-  const n=obTodos().length;b.innerHTML='<span>📶 Sin internet · ves los precios de tu última visita</span>'+(n?'<small>Tu pedido guardado se manda solo cuando regrese la señal</small>':'<small>Puedes armar tu pedido igual</small>');
+  const n=obTodos().length;b.innerHTML='<span>📶 Sin internet · ves los precios de tu última visita</span>'+(n?'<small>Tu pedido guardado se manda solo cuando regrese la señal</small>':'<small>Puedes armar tu pedido igual · toca aquí para revisar otra vez</small>');
   document.body.style.paddingTop=b.offsetHeight+'px'}
 function pruebaRed(){if(!navigator.onLine){RED=false;redAviso();return}
   /* Prueba de verdad (con datos agotados el celular dice "conectado" pero no carga nada): la tienda misma o Firebase */
@@ -1712,7 +1713,7 @@ let redFallas=0;
 function fotosWifi(){try{const c=navigator.connection,sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c||c.type!=='wifi'||c.saveData||!sw)return;
   if(Date.now()-(+localStorage.getItem('arba-fotos-f')||0)<864e5)return;const f=new Set(),ad=x=>{if(x&&!/^data:|^https?:/.test(x))f.add(SRC(x))};
   P.forEach(p=>{ad(p.img);(p.v||[]).forEach(o=>ad(o.img))});sw.postMessage({t:'fotos',l:[...f]});localStorage.setItem('arba-fotos-f',String(Date.now()))}catch(e){}}
-addEventListener('online',pruebaRed);addEventListener('offline',()=>{RED=false;redAviso()});
+document.addEventListener('click',e=>{if(e.target.closest('#redBar')){redFallas=1;pruebaRed()}});addEventListener('online',pruebaRed);addEventListener('offline',()=>{RED=false;redAviso()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pruebaRed()});
 setInterval(()=>{if(!document.hidden)pruebaRed()},40000);setTimeout(pruebaRed,1200);
 window.addEventListener('arba-fb',obMandar);
@@ -3164,7 +3165,7 @@ function vfRow(A){const cur=A.v==='lista'?'lista':(A.f||'normales');const O=[['l
   return `<span class="lbl">Ver productos</span><div class="ops ops4">${O.map(([v,n,sm])=>`<button type="button" data-k="vf" data-v="${v}" class="${cur===v?'on':''}">${n}<small>${sm}</small></button>`).join('')}</div>`}
 function abre(){const A=Object.assign({i:'es',l:'normal',f:'normales',v:'cuadricula',t:'oscuro'},ld());let w=document.getElementById('ajW');if(w)w.remove();w=document.createElement('div');w.id='ajW';
   const g=(k,t)=>`<span class="lbl">${t}</span><div class="ops">${OPS[k].map(([v,n,s])=>`<button type="button" data-k="${k}" data-v="${v}" class="${A[k]===v?'on':''}"${k==='l'?` style="font-size:${v==='chica'?12.5:v==='grande'?17:14.5}px"`:''}>${n}${s&&k!=='l'?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
-  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular.</p></div>`;
+  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular. · Versión ${window.ARBA_APPV||""}</p></div>`;
   document.body.appendChild(w);
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-k]');if(!b)return;const A2=ld();const cambiaIdioma=b.dataset.k==='i'&&(A2.i||'es')!==b.dataset.v;if(b.dataset.k==='vf'){if(b.dataset.v==='lista')A2.v='lista';else{A2.v='cuadricula';A2.f=b.dataset.v}}else A2[b.dataset.k]=b.dataset.v;try{localStorage.setItem(K,JSON.stringify(A2))}catch(er){}if(cambiaIdioma){location.reload();return}aplica(A2);
     w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))})}
