@@ -1080,7 +1080,7 @@ descripción: Aceite vegetal comestible Kartamus en botella de 900 ml, para coci
 
 Aderezo de mayonesa Bachi
 id: a2
-precio: 131.5 pesos
+precio: 144.48 pesos
 presentación: Bote de 3.7 litros
 foto: mayonesa-bachi
 dibujo: botella
@@ -1421,7 +1421,7 @@ descripción: Salsa chamoy Guacamaya de 1 litro, para fruta, raspados y botanas.
 
 Salsa de soya Garden Club
 id: a51
-precio: 142.5 pesos
+precio: 156.24 pesos
 presentación: 1 galón (3.79 litros)
 foto: soya-garden
 dibujo: botella
