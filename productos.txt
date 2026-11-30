@@ -1291,6 +1291,7 @@ Maicena (fécula de maíz)
 id: a77
 precio: 53.67 pesos
 presentación: 1 kg a granel
+foto: maicena-granel
 dibujo: caja
 descripción: Fécula de maíz a granel para atoles, salsas, rebozados y repostería.
 
