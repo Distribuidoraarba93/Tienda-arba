@@ -825,7 +825,7 @@ opción: 30x50 · caja 25 kg | 1988.33 pesos
 opción: 40x60 · caja 25 kg | 1988.33 pesos
 opción: 50x70 · caja 25 kg | 1988.33 pesos
 opción: 60x90 · caja 25 kg | 1988.33 pesos
-opción: 70x90 · caja 25 kg | 1988.33 pesos
+opción: 70x90 · caja 25 kg | 1900.95 pesos
 opción: 90x120 · caja 25 kg | 1988.33 pesos
 opción: 15x25 · caja 10 kg | 826.54 pesos
 opción: 18x26 · caja 10 kg | 826.54 pesos
@@ -1672,7 +1672,7 @@ descripción: Chocolate en polvo Choco Kiwi de 350 g para preparar bebidas.
 
 Azúcar estándar en saco
 id: a68
-precio: 700 pesos
+precio: 644 pesos
 presentación: Saco de 25 kg
 dibujo: bolsa
 descripción: Azúcar estándar en saco de 25 kg.
