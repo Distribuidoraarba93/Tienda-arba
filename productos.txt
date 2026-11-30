@@ -1296,6 +1296,7 @@ descripción: Fécula de maíz a granel para atoles, salsas, rebozados y reposte
 Ajo extra grande
 id: a78
 presentación: A granel · escoge cantidad
+foto: ajo-extra-grande
 dibujo: caja
 opción: 1 kg | 155.25 pesos
 opción: 1/2 kg | 77.63 pesos
