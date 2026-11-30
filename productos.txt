@@ -733,7 +733,7 @@ descripción: Hojas de papel aluminio ya cortadas, listas para envolver burritos
 
 Papel menú deli
 id: x14
-precio: 212.21 pesos
+precio: 230.66 pesos
 presentación: 1,000 piezas
 foto: papel-deli
 dibujo: papel
@@ -757,7 +757,7 @@ descripción: Toalla interdoblada blanca Dalia para secado de manos en baños y 
 
 Toalla en rollo café Dalia
 id: x24
-precio: 60.5 pesos
+precio: 65.64 pesos
 presentación: Rollo
 foto: toalla-rollo-cafe-dalia
 dibujo: rollo
@@ -970,7 +970,7 @@ descripción: Mandil desechable de plástico blanco para cocina y manejo de alim
 
 Cubrebocas tricapa negro
 id: x25
-precio: 53.5 pesos
+precio: 57.66 pesos
 presentación: Caja con 50 piezas
 foto: cubrebocas-negro
 dibujo: guante
@@ -978,7 +978,7 @@ descripción: Cubrebocas tricapa negro desechable, cómodo para cocina y atenci�
 
 Cuchara sopera americana
 id: x26
-precio: 195.25 pesos
+precio: 212.23 pesos
 presentación: Caja con 1,000 piezas
 foto: cuchara
 dibujo: palillo
@@ -1022,7 +1022,7 @@ opción: Mediano negro a granel · 1,000 piezas | 264.27 pesos
 opción: Chico económico · 3,000 piezas | 589.44 pesos
 opción: Mediano blanco económico · 1,000 piezas | 356.55 pesos
 opción: Mediano biodegradable · 1,000 piezas | 562.41 pesos
-opción: Slim Kawi · 1,000 piezas | 195.25 pesos
+opción: Slim Kawi · 1,000 piezas | 212.23 pesos
 
 Popotes
 id: dp21
