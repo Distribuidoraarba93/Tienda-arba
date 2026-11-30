@@ -1304,6 +1304,7 @@ descripción: Ajo entero extra grande a granel, fresco y de buen tamaño para co
 Canela C4 5 pulgadas
 id: a79
 presentación: Raja a granel · escoge cantidad
+foto: canela-raja
 dibujo: caja
 opción: 1/4 kg | 172.50 pesos
 opción: 1 kg | 690 pesos
