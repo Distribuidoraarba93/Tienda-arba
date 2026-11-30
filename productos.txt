@@ -1276,6 +1276,7 @@ Pasta tallarín Yemina
 id: a75
 precio: 232.12 pesos
 presentación: Caja con 24 paquetes de 200 g
+foto: tallarin-yemina
 dibujo: caja
 descripción: Pasta tallarín Yemina, caja con 24 paquetes de 200 g. Para sopas, guisados y platillos de fonda.
 
