@@ -1058,6 +1058,7 @@ Guante de látex
 id: h5
 precio: 135.63 pesos
 presentación: Caja con 100 piezas · grande
+foto: guante-latex
 dibujo: guante
 descripción: Guante de látex talla grande, caja con 100 piezas.
 
