@@ -1282,6 +1282,7 @@ Tapioca perla
 id: a76
 precio: 79.75 pesos
 presentación: 1 kg a granel
+foto: tapioca-perla
 dibujo: caja
 descripción: Tapioca perla a granel, para atoles, postres y bebidas.
 
