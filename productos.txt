@@ -1652,41 +1652,41 @@ id: a65
 presentación: Bolsa de 1 kg a granel · escoge el sabor
 dibujo: bolsa
 descripción: Cereal a granel en bolsa de 1 kg, ideal para desayunos, cafeterías y comedores.
-opción: Azucaradas · 1 kg | 65.23 pesos
-opción: Choco arroz · 1 kg | 85.82 pesos
-opción: Bran flakes · 1 kg | 86.35 pesos
+opción: Azucaradas · 1 kg | 70.9 pesos
+opción: Choco arroz · 1 kg | 93.29 pesos
+opción: Bran flakes · 1 kg | 93.86 pesos
 
 Granola Granvita 800 g
 id: a66
-precio: 98.71 pesos
+precio: 107.3 pesos
 presentación: Bolsa de 800 g
 dibujo: bolsa
 descripción: Granola Granvita en bolsa de 800 g.
 
 Chocolate en polvo Choco Kiwi 350 g
 id: a67
-precio: 39.28 pesos
+precio: 42.7 pesos
 presentación: Bolsa de 350 g
 dibujo: bolsa
 descripción: Chocolate en polvo Choco Kiwi de 350 g para preparar bebidas.
 
 Azúcar estándar en saco
 id: a68
-precio: 644 pesos
+precio: 700 pesos
 presentación: Saco de 25 kg
 dibujo: bolsa
 descripción: Azúcar estándar en saco de 25 kg.
 
 Endulzante Splenda en sobres
 id: a69
-precio: 379.5 pesos
+precio: 412.5 pesos
 presentación: Caja con 700 sobres
 dibujo: caja
 descripción: Endulzante Splenda en sobres individuales, caja con 700 piezas.
 
 Crema para café Coffee Mate en sobres
 id: a70
-precio: 185.15 pesos
+precio: 201.25 pesos
 presentación: 200 sobres de 4 g
 dibujo: caja
 descripción: Sustituto de crema para café Coffee Mate en sobres individuales de 4 g, 200 piezas.
