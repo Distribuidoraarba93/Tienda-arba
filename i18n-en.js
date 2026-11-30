@@ -12,7 +12,7 @@ t12:["Large taco flour tortillas","Large flour tortillas for tacos, thicker than
 t4:["Small taco flour tortillas","Small flour tortillas for tacos, about 11 to 12 cm. 1.50 pesos each. Choose the pack of 10, 20 or 50. Tortillería Los 2 Carnales."],
 t5:["Montado flour tortillas","Large flour tortillas for montados. Jumbo 35 to 38 cm (6 pesos each), small 28 to 30 cm (4.50 pesos each) and small jumbo 28 to 30 cm, thicker (7 pesos each). Tortillería Los 2 Carnales."],
 t7:["Whole wheat flour tortillas","Whole wheat flour tortillas, about 24 cm, freshly made by Tortillería Los 2 Carnales. Same price as the store tortilla, with wholesale price from 5 packs."],
-t8:["Jumbo burro tortillas","Large flour tortillas, about 28 cm, for generous jumbo burros. Tortillería Los 2 Carnales."],
+t8:["Jumbo burro tortillas","Large flour tortillas, 26 to 28 cm, for generous jumbo burros. Tortillería Los 2 Carnales."],
 t9:["Quesabirria tortillas","Flour tortillas about 15 to 16 cm, the perfect size for quesabirrias. Tortillería Los 2 Carnales."],
 t10:["Gordita tortillas","Flour tortillas for gorditas, about 12 to 14 cm. Important: they are not 100% cooked; finish cooking them on the griddle so they can be opened. Tortillería Los 2 Carnales."],
 c1:["White container","White hinged container for takeout food. Plain or with compartments."],
