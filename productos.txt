@@ -1243,9 +1243,10 @@ descripción: Elote dorado en granos Del Monte en lata grande, para esquites, en
 Elote dorado Herdez
 id: a71
 precio: 139 pesos
-presentación: Lata de 3 kg
+presentación: Lata de 2.9 kg (1.625 kg drenado)
+foto: elote-herdez
 dibujo: caja
-descripción: Elote dorado en granos Herdez en lata grande de 3 kg, para esquites, ensaladas y guisos.
+descripción: Elote dorado en granos Herdez en lata grande de 2.9 kg, para esquites, ensaladas y guisos.
 
 Piña rebanada Clemente Jacques
 id: a72
