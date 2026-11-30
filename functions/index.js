@@ -14,7 +14,7 @@ const {getMessaging} = require('firebase-admin/messaging');
 setGlobalOptions({maxInstances: 3, memory: '256MiB'});
 initializeApp();
 const db = getFirestore();
-const TIENDA = 'https://distribuidoraarba93.github.io/Tienda-arba/';
+const TIENDA = 'https://distribuidoraarba.com/';
 const fechaB = v => { const [y, m, d] = (v || '').split('-').map(Number); if (!y) return ''; return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('es-MX', {weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC'}); };
 const num = p => { const m = /^ARBA-(\d+)$/.exec(p || ''); return m ? '#' + m[1] : (p || ''); };
 

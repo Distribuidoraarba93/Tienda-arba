@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='147'</script>
+<script>window.ARBA_APPV='148'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -1816,7 +1816,7 @@ function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSe
 /* ===== ESTATUS DEL PEDIDO =====
    El dueño manda desde el panel un link con el estatus; el cliente lo abre y ve en qué va su pedido.
    Los pedidos del cliente se guardan en su celular (arba-pedidos) para que los vuelva a ver con "📍 Mi pedido". */
-const TIENDA_URL='https://distribuidoraarba93.github.io/Tienda-arba/';
+const TIENDA_URL='https://distribuidoraarba.com/';
 /* Botón "Compartir la app": abre el menú de compartir del celular (iPhone o Android). En la app de reparto comparte la liga con candado. */
 window.ARBA_COMPARTE=function(){if(document.body.classList.contains('repa')){const b=document.querySelector('[data-rshare]');if(b){const w=document.getElementById('ajW');if(w)w.remove();b.click();return}}
   let en=false;try{en=(JSON.parse(localStorage.getItem('arba-aj')||'{}').i)==='en'}catch(e){}
