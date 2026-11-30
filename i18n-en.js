@@ -157,7 +157,7 @@ a64:["Menú Solutions tomato purée","Menú Solutions ready-to-serve tomato pur�
 a63:["Wilsey mayonnaise 3.78 liters","Wilsey mayonnaise in a 1-gallon jar (3.78 liters), great for tortas, burgers, elotes and salads."],
 a61:["Dilox individual salt packets","1 g individual table salt packets, ideal for lunch stands, restaurants, taco shops and takeout. Box of 2,000."],
 d1:["Arizona drink can 460 ml, assorted flavors","Arizona drink, 460 ml can, assorted flavors, pack of 24."],
-d2:["Fuze Tea 600 ml (peach, lemon and berries)","Fuze Tea 600 ml in peach, lemon and berry flavors, pack of 12."],
+d2:["Fuze Tea 600 ml assorted","Fuze Tea 600 ml in peach, lemon and berry flavors, pack of 12."],
 d5:["Gatorade 600 ml","Gatorade 600 ml, assorted flavors, pack of 6."],
 d6:["Jumex juice can 355 ml","Jumex juice, 355 ml can, mixed flavors, pack of 24."],
 d7:["Coca-Cola regular can","Coca-Cola regular can, pack of 24."],

@@ -361,7 +361,7 @@ opción: 1414-B · 500 piezas | 1514.07 pesos
 opción: Empaque 14x14 cm · 500 piezas | 1438.85 pesos
 opción: RB-180 14x14 para hamburguesa · 250 piezas | 595.59 pesos
 
-Bisagra redonda para ensalada 17 cm base negra
+Bisagra para ensalada 17 cm negra
 id: dp8
 foto: bisagra-ensalada-negra
 precio: 1124.68 pesos
@@ -1246,7 +1246,7 @@ foto: empanizador
 dibujo: caja
 descripción: Empanizador Cuétara de galleta salada molida, bolsa de 5 kg para milanesas, pescado y pollo.
 
-Jamón lunchero Bafar 800 g (40 rebanadas aprox.)
+Jamón lunchero Bafar 800 g
 id: a32
 precio: 72 pesos
 presentación: Pieza
@@ -1701,7 +1701,7 @@ foto: arizona
 dibujo: botella
 descripción: Bebida Arizona en lata de 460 ml, varios sabores, paquete de 24.
 
-Fuze Tea 600 ml (durazno, limón y frutos rojos)
+Fuze Tea 600 ml surtido
 id: d2
 precio: 310.88 pesos
 presentación: Paquete de 12 piezas
