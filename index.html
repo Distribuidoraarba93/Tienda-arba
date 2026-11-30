@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='158'</script>
+<script>window.ARBA_APPV='159'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -1013,7 +1013,7 @@ header .bar{position:relative}
     <button class="slide s9" data-open="r2" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎁 Regalos con sabor</span><h2>¿Ya tienes tus<br><span>regalos?</span></h2><p>Llévate el Arreglo Navideño de Los 2 Carnales antes de que se acaben.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
     <button class="slide s4" data-cat="Tortillas"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🔥 Recién hechas</span><h2>Tortillería<br><span>Los 2 Carnales</span></h2><p>Tortillas de harina desde taco hasta montado jumbo.</p><span class="pill">Ver tortillas →</span></div></button>
     <button class="slide s5" data-open="r2"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Edición Navidad</span><h2>Arreglo<br><span>Navideño</span></h2><p>Pay casero, buñuelos, Kisses y pretzels con chocolate en caja de regalo.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
-    <button class="slide s1" data-go="grid"><div><h2>Si no te lo mejoramos,<br><span>te lo igualamos</span></h2><p>¿Tienes un mejor precio? Enséñanoslo con confianza.</p><span class="pill">Ver catálogo →</span></div><img class="round" src="img/logo.webp?v=2" alt=""></button>
+    <button class="slide s1" type="button" data-igualar><div><h2>Si no te lo mejoramos,<br><span>te lo igualamos</span></h2><p>¿Tienes un mejor precio? Enséñanoslo con confianza.</p><span class="pill">Mándanos tu ticket →</span></div><img class="round" src="img/logo.webp?v=2" alt=""></button>
     <button class="slide s6" data-calc><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎉 Posadas, bodas y fiestas</span><h2>¿Cuántas tortillas<br><span>necesito?</span></h2><p>Dinos cuántos invitados y qué vas a servir. Te decimos cuántos paquetes y cuánto sale.</p><span class="pill">🧮 Calcular</span></div><svg class="fiesta" viewBox="0 0 200 240" aria-hidden="true">
 <path d="M0 18 Q100 48 200 18" stroke="#f4b400" stroke-width="2" fill="none"/>
 <g><path d="M14 22 l22 6 l-4 30 l-8 -6 l-8 6 z" fill="#e53935"/><path d="M48 30 l22 4 l-2 30 l-9 -6 l-9 5 z" fill="#7ed957"/><path d="M84 34 l22 1 l0 30 l-11 -6 l-11 6 z" fill="#f4b400"/><path d="M120 33 l22 -2 l3 30 l-11 -5 l-10 7 z" fill="#ec4899"/><path d="M156 28 l22 -5 l5 30 l-10 -4 l-9 8 z" fill="#38bdf8"/></g>
@@ -5867,8 +5867,29 @@ document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]')
 })();
 </script>
 <script>
+/* "Si no te lo mejoramos, te lo igualamos": el cliente pone qué encontró más barato y manda la foto de su ticket o factura por WhatsApp */
+(()=>{const W='526141077999',E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const abre=()=>{if(document.getElementById('igW'))return;const w=document.createElement('div');w.id='igW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Te lo igualamos');
+  w.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(3,8,20,.72);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML=`<div style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#0f1b30;color:#eef2f8;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.4);font:15px/1.45 Poppins,system-ui,sans-serif">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font:800 19px Poppins,sans-serif">💪 Te lo igualamos</b><button type="button" data-igx aria-label="Cerrar" style="border:0;background:#1c2a44;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px">×</button></div>
+   <p style="margin:8px 0 12px;color:#c5d0de">¿Encontraste un mejor precio? <b style="color:#fff">Pon tu ticket o factura</b> y lo revisamos. Te damos respuesta pronto: si podemos, <b style="color:#f4b400">te lo mejoramos o te lo igualamos</b>.</p>
+   <label style="display:block;font-weight:700;margin:8px 0 4px">¿Qué producto?</label><input id="igP" maxlength="80" placeholder="Ej. Vaso térmico 12 oz, caja de 1,000" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font-size:16px">
+   <label style="display:block;font-weight:700;margin:10px 0 4px">¿A cuánto lo encontraste? <small style="font-weight:400;color:#9fb0c6">(pesos)</small></label><input id="igM" inputmode="decimal" maxlength="12" placeholder="Ej. 350" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font-size:16px">
+   <label style="display:block;font-weight:700;margin:10px 0 4px">¿Dónde? <small style="font-weight:400;color:#9fb0c6">(opcional)</small></label><input id="igD" maxlength="60" placeholder="Ej. tienda o proveedor" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font-size:16px">
+   <button type="button" data-igok style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:#25d366;color:#05210f;font:800 16px Poppins,sans-serif">📷 Mandar mi ticket por WhatsApp</button>
+   <p style="margin:10px 0 0;font-size:13px;color:#9fb0c6;text-align:center">Se abre WhatsApp con tus datos ya escritos. Solo toca 📎 y <b style="color:#fff">adjunta la foto de tu ticket o factura</b>.</p></div>`;
+  document.body.appendChild(w);setTimeout(()=>{const i=w.querySelector('#igP');if(i)i.focus()},250);
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-igx]')){w.remove();return}
+   if(!e.target.closest('[data-igok]'))return;const p=w.querySelector('#igP').value.trim(),m=w.querySelector('#igM').value.trim(),d=w.querySelector('#igD').value.trim();
+   if(!p){w.querySelector('#igP').focus();w.querySelector('#igP').style.borderColor='#f87171';return}
+   const t='Hola 👋 Encontré un mejor precio y quiero que me lo igualen.\nProducto: '+p+(m?'\nPrecio: '+m.replace(/[^\d.,]/g,'')+' pesos':'')+(d?'\nLugar: '+d:'')+'\nLes mando la foto de mi ticket o factura 📷';
+   window.open('https://wa.me/'+W+'?text='+encodeURIComponent(t),'_blank');w.remove()})};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-igualar]')){e.preventDefault();abre()}});window.ARBA_IGUALAR=abre})();
+</script>
+<script>
 /* Que la pantalla de atrás NO se mueva cuando hay algo abierto encima (ventanas, menús, paneles) */
-(()=>{const SEL='#iverW,.veil.on,.modal.on,.calc.on,.clv.on,#drawer.on,#estado.on,.cstlk,#mstW,#ajW,#ocW,#edProd,#fz,#bw,#avp,#patVer,#repaW .rfb';
+(()=>{const SEL='#igW,#iverW,.veil.on,.modal.on,.calc.on,.clv.on,#drawer.on,#estado.on,.cstlk,#mstW,#ajW,#ocW,#edProd,#fz,#bw,#avp,#patVer,#repaW .rfb';
   const vis=e=>{if(e.hidden)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'};
   let lk=false,pend=false;const b=document.body;
   const set=()=>{pend=false;let a=false;try{a=[...document.querySelectorAll(SEL)].some(vis)}catch(e){}
