@@ -2850,7 +2850,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
-const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9,'t13':9},'Sin devoluciones']]],['2026-11-29e',['El Viejón']]];
+const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9,'t13':9},'Sin devoluciones']]],['2026-11-29e',['El Viejón']],['2026-11-29f',[['Nova',{'t1:0':17}],'Ángel','Salo','Luján']]];
 const PUPD=[['2026-11-29c','Aguayo',{'t3:0':9}],['2026-11-29d','Aguayo',{'t13':9}]];
 let altando=false;
 /* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
