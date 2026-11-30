@@ -1477,6 +1477,7 @@ Salchicha de pavo Frankfurt
 id: a48
 precio: 161.5 pesos
 presentación: Pieza
+foto: salchicha-bafar-frankfurt
 dibujo: caja
 descripción: Salchicha de pavo tipo Frankfurt, para hot dogs, desayunos y botanas.
 
