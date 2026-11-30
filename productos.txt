@@ -1260,7 +1260,6 @@ id: a73
 precio: 588.04 pesos
 presentación: Galón de 3.78 litros
 foto: aceite-oliva-ines-pro
-fotos: aceite-oliva-ines
 dibujo: botella
 descripción: Aceite de oliva extra virgen Ines en galón de 3.78 litros, rendidor para cocinas, restaurantes y ensaladas.
 
