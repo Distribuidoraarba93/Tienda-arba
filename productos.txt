@@ -2331,7 +2331,7 @@ opción: Anillo · 20 kg | 1058.49 pesos | foto anillo
 
 Paleta de chile Rockaleta
 id: b10
-precio: 148.35 pesos
+precio: 183.89 pesos
 presentación: Bolsa con 25 paletas de 24 g
 foto: rockaleta
 dibujo: caja
