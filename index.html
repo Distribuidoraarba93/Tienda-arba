@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='235'</script>
+<script>window.ARBA_APPV='236'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -763,7 +763,7 @@ html.claro #duBar .duon{background:#2e7d3218!important;color:#1b2433!important;b
 .slide.spon{background-size:cover!important;background-position:center!important;grid-template-columns:1fr!important}
 .slide.spon>div{max-width:70%}.slide.spon h2{color:#fff}.slide.spon p{color:#f1f1f1}
 .chip.pspon{background:#ffffffdd!important;color:#152016!important;font-size:11px!important;letter-spacing:.3px}
-.amigos{margin:16px 0 4px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
+.amigos{margin:16px 0 4px}.aslides .slide.spon{min-height:170px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
 .arow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.arow::-webkit-scrollbar{display:none}
 .acard{flex:none;width:150px;display:grid;justify-items:center;gap:4px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:center;font-family:Poppins,sans-serif;position:relative}
 .acard::after{content:"Patrocinado";position:absolute;top:6px;right:8px;font-size:9px;opacity:.6}
@@ -1064,7 +1064,7 @@ header .bar{position:relative}
 <main>
   <section class="promos" id="ofes" hidden><h2>🔥 Ofertas <i data-pmas role="button" aria-label="Ver más">›</i></h2><div class="prow" id="orow"></div></section>
   <section class="promos" id="promos" hidden><h2>⭐ Lo más pedido <i data-pmas role="button" aria-label="Ver más">›</i></h2><div class="prow" id="prow"></div></section>
-  <section class="amigos" id="amigos" hidden><h2>🤝 Negocios amigos</h2><div class="arow" id="aRow"></div></section>
+  <section class="amigos" id="amigos" hidden><h2>🤝 Negocios amigos</h2><div class="slides aslides" id="aRow"></div><div class="dots" id="aDots"></div></section>
   <div class="ctips htips" id="hTips"><button type="button" class="hduen" data-hduen><i>📅</i><span><b>Pedidos programados pendientes</b><span id="hProgN">Revisa y confirma con tus clientes</span></span><em>Ver</em></button><button type="button" data-hprog><i>📅</i><span><b>¿Pedido para otro día?</b>Prográmalo y nosotros te lo recordamos. Un pendiente menos.</span><em>Programar</em></button><a href="https://wa.me/526141077999?text=Hola%2C%20busco%3A%20" target="_blank" rel="noopener"><i>🔎</i><span><b>¿No lo ves?</b>Pregúntanos y te lo conseguimos.</span><em>Preguntar</em></a></div>
   <div class="rep" id="rep" hidden></div>
   <div class="head"><button type="button" class="back" data-back aria-label="Regresar">←</button><h2 id="title">Todos los productos</h2><span class="hr"><span id="n"></span><span class="vtog" role="group" aria-label="Cómo ver los productos"><button type="button" data-vista="cuadricula" aria-label="Ver en cuadrícula"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button><button type="button" data-vista="lista" aria-label="Ver en lista"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3" width="5" height="5" rx="1.2"/><rect x="9" y="4.5" width="9" height="2" rx="1"/><rect x="2" y="12" width="5" height="5" rx="1.2"/><rect x="9" y="13.5" width="9" height="2" rx="1"/></svg></button></span></span></div>
@@ -3587,7 +3587,10 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const vivo=p=>p&&p.on!==false&&p.img&&(!p.desde||p.desde<=hoy())&&(!p.hasta||p.hasta>=hoy());
 const liga=u=>{u=String(u||'').trim();const d=u.replace(/\D/g,'');if(/^\+?\d[\d\s-]{8,}$/.test(u))return 'https://wa.me/'+(d.length===10?'52'+d:d);if(!u)return '';return /^https?:\/\//i.test(u)?u:'https://'+u};
-let PAT=[],io=null;const ya=k=>{try{const s=JSON.parse(sessionStorage.getItem('arba-patv')||'{}');if(s[k])return true;s[k]=1;sessionStorage.setItem('arba-patv',JSON.stringify(s))}catch(e){}return false};
+let PAT=[],io=null,aTm=0,aI=0;
+function aGira(ini){const ar=$('#aRow'),ad=$('#aDots');if(!ar)return;clearInterval(aTm);if(ini!==false){aI=0;ar.scrollLeft=0}
+  if(!ar._sc){ar._sc=1;ar.addEventListener('scroll',()=>{clearTimeout(ar._t);ar._t=setTimeout(()=>{aI=Math.round(ar.scrollLeft/ar.clientWidth);[...(ad?ad.children:[])].forEach((d,k)=>d.classList.toggle('on',k===aI))},80)},{passive:true});ar.addEventListener('touchstart',()=>aGira(false),{passive:true})}
+  if(ar.children.length<2)return;aTm=setInterval(()=>{if(document.hidden||!ar.offsetParent)return;aI=(aI+1)%ar.children.length;ar.scrollTo({left:aI*ar.clientWidth,behavior:'smooth'})},6000)}const ya=k=>{try{const s=JSON.parse(sessionStorage.getItem('arba-patv')||'{}');if(s[k])return true;s[k]=1;sessionStorage.setItem('arba-patv',JSON.stringify(s))}catch(e){}return false};
 const suma=(id,k)=>{if(document.body.classList.contains('dueno'))return;if(ya(k+id))return;const F=FB();if(F&&F.patSuma)F.patSuma(id,k).catch(()=>{})};
 function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
   sl.querySelectorAll('.slide.spon').forEach(e=>e.remove());
@@ -3599,7 +3602,15 @@ function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
     const ref=vis[Math.min(1+k*2,vis.length)]||null;sl.insertBefore(b,ref&&ref.parentNode===sl?ref:null)});
   if(ds){const n=sl.querySelectorAll('.slide:not([hidden])').length;if(ds.children.length!==n)ds.innerHTML='<i class="on"></i>'+'<i></i>'.repeat(Math.max(0,n-1))}
   const A=PAT.filter(p=>vivo(p)),sec=$('#amigos');
-  if(sec){sec.hidden=!A.length;$('#aRow').innerHTML=A.map(p=>'<button type="button" class="acard" data-pat="'+esc(p.id)+'">'+(/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'')?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video>':'<img src="'+p.img+'" alt="" loading="lazy">')+'<b>'+esc(p.t)+'</b>'+(p.d?'<span>'+esc(p.d)+'</span>':'')+'<em>'+esc(p.b||'Ver')+'</em></button>').join('')}
+  /* Negocios amigos: carrusel igual al de arriba (una tarjeta grande a la vez, pasa sola cada 6 segundos) */
+  if(sec){sec.hidden=!A.length;const ar=$('#aRow');ar.innerHTML='';
+    A.forEach(p=>{const b=document.createElement('button');b.className='slide spon';b.dataset.pat=p.id;b.type='button';
+      const vd=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
+      b.style.backgroundImage=vd?'url("'+p.img+'")':'linear-gradient(90deg,#000d 0%,#0009 45%,#0000 80%),url("'+p.img+'")';if(vd)b.classList.add('pvd');
+      b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'')+'<div><span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'<span class="pill">'+esc(p.b||'Ver más')+' →</span></div>';
+      ar.appendChild(b)});
+    const ad=$('#aDots');if(ad){ad.hidden=A.length<2;ad.innerHTML=A.map((x,k)=>'<i'+(k?'':' class="on"')+'></i>').join('')}
+    aGira()}
   if(io)io.disconnect();if('IntersectionObserver' in window){io=new IntersectionObserver(es=>es.forEach(e=>{const vv=e.target.querySelector('video.pvid');if(vv){if(e.isIntersecting&&e.intersectionRatio>=.6){const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{})}else vv.pause()}
       if(e.isIntersecting&&e.intersectionRatio>=.6)suma(e.target.dataset.pat,'v')}),{threshold:[0,.6]});
     document.querySelectorAll('.spon[data-pat],.acard[data-pat]').forEach(e=>io.observe(e))}}
