@@ -2417,12 +2417,13 @@ presentación: Bolsa con 40 paletas · 600 g
 dibujo: caja
 descripción: Paleta Vero Bomba Chile sabor fresa rellena de chile, bolsa con 40 piezas.
 
-Rocka Bola
+Rockaleta Bola
 id: b20
+foto: rocka-bola
 precio: 49.44 pesos
-presentación: Bolsa con 20 piezas
+presentación: Bolsa con 20 piezas de 16 g · 320 g
 dibujo: caja
-descripción: Dulce Rocka Bola, bolsa con 20 piezas.
+descripción: Rockaleta Bola de Sonric's, dulce enchilado con centro de goma de mascar, bolsa con 20 piezas.
 
 Paletas Vero Mix chico Fuego
 id: b21
