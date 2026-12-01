@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **227**
+Actualizado: 1 dic 2026 · versión de la app **228**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -76,7 +76,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 10. Porrones Génesis de cloro, lavanda y desengrasante: ¿son de 20 litros? El Multilimpiador ya quedó en 20 L.
 11. Salchicha de pavo Frankfurt (a48): peso del paquete y si es Bafar.
 12. Segunda hoja de la factura CHID 155980.
-13. Tabla de "Precios por cliente" de Ángel y Luján. Mayra ya quedó: burro jumbo a 3.50 pesos la pieza y montado jumbo a 6 pesos la pieza. Nova ya quedó: tortilla de harina paquete de 10 a 17 pesos, burrito a 17 pesos y buñuelo chica a 15 pesos.
+13. Tabla de "Precios por cliente" de Ángel y Luján. Mayra ya quedó: burro jumbo a 3.50 pesos la pieza y montado jumbo a 6 pesos la pieza. Nova ya quedó: burrito a 17 pesos (se quitó la tortilla normal a 17, era el mismo paquete de burrito) y buñuelo chica a 15 pesos.
 
 ### Hecho el 30 nov y el 1 dic
 - Dominio: al dominio le faltaban los registros AAAA y en datos 5G de Telcel la tienda no abría desde las 3:30 pm del 30 nov. Ya se agregaron. El iPhone necesitó reiniciarse.
