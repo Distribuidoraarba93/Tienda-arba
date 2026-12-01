@@ -1972,6 +1972,7 @@ descripción: Multilimpiador Genesis aroma mar fresco, en porrón de 20 litros. 
 
 Jabón líquido para manos Genesis rosa
 id: l17
+foto: jabon-manos-rosa
 precio: 62.28 pesos
 presentación: 1 galón
 dibujo: botella
