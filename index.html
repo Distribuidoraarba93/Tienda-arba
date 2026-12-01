@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='234'</script>
+<script>window.ARBA_APPV='235'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -3508,6 +3508,75 @@ async function iniciar(){const F=FB();un.forEach(f=>{try{f()}catch(e){}});un=[];
   un.push(F.prgVer(hoyY(),async L=>{if(L)await prgEst(L);PRG=L;prgPinta()}));
   un.push(F.solVer(L=>{SOLS=L;if(L){const nuevos=L.filter(x=>x.s==='pendiente'&&visto&&!visto.has(x.id));if(nuevos.length){T().toast('🙋 '+(nuevos[0].n||'Un repartidor')+': '+(nuevos[0].t==='aviso'?'se está acabando ':'ocupa ')+nuevos[0].pn);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}visto=new Set(L.map(x=>x.id))}solPinta()}))}
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,200));
+})();
+</script>
+<script>
+/* ===== SALUDO DE TEMPORADA: tarjeta animada al abrir la app =====
+   24 y 25 dic: Navidad (árbol con foquitos, estrella y regalos). 31 dic y 1 ene: Año Nuevo (fuegos artificiales).
+   Sale una vez al día. Para probar: ?saludo=navidad o ?saludo=anio. La notificación del día la manda el servidor. */
+(function(){
+const q=new URLSearchParams(location.search).get('saludo');
+const h=new Date(),md=(h.getMonth()+1)*100+h.getDate();
+const tipo=q==='navidad'||q==='anio'?q:(md===1224||md===1225)?'navidad':(md===1231||md===101)?'anio':'';
+if(!tipo)return;
+const k='arba-saludo-'+h.getFullYear()+'-'+md;
+if(!q){try{if(localStorage.getItem(k))return;}catch(e){}}
+const anioN=md===1231?h.getFullYear()+1:h.getFullYear()+(h.getMonth()===11?1:0);
+function abre(){if(document.body.classList.contains('repa')&&!q)return;try{localStorage.setItem(k,'1')}catch(e){}
+  const w=document.createElement('div');w.id='saludo';w.className='sal-'+tipo;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  const arbol=`<svg viewBox="0 0 200 220" class="salart" aria-hidden="true">
+   <polygon class="sestr" points="100,6 107,24 126,24 111,35 117,53 100,42 83,53 89,35 74,24 93,24" fill="#f4b400"/>
+   <polygon points="100,40 150,100 125,100 165,150 135,150 180,200 20,200 65,150 35,150 75,100 50,100" fill="#0b6b35"/>
+   <polygon points="100,40 150,100 125,100 165,150 135,150 180,200 100,200" fill="#0a5a2d"/>
+   <path d="M62 102 Q100 118 138 100 M48 152 Q100 170 152 150" stroke="#f4b400" stroke-width="3" fill="none"/>
+   ${[[78,96,'#ef4444'],[118,92,'#38bdf8'],[100,120,'#f4b400'],[70,140,'#ec4899'],[132,138,'#ef4444'],[90,160,'#38bdf8'],[118,168,'#f4b400'],[56,188,'#ef4444'],[146,186,'#ec4899'],[100,186,'#7ed957']].map((c,i)=>`<circle class="sfoco" style="animation-delay:${i*.23}s" cx="${c[0]}" cy="${c[1]}" r="6" fill="${c[2]}"/>`).join('')}
+   <rect x="88" y="200" width="24" height="16" fill="#7c4a1e"/>
+   <g><rect x="18" y="186" width="34" height="30" rx="3" fill="#ef4444"/><rect x="32" y="186" width="6" height="30" fill="#f4b400"/><rect x="18" y="196" width="34" height="6" fill="#f4b400"/></g>
+   <g><rect x="150" y="192" width="32" height="24" rx="3" fill="#38bdf8"/><rect x="163" y="192" width="6" height="24" fill="#fff"/><rect x="150" y="200" width="32" height="6" fill="#fff"/></g>
+  </svg>`;
+  const txt=tipo==='navidad'
+   ?`<span class="schip">🎄 Navidad ${h.getFullYear()}</span><h2>¡Feliz <span>Navidad!</span></h2><p>Gracias por dejarnos ser parte de tu mesa este año. Que esta Nochebuena la pases rodeado de los tuyos.</p><small>Con cariño, Los 2 Carnales y Distribuidora ARBA</small>`
+   :`<span class="schip">🎆 Año Nuevo</span><h2>¡Feliz <span>Año Nuevo!</span></h2><p>Gracias por un año más con nosotros. Que el año que empieza te traiga salud, trabajo y mesa llena.</p><small>Con cariño, Los 2 Carnales y Distribuidora ARBA</small>`;
+  w.innerHTML=`<canvas class="salcv"></canvas><div class="salcard">${tipo==='navidad'?arbol:'<div class="sal26">'+anioN+'</div>'}${txt}<button type="button" class="go" data-salx>${tipo==='navidad'?'¡Feliz Navidad! 🎄':'¡Feliz Año! 🥂'}</button></div>`;
+  document.body.appendChild(w);document.documentElement.style.overflow='hidden';
+  const cv=w.querySelector('.salcv'),x=cv.getContext('2d');let W,H,raf,P=[],t0=0;
+  const tam=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0)};tam();addEventListener('resize',tam);
+  const R=(a,b)=>a+Math.random()*(b-a),C=['#f4b400','#ef4444','#7ed957','#38bdf8','#ec4899','#ffffff'];
+  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function cohete(){const cx=R(W*.15,W*.85),cy=R(H*.12,H*.45),c=C[Math.floor(Math.random()*C.length)],n=48;
+    for(let i=0;i<n;i++){const a=i/n*6.283,v=R(1.6,4.2);P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:R(55,85),c,r:R(1.4,2.6)})}}
+  function copo(){P.push({x:R(0,W),y:-10,vx:R(-.3,.3),vy:R(.6,1.6),l:999,c:'#ffffff',r:R(1.5,3.5),s:1})}
+  function paso(t){x.clearRect(0,0,W,H);
+    if(tipo==='anio'){if(t-t0>650){t0=t;cohete();if(Math.random()<.5)cohete()}}else if(P.length<120)copo();
+    P=P.filter(p=>p.l>0&&p.y<H+20);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(!p.s){p.vy+=.045;p.vx*=.985;p.l--;x.globalAlpha=Math.max(0,p.l/85)}else x.globalAlpha=.85;
+      x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()});x.globalAlpha=1;raf=requestAnimationFrame(paso)}
+  if(!quieto)raf=requestAnimationFrame(paso);
+  const cierra=()=>{cancelAnimationFrame(raf);removeEventListener('resize',tam);w.classList.add('sout');setTimeout(()=>{w.remove();document.documentElement.style.overflow=''},350)};
+  w.addEventListener('click',e=>{if(e.target.closest('[data-salx]')||e.target===w||e.target===cv)cierra()});
+  try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(e){}}
+const st=document.createElement('style');st.textContent=`
+#saludo{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,#1b2a4ae6,#050a14f2);animation:salin .45s ease}
+#saludo.sout{opacity:0;transition:opacity .35s}
+#saludo .salcv{position:absolute;inset:0;width:100%;height:100%}
+#saludo .salcard{position:relative;max-width:380px;width:100%;text-align:center;color:#fff;background:linear-gradient(160deg,#14213d,#0b1220);border:2px solid #f4b400;border-radius:24px;padding:20px 20px 18px;box-shadow:0 0 0 6px #f4b40022,0 20px 60px #000c;animation:salpop .6s cubic-bezier(.2,1.4,.4,1)}
+#saludo .salart{width:170px;height:auto;margin:-60px auto 0;display:block;filter:drop-shadow(0 10px 20px #000a)}
+#saludo .sestr{transform-origin:100px 30px;animation:salest 2.4s ease-in-out infinite}
+#saludo .sfoco{animation:salfoco 1.4s ease-in-out infinite alternate}
+#saludo .sal26{font:900 72px/1 Oswald,Poppins,system-ui;letter-spacing:2px;background:linear-gradient(90deg,#f4b400,#fff6c2,#f4b400);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 8px;animation:salbrillo 2s linear infinite;background-size:200% 100%}
+#saludo .schip{display:inline-block;background:${tipo==='navidad'?'#b3261e':'#6d28d9'};color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;margin-top:6px}
+#saludo h2{font:900 34px/1.05 Oswald,Poppins,system-ui;margin:10px 0 6px;text-transform:uppercase}
+#saludo h2 span{color:#f4b400}
+#saludo p{margin:0 0 8px;font-size:16px;line-height:1.4;opacity:.92}
+#saludo small{display:block;opacity:.7;font-size:13px;margin-bottom:14px}
+#saludo .go{width:100%;padding:14px;border-radius:14px;font-size:17px}
+@keyframes salin{from{opacity:0}}
+@keyframes salpop{from{transform:scale(.7) translateY(30px);opacity:0}}
+@keyframes salest{50%{transform:scale(1.18) rotate(8deg);filter:drop-shadow(0 0 10px #f4b400)}}
+@keyframes salfoco{from{opacity:.35}to{opacity:1;filter:drop-shadow(0 0 6px currentColor)}}
+@keyframes salbrillo{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#saludo *{animation:none!important}}`;
+document.head.appendChild(st);
+const ya=()=>setTimeout(abre,900);if(document.readyState==='complete')ya();else addEventListener('load',ya);
 })();
 </script>
 <script>

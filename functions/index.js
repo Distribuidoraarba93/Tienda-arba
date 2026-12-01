@@ -147,3 +147,21 @@ exports.recordatorioClientes = onSchedule({schedule: '0 17 * * 0-5', timeZone: '
   if (!av.off && av.tipo === 'cierre' && av.desde && manana >= av.desde && manana <= (av.hasta || av.desde)) { console.log('Mañana cerramos: sin recordatorio'); return; }
   await enviar(await tokens({rol: 'avisos'}), {title: '🌮 Distribuidora ARBA', body: String(cfg.t || RECORDATORIO).slice(0, 220), url: TIENDA, tag: 'rec-' + manana});
 });
+
+// 8) Felicitaciones de temporada a los clientes que aceptaron avisos.
+//    24 dic a las 12 pm: Navidad · 1 ene a las 12 pm: Año Nuevo. Al tocarla se abre la tienda con la tarjeta animada.
+exports.felicitaciones = onSchedule({schedule: '0 12 24 12 *', timeZone: 'America/Chihuahua'}, async () => {
+  await enviar(await tokens({rol: 'avisos'}), {
+    title: '🎄 ¡Feliz Navidad!',
+    body: 'Gracias por dejarnos ser parte de tu mesa este año. Te desean lo mejor Los 2 Carnales y Distribuidora ARBA. ⭐',
+    url: TIENDA + '?saludo=navidad', tag: 'navidad-' + new Date().getFullYear(),
+  });
+});
+exports.felicitacionAnio = onSchedule({schedule: '0 12 1 1 *', timeZone: 'America/Chihuahua'}, async () => {
+  const a = new Date().getFullYear();
+  await enviar(await tokens({rol: 'avisos'}), {
+    title: '🎆 ¡Feliz ' + a + '!',
+    body: 'Gracias por un año más con nosotros. Que este año te traiga salud, trabajo y mesa llena. Los 2 Carnales y Distribuidora ARBA 🥂',
+    url: TIENDA + '?saludo=anio', tag: 'anio-' + a,
+  });
+});
