@@ -816,7 +816,7 @@ opción: Negra bio chica · caja 10 kg | 591.66 pesos
 opción: Negra bio mediana · caja 10 kg | 591.66 pesos
 opción: Negra bio grande · caja 10 kg | 591.66 pesos
 opción: Durabag bio mediana impresa · bulto 25 kg | 1118.75 pesos
-opción: Vitabag bio mediana (Anguiplast) · bulto 25 kg | 1367.03 pesos
+opción: Vitabag bio mediana (Anguiplast) · bulto 25 kg | 1367.03 pesos | foto vitabag-mediana
 opción: Pana biodegradable chica blanca · bulto 25 kg | 1800.12 pesos
 
 Bolsa transparente por caja
