@@ -2329,7 +2329,7 @@ opción: Anillo · 20 kg | 1058.49 pesos | foto anillo
 
 ==================== Dulces ====================
 
-Paleta de chile Rockaleta
+Paleta de chile Rockaleta 25 piezas
 id: b10
 precio: 183.89 pesos
 presentación: Bolsa con 25 paletas de 24 g
@@ -2401,12 +2401,13 @@ presentación: Bolsa de 1 kg
 dibujo: caja
 descripción: Gomitas Lucky en forma de tiburones, bolsa de 1 kg. Para dulceros, fiestas y para revender.
 
-Paleta Rocaleta
+Paleta de chile Rockaleta 18 piezas
 id: b18
+foto: rockaleta-18
 precio: 143.28 pesos
-presentación: Bolsa con 18 paletas
+presentación: Bolsa con 18 paletas de 24 g · 432 g
 dibujo: caja
-descripción: Paleta de chile Rocaleta, bolsa con 18 piezas.
+descripción: Paleta enchilada Rockaleta con centro de goma de mascar, bolsa con 18 piezas.
 
 Paleta Vero Bomba con chile
 id: b19
