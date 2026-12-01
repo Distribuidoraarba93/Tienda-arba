@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ARBA Entregas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ARBA Entregas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest-reparto-ios.json">
+<link rel="apple-touch-icon" href="icon-reparto-192.png">
+<link rel="icon" href="icon-reparto-192.png">
+<style>
+body{margin:0;background:#0b1220;font-family:Poppins,system-ui,-apple-system,sans-serif}
+.ra{max-width:420px;margin:0 auto;padding:40px 18px;text-align:center;color:#eef2f8;font-size:18px}
+.ra img{border-radius:22px}
+.ra h2{font:800 26px Poppins,system-ui;color:#f4b400;margin:12px 0}
+.ra ol{text-align:left;line-height:1.5;padding-left:22px}
+.racod{font:800 34px ui-monospace,monospace;letter-spacing:4px;background:#ffffff14;border:2px dashed #f4b400;border-radius:14px;padding:12px;margin:10px 0}
+.note{font-size:15px;opacity:.75}
+</style>
+</head>
+<body>
+<!-- Liga de instalación de la app de reparto.
+     En iPhone esta página es la que se agrega a inicio: así la app SIEMPRE abre aquí (y no la tienda)
+     y de aquí pasa a la pantalla donde se escribe el código. En Android pasa directo a la tienda en modo reparto. -->
+<div class="ra" id="ra"><img src="icon-reparto-192.png" alt="" width="96" height="96"><h2>Distribuidora ARBA</h2><p>Cargando…</p></div>
+<script>
+(function(){
+ var q=new URLSearchParams(location.search),ri=(q.get('ri')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ if(app){location.replace('./?repa=1');return}
+ if(!ios){location.replace(ri?'./?ri='+ri:'./?repa=1');return}
+ document.getElementById('ra').innerHTML='<img src="icon-reparto-192.png" alt="" width="96" height="96"><h2>Distribuidora ARBA</h2>'+
+  '<p>Para usar tu app, primero agrégala a tu pantalla de inicio:</p>'+
+  '<ol><li>Toca <b>Compartir</b> (el cuadrito con flecha ⬆️). Si no lo ves, toca primero las rayitas ≡ junto a la dirección.</li><li>Toca <b>“Agregar a inicio”</b>.</li><li>Toca <b>“Agregar”</b>.</li><li>Abre <b>ARBA Entregas</b> desde tu pantalla y escribe tu código.</li></ol>'+
+  (ri?'<p>Tu código es:</p><div class="racod">'+ri+'</div><p class="note">Funciona una sola vez y vence en 7 días. Apúntalo o cópialo antes de agregarla.</p>':'');
+})();
+</script>
+</body>
+</html>
