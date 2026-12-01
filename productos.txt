@@ -2425,12 +2425,13 @@ presentación: Bolsa con 20 piezas de 16 g · 320 g
 dibujo: caja
 descripción: Rockaleta Bola de Sonric's, dulce enchilado con centro de goma de mascar, bolsa con 20 piezas.
 
-Paletas Vero Mix chico Fuego
+Paletas surtidas Vero Mix Banda Fuego 20 piezas
 id: b21
+foto: vero-mix-chico-fuego
 precio: 52.44 pesos
-presentación: Bolsa con 20 paletas
+presentación: Bolsa con 20 paletas · 290 g
 dibujo: caja
-descripción: Paletas surtidas Vero Mix Fuego tamaño chico, bolsa con 20 piezas.
+descripción: Surtido de paletas Vero Mix Banda Fuego (Trabalenguas, Elotes, Sandi Brochas y Mango), bolsa chica con 20 piezas.
 
 Paletas Vero Mix chico Club
 id: b22
