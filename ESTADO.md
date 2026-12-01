@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 nov 2026 · versión de la app **222**
+Actualizado: 1 dic 2026 · versión de la app **222**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -28,6 +28,9 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - Desde código se cargan con la lista `COSUPD` de `index.html`: lotes que se escriben una sola vez al abrir el Máster.
   - En el Inventario se ven como "🏪 proveedor · costo".
 - **Dominio (Namecheap, DNS avanzado):** 4 registros A (185.199.108-111.153), 4 AAAA (2606:50c0:8000-8003::153, agregados el 30 nov porque en datos 5G la página no abría) y CNAME www → distribuidoraarba93.github.io. Si las apps se quedan en una versión vieja, probar distribuidoraarba.com/sw.js en incógnito.
+- **Conexión:** cada vez que se abre, la app revisa `sw.js?ping` directo en internet. Si no hay conexión, sale un aviso azul de "Sin conexión, estás viendo una copia guardada". Si hay versión nueva, se actualiza sola. El catálogo y la app se recargan con cada versión nueva, no solo una vez por sesión.
+- **App de reparto:** las ligas de "📤 Mandar app" van a `reparto.html?ri=CÓDIGO`, que tiene su propio manifest (`manifest-reparto-ios.json`). En iPhone esa página es la que se agrega a inicio y abre `./?repa=1`, donde pide el código; en Android redirige a `./?ri=`. "Mandar app" abre una ventanita con el botón de WhatsApp y "Copiar", porque en iPhone no abría WhatsApp solo.
+- **Repartidores dados de alta:** Arturo (para pruebas), David y Lorenzo.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
@@ -54,20 +57,35 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ### Para lanzar
 1. Datos bancarios para transferencias.
-2. Pedido de prueba con un repartidor, de principio a fin.
+2. Pedido de prueba con un repartidor, de principio a fin. Hay pedidos de prueba #784 y #785; el #785 todavía no tiene repartidor.
+   - **Probar la app de reparto en iPhone con la versión 222:** borrar el ícono "Entregas" que se agregó antes, abrir la liga otra vez (código FAVQUNUK, si no se ha usado), agregar a inicio y ver que pida el código. Con la versión 221 abría la tienda en vez de pedir el código.
 3. Borrar los pedidos de prueba.
 4. Volver a publicar el aviso de cierre del 23 al 26 de diciembre como 🔒 Cierre, con la casilla de notificación marcada.
 5. Probar los avisos: activarlos en la app de cliente y ver que en el Máster salga "1 cliente lo recibe".
 6. Que los repartidores reinstalen la app desde distribuidoraarba.com.
 
 ### Datos que faltan de Arturo
-7. Fotos de unos 30 productos. Las más urgentes son la tortilla para gorditas y las botanas.
+7. Faltan 19 fotos:
+   - Tortillas: gorditas (la más urgente).
+   - Botanas (11): fritura de harina 800 g y 2.5 kg, fritura 10 x 10, fritura Balón, hojuela de papa, palomitas, Chetos 700 g, Chetos Totis, galletas Marianitas, galletas 70 g y chicharrón de harina La Moderna.
+   - Abarrotes (5): sustituto de crema, salsa de soya Sazonando, sopa en sobre, cereal Golden y granola Granvita.
+   - Limpieza (2): Cloralex 1 galón y toalla de microfibra.
+   - Las fotos de internet van sin marcas de otras tiendas ni letras: si traen marca, se tapa la etiqueta.
 8. Nombre exacto de los "Chetos".
 9. Aluminio Modelo 7 (oculto): presentación y precio.
 10. Porrones Génesis de cloro, lavanda y desengrasante: ¿son de 20 litros? El Multilimpiador ya quedó en 20 L.
 11. Salchicha de pavo Frankfurt (a48): peso del paquete y si es Bafar.
 12. Segunda hoja de la factura CHID 155980.
 13. Tabla de "Precios por cliente" de Nova, Mayra, Ángel y Luján.
+
+### Hecho el 30 nov y el 1 dic
+- Dominio: al dominio le faltaban los registros AAAA y en datos 5G de Telcel la tienda no abría desde las 3:30 pm del 30 nov. Ya se agregaron. El iPhone necesitó reiniciarse.
+- Fotos nuevas: los 8 dulces nuevos, Coffee Mate, charola grande, molde pay 4", domo pay 9", azúcar en saco, Bonafont, Splenda, Choco Kiwi, mandil, jabón para manos rosa (etiqueta sin marca), multilimpiador 20 L (sin marca), Vitabag mediana, bolsa suelta 15x25 y piedra para plancha.
+- Precios: Rockaleta de 25 piezas a 183.89 pesos; Vero Bomba Chile a 87.60 pesos (+15).
+- Nombres: Rockaleta 18 y 25 piezas, Rockaleta Bola, Vero Mix Banda Fuego 20 piezas, Vero Mix Dulce Club 20 piezas y "Aluminio para pay" (sin "tartaleta").
+- Las dos sales en sobre quedaron en un solo producto con opciones: "Sal individual en sobre" (a61), con Dilox y de mar. Se borró a46.
+- Ya no sale el recuadro de contraseñas de Google: el PIN del Máster usa un campo de texto oculto.
+- Pendiente de confirmar: la piedra para plancha sale con 3 piezas en la foto; ¿agregar "Precio por pieza" a la descripción?
 
 ### Cuando pase
 14. Gas: el tanque de 800 pesos se cambió el 29 nov. Cuando se acabe, contar cuántas batidas duró.
