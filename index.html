@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='219'</script>
+<script>window.ARBA_APPV='220'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2662,7 +2662,12 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
    if('repAdd' in b.dataset){const n=sec.querySelector('#repNom').value.trim();if(!n){T().toast('Escribe el nombre');return}
      const code='R'+(n.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6))+rnd(5);await F.docSet('rutas',code,{n:n.slice(0,40),ik:window.ARBA_IKV||'',ids:[],e:{}});sec.querySelector('#repNom').value='';T().toast('Repartidor agregado')}
    else if(b.dataset.repWa){const r=RUT.find(x=>x.id===b.dataset.repWa);const t=rnd(8);await F.invNueva(t,r.id);const url=location.origin+location.pathname+'?ri='+t;
-     const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(`Hola ${nomLimpio(r.n)} 👋 Esta es tu app de Distribuidora ARBA. Ahí te salen tus entregas:\n${url}\n\nÁbrela en tu celular y toca "Instalar app". En iPhone tu código es: ${t}\nEsta liga funciona una sola vez y vence en 7 días.`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+     const txt=`Hola ${nomLimpio(r.n)} 👋 Esta es tu app de Distribuidora ARBA. Ahí te salen tus entregas:\n${url}\n\nÁbrela en tu celular y toca "Instalar app". En iPhone tu código es: ${t}\nEsta liga funciona una sola vez y vence en 7 días.`;
+     /* En iPhone, después de esperar a Firebase el navegador bloquea abrir WhatsApp solo; por eso se muestra una ventanita con botones que tú tocas */
+     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+     ov.innerHTML=`<div style="background:#14213d;border:2px solid #2fb34a;border-radius:16px;padding:16px;max-width:420px;width:100%;color:#fff"><b style="font-size:18px">📤 App de ${esc(r.n)} lista</b><p style="margin:8px 0;font-size:14px;opacity:.85">Código para iPhone: <b>${t}</b> · funciona una vez y vence en 7 días.</p><a class="go" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;margin:8px 0" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a><button type="button" class="sec" data-cp style="width:100%;margin:4px 0">📋 Copiar mensaje</button><button type="button" class="sec" data-cx style="width:100%;margin:4px 0">Cerrar</button></div>`;
+     ov.addEventListener('click',async ev=>{if(ev.target===ov||ev.target.closest('[data-cx]')){ov.remove();return}if(ev.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(txt);T().toast('📋 Copiado, pégalo en WhatsApp')}catch(_){prompt('Copia este mensaje:',txt)}}});
+     document.body.appendChild(ov)}
    else if(b.dataset.repQuita){const r=RUT.find(x=>x.id===b.dataset.repQuita);if(!confirm('¿Quitarle la app a '+r.n+' en el celular donde la tiene? Para que la vuelva a usar le mandas una liga nueva.'))return;
      const code='R'+(r.n.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6))+rnd(5);const {id,...d}=r;await F.docSet('rutas',code,d);await F.negBorrar('rutas',r.id);T().toast('🔒 Listo, '+r.n+' ya no puede entrar con ese celular')}
    else if(b.dataset.repMsg){const r=RUT.find(x=>x.id===b.dataset.repMsg);const t=(prompt('Aviso para '+r.n+' (le llega como notificación):')||'').trim().slice(0,300);if(!t)return;
