@@ -1965,6 +1965,7 @@ descripción: Tela multiusos Magitel, absorbente y lavable, para limpiar y secar
 
 Multilimpiador Genesis Mar Fresco
 id: l16
+foto: multilimpiador-20l
 precio: 262.18 pesos
 presentación: Porrón de 20 litros
 dibujo: botella
