@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **222**
+Actualizado: 1 dic 2026 · versión de la app **223**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -85,7 +85,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Nombres: Rockaleta 18 y 25 piezas, Rockaleta Bola, Vero Mix Banda Fuego 20 piezas, Vero Mix Dulce Club 20 piezas y "Aluminio para pay" (sin "tartaleta").
 - Las dos sales en sobre quedaron en un solo producto con opciones: "Sal individual en sobre" (a61), con Dilox y de mar. Se borró a46.
 - Ya no sale el recuadro de contraseñas de Google: el PIN del Máster usa un campo de texto oculto.
-- Pendiente de confirmar: la piedra para plancha sale con 3 piezas en la foto; ¿agregar "Precio por pieza" a la descripción?
+- Piedra para plancha: en la descripción ya dice "Precio por pieza", porque en la foto salen 3.
 
 ### Cuando pase
 14. Gas: el tanque de 800 pesos se cambió el 29 nov. Cuando se acabe, contar cuántas batidas duró.

@@ -1992,7 +1992,7 @@ foto: piedra-plancha
 precio: 49.96 pesos
 presentación: Pieza
 dibujo: caja
-descripción: Piedra para limpiar la plancha o comal; quita la grasa y el cochambre.
+descripción: Piedra para limpiar la plancha o comal; quita la grasa y el cochambre. Precio por pieza.
 
 Toalla de microfibra 40x40 cm
 id: l20
