@@ -27,6 +27,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - Se guardan en la colección `costos` de Firebase como `{c, v, p}`.
   - Desde código se cargan con la lista `COSUPD` de `index.html`: lotes que se escriben una sola vez al abrir el Máster.
   - En el Inventario se ven como "🏪 proveedor · costo".
+- **Dominio (Namecheap, DNS avanzado):** 4 registros A (185.199.108-111.153), 4 AAAA (2606:50c0:8000-8003::153, agregados el 30 nov porque en datos 5G la página no abría) y CNAME www → distribuidoraarba93.github.io. Si las apps se quedan en una versión vieja, probar distribuidoraarba.com/sw.js en incógnito.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
