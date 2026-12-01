@@ -1130,7 +1130,7 @@ descripción: Atún en agua El Dorado en lata grande, ideal para tostadas, ensal
 
 Café de Chiapas molido
 id: a12
-precio: 333.5 pesos
+precio: 345 pesos
 presentación: Bolsa de 900 g
 foto: cafe-chiapas
 dibujo: caja
