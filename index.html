@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='236'</script>
+<script>window.ARBA_APPV='237'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -993,6 +993,7 @@ header .bar{position:relative}
   <div class="bar">
     <div class="logo"><img src="img/logo.webp?v=2" alt="" width="46" height="46"><div>Distribuidora ARBA<small>Desechables, abarrotes y tortillería</small></div></div>
     <button type="button" class="ajbtn" id="ajBtn" aria-label="Ajustes">⚙️</button>
+    <button type="button" class="ajbtn nbtn" id="notBtn" aria-label="Notificaciones" data-notis>🔔<b id="notN" hidden>0</b></button>
     <label class="search" aria-label="Buscar productos"><input id="q" type="search" name="buscar-producto" placeholder="Buscar tortillas, vasos, papas…" autocomplete="off" autocorrect="off" data-lpignore="true"><span>Buscar</span></label>
     <button class="cartbtn" id="openCart" aria-label="Abrir carrito">Carrito <b id="count">0</b></button>
     <button class="mispbtn" id="misPed" hidden aria-label="Ver estatus de mis pedidos">📍<span> Mi pedido</span></button>
@@ -2540,7 +2541,7 @@ if(!RC&&esIOS&&yaApp&&qs0.get('repa')){const w=pantalla('<p>Escribe el código q
 if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   document.title='ARBA Entregas';document.body.classList.add('repa');
   {const m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-reparto.json';const t=document.querySelector('meta[name=theme-color]');if(t)t.content='#0b1220'}
-  const w=document.createElement('div');w.id='repaW';w.innerHTML='<div class="rh"><b>🚚 ARBA</b><span id="rNom"></span><button type="button" data-rfac id="rFacB" title="Cambiar entre modo fácil y normal">🔠 Fácil</button><button type="button" data-raj>⚙️</button><button type="button" data-rsal>Salir</button></div><div id="rHola" hidden></div><button type="button" class="go rshare" data-rshare>📤 Compartir mi liga <small>(para tu comisión)</small></button><div id="rPush"></div><div id="rMsg"></div><button type="button" class="rfprod" data-rtienda>🛒 Ver productos</button><div class="rtabs"><button type="button" data-rtab="e" class="on">📦 Mis pedidos</button><button type="button" data-rtab="p">🔎 Precios</button><button type="button" data-rtab="s">🙋 Ocupo</button><button type="button" data-rtienda>🛒 Tienda</button></div><div id="rLst"><p class="note">Cargando tus entregas…</p></div><div id="rPre" hidden><input id="rQ" placeholder="🔎 Busca un producto (ej. vaso 12, tortilla, charola)" autocomplete="off"><div id="rPL"></div></div><div id="rSol" hidden></div><div id="rForm" hidden></div><div id="rInst" class="note" style="margin-top:18px;text-align:center">📲 Para tenerla como app: en Chrome toca ⋮ → <b>Instalar app</b>.</div>';document.body.appendChild(w);
+  const w=document.createElement('div');w.id='repaW';w.innerHTML='<div class="rh"><b>🚚 ARBA</b><span id="rNom"></span><button type="button" data-rfac id="rFacB" title="Cambiar entre modo fácil y normal">🔠 Fácil</button><button type="button" data-notis aria-label="Notificaciones">🔔<b class="notN2" hidden>0</b></button><button type="button" data-raj>⚙️</button><button type="button" data-rsal>Salir</button></div><div id="rHola" hidden></div><button type="button" class="go rshare" data-rshare>📤 Compartir mi liga <small>(para tu comisión)</small></button><div id="rPush"></div><div id="rMsg"></div><button type="button" class="rfprod" data-rtienda>🛒 Ver productos</button><div class="rtabs"><button type="button" data-rtab="e" class="on">📦 Mis pedidos</button><button type="button" data-rtab="p">🔎 Precios</button><button type="button" data-rtab="s">🙋 Ocupo</button><button type="button" data-rtienda>🛒 Tienda</button></div><div id="rLst"><p class="note">Cargando tus entregas…</p></div><div id="rPre" hidden><input id="rQ" placeholder="🔎 Busca un producto (ej. vaso 12, tortilla, charola)" autocomplete="off"><div id="rPL"></div></div><div id="rSol" hidden></div><div id="rForm" hidden></div><div id="rInst" class="note" style="margin-top:18px;text-align:center">📲 Para tenerla como app: en Chrome toca ⋮ → <b>Instalar app</b>.</div>';document.body.appendChild(w);
   const FKr=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_');let INV=null,invSub=null;
   const hay=k=>{if(!INV||!INV.q)return null;const v=INV.q[FKr(k)];return v==null?null:+v};
   const minDe=k=>{const m=INV&&INV.m&&INV.m[FKr(k)];return m!=null?+m:5};
@@ -3508,6 +3509,49 @@ async function iniciar(){const F=FB();un.forEach(f=>{try{f()}catch(e){}});un=[];
   un.push(F.prgVer(hoyY(),async L=>{if(L)await prgEst(L);PRG=L;prgPinta()}));
   un.push(F.solVer(L=>{SOLS=L;if(L){const nuevos=L.filter(x=>x.s==='pendiente'&&visto&&!visto.has(x.id));if(nuevos.length){T().toast('🙋 '+(nuevos[0].n||'Un repartidor')+': '+(nuevos[0].t==='aviso'?'se está acabando ':'ocupa ')+nuevos[0].pn);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}visto=new Set(L.map(x=>x.id))}solPinta()}))}
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,200));
+})();
+</script>
+<script>
+/* ===== 🔔 BUZÓN DE NOTIFICACIONES: aquí quedan todas las que llegaron, por si no las vieron =====
+   El sw.js las guarda en la caja "arba-notis" cada vez que llega una. Sirve igual para clientes, Máster y repartidores. */
+(function(){
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lee=async()=>{try{const c=await caches.open('arba-notis');const r=await c.match('./__notis.json');return r?await r.json():[]}catch(e){return []}};
+const visto=()=>{try{return +localStorage.getItem('arba-notis-v')||0}catch(e){return 0}};
+const hace=f=>{const m=Math.round((Date.now()-f)/60000);if(m<1)return 'ahorita';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+(h>1?' horas':' hora');
+  const d=new Date(f);return d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})};
+async function cuenta(){const L=await lee(),v=visto(),n=L.filter(x=>x.f>v).length;
+  const a=document.getElementById('notN');if(a){a.textContent=n>9?'9+':n;a.hidden=!n}
+  document.querySelectorAll('.notN2').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n})}
+async function abre(){const L=await lee(),v=visto();try{localStorage.setItem('arba-notis-v',String(Date.now()))}catch(e){}cuenta();
+  let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="npbox"><div class="nphd"><b>🔔 Notificaciones</b><button type="button" data-npx aria-label="Cerrar">✕</button></div>'
+   +(L.length?'<div class="nplst">'+L.map((x,i)=>'<button type="button" class="npit'+(x.f>v?' nuevo':'')+'" data-npi="'+i+'"><b>'+esc(x.t)+'</b>'+(x.b?'<span>'+esc(x.b)+'</span>':'')+'<small>'+esc(hace(x.f))+(x.f>v?' · nueva':'')+'</small></button>').join('')+'</div>'
+     :'<p class="note" style="padding:14px">Todavía no te ha llegado ninguna notificación en este celular. Cuando llegue una, aquí se queda guardada.</p>')
+   +'<p class="note" style="margin:8px 4px 0;font-size:12px">Se guardan las últimas 60 que llegan a este celular.</p></div>';
+  document.body.appendChild(w);document.documentElement.style.overflow='hidden';
+  const cierra=()=>{w.remove();document.documentElement.style.overflow=''};
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-npx]'))return cierra();const it=e.target.closest('[data-npi]');if(!it)return;const x=L[+it.dataset.npi];if(!x)return;cierra();
+    let u='';try{u=new URL(x.u||'./',location.href)}catch(er){}
+    if(u&&u.origin===location.origin&&(u.pathname+u.search)!==(location.pathname+location.search))location.href=u.href;else if(u&&u.origin!==location.origin)window.open(u.href,'_blank','noopener');})}
+window.ARBA_NOTIS=abre;
+document.addEventListener('click',e=>{if(e.target.closest('[data-notis]')){e.preventDefault();e.stopPropagation();abre()}},true);
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='noti')cuenta()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cuenta()});
+const st=document.createElement('style');st.textContent=`
+.nbtn{position:absolute!important;top:8px;right:58px!important;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0b1525;font-size:19px;display:grid;place-items:center;cursor:pointer;z-index:3;padding:0}body.claro .nbtn,html.claro .nbtn{background:#fff}.bar .logo{max-width:calc(100% - 104px)}.bar .logo>div{min-width:0}.bar .logo small{white-space:normal;line-height:1.25;margin-top:2px}.nbtn b,[data-notis] .notN2{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px Poppins,system-ui;text-align:center}
+[data-notis]{position:relative}
+#notPan{position:fixed;inset:0;z-index:10001;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px}
+#notPan .npbox{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--card,#14213d);color:inherit;border:1px solid var(--line,#ffffff22);border-radius:18px;padding:12px}
+#notPan .nphd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
+#notPan .nphd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
+#notPan .nplst{display:grid;gap:8px}
+#notPan .npit{display:grid;gap:3px;text-align:left;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;font:inherit}
+#notPan .npit.nuevo{border-color:#f4b400;background:#f4b40014}
+#notPan .npit span{opacity:.88;font-size:14px;line-height:1.35}
+#notPan .npit small{opacity:.6;font-size:12px}`;
+document.head.appendChild(st);
+if(document.readyState!=='loading')cuenta();else document.addEventListener('DOMContentLoaded',cuenta);
 })();
 </script>
 <script>

@@ -1,8 +1,8 @@
-const C='arba-v236',FC='arba-fotos';/* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v237',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==FC).map(k=>caches.delete(k)))).then(()=>clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==FC&&k!==NC).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 /* Si el internet está lento, no se queda trabada: después de unos segundos abre la copia guardada y la actualiza por detrás */
 const guardado=q=>{const u=new URL(q.url);if(u.origin===location.origin&&/\.txt$/.test(u.pathname))q=u.origin+u.pathname;return caches.match(q).then(r=>r||caches.match(q,{ignoreSearch:true})).then(r=>r||(q.mode==='navigate'?caches.match('./index.html'):undefined))};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);if(/\.(mp4|webm)$/i.test(u.pathname))return;
@@ -23,7 +23,13 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.
 /* Notificaciones push (las manda el servidor de Firebase aunque la app esté cerrada) */
 self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{}}catch(x){j={data:{title:'Distribuidora ARBA',body:e.data?e.data.text():''}}}
   const d=j.data||{},n=j.notification||{};const t=d.title||n.title||'Distribuidora ARBA';
-  e.waitUntil(self.registration.showNotification(t,{body:d.body||n.body||'',icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:d.url||'./'},vibrate:[200,100,200]}))});
+  const b=d.body||n.body||'',u=d.url||'./';
+  /* Se guarda en el buzón de la app (🔔) por si no la vieron; máximo 60 */
+  const guarda=caches.open(NC).then(async c=>{let L=[];try{const r=await c.match('./__notis.json');if(r)L=await r.json()}catch(x){}
+    L=[{t,b,u,f:Date.now(),g:d.tag||''},...L.filter(x=>!d.tag||x.g!==d.tag)].slice(0,60);
+    await c.put('./__notis.json',new Response(JSON.stringify(L),{headers:{'Content-Type':'application/json'}}));
+    const W=await clients.matchAll({type:'window',includeUncontrolled:true});W.forEach(w=>w.postMessage({t:'noti'}))}).catch(()=>{});
+  e.waitUntil(Promise.all([guarda,self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u},vibrate:[200,100,200]})]))});
 
 /* Con wifi, la tienda pide guardar todas las fotos para verlas sin internet (de poquito en poquito) */
 self.addEventListener('message',e=>{const d=e.data||{};if(d.t!=='fotos'||!Array.isArray(d.l))return;

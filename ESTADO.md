@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **236**
+Actualizado: 1 dic 2026 · versión de la app **237**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -33,6 +33,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Repartidores dados de alta:** Arturo (para pruebas), David y Lorenzo.
 - **Carrusel y patrocinios (1 dic):** el carrusel lleva máximo 5 anuncios propios. Normalmente salen Tortillería (s4), Arreglo Navideño (s5), Te lo igualamos (s1), Combo (s2) y Servicio para negocios (s7). En diciembre, s8 y s9 reemplazan a s4 y s5 (`data-sintema`). La calculadora de fiestas (s6) y Sabor mantequilla (s3) están ocultos con `hidden data-fuera`; la calculadora se sigue abriendo desde el encabezado de Tortillas. Los patrocinios ya **no** van en el carrusel: todos salen parejo en **🤝 Negocios amigos**, entre las categorías y los productos, en un carrusel igual al de arriba: una tarjeta grande a la vez, con puntitos, que pasa sola cada 6 segundos. Los patrocinadores solo mandan foto o video por WhatsApp y Arturo lo sube desde el Máster.
 - **Saludo de temporada (1 dic):** al abrir la app el 24 y 25 de diciembre sale una tarjeta animada de Navidad (árbol con foquitos, regalos y nieve). El 31 de diciembre y el 1 de enero sale la de Año Nuevo, con fuegos artificiales. Sale una vez al día; para probar se usa `?saludo=navidad` o `?saludo=anio`. En el servidor (`functions/index.js`), `felicitaciones` manda la notificación el 24 de diciembre a las 12 pm y `felicitacionAnio` el 1 de enero a las 12 pm, solo a los clientes que aceptaron avisos.
+- **🔔 Buzón de notificaciones (1 dic):** la campanita junto al ⚙️ (y también en la app de reparto) muestra las últimas 60 notificaciones que llegaron a ese celular, con un globito rojo para las nuevas. `sw.js` las guarda en la caja `arba-notis` (`./__notis.json`), que no se borra al actualizar. Solo se guardan las que llegaron desde la versión 237.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
