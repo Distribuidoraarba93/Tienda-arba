@@ -1843,6 +1843,7 @@ descripción: Coca-Cola sin azúcar (Zero), paquete de 12.
 
 Agua purificada Bonafont 600 ml
 id: d10
+foto: bonafont-600
 iva: 0
 precio: 102.58 pesos
 presentación: Paquete de 12 botellas de 600 ml
