@@ -1762,8 +1762,9 @@ descripción: Azúcar estándar en saco de 25 kg.
 
 Endulzante Splenda en sobres
 id: a69
+foto: splenda-sobres
 precio: 412.5 pesos
-presentación: Caja con 700 sobres
+presentación: Caja con 700 sobres de 1 g · 700 g
 dibujo: caja
 descripción: Endulzante Splenda en sobres individuales, caja con 700 piezas.
 

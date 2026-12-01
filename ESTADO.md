@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 nov 2026 · versión de la app **210**
+Actualizado: 30 nov 2026 · versión de la app **211**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
