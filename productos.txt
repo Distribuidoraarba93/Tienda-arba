@@ -1467,13 +1467,6 @@ presentación: 1 kg
 dibujo: caja
 descripción: Sal con ajo por kilo, para sazonar carnes, papas y verduras.
 
-Sal individual de mar en sobres
-id: a46
-precio: 292.05 pesos
-presentación: 3,000 piezas
-dibujo: caja
-descripción: Sobres individuales de sal de mar, prácticos para comida para llevar.
-
 Sal La Fina
 id: a47
 precio: 477.25 pesos
@@ -1727,13 +1720,14 @@ opción: Codito | 154.44 pesos
 opción: Fideos con chile 82 g | 156.32 pesos
 opción: Coditos con chile 82 g | 156.32 pesos
 
-Sal individual Dilox en sobre
+Sal individual en sobre
 id: a61
-precio: 264.91 pesos
-presentación: Caja con 2,000 sobres de 1 g
+presentación: Caja de sobres individuales
 foto: sal-dilox
 dibujo: caja
-descripción: Sobres individuales de sal de mesa de 1 g, ideales para loncheras, restaurantes, taquerías y comida para llevar. Caja con 2,000 piezas.
+descripción: Sobres individuales de sal, ideales para loncheras, restaurantes, taquerías y comida para llevar.
+opción: Sal de mesa Dilox · caja con 2,000 sobres de 1 g | 264.91 pesos | foto sal-dilox
+opción: Sal de mar · caja con 3,000 sobres | 292.05 pesos
 
 Cereal a granel Golden
 id: a65
