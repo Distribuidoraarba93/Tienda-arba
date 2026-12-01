@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='237'</script>
+<script>window.ARBA_APPV='238'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -3522,6 +3522,7 @@ const hace=f=>{const m=Math.round((Date.now()-f)/60000);if(m<1)return 'ahorita';
   const d=new Date(f);return d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})};
 async function cuenta(){const L=await lee(),v=visto(),n=L.filter(x=>x.f>v).length;
   const a=document.getElementById('notN');if(a){a.textContent=n>9?'9+':n;a.hidden=!n}
+  document.querySelectorAll('[data-notis]').forEach(b=>b.classList.toggle('late',n>0));
   document.querySelectorAll('.notN2').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n})}
 async function abre(){const L=await lee(),v=visto();try{localStorage.setItem('arba-notis-v',String(Date.now()))}catch(e){}cuenta();
   let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
@@ -3541,6 +3542,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cuenta()})
 const st=document.createElement('style');st.textContent=`
 .nbtn{position:absolute!important;top:8px;right:58px!important;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0b1525;font-size:19px;display:grid;place-items:center;cursor:pointer;z-index:3;padding:0}body.claro .nbtn,html.claro .nbtn{background:#fff}.bar .logo{max-width:calc(100% - 104px)}.bar .logo>div{min-width:0}.bar .logo small{white-space:normal;line-height:1.25;margin-top:2px}.nbtn b,[data-notis] .notN2{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e53935;color:#fff;font:700 11px/18px Poppins,system-ui;text-align:center}
 [data-notis]{position:relative}
+[data-notis].late{animation:latido 1.6s ease-in-out infinite}
+@keyframes latido{0%,100%{transform:scale(1) rotate(0)}12%{transform:scale(1.22) rotate(-12deg)}24%{transform:scale(1.22) rotate(12deg)}36%{transform:scale(1.12) rotate(-6deg)}48%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){[data-notis].late{animation:none}}
 #notPan{position:fixed;inset:0;z-index:10001;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px}
 #notPan .npbox{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--card,#14213d);color:inherit;border:1px solid var(--line,#ffffff22);border-radius:18px;padding:12px}
 #notPan .nphd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
