@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='191'</script>
+<script>window.ARBA_APPV='192'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2162,7 +2162,7 @@ window.ARBA_T={ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModa
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
-let yaRec=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(yaRec&&!sessionStorage.getItem("arba-rec")){sessionStorage.setItem("arba-rec","1");location.reload()}});}</script>
+let yaRec=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!yaRec)return;/* recarga con cada versión nueva (antes solo una vez y el celular se quedaba con una versión vieja); máximo una vez por minuto para no ciclarse */let u=0;try{u=+sessionStorage.getItem("arba-rec")||0}catch(e){}if(Date.now()-u<60000)return;try{sessionStorage.setItem("arba-rec",String(Date.now()))}catch(e){}location.reload()});}</script>
 <div id="instBar" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#0b1a3a;border:2px solid #3f9b2f;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-family:inherit;color:#fff">
 <div style="display:flex;align-items:center;gap:12px"><img src="icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px">
 <div style="flex:1"><b style="font-size:16px">Instala la app de Distribuidora ARBA</b><div id="instTxt" style="font-size:13px;opacity:.85;margin-top:2px">Pide más rápido desde tu celular</div></div>
