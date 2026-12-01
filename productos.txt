@@ -1760,6 +1760,7 @@ descripción: Chocolate en polvo Choco Kiwi de 350 g para preparar bebidas.
 
 Azúcar estándar en saco
 id: a68
+foto: azucar-saco
 precio: 644 pesos
 presentación: Saco de 25 kg
 dibujo: bolsa
