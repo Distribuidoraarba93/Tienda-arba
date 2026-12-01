@@ -179,6 +179,7 @@ descripción: Tortillas de harina de 15 a 16 cm aprox., del tamaño ideal para q
 
 Tortillas para gorditas
 id: t10
+oculto: sí
 precio: 25 pesos
 presentación: Paquete de 10 piezas · 12 a 14 cm aprox.
 dibujo: tortilla

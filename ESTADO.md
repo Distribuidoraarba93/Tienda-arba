@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **223**
+Actualizado: 1 dic 2026 · versión de la app **224**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -66,7 +66,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ### Datos que faltan de Arturo
 7. Faltan 19 fotos:
-   - Tortillas: gorditas (la más urgente).
+   - Tortillas: gorditas (por ahora están ocultas en la tienda).
    - Botanas (11): fritura de harina 800 g y 2.5 kg, fritura 10 x 10, fritura Balón, hojuela de papa, palomitas, Chetos 700 g, Chetos Totis, galletas Marianitas, galletas 70 g y chicharrón de harina La Moderna.
    - Abarrotes (5): sustituto de crema, salsa de soya Sazonando, sopa en sobre, cereal Golden y granola Granvita.
    - Limpieza (2): Cloralex 1 galón y toalla de microfibra.
