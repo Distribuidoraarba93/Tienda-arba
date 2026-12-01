@@ -2395,6 +2395,7 @@ descripción: Gomitas Lucky en forma de ositos, bolsa de 1 kg. Para dulceros, fi
 
 Gomitas Lucky Tiburones
 id: b17
+foto: gomitas-tiburones
 precio: 99.96 pesos
 presentación: Bolsa de 1 kg
 dibujo: caja
