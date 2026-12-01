@@ -1747,6 +1747,7 @@ descripción: Granola Granvita en bolsa de 800 g.
 
 Chocolate en polvo Choco Kiwi 350 g
 id: a67
+foto: choco-kiwi
 precio: 42.7 pesos
 presentación: Bolsa de 350 g
 dibujo: bolsa
