@@ -973,6 +973,7 @@ descripción: Cofia negra plisada para cocina, paquete de 100 piezas.
 
 Mandil blanco de polietileno
 id: lb45
+foto: mandil-polietileno
 precio: 121.66 pesos
 presentación: Caja con 100 piezas
 dibujo: bolsa
