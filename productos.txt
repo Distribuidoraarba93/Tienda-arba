@@ -405,7 +405,7 @@ foto: aluminio-pay
 dibujo: charola
 descripción: Platos y moldes de aluminio desechables. Los moldes para pay se venden en paquetes de 50 piezas (mínimo 50).
 opción: Molde para pay 9" AL-20-C · paquete de 50 piezas | 351.67 pesos
-opción: Domo para plato de pay 9" · 300 piezas | 1043.29 pesos
+opción: Domo para plato de pay 9" · 300 piezas | 1043.29 pesos | foto domo-pay
 opción: Molde para pay 4" AL-09 · paquete de 50 piezas | 80.47 pesos | foto molde-pay-chico
 
 ==================== Vasos ====================
