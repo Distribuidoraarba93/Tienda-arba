@@ -2433,12 +2433,13 @@ presentación: Bolsa con 20 paletas · 290 g
 dibujo: caja
 descripción: Surtido de paletas Vero Mix Banda Fuego (Trabalenguas, Elotes, Sandi Brochas y Mango), bolsa chica con 20 piezas.
 
-Paletas Vero Mix chico Club
+Paletas surtidas Vero Mix Dulce Club 20 piezas
 id: b22
+foto: vero-mix-chico-club
 precio: 52.44 pesos
 presentación: Bolsa con 20 paletas
 dibujo: caja
-descripción: Paletas surtidas Vero Mix Club tamaño chico, bolsa con 20 piezas.
+descripción: Surtido de paletas Vero Mix Dulce Club (Chupadedo, Manita, Tarrito, Cupido y Pintazul), bolsa chica con 20 piezas.
 
 ==================== Repostería ====================
 

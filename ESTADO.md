@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 nov 2026 · versión de la app **201**
+Actualizado: 30 nov 2026 · versión de la app **202**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -61,7 +61,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 6. Que los repartidores reinstalen la app desde distribuidoraarba.com.
 
 ### Datos que faltan de Arturo
-7. Fotos de unos 30 productos. Las más urgentes son la tortilla para gorditas y las botanas. Los productos nuevos de las facturas tampoco tienen foto: los 8 dulces y la charola de aluminio grande.
+7. Fotos de unos 30 productos. Las más urgentes son la tortilla para gorditas y las botanas. Los productos nuevos de las facturas tampoco tienen foto: la charola de aluminio grande (los 8 dulces ya tienen foto).
 8. Nombre exacto de los "Chetos".
 9. Aluminio Modelo 7 (oculto): presentación y precio.
 10. Porrones Génesis de cloro, lavanda y desengrasante: ¿son de 20 litros? El Multilimpiador ya quedó en 20 L.
