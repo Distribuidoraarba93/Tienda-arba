@@ -1988,6 +1988,7 @@ descripción: Blanqueador Cloralex en galón.
 
 Piedra para limpiar plancha
 id: l19
+foto: piedra-plancha
 precio: 49.96 pesos
 presentación: Pieza
 dibujo: caja
