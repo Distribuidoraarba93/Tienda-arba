@@ -398,7 +398,7 @@ opción: #12 · caja 30/10 | 2142.37 pesos | foto charola-primo-redonda
 opción: #14 · caja 25/10 | 2377.18 pesos | foto charola-primo-14
 opción: #20 · caja 10/10 | 1799.08 pesos | foto charola-primo-20
 
-Aluminio para pay y tartaleta
+Aluminio para pay
 id: dp11
 presentación: Caja
 foto: aluminio-pay
