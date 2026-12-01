@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='189'</script>
+<script>window.ARBA_APPV='190'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -990,7 +990,7 @@ header .bar{position:relative}
   <div class="bar">
     <div class="logo"><img src="img/logo.webp?v=2" alt="" width="46" height="46"><div>Distribuidora ARBA<small>Desechables, abarrotes y tortillería</small></div></div>
     <button type="button" class="ajbtn" id="ajBtn" aria-label="Ajustes">⚙️</button>
-    <label class="search" aria-label="Buscar productos"><input id="q" type="search" placeholder="Buscar tortillas, vasos, papas…" autocomplete="off"><span>Buscar</span></label>
+    <label class="search" aria-label="Buscar productos"><input id="q" type="search" name="buscar-producto" placeholder="Buscar tortillas, vasos, papas…" autocomplete="off" autocorrect="off" data-lpignore="true"><span>Buscar</span></label>
     <button class="cartbtn" id="openCart" aria-label="Abrir carrito">Carrito <b id="count">0</b></button>
     <button class="mispbtn" id="misPed" hidden aria-label="Ver estatus de mis pedidos">📍<span> Mi pedido</span></button>
   </div>
@@ -2689,7 +2689,7 @@ async function revisar(){const F=FB();cargando=true;sinReglas=false;
     else if(!LS.g('arba-pin'))estado='pin-nuevo';else estado='bloqueado'}
   catch(e){console.warn('seguridad',e);sinReglas=/permission|insufficient/i.test(String(e&&(e.code||e.message)));estado=sinReglas?'sin-reglas':'error'}
   cargando=false}
-const kp=(id,ph)=>`<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="${ph}" class="lkpin">`;
+const kp=(id,ph)=>`<input id="${id}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="${ph}" class="lkpin" style="-webkit-text-security:disc;text-security:disc">`;
 function pantalla(box){const s=estado;let h='';
   if(s==='nuevo')h=`<h4>🔐 Vamos a proteger tu panel</h4><p class="note">Esto se hace una sola vez. Este celular quedará como tu primer aparato aprobado.</p>
    <label>Nombre de este celular<input id="lkN" value="${esc(nombreDisp())}"></label>${kp('lkP1','Crea un PIN de 6 números')}${kp('lkP2','Repite el PIN')}
