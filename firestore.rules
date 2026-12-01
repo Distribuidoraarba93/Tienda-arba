@@ -90,6 +90,10 @@ service cloud.firestore {
     match /dueno_disp/{d} {
       allow read, write: if esAdmin();
     }
+    // Buzón de notificaciones del Máster (lo escribe el servidor; se borra solo a los 30 días)
+    match /dueno_notis/{d} {
+      allow read, delete: if esAdmin();
+    }
 
     // Precios de negocio: el cliente solo puede leer su ficha si conoce su código exacto
     match /clientes/{codigo} {

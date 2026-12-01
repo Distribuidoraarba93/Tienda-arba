@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='238'</script>
+<script>window.ARBA_APPV='239'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2315,6 +2315,7 @@ window.ARBA_FB={ADMIN,
   ligaNueva(t,r){return fs.setDoc(fs.doc(db,'ligas',t),{r,c:fs.serverTimestamp()})},
   ligaReclama(t,u){return fs.updateDoc(fs.doc(db,'ligas',t),{u,uf:fs.serverTimestamp()}).then(()=>true,()=>false)},
   solNueva(d){return fs.addDoc(fs.collection(db,'solicitudes'),{...d,s:'pendiente',f:fs.serverTimestamp()}).then(r=>r.id)},
+  notisVer(cb){return fs.onSnapshot(fs.query(fs.collection(db,'dueno_notis'),fs.orderBy('f','desc'),fs.limit(400)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   solVer(cb){return fs.onSnapshot(fs.query(fs.collection(db,'solicitudes'),fs.orderBy('f','desc'),fs.limit(100)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   solListo(id,s){return fs.updateDoc(fs.doc(db,'solicitudes',id),{s})},
   negVer(col,cb){return fs.onSnapshot(fs.collection(db,col),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
@@ -3516,7 +3517,12 @@ window.addEventListener('arba-auth',()=>setTimeout(iniciar,200));
    El sw.js las guarda en la caja "arba-notis" cada vez que llega una. Sirve igual para clientes, Máster y repartidores. */
 (function(){
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lee=async()=>{try{const c=await caches.open('arba-notis');const r=await c.match('./__notis.json');return r?await r.json():[]}catch(e){return []}};
+let MN=null,mSub=null,filtro='';
+const esMaster=()=>{const F=window.ARBA_FB;return document.body.classList.contains('dueno')&&!window.ARBA_VER&&!!(F&&F.admin&&F.admin())};
+function suscribe(){if(mSub||!esMaster()||!window.ARBA_FB.notisVer)return;mSub=window.ARBA_FB.notisVer(L=>{if(L===null){MN=null;return}MN=L;cuenta();const w=document.getElementById('notPan');if(w&&w.dataset.m)abre(true)})}
+addEventListener('arba-auth',()=>setTimeout(suscribe,400));addEventListener('arba-fb',()=>setTimeout(suscribe,400));setTimeout(suscribe,3000);
+const leeLocal=async()=>{try{const c=await caches.open('arba-notis');const r=await c.match('./__notis.json');return r?await r.json():[]}catch(e){return []}};
+const lee=async()=>esMaster()&&MN?MN:leeLocal();
 const visto=()=>{try{return +localStorage.getItem('arba-notis-v')||0}catch(e){return 0}};
 const hace=f=>{const m=Math.round((Date.now()-f)/60000);if(m<1)return 'ahorita';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+(h>1?' horas':' hora');
   const d=new Date(f);return d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})};
@@ -3524,17 +3530,20 @@ async function cuenta(){const L=await lee(),v=visto(),n=L.filter(x=>x.f>v).lengt
   const a=document.getElementById('notN');if(a){a.textContent=n>9?'9+':n;a.hidden=!n}
   document.querySelectorAll('[data-notis]').forEach(b=>b.classList.toggle('late',n>0));
   document.querySelectorAll('.notN2').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n})}
-async function abre(){const L=await lee(),v=visto();try{localStorage.setItem('arba-notis-v',String(Date.now()))}catch(e){}cuenta();
-  let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+const KS={'':'Todas',ped:'🛒 Pedidos',prg:'📅 Programados',rep:'🚚 Repartidores'};
+async function abre(re){const M=esMaster()&&!!MN,L0=await lee(),L=M&&filtro?L0.filter(x=>x.k===filtro):L0;const pv=document.getElementById('notPan'),v=re&&pv?(+pv.dataset.v||visto()):visto();if(!re){try{localStorage.setItem('arba-notis-v',String(Date.now()))}catch(e){}}cuenta();
+  let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.dataset.v=v;if(M)w.dataset.m='1';
   w.innerHTML='<div class="npbox"><div class="nphd"><b>🔔 Notificaciones</b><button type="button" data-npx aria-label="Cerrar">✕</button></div>'
+   +(M?'<div class="opts npf" role="group">'+Object.keys(KS).map(k=>'<button type="button" data-npf="'+k+'" class="'+(filtro===k?'on':'')+'">'+KS[k]+'</button>').join('')+'</div>':'')
    +(L.length?'<div class="nplst">'+L.map((x,i)=>'<button type="button" class="npit'+(x.f>v?' nuevo':'')+'" data-npi="'+i+'"><b>'+esc(x.t)+'</b>'+(x.b?'<span>'+esc(x.b)+'</span>':'')+'<small>'+esc(hace(x.f))+(x.f>v?' · nueva':'')+'</small></button>').join('')+'</div>'
      :'<p class="note" style="padding:14px">Todavía no te ha llegado ninguna notificación en este celular. Cuando llegue una, aquí se queda guardada.</p>')
-   +'<p class="note" style="margin:8px 4px 0;font-size:12px">Se guardan las últimas 60 que llegan a este celular.</p></div>';
-  document.body.appendChild(w);document.documentElement.style.overflow='hidden';
+   +'<p class="note" style="margin:8px 4px 0;font-size:12px">'+(M?'Tu Máster guarda las de los últimos 30 días, iguales en tus dos celulares. Las más viejas se borran solas.':'Se guardan las últimas 60 que llegan a este celular.')+'</p></div>';
+  const old=document.getElementById('notPan');if(old&&old!==w)old.remove();document.body.appendChild(w);document.documentElement.style.overflow='hidden';
   const cierra=()=>{w.remove();document.documentElement.style.overflow=''};
-  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-npx]'))return cierra();const it=e.target.closest('[data-npi]');if(!it)return;const x=L[+it.dataset.npi];if(!x)return;cierra();
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-npx]'))return cierra();const fb=e.target.closest('[data-npf]');if(fb){filtro=fb.dataset.npf;return abre(true)}const it=e.target.closest('[data-npi]');if(!it)return;const x=L[+it.dataset.npi];if(!x)return;cierra();
+    if(M&&x.k){const b=document.querySelector(x.k==='rep'?'#duBar [data-du="sol"]':x.k==='prg'?'#duBar [data-du="prg"]':'#duBar [data-dped]');if(b){b.click();return}}
     let u='';try{u=new URL(x.u||'./',location.href)}catch(er){}
-    if(u&&u.origin===location.origin&&(u.pathname+u.search)!==(location.pathname+location.search))location.href=u.href;else if(u&&u.origin!==location.origin)window.open(u.href,'_blank','noopener');})}
+    if(u&&u.origin===location.origin&&(u.pathname+u.search)!==(location.pathname+location.search))location.href=u.href;else if(u&&u.origin===location.origin&&u.hash){if(location.hash===u.hash)location.hash='';location.hash=u.hash}else if(u&&u.origin!==location.origin)window.open(u.href,'_blank','noopener');})}
 window.ARBA_NOTIS=abre;
 document.addEventListener('click',e=>{if(e.target.closest('[data-notis]')){e.preventDefault();e.stopPropagation();abre()}},true);
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='noti')cuenta()});
@@ -3550,6 +3559,7 @@ const st=document.createElement('style');st.textContent=`
 #notPan .nphd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
 #notPan .nphd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
 #notPan .nplst{display:grid;gap:8px}
+#notPan .npf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#notPan .npf button{font-size:13px;padding:6px 10px}
 #notPan .npit{display:grid;gap:3px;text-align:left;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;font:inherit}
 #notPan .npit.nuevo{border-color:#f4b400;background:#f4b40014}
 #notPan .npit span{opacity:.88;font-size:14px;line-height:1.35}

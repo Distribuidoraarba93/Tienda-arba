@@ -41,11 +41,17 @@ async function enviar(lista, {title, body, url, tag}) {
   return r.successCount;
 }
 
+// Buzón del Máster: cada aviso al dueño se guarda en dueno_notis para verlo en la 🔔 de sus dos celulares (se borra a los 30 días)
+async function alDueno(k, datos) {
+  await db.collection('dueno_notis').add({t: datos.title, b: datos.body || '', u: datos.url || '', g: datos.tag || '', k, f: Date.now()}).catch(er => console.warn('buzón', er));
+  return enviar(await tokens({rol: 'dueno'}), datos);
+}
+
 // 1) Pedido nuevo → al dueño
 exports.pedidoNuevo = onDocumentCreated('pedidos_priv/{id}', async e => {
   const d = e.data && e.data.data(); if (!d) return;
   const ent = d.e === 'Paso a recoger' ? 'recoge' : d.e === 'Punto medio' ? 'punto medio' : 'a domicilio';
-  await enviar(await tokens({rol: 'dueno'}), {
+  await alDueno(d.pg ? 'prg' : 'ped', {
     title: d.pg ? '📅 Pedido programado ' + num(d.p) + ' · ' + fechaB(d.pg) : '🛒 Nuevo pedido ' + num(d.p),
     body: [d.n, d.T, d.g, ent].filter(Boolean).join(' · '),
     url: TIENDA + '?dueno=1#panel-arba', tag: 'ped-' + d.p,
@@ -95,7 +101,7 @@ exports.rutaCambio = onDocumentUpdated('rutas/{code}', async e => {
 // 4) Solicitud de repartidor → al dueño
 exports.solicitudNueva = onDocumentCreated('solicitudes/{id}', async e => {
   const d = e.data && e.data.data(); if (!d) return;
-  await enviar(await tokens({rol: 'dueno'}), {
+  await alDueno('rep', {
     title: (d.t === 'aviso' ? '⚠️ Se está acabando: ' : '🙋 ' + (d.n || 'Repartidor') + ' ocupa: ') + d.pn,
     body: [(d.t === 'aviso' ? d.n : d.q ? d.q + ' pzas' : ''), d.nota].filter(Boolean).join(' · ') || 'Toca para ver',
     url: TIENDA + '?dueno=1#panel-arba', tag: 'sol-' + e.params.id,
@@ -114,13 +120,12 @@ exports.recordatorioProgramados = onSchedule({schedule: '0 8 * * *', timeZone: '
     if (!['cancelado', 'entregado'].includes(st)) vivos.push(doc.data());
   }
   const manana = vivos.filter(x => x.pg === f(1)), sinConf = vivos.filter(x => !x.pc && x.pg !== f(1));
-  const dueno = await tokens({rol: 'dueno'});
-  if (manana.length) await enviar(dueno, {
+  if (manana.length) await alDueno('prg', {
     title: '📅 Mañana: ' + manana.length + (manana.length > 1 ? ' pedidos programados' : ' pedido programado'),
     body: manana.map(x => num(x.p) + ' ' + (x.n || '') + ' (' + (x.pf || '') + ')' + (x.pc ? ' ✅' : ' · sin confirmar')).join(' · '),
     url: TIENDA + '?dueno=1#panel-arba', tag: 'prg-' + f(1),
   });
-  if (sinConf.length) await enviar(dueno, {
+  if (sinConf.length) await alDueno('prg', {
     title: '📅 ' + sinConf.length + (sinConf.length > 1 ? ' pedidos programados sin confirmar' : ' pedido programado sin confirmar'),
     body: sinConf.map(x => num(x.p) + ' ' + (x.n || '') + ' · ' + fechaB(x.pg)).join(' · '),
     url: TIENDA + '?dueno=1#panel-arba', tag: 'prg-sc-' + f(0),
@@ -164,4 +169,12 @@ exports.felicitacionAnio = onSchedule({schedule: '0 12 1 1 *', timeZone: 'Americ
     body: 'Gracias por un año más con nosotros. Que este año te traiga salud, trabajo y mesa llena. Los 2 Carnales y Distribuidora ARBA 🥂',
     url: TIENDA + '?saludo=anio', tag: 'anio-' + a,
   });
+});
+
+// 9) Limpieza diaria del buzón del Máster: borra lo de más de 30 días
+exports.limpiaBuzon = onSchedule({schedule: '30 3 * * *', timeZone: 'America/Chihuahua'}, async () => {
+  const lim = Date.now() - 30 * 864e5;
+  const q = await db.collection('dueno_notis').where('f', '<', lim).limit(400).get();
+  await Promise.all(q.docs.map(d => d.ref.delete()));
+  console.log('Buzón: borradas', q.size);
 });
