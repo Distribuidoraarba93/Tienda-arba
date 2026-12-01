@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **229**
+Actualizado: 1 dic 2026 · versión de la app **230**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -68,8 +68,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 7. Faltan 19 fotos:
    - Tortillas: gorditas (por ahora están ocultas en la tienda).
    - Botanas (11, ocultas en la tienda hasta tener foto): fritura de harina 800 g y 2.5 kg, fritura 10 x 10, fritura Balón, hojuela de papa, palomitas, Chetos 700 g, Chetos Totis, galletas Marianitas, galletas 70 g y chicharrón de harina La Moderna.
-   - Abarrotes (5): sustituto de crema, salsa de soya Sazonando, sopa en sobre, cereal Golden y granola Granvita.
-   - Limpieza (2): Cloralex 1 galón y toalla de microfibra.
+   - Abarrotes (5, ocultos hasta tener foto): sustituto de crema, salsa de soya Sazonando, sopa en sobre, cereal Golden y granola Granvita.
+   - Limpieza (2, ocultos hasta tener foto): Cloralex 1 galón y toalla de microfibra.
    - Las fotos de internet van sin marcas de otras tiendas ni letras: si traen marca, se tapa la etiqueta.
 8. Nombre exacto de los "Chetos".
 9. Aluminio Modelo 7 (oculto): presentación y precio.

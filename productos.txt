@@ -1536,6 +1536,7 @@ descripción: Spaghetti Fior di Pasta de sémola de trigo, paquetes de 200 g. Id
 
 Sustituto de crema para café
 id: a55
+oculto: sí
 precio: 109.5 pesos
 presentación: Pieza
 dibujo: caja
@@ -1604,6 +1605,7 @@ opción: Galón · caja con 6 | 755.43 pesos
 
 Salsa de soya Sazonando
 id: lb33
+oculto: sí
 precio: 737.08 pesos
 presentación: Galón
 dibujo: botella
@@ -1712,6 +1714,7 @@ opción: Tallarín | 152.12 pesos
 
 Sopa en sobre por caja
 id: lb43
+oculto: sí
 presentación: Caja con 12 paquetes
 dibujo: caja
 descripción: Sopa en sobre por caja de 12 paquetes: fideo, letra, estrellita, codito y con chile.
@@ -1733,6 +1736,7 @@ opción: Sal de mar · caja con 3,000 sobres | 292.05 pesos
 
 Cereal a granel Golden
 id: a65
+oculto: sí
 presentación: Bolsa de 1 kg a granel · escoge el sabor
 dibujo: bolsa
 descripción: Cereal a granel en bolsa de 1 kg, ideal para desayunos, cafeterías y comedores.
@@ -1742,6 +1746,7 @@ opción: Bran flakes · 1 kg | 93.86 pesos
 
 Granola Granvita 800 g
 id: a66
+oculto: sí
 precio: 107.3 pesos
 presentación: Bolsa de 800 g
 dibujo: bolsa
@@ -1982,6 +1987,7 @@ descripción: Jabón líquido para manos Genesis rosa, galón.
 
 Cloralex 1 galón
 id: l18
+oculto: sí
 precio: 62.5 pesos
 presentación: 1 galón
 dibujo: botella
@@ -1997,6 +2003,7 @@ descripción: Piedra para limpiar la plancha o comal; quita la grasa y el cocham
 
 Toalla de microfibra 40x40 cm
 id: l20
+oculto: sí
 precio: 16.48 pesos
 presentación: Pieza
 dibujo: servilleta
