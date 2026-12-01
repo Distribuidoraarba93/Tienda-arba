@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='232'</script>
+<script>window.ARBA_APPV='233'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -38,6 +38,9 @@ header{background:var(--g);color:#fff;position:sticky;top:0;z-index:20;box-shado
 .logo{font:22px/1 Anton,Impact,sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .logo small{display:block;font:600 12px Poppins;opacity:.85;letter-spacing:0}
 .logo img{flex:none;background:#fff;border-radius:50%;width:58px;height:58px}
+/* Navidad: gorrito de Santa sobre el logo (sale solo del 1 al 31 de diciembre con el tema navideño) */
+body.tema-navidad .logo{position:relative}
+body.tema-navidad .logo::before{content:'';position:absolute;left:-8px;top:-10px;width:36px;height:32px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'><path d='M8 44 C14 22 26 6 44 6 C54 6 58 14 56 22 C52 16 46 14 40 18 C34 24 34 34 36 44 Z' fill='%23d62828'/><path d='M40 18 C46 14 52 16 56 22 C56 26 53 28 50 26 C47 22 43 20 40 18 Z' fill='%23a4161a'/><rect x='2' y='40' width='42' height='12' rx='6' fill='%23ffffff'/><circle cx='54' cy='26' r='7' fill='%23ffffff'/></svg>") no-repeat center/contain;transform:rotate(-18deg);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));z-index:1}
 .search{flex:1 1 280px;display:flex;background:#fff;border-radius:8px;overflow:hidden;order:3}
 @media(min-width:760px){.search{order:0}}
 .search input{flex:1;border:0;padding:12px 14px;font-size:16px;color:#152016;background:#fff;outline:0}
