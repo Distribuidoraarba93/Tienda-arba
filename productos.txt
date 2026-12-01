@@ -264,6 +264,13 @@ foto: pavera-chica
 dibujo: charola
 descripción: Pavera de aluminio chica, ideal para hornear pavo, pierna, pollo o pasteles y para eventos.
 
+Charola de aluminio grande
+id: x27
+precio: 113.85 pesos
+presentación: Paquete con 5 piezas
+dibujo: charola
+descripción: Charolas de aluminio grandes desechables, paquete con 5 piezas. Para hornear, guisados, eventos y para llevar.
+
 Contenedor biodegradable
 id: dp1
 presentación: Caja con 200 piezas (4/50)
