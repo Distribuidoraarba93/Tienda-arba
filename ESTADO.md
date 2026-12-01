@@ -22,7 +22,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   1. Abrir shell.cloud.google.com con arturo.arba93@gmail.com.
   2. Correr `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only functions,firestore:rules --project distribuidora-arba`.
   - No hace falta iniciar sesión en firebase-tools: Cloud Shell ya está autorizado.
-  - Última subida: 30 nov 2026, con avisos a clientes, recordatorio a las 5 pm, reglas nuevas y el dominio nuevo.
+  - Última subida: 1 dic 2026, con las felicitaciones del 24 de diciembre y el 1 de enero, el buzón del Máster (`dueno_notis`, 30 días) y las reglas nuevas.
 - **Costos y proveedor (privado, solo el Máster):**
   - Se guardan en la colección `costos` de Firebase como `{c, v, p}`.
   - Desde código se cargan con la lista `COSUPD` de `index.html`: lotes que se escriben una sola vez al abrir el Máster.
@@ -34,7 +34,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Carrusel y patrocinios (1 dic):** el carrusel lleva máximo 5 anuncios propios. Normalmente salen Tortillería (s4), Arreglo Navideño (s5), Te lo igualamos (s1), Combo (s2) y Servicio para negocios (s7). En diciembre, s8 y s9 reemplazan a s4 y s5 (`data-sintema`). La calculadora de fiestas (s6) y Sabor mantequilla (s3) están ocultos con `hidden data-fuera`; la calculadora se sigue abriendo desde el encabezado de Tortillas. Los patrocinios ya **no** van en el carrusel: todos salen parejo en **🤝 Negocios amigos**, entre las categorías y los productos, en un carrusel igual al de arriba: una tarjeta grande a la vez, con puntitos, que pasa sola cada 6 segundos. Los patrocinadores solo mandan foto o video por WhatsApp y Arturo lo sube desde el Máster.
 - **Saludo de temporada (1 dic):** al abrir la app el 24 y 25 de diciembre sale una tarjeta animada de Navidad (árbol con foquitos, regalos y nieve). El 31 de diciembre y el 1 de enero sale la de Año Nuevo, con fuegos artificiales. Sale una vez al día; para probar se usa `?saludo=navidad` o `?saludo=anio`. En el servidor (`functions/index.js`), `felicitaciones` manda la notificación el 24 de diciembre a las 12 pm y `felicitacionAnio` el 1 de enero a las 12 pm, solo a los clientes que aceptaron avisos.
 - **🔔 Buzón de notificaciones (1 dic):** la campanita junto al ⚙️ (y también en la app de reparto) muestra las últimas 60 notificaciones que llegaron a ese celular, con un globito rojo para las nuevas. `sw.js` las guarda en la caja `arba-notis` (`./__notis.json`), que no se borra al actualizar. Solo se guardan las que llegaron desde la versión 237.
-- **Buzón del Máster (1 dic, v239):** en el Máster, la 🔔 lee de Firebase la colección `dueno_notis`, la misma en sus dos celulares. Tiene filtros: Todas, 🛒 Pedidos, 📅 Programados y 🚚 Repartidores. Al tocar un aviso abre Pedidos, Programados o Solicitudes. El servidor (`alDueno` en `functions/index.js`) guarda cada aviso al dueño, y `limpiaBuzon` borra todos los días a las 3:30 am lo de más de 30 días. Reglas: `dueno_notis` solo la lee y borra el admin. **Hay que subir el servidor y las reglas desde Cloud Shell** para que funcione; mientras tanto, el Máster usa la lista del celular.
+- **Buzón del Máster (1 dic, v239):** en el Máster, la 🔔 lee de Firebase la colección `dueno_notis`, la misma en sus dos celulares. Tiene filtros: Todas, 🛒 Pedidos, 📅 Programados y 🚚 Repartidores. Al tocar un aviso abre Pedidos, Programados o Solicitudes. El servidor (`alDueno` en `functions/index.js`) guarda cada aviso al dueño, y `limpiaBuzon` borra todos los días a las 3:30 am lo de más de 30 días. Reglas: `dueno_notis` solo la lee y borra el admin. Ya se subió el 1 de diciembre.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
@@ -60,7 +60,6 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 ## Pendientes
 
 ### Para lanzar
-0. **Subir el servidor desde Cloud Shell** para que salgan las felicitaciones del 24 de diciembre y el 1 de enero (comando en "Firebase", arriba).
 1. Datos bancarios para transferencias.
 2. Pedido de prueba con un repartidor, de principio a fin. Hay pedidos de prueba #784 y #785; el #785 todavía no tiene repartidor.
    - **Probar la app de reparto en iPhone con la versión 222:** borrar el ícono "Entregas" que se agregó antes, abrir la liga otra vez (código FAVQUNUK, si no se ha usado), agregar a inicio y ver que pida el código. Con la versión 221 abría la tienda en vez de pedir el código.
