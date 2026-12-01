@@ -2078,6 +2078,7 @@ descripción: Galleta salada Saladitas Gamesa, caja de 2.6 kg con paquetitos ind
 
 Fritura de harina 800 g
 id: lb1
+oculto: sí
 presentación: Bolsa de 800 g
 dibujo: papas
 descripción: Fritura de harina de 800 g en varias formas, natural o enchilada. Lista para preparar.
@@ -2094,6 +2095,7 @@ opción: Mix de frituras | 64.46 pesos
 
 Fritura de harina 2.5 kg
 id: lb2
+oculto: sí
 presentación: Bolsa de 2.5 kg
 dibujo: papas
 descripción: Fritura de harina de 2.5 kg en varias formas, natural o enchilada. Ideal para negocio.
@@ -2109,6 +2111,7 @@ opción: Mix de frituras | 191.14 pesos
 
 Fritura 10 x 10
 id: lb3
+oculto: sí
 precio: 51.54 pesos
 presentación: Paquete con 18 piezas
 dibujo: papas
@@ -2116,6 +2119,7 @@ descripción: Fritura 10 x 10, paquete con 18 piezas.
 
 Fritura de harina Balón
 id: lb4
+oculto: sí
 precio: 28.44 pesos
 presentación: Bolsa de 350 g
 dibujo: papas
@@ -2123,6 +2127,7 @@ descripción: Fritura de harina tipo balón de 350 g.
 
 Hojuela de papa 600 g
 id: lb5
+oculto: sí
 precio: 105.44 pesos
 presentación: Bolsa de 600 g
 dibujo: papas
@@ -2130,6 +2135,7 @@ descripción: Hojuela de papa de 600 g, crujiente y lista para botanear.
 
 Palomitas 600 g
 id: lb6
+oculto: sí
 precio: 40.37 pesos
 presentación: Bolsa de 600 g
 dibujo: papas
@@ -2137,6 +2143,7 @@ descripción: Palomitas de 600 g, listas para botanear o vender.
 
 Chetos 700 g
 id: lb7
+oculto: sí
 presentación: Bolsa de 700 g
 dibujo: papas
 descripción: Chetos de 700 g, naturales o enchilados.
@@ -2154,6 +2161,7 @@ opción: Cheto Hot Explosion | 251.98 pesos
 
 Chetos Totis 400 g
 id: lb9
+oculto: sí
 precio: 446.82 pesos
 presentación: Caja con 10 bolsas de 400 g
 dibujo: papas
@@ -2271,6 +2279,7 @@ opción: Explosión | 448.75 pesos
 
 Galletas Marianitas
 id: lb22
+oculto: sí
 presentación: Caja con 20 piezas
 dibujo: caja
 descripción: Galletas Marianitas, caja con 20 piezas en varios sabores.
@@ -2283,6 +2292,7 @@ opción: Caramel | 270.53 pesos
 
 Galletas 70 g
 id: lb23
+oculto: sí
 presentación: Caja con 20 paquetes de 70 g
 dibujo: caja
 descripción: Galletas de 70 g, caja con 20 paquetes en varios sabores.
@@ -2309,6 +2319,7 @@ descripción: Waffer Natta de 62 g, caja con 16 piezas.
 
 Chicharrón de harina para freír (La Moderna)
 id: lb26
+oculto: sí
 presentación: Bulto a granel
 dibujo: caja
 descripción: Chicharrón de harina La Moderna para freír, a granel en varias figuras. Rinde mucho para negocio.
