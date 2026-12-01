@@ -266,6 +266,7 @@ descripción: Pavera de aluminio chica, ideal para hornear pavo, pierna, pollo o
 
 Charola de aluminio grande
 id: x27
+foto: charola-aluminio-grande
 precio: 113.85 pesos
 presentación: Paquete con 5 piezas
 dibujo: charola
