@@ -89,6 +89,19 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Las dos sales en sobre quedaron en un solo producto con opciones: "Sal individual en sobre" (a61), con Dilox y de mar. Se borró a46.
 - Ya no sale el recuadro de contraseñas de Google: el PIN del Máster usa un campo de texto oculto.
 - Piedra para plancha: en la descripción ya dice "Precio por pieza", porque en la foto salen 3.
+- Carrusel de arriba: máximo 5 anuncios propios. Los patrocinios pasaron a **🤝 Negocios amigos**, que ahora también es un carrusel.
+- Tarjeta animada de Navidad (24 y 25 de diciembre) y de Año Nuevo con fuegos artificiales (31 de diciembre y 1 de enero), más sus notificaciones del 24 de diciembre y el 1 de enero a las 12 pm.
+- 🔔 Campanita de notificaciones, que late cuando hay nuevas. Clientes y repartidores guardan las últimas 60 en su celular; el Máster guarda 30 días en Firebase, iguales en sus dos celulares y con filtros.
+- "Mandar app" al repartidor abre una ventanita con WhatsApp y Copiar. La liga de reparto ahora va a `reparto.html`.
+- Servidor y reglas subidos desde Cloud Shell el 1 de diciembre (Deploy complete).
+
+### Producción del pizarrón para el miércoles 2 dic (sin cargar todavía)
+- Arturo dijo que todavía faltaban pedidos; **no se ha cargado a Producción**. Cuando mande la foto final, se carga con fecha 2026-12-02.
+- Al 1 de diciembre a las 5:41 pm: **331.5 kg de masa → 4¾ batidas** (5,605 pesos), equivalen a unos 518 paquetes de 10. Con 4¾ sobran como 7 kg, unos 11 paquetes de 10.
+  - David: 60 de 10, 15 de 6, Dosto (30 paquetes de 20 tacos de 14 g) y 3 de Gera.
+  - Lorenzo: 72 de 10, 30 de 6, Nova (260 de 10 y 25 de buñuelo chico), Salo (9 de burrito), Luján (15 paquetes de 20 burritos), Juan (20 de 110) y Mayra (50 de 150 y 50 de 90).
+  - Tercera columna: Maravilla (10 paquetes de 20 tacos de 14 g y 1 paquete de 20 burritos).
+- Reglas de cálculo: 71.3 kg por batida; testal de 64 g (tienda, burrito); taco chico 14 g; buñuelo chico 30 g; Gera 77.8 g (bola de 2,800 g para 36 testales). A los especiales (montados, burro jumbo y tacos) se les suma merma por pedido: 500 g si pasa de 6 kg y 300 g si es de 6 kg o menos. Se trabaja por cuartos: se sube un cuarto si faltan de 10 a 22 paquetes de 10.
 
 ### Cuando pase
 14. Gas: el tanque de 800 pesos se cambió el 29 nov. Cuando se acabe, contar cuántas batidas duró.
