@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='195'</script>
+<script>window.ARBA_APPV='196'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2159,6 +2159,38 @@ window.ARBA_T={ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModa
   size(); addEventListener('resize',size); document.addEventListener('visibilitychange',upd);
   if('IntersectionObserver' in window) new IntersectionObserver(e=>{vis=e[0].isIntersecting;upd()}).observe(hero);
   upd();
+})();
+</script>
+<script>
+/* ===== ¿De verdad hay conexión con la tienda? =====
+   Si la app no logra conectarse, abre la copia guardada (para que funcione sin señal), pero ahora AVISA.
+   Si en internet hay una versión más nueva que la que se está usando, se actualiza sola. */
+(function(){
+ const V=+(window.ARBA_APPV||0);let caja=null,corriendo=false;
+ function aviso(txt,boton){if(!caja){caja=document.createElement('div');caja.id='conAviso';
+   caja.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10000;background:#123a7a;border:2px solid #4d8dff;color:#fff;border-radius:14px;padding:10px 12px;font:600 14px/1.35 inherit;box-shadow:0 6px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center';
+   document.body.appendChild(caja)}
+  caja.innerHTML='<span style="flex:1">'+txt+'</span>'+(boton?'<button type="button" data-conre style="background:#f2c230;color:#111;border:0;border-radius:10px;padding:8px 12px;font-weight:700">Reintentar</button>':'')+'<button type="button" data-conx aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:20px;padding:2px 6px">×</button>';
+  caja.hidden=false}
+ function quitar(){if(caja)caja.hidden=true}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-conx]'))quitar();else if(e.target.closest('[data-conre]')){aviso('Revisando la conexión…');revisar()}});
+ async function revisar(){if(corriendo)return;corriendo=true;
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+   const r=await fetch('sw.js?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(t);
+   if(!r.ok)throw new Error('http '+r.status);
+   const m=(await r.text()).match(/arba-v(\d+)/),nueva=m?+m[1]:0;
+   if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Actualizando…');
+     let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
+     if(Date.now()-u>60000){try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
+       try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
+       setTimeout(()=>location.reload(),2500)}}
+   else quitar()}
+  catch(e){aviso('📡 Sin conexión con la tienda. Estás viendo una copia guardada (versión '+V+'); los precios y productos pueden no estar al día.',true)}
+  finally{corriendo=false}}
+ const ya=()=>setTimeout(revisar,1500);
+ if(document.readyState==='complete')ya();else window.addEventListener('load',ya);
+ window.addEventListener('online',revisar);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisar()});
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});

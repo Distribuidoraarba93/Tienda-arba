@@ -1,4 +1,4 @@
-const C='arba-v195',FC='arba-fotos';/* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v196',FC='arba-fotos';/* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
@@ -6,6 +6,8 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
 /* Si el internet está lento, no se queda trabada: después de unos segundos abre la copia guardada y la actualiza por detrás */
 const guardado=q=>{const u=new URL(q.url);if(u.origin===location.origin&&/\.txt$/.test(u.pathname))q=u.origin+u.pathname;return caches.match(q).then(r=>r||caches.match(q,{ignoreSearch:true})).then(r=>r||(q.mode==='navigate'?caches.match('./index.html'):undefined))};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);if(/\.(mp4|webm)$/i.test(u.pathname))return;
+  /* ?ping: la app revisa si de verdad hay conexión con la tienda; va directo a internet, nunca a lo guardado */
+  if(u.searchParams.has('ping'))return;
   const propio=u.origin===location.origin;if(!propio&&!/(^|\.)(gstatic\.com|googleapis\.com)$/.test(u.hostname)||/firestore|identitytoolkit|securetoken|fcm|firebasestorage/.test(u.hostname))return;
   const fresco=q.mode==='navigate'||(propio&&/\.(html|txt|json|js)$|\/$/.test(u.pathname));
   /* El catálogo se guarda siempre en un solo lugar (sin el ?número), para que sin señal salga el más nuevo y no uno viejo */
