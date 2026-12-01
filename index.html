@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='233'</script>
+<script>window.ARBA_APPV='234'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -1014,10 +1014,10 @@ header .bar{position:relative}
   <div class="slides" id="slides">
     <button class="slide s8" data-cat="Tortillas" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Temporada navideña</span><h2>¡Que no se roben<br><span>tu Navidad!</span></h2><p>Pide tus tortillas a tiempo para la cena. Se preparan al momento con un día de anticipación.</p><span class="pill">Pedir tortillas →</span></div></button>
     <button class="slide s9" data-open="r2" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎁 Regalos con sabor</span><h2>¿Ya tienes tus<br><span>regalos?</span></h2><p>Llévate el Arreglo Navideño de Los 2 Carnales antes de que se acaben.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
-    <button class="slide s4" data-cat="Tortillas"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🔥 Recién hechas</span><h2>Tortillería<br><span>Los 2 Carnales</span></h2><p>Tortillas de harina desde taco hasta montado jumbo.</p><span class="pill">Ver tortillas →</span></div></button>
-    <button class="slide s5" data-open="r2"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Edición Navidad</span><h2>Arreglo<br><span>Navideño</span></h2><p>Pay casero, buñuelos, Kisses y pretzels con chocolate en caja de regalo.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
+    <button class="slide s4" data-cat="Tortillas" data-sintema="navidad"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🔥 Recién hechas</span><h2>Tortillería<br><span>Los 2 Carnales</span></h2><p>Tortillas de harina desde taco hasta montado jumbo.</p><span class="pill">Ver tortillas →</span></div></button>
+    <button class="slide s5" data-open="r2" data-sintema="navidad"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Edición Navidad</span><h2>Arreglo<br><span>Navideño</span></h2><p>Pay casero, buñuelos, Kisses y pretzels con chocolate en caja de regalo.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
     <button class="slide s1" type="button" data-igualar><div><h2>Si no te lo mejoramos,<br><span>te lo igualamos</span></h2><p>¿Tienes un mejor precio? Enséñanoslo con confianza.</p><span class="pill">Mándanos tu ticket →</span></div><img class="round" src="img/logo.webp?v=2" alt=""></button>
-    <button class="slide s6" data-calc><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎉 Posadas, bodas y fiestas</span><h2>¿Cuántas tortillas<br><span>necesito?</span></h2><p>Dinos cuántos invitados y qué vas a servir. Te decimos cuántos paquetes y cuánto sale.</p><span class="pill">🧮 Calcular</span></div><svg class="fiesta" viewBox="0 0 200 240" aria-hidden="true">
+    <button class="slide s6" data-calc hidden data-fuera><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎉 Posadas, bodas y fiestas</span><h2>¿Cuántas tortillas<br><span>necesito?</span></h2><p>Dinos cuántos invitados y qué vas a servir. Te decimos cuántos paquetes y cuánto sale.</p><span class="pill">🧮 Calcular</span></div><svg class="fiesta" viewBox="0 0 200 240" aria-hidden="true">
 <path d="M0 18 Q100 48 200 18" stroke="#f4b400" stroke-width="2" fill="none"/>
 <g><path d="M14 22 l22 6 l-4 30 l-8 -6 l-8 6 z" fill="#e53935"/><path d="M48 30 l22 4 l-2 30 l-9 -6 l-9 5 z" fill="#7ed957"/><path d="M84 34 l22 1 l0 30 l-11 -6 l-11 6 z" fill="#f4b400"/><path d="M120 33 l22 -2 l3 30 l-11 -5 l-10 7 z" fill="#ec4899"/><path d="M156 28 l22 -5 l5 30 l-10 -4 l-9 8 z" fill="#38bdf8"/></g>
 <g fill="#fff" opacity=".9"><circle cx="25" cy="38" r="2.5"/><circle cx="59" cy="44" r="2.5"/><circle cx="95" cy="47" r="2.5"/><circle cx="131" cy="45" r="2.5"/><circle cx="167" cy="40" r="2.5"/></g>
@@ -1028,7 +1028,7 @@ header .bar{position:relative}
 <g><rect x="30" y="72" width="7" height="7" fill="#f4b400" transform="rotate(20 33 75)"/><rect x="172" y="132" width="7" height="7" fill="#7ed957" transform="rotate(-25 175 135)"/><rect x="20" y="150" width="6" height="6" fill="#ec4899" transform="rotate(35 23 153)"/><rect x="180" y="70" width="6" height="6" fill="#38bdf8" transform="rotate(10 183 73)"/><circle cx="160" cy="150" r="3.5" fill="#f4b400"/><circle cx="40" cy="190" r="3" fill="#7ed957"/><circle cx="178" cy="200" r="3" fill="#e53935"/></g>
 </svg></button>
     <button class="slide s2" data-open="k2"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip">Ahorras hasta 17 pesos</span><h2>Combo<br><span>Navideño 🎄</span></h2><p>Buñuelo grande, frijol y tortillas. Solo 90 pesos.</p><span class="pill">Ver combo →</span></div></button>
-    <button class="slide s3" data-cat="Tortillas"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><h2>Sabor<br><span>mantequilla</span></h2><p>Tortillas de harina Los 2 Carnales, recién hechas.</p><span class="pill">Ver tortillas →</span></div></button>
+    <button class="slide s3" data-cat="Tortillas" hidden data-fuera><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><h2>Sabor<br><span>mantequilla</span></h2><p>Tortillas de harina Los 2 Carnales, recién hechas.</p><span class="pill">Ver tortillas →</span></div></button>
     <a class="slide s7" href="https://wa.me/526141077999?text=Hola%2C%20me%20interesa%20el%20servicio%20para%20negocios%20de%20Distribuidora%20ARBA.%20Mi%20negocio%20es%3A%20" target="_blank" rel="noopener"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#1d4ed8">🤝 Servicio para negocios</span><h2>Soluciones para<br><span>tu negocio</span></h2><p>Abastecemos maquiladoras, restaurantes, puestos de comida y tiendas. Además, elaboramos tortillas con tu propia marca.</p><span class="pill">Solicitar información →</span></div><svg class="fiesta negocios" viewBox="0 0 240 274" aria-hidden="true" font-family="Poppins,sans-serif" font-weight="700">
 <g transform="translate(6 6)"><rect width="108" height="108" rx="14" fill="#ffffff10" stroke="#ffffff22"/>
  <rect x="18" y="44" width="72" height="40" fill="#64748b"/><path d="M18 44 l18 -12 v12 l18 -12 v12 l18 -12 v12 l18 -12 v12z" fill="#94a3b8"/>
@@ -1053,7 +1053,7 @@ header .bar{position:relative}
 <g transform="translate(60 244)"><rect width="120" height="26" rx="13" fill="#f4b400"/><text x="60" y="17.5" text-anchor="middle" font-size="11.5" fill="#152016">🏷️ Y CON TU MARCA</text></g>
 </svg></a>
   </div>
-  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
 </section>
 <div class="hist" id="hist" aria-label="Clips"></div>
 <nav class="cats" aria-label="Categorías"><div id="cats"></div></nav>
@@ -3136,7 +3136,10 @@ const q=new URLSearchParams(location.search).get('tema');
 const hoy=new Date(),md=(hoy.getMonth()+1)*100+hoy.getDate();
 const T=q?TEMAS.find(t=>t.id===q||t.id+t.de[1]===q):TEMAS.find(t=>md>=t.de[0]*100+t.de[1]&&md<=t.a[0]*100+t.a[1]);
 window.ARBA_TEMA=T?T.id:'';
-document.querySelectorAll('[data-tema]').forEach(e=>{if(T&&e.dataset.tema===T.id){e.hidden=false;const ds=document.getElementById('dots');if(ds)ds.insertAdjacentHTML('beforeend','<i></i>')}});
+/* Carrusel: máximo 5 anuncios propios. En temporada, los de temporada reemplazan a sus equivalentes (data-sintema) */
+document.querySelectorAll('[data-tema]').forEach(e=>{if(T&&e.dataset.tema===T.id)e.hidden=false});
+document.querySelectorAll('[data-sintema]').forEach(e=>{if(T&&e.dataset.sintema===T.id)e.hidden=true});
+{const ds=document.getElementById('dots'),n=document.querySelectorAll('#slides .slide:not([hidden])').length;if(ds)ds.innerHTML='<i class="on"></i>'+'<i></i>'.repeat(Math.max(0,n-1))}
 if(!T)return;
 document.body.classList.add('tema-'+T.id);
 const st=document.getElementById('temaStrip');st.textContent=T.msg;st.style.setProperty('--tc',T.col);st.hidden=false;
@@ -3519,14 +3522,14 @@ let PAT=[],io=null;const ya=k=>{try{const s=JSON.parse(sessionStorage.getItem('a
 const suma=(id,k)=>{if(document.body.classList.contains('dueno'))return;if(ya(k+id))return;const F=FB();if(F&&F.patSuma)F.patSuma(id,k).catch(()=>{})};
 function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
   sl.querySelectorAll('.slide.spon').forEach(e=>e.remove());
-  const B=PAT.filter(p=>vivo(p)&&p.tipo!=='amigo'),vis=[...sl.querySelectorAll('.slide:not([hidden])')];
+  const B=[]/* los patrocinios ya no van en el carrusel: todos salen en Negocios amigos */,vis=[...sl.querySelectorAll('.slide:not([hidden])')];
   B.forEach((p,k)=>{const b=document.createElement('button');b.className='slide spon';b.dataset.pat=p.id;b.type='button';
     const vd=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
     b.style.backgroundImage=vd?'url("'+p.img+'")':'linear-gradient(90deg,#000d 0%,#0009 45%,#0000 80%),url("'+p.img+'")';if(vd)b.classList.add('pvd');
     b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'')+'<div><span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'<span class="pill">'+esc(p.b||'Ver más')+' →</span></div>';
     const ref=vis[Math.min(1+k*2,vis.length)]||null;sl.insertBefore(b,ref&&ref.parentNode===sl?ref:null)});
   if(ds){const n=sl.querySelectorAll('.slide:not([hidden])').length;if(ds.children.length!==n)ds.innerHTML='<i class="on"></i>'+'<i></i>'.repeat(Math.max(0,n-1))}
-  const A=PAT.filter(p=>vivo(p)&&p.tipo==='amigo'),sec=$('#amigos');
+  const A=PAT.filter(p=>vivo(p)),sec=$('#amigos');
   if(sec){sec.hidden=!A.length;$('#aRow').innerHTML=A.map(p=>'<button type="button" class="acard" data-pat="'+esc(p.id)+'">'+(/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'')?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video>':'<img src="'+p.img+'" alt="" loading="lazy">')+'<b>'+esc(p.t)+'</b>'+(p.d?'<span>'+esc(p.d)+'</span>':'')+'<em>'+esc(p.b||'Ver')+'</em></button>').join('')}
   if(io)io.disconnect();if('IntersectionObserver' in window){io=new IntersectionObserver(es=>es.forEach(e=>{const vv=e.target.querySelector('video.pvid');if(vv){if(e.isIntersecting&&e.intersectionRatio>=.6){const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{})}else vv.pause()}
       if(e.isIntersecting&&e.intersectionRatio>=.6)suma(e.target.dataset.pat,'v')}),{threshold:[0,.6]});
@@ -3551,7 +3554,7 @@ let on=false;function arranca(){const F=FB();if(on||!F||!F.negVer)return;on=true
 const t0=setInterval(()=>{if(FB()&&FB().negVer){clearInterval(t0);arranca()}},400);
 
 /* ---- App de dueño: sección Patrocinios ---- */
-let ST={},stOn=false,tipo='banner',foto='',vid=null,EDIT=null;const VMAX=40*1024*1024;
+let ST={},stOn=false,tipo='amigo',foto='',vid=null,EDIT=null;const VMAX=40*1024*1024;
 /* Portada del video: una imagen del segundo 1 (se usa mientras carga y en tu lista) */
 function portada(f){return new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const u=URL.createObjectURL(f);let hecho=false;
   const fin=()=>{if(hecho)return;hecho=true;try{const W=Math.min(1000,v.videoWidth||1000),k=W/(v.videoWidth||W),c=document.createElement('canvas');c.width=W;c.height=Math.round((v.videoHeight||562)*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
@@ -3560,7 +3563,7 @@ function portada(f){return new Promise((ok,no)=>{const v=document.createElement(
 function crea(){if($('#patAdm'))return $('#patAdm');const pv=$('#pPriv');if(!pv)return null;const d=document.createElement('div');d.id='patAdm';
   d.innerHTML=`<h4 style="margin:18px 0 6px">📣 Patrocinios</h4><p class="note">Anuncios de otros negocios dentro de tu tienda. Siempre salen con la etiqueta <b>Patrocinado</b>, se quitan solos al vencer y aquí ves cuántas veces se vieron y cuántos les picaron, para que tengas con qué cobrar.</p>
   <details class="patnew"><summary>➕ Nuevo patrocinio</summary><div class="avf">
-  <div class="opts" role="group"><button type="button" data-ptipo="banner" class="on">🖼️ Banner grande arriba</button><button type="button" data-ptipo="amigo">🤝 Negocio amigo</button></div>
+  <p class="note">Todos los patrocinios salen parejo en la sección <b>🤝 Negocios amigos</b>, entre las categorías y los productos. El carrusel de arriba es solo para lo tuyo.</p>
   <label>Anunciante (solo tú lo ves)<input id="paN" maxlength="60" placeholder="Ej. Taquería El Güero"></label>
   <label>Título que se ve<input id="paT" maxlength="50" placeholder="Ej. Los mejores tacos de Chihuahua"></label>
   <label>Texto corto (opcional)<input id="paD" maxlength="90" placeholder="Ej. Hechos con tortillas Los 2 Carnales 🌮"></label>
@@ -3599,7 +3602,7 @@ function limpia(){const d=$('#patAdm');if(!d)return;['#paN','#paT','#paD','#paB'
   d.querySelector('#paPv').hidden=true;{const vv=d.querySelector('#paVv');vv.pause();vv.hidden=true;d.querySelector('#paVn').hidden=true}d.querySelector('#paF').value='';
   const h=hoy();d.querySelector('#paDe').value=h;const x=new Date();x.setDate(x.getDate()+30);d.querySelector('#paHa').value=x.toISOString().slice(0,10);
   d.querySelector('.patnew summary').textContent='➕ Nuevo patrocinio';d.querySelector('[data-ppub]').textContent='📣 Publicar patrocinio';d.querySelector('[data-pcanc]').hidden=true;d.querySelector('.patnew').open=false}
-function editar(p){const d=$('#patAdm');if(!d||!p)return;limpia();EDIT=p;tipo=p.tipo==='amigo'?'amigo':'banner';d.querySelectorAll('[data-ptipo]').forEach(x=>x.classList.toggle('on',x.dataset.ptipo===tipo));
+function editar(p){const d=$('#patAdm');if(!d||!p)return;limpia();EDIT=p;tipo='amigo';d.querySelectorAll('[data-ptipo]').forEach(x=>x.classList.toggle('on',x.dataset.ptipo===tipo));
   const S=(q,v)=>{d.querySelector(q).value=v||''};S('#paN',p.n);S('#paT',p.t);S('#paD',p.d);S('#paB',p.b);S('#paU',p.url);S('#paDe',p.desde);S('#paHa',p.hasta);
   foto=p.img||'';const i=d.querySelector('#paPv');if(foto){i.src=foto;i.hidden=false}
   const vn=d.querySelector('#paVn');if(p.vid){vn.hidden=false;vn.textContent='🎬 Se queda el mismo video. Si quieres cambiarlo, escoge otro arriba.'}
@@ -3622,7 +3625,7 @@ function adm(){const F=FB();if(!F||!F.admin||!F.admin()||!document.body.classLis
   const L=[...PAT].sort((a,b)=>(b.f||0)-(a.f||0)),h=hoy();
   d.querySelector('#patL').innerHTML=L.length?L.map(p=>{const s=ST[p.id]||{},pc=s.v?Math.round((s.c||0)*1000/s.v)/10:0,venc=p.hasta&&p.hasta<h,fal=p.hasta?Math.round((new Date(p.hasta+'T12:00')-new Date(h+'T12:00'))/864e5):null;
     const est=p.on===false?['pau','⏸️ Pausado']:venc?['ven','⏱️ Vencido']:p.desde&&p.desde>h?['pro','🕒 Empieza '+p.desde]:['act','✅ Activo'+(fal!=null?' · quedan '+fal+(fal===1?' día':' días'):'')];
-    return `<div class="patc ${est[0]}"><img src="${p.img}" alt=""><div><b>${esc(p.t)}</b><small>${p.tipo==='amigo'?'🤝 Negocio amigo':'🖼️ Banner'}${p.vid?' · 🎬 Video':''}${p.n?' · '+esc(p.n):''}</small><small>${p.desde?esc(p.desde):''}${p.hasta?' → '+esc(p.hasta):''}</small><span class="pst2">${est[1]}</span>
+    return `<div class="patc ${est[0]}"><img src="${p.img}" alt=""><div><b>${esc(p.t)}</b><small>🤝 Negocio amigo${p.vid?' · 🎬 Video':''}${p.n?' · '+esc(p.n):''}</small><small>${p.desde?esc(p.desde):''}${p.hasta?' → '+esc(p.hasta):''}</small><span class="pst2">${est[1]}</span>
     <div class="pnum"><span>👁️ <b>${s.v||0}</b> vistas</span><span>👆 <b>${s.c||0}</b> clics</span><span><b>${pc}%</b></span></div>
     <div class="pbt"><button type="button" class="sec" data-pedit="${p.id}">✏️ Editar</button><button type="button" class="sec" data-pext="${p.id}">📅 +30 días</button><button type="button" class="sec" data-prep="${p.id}">📤 Reporte</button><button type="button" class="sec" data-pact="${p.id}">${p.on===false?'▶️ Activar':'⏸️ Pausar'}</button><button type="button" class="sec" data-pdel="${p.id}">🗑️</button></div></div></div>`}).join(''):'<p class="note">Todavía no tienes patrocinios.</p>'}
 window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));setInterval(()=>{if(!$('#patAdm'))adm()},2500);

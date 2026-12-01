@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **233**
+Actualizado: 1 dic 2026 · versión de la app **234**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -31,6 +31,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Conexión:** cada vez que se abre, la app revisa `sw.js?ping` directo en internet. Si no hay conexión, sale un aviso azul de "Sin conexión, estás viendo una copia guardada". Si hay versión nueva, se actualiza sola. El catálogo y la app se recargan con cada versión nueva, no solo una vez por sesión.
 - **App de reparto:** las ligas de "📤 Mandar app" van a `reparto.html?ri=CÓDIGO`, que tiene su propio manifest (`manifest-reparto-ios.json`). En iPhone esa página es la que se agrega a inicio y abre `./?repa=1`, donde pide el código; en Android redirige a `./?ri=`. "Mandar app" abre una ventanita con el botón de WhatsApp y "Copiar", porque en iPhone no abría WhatsApp solo.
 - **Repartidores dados de alta:** Arturo (para pruebas), David y Lorenzo.
+- **Carrusel y patrocinios (1 dic):** el carrusel lleva máximo 5 anuncios propios. Normalmente salen Tortillería (s4), Arreglo Navideño (s5), Te lo igualamos (s1), Combo (s2) y Servicio para negocios (s7). En diciembre, s8 y s9 reemplazan a s4 y s5 (`data-sintema`). La calculadora de fiestas (s6) y Sabor mantequilla (s3) están ocultos con `hidden data-fuera`; la calculadora se sigue abriendo desde el encabezado de Tortillas. Los patrocinios ya **no** van en el carrusel: todos salen parejo en **🤝 Negocios amigos**, entre las categorías y los productos. Los patrocinadores solo mandan foto o video por WhatsApp y Arturo lo sube desde el Máster.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
