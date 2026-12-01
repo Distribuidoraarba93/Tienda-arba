@@ -1480,10 +1480,10 @@ descripción: Sal La Fina refinada, bulto de 25 kg en bolsas de 1 kg.
 Salchicha de pavo Frankfurt
 id: a48
 precio: 161.5 pesos
-presentación: Pieza
+presentación: Paquete de 2 kg
 foto: salchicha-bafar-frankfurt
 dibujo: caja
-descripción: Salchicha de pavo tipo Frankfurt, para hot dogs, desayunos y botanas.
+descripción: Salchicha de pavo tipo Frankfurt en paquete de 2 kg, para hot dogs, desayunos y botanas.
 
 Salsa La Botanera clásica
 id: a49
@@ -1932,26 +1932,26 @@ descripción: Pastilla aromatizante para WC. El aroma es surtido y se entrega el
 Porrón de cloro Génesis
 id: l9
 precio: 237.51 pesos
-presentación: Pieza
+presentación: Porrón de 20 litros
 foto: cloro-arba
 dibujo: botella
-descripción: Cloro Génesis en porrón, para desinfectar pisos, baños y cocinas.
+descripción: Cloro Génesis en porrón de 20 litros, para desinfectar pisos, baños y cocinas.
 
 Porrón de desengrasante rojo
 id: l10
 precio: 355 pesos
-presentación: Pieza
+presentación: Porrón de 20 litros
 foto: desengrasante-rojo-arba
 dibujo: botella
-descripción: Desengrasante rojo en porrón, para quitar grasa de planchas, campanas y pisos de cocina.
+descripción: Desengrasante rojo en porrón de 20 litros, para quitar grasa de planchas, campanas y pisos de cocina.
 
 Porrón de lavanda Génesis
 id: l11
 precio: 246.5 pesos
-presentación: Pieza
+presentación: Porrón de 20 litros
 foto: lavanda-multiusos
 dibujo: botella
-descripción: Limpiador de lavanda Génesis en porrón, para pisos y superficies con aroma fresco.
+descripción: Limpiador de lavanda Génesis en porrón de 20 litros, para pisos y superficies con aroma fresco.
 
 Shampoo Herbal Essences
 id: l12

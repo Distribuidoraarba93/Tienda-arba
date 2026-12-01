@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **230**
+Actualizado: 1 dic 2026 · versión de la app **231**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -73,8 +73,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
    - Las fotos de internet van sin marcas de otras tiendas ni letras: si traen marca, se tapa la etiqueta.
 8. Nombre exacto de los "Chetos".
 9. Aluminio Modelo 7 (oculto): presentación y precio.
-10. Porrones Génesis de cloro, lavanda y desengrasante: ¿son de 20 litros? El Multilimpiador ya quedó en 20 L.
-11. Salchicha de pavo Frankfurt (a48): peso del paquete y si es Bafar.
+10. Porrones (cloro, lavanda y desengrasante): ya quedaron en 20 litros.
+11. Salchicha de pavo Frankfurt (a48): ya quedó en paquete de 2 kg; falta confirmar si es Bafar.
 12. Segunda hoja de la factura CHID 155980.
 13. Precios por cliente: ya quedaron todos. Luján: burrito en paquete de 20 a 46 pesos (23 por cada 10; producto t14, solo para Luján). Ángel ya quedó (cliente nuevo): montado jumbo chica a 7 pesos la pieza. Mayra ya quedó: burro jumbo a 3.50 pesos la pieza y montado jumbo a 6 pesos la pieza. Nova ya quedó: burrito a 17 pesos (se quitó la tortilla normal a 17, era el mismo paquete de burrito) y buñuelo chica a 15 pesos.
 
