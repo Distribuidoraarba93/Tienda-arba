@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='188'</script>
+<script>window.ARBA_APPV='189'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -1349,7 +1349,7 @@ const P = [
  fetch('productos.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||t===guard||leerProductos(t).length<=5)return;
   try{localStorage.setItem(KT,t)}catch(e){}
   const abierta=()=>['modal','drawer','estado','panel','ab','calc'].some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('on')});
-  const recarga=()=>{try{if(sessionStorage.getItem('arba-prod-rec'))return;sessionStorage.setItem('arba-prod-rec','1')}catch(e){return}location.reload()};
+  const recarga=()=>{/* una recarga por cada catálogo nuevo (antes era solo una por sesión y los cambios del mismo día no salían) */const firma=t.length+':'+t.slice(-200);try{if(sessionStorage.getItem('arba-prod-rec')===firma)return;sessionStorage.setItem('arba-prod-rec',firma)}catch(e){return}location.reload()};
   if(Date.now()-t0<15000&&!abierta())recarga();else document.addEventListener('visibilitychange',()=>{if(document.hidden)recarga()},{once:true})}).catch(()=>{});
 })();
 function leerProductos(txt){const N=s=>{if(s==null)return null;const m=String(s).replace(/,(?=\d{3}\b)/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null};
