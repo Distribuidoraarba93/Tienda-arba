@@ -2409,12 +2409,13 @@ presentación: Bolsa con 18 paletas de 24 g · 432 g
 dibujo: caja
 descripción: Paleta enchilada Rockaleta con centro de goma de mascar, bolsa con 18 piezas.
 
-Paleta Vero Bomba con chile
+Paleta Vero Bomba Chile
 id: b19
-precio: 72.6 pesos
-presentación: Bolsa con 40 paletas
+foto: vero-bomba-chile
+precio: 87.6 pesos
+presentación: Bolsa con 40 paletas · 600 g
 dibujo: caja
-descripción: Paleta Vero Bomba enchilada, bolsa con 40 piezas.
+descripción: Paleta Vero Bomba Chile sabor fresa rellena de chile, bolsa con 40 piezas.
 
 Rocka Bola
 id: b20
