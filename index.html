@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='220'</script>
+<script>window.ARBA_APPV='221'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -2518,7 +2518,15 @@ async function activa(code){const w=pantalla('<p>Activando tu app…</p>');
   if(!inv||!inv.r||!(await F.invReclama(code,dev.slice(0,39)))){pantalla('<p class="rabad">😕 Esta liga ya se usó o ya venció.</p><p>Cada liga funciona una sola vez y en un solo celular. Pídele una nueva a Distribuidora ARBA.</p>');return false}
   try{localStorage.setItem('arba-repa',inv.r)}catch(e){}return true}
 if(qi&&!qs0.get('dueno')){
-  if(esIOS&&!yaApp){pantalla(`<p>Para usar tu app, primero agrégala a tu pantalla de inicio:</p>${pasosHTML()}<p>Tu código es:</p><div class="racod">${qi}</div><p class="note">Funciona una sola vez y vence en 7 días.</p>`);return}
+  if(esIOS&&!yaApp){
+    /* iPhone: al "Agregar a inicio" guarda la dirección y el ícono que tiene la página en ese momento.
+       Se cambia a ?repa=1 y al ícono de reparto, para que la app abra pidiendo el código y no la tienda. */
+    try{history.replaceState(null,'',location.pathname+'?repa=1')}catch(e){}
+    document.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon]').forEach(l=>l.remove());
+    {const l=document.createElement('link');l.rel='apple-touch-icon';l.href='icon-reparto-192.png';document.head.appendChild(l);
+     const mf=document.createElement('link');mf.rel='manifest';mf.href='manifest-reparto.json';document.head.appendChild(mf);
+     let t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(!t){t=document.createElement('meta');t.name='apple-mobile-web-app-title';document.head.appendChild(t)}t.content='ARBA Entregas'}
+    pantalla(`<p>Para usar tu app, primero agrégala a tu pantalla de inicio:</p>${pasosHTML()}<p>Tu código es:</p><div class="racod">${qi}</div><p class="note">Funciona una sola vez y vence en 7 días. Apúntalo o cópialo antes de agregarla.</p>`);document.title='ARBA Entregas';return}
   activa(qi).then(ok=>{if(!ok)return;if(yaApp){location.replace(location.pathname+'?repa=1');return}
     pantalla(`<p class="raok">✅ ¡Listo! Tu app ya quedó activada en este celular.</p><button type="button" class="rbig rok" id="raIns">📲 Instalar app</button><div id="raPasos" hidden>${pasosHTML()}</div><button type="button" class="rbig rmapb" id="raAbre">Abrir mis entregas</button>`);
     document.getElementById('raIns').onclick=instalar;document.getElementById('raAbre').onclick=()=>location.replace(location.pathname+'?repa=1')});
