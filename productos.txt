@@ -1773,6 +1773,7 @@ descripción: Endulzante Splenda en sobres individuales, caja con 700 piezas.
 
 Crema para café Coffee Mate en sobres
 id: a70
+foto: coffee-mate-sobres
 precio: 201.25 pesos
 presentación: 200 sobres de 4 g
 dibujo: caja
