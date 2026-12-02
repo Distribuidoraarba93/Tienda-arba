@@ -24,14 +24,15 @@
    420,
    1350
   ],
-  "lugar": "Plaza Albero, Chihuahua"
+  "lugar": "Plaza Albero, Chihuahua",
+  "pos": "50% 60%"
  },
  {
   "id": "terracota2",
   "n": "Terracota Café",
-  "t": "Iced Honey Latte",
-  "d": "Café, miel de abeja y leche de coco. Tu versión sugar free.",
-  "img": "img/pat/terracota-honey.webp",
+  "t": "Tu café para llevar",
+  "d": "Fríos, calientes y frappés. Ordena y recoge en Plaza Albero.",
+  "img": "img/pat/terracota-mano.webp",
   "b": "📸 Ver su Instagram",
   "url": "https://instagram.com/terracota_cafe",
   "b2": "📍 Cómo llegar",
@@ -49,7 +50,8 @@
    420,
    1350
   ],
-  "lugar": "Plaza Albero, Chihuahua"
+  "lugar": "Plaza Albero, Chihuahua",
+  "pos": "50% 45%"
  },
  {
   "id": "terracota3",
@@ -74,7 +76,8 @@
    420,
    1350
   ],
-  "lugar": "Plaza Albero, Chihuahua"
+  "lugar": "Plaza Albero, Chihuahua",
+  "pos": "50% 55%"
  },
  {
   "id": "terracota4",
@@ -101,7 +104,8 @@
    420,
    1350
   ],
-  "lugar": "Plaza Albero, Chihuahua"
+  "lugar": "Plaza Albero, Chihuahua",
+  "pos": "40% 60%"
  },
  {
   "id": "terracota5",
@@ -126,6 +130,7 @@
    420,
    1350
   ],
-  "lugar": "Plaza Albero, Chihuahua"
+  "lugar": "Plaza Albero, Chihuahua",
+  "pos": "30% 55%"
  }
 ]
