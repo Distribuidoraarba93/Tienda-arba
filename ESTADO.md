@@ -78,7 +78,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   2. `push`: ya no se puede cambiar el token de un aviso existente.
   3. `contador`: el folio solo avanza de 12 en 12 como máximo.
   4. Pedidos falsos en cantidad: falta **Firebase App Check** (reCAPTCHA), necesita que Arturo cree la llave en la consola. Pendiente.
-- **Las reglas nuevas hay que subirlas desde Cloud Shell** (mismo comando de siempre). Mientras no se suban, los registros nuevos de clientes no se guardan en Firebase (se reintentan solos después).
+- Reglas nuevas subidas desde Cloud Shell el 2 dic, 12:50 am ("Deploy complete!", compilaron sin errores).
 - **Plan acordado (2 dic) — Máster de encargado con permisos (por hacer):**
   - El encargado entra con SU propia cuenta de Google (nunca la de Arturo) y un rol "encargado" en las reglas.
   - Sin permiso puede: ver pedidos, aceptarlos, cambiar estatus, asignar repartidor y hacer pedidos. NO inventario (Arturo no quiere que se lo alteren).
@@ -86,7 +86,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - El propio Arturo también: los movimientos delicados en su Máster piden su huella.
   - **Bitácora de movimientos** (solo en el Máster de Arturo, no en el del encargado): cada cambio de inventario, y de lo demás, con quién, cuándo, qué producto y antes → después (ej. "Platos: 5 → 2, Juan, 2 dic 3:10 pm, por pedido #801 / ajuste a mano"). Nadie la puede borrar ni editar, solo agregar.
   - Si Arturo pierde sus dos celulares Máster: recuperar por su correo (cuenta de Google) más los códigos de rescate.
-- Orden acordado, paso por paso: 1) subir reglas en Cloud Shell, 2) App Check, 3) verificación en dos pasos en Google, GitHub y Namecheap, 4) huella en movimientos delicados del Máster, 5) Máster de encargado.
+- Orden acordado, paso por paso: 1) ~~subir reglas en Cloud Shell~~ (hecho), 2) App Check, 3) verificación en dos pasos en Google, GitHub y Namecheap, 4) huella en movimientos delicados del Máster, 5) Máster de encargado.
 - Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
 
 ### Datos que faltan de Arturo
