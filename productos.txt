@@ -305,7 +305,7 @@ descripción: Charola de unicel #855 para carnes, botanas y comida. Escoge color
 opción: Blanca | 211.7 pesos | foto charola-blanca
 opción: Bio beige | 261.36 pesos | foto charola-beige
 opción: Negra León térmica | 452.38 pesos | foto charola-negra-855
-opción: Blanca · paquete de 50 piezas | 22.72 pesos | foto charola-blanca
+opción: Blanca · paquete de 50 piezas | 32.78 pesos | foto charola-blanca
 
 Charolas de unicel Reyma
 id: dp4
@@ -556,7 +556,7 @@ opción: Vaso 16J16 · 25/20 piezas | 566.79 pesos
 opción: Envase 16MJ32 · 20/25 piezas | 549.31 pesos
 opción: Envase 32J32 · 20/15 piezas | 662.46 pesos | foto vaso-dart-32j32
 opción: Envase 60 oz · 30/10 piezas | 940.39 pesos | foto envase-dart-60
-opción: Envase 32J32 · paquete de 15 piezas | 37.44 pesos | foto vaso-dart-32j32
+opción: Envase 32J32 · paquete de 15 piezas | 41.67 pesos | foto vaso-dart-32j32
 
 Tapas Dart
 id: dp17
