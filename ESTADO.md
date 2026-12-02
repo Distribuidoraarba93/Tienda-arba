@@ -79,6 +79,13 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   3. `contador`: el folio solo avanza de 12 en 12 como máximo.
   4. Pedidos falsos en cantidad: falta **Firebase App Check** (reCAPTCHA), necesita que Arturo cree la llave en la consola. Pendiente.
 - **Las reglas nuevas hay que subirlas desde Cloud Shell** (mismo comando de siempre). Mientras no se suban, los registros nuevos de clientes no se guardan en Firebase (se reintentan solos después).
+- **Plan acordado (2 dic) — Máster de encargado con permisos (por hacer):**
+  - El encargado entra con SU propia cuenta de Google (nunca la de Arturo) y un rol "encargado" en las reglas.
+  - Sin permiso puede: ver pedidos, aceptarlos, cambiar estatus, asignar repartidor y hacer pedidos. NO inventario (Arturo no quiere que se lo alteren).
+  - Todo lo demás (precios, productos, borrar, patrocinios, clientes, datos bancarios, celulares) crea una solicitud que le llega a Arturo como notificación en su Máster; él aprueba con huella.
+  - El propio Arturo también: los movimientos delicados en su Máster piden su huella.
+  - Si Arturo pierde sus dos celulares Máster: recuperar por su correo (cuenta de Google) más los códigos de rescate.
+- Orden acordado, paso por paso: 1) subir reglas en Cloud Shell, 2) App Check, 3) verificación en dos pasos en Google, GitHub y Namecheap, 4) huella en movimientos delicados del Máster, 5) Máster de encargado.
 - Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
 
 ### Datos que faltan de Arturo
