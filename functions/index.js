@@ -178,3 +178,68 @@ exports.limpiaBuzon = onSchedule({schedule: '30 3 * * *', timeZone: 'America/Chi
   await Promise.all(q.docs.map(d => d.ref.delete()));
   console.log('Buzón: borradas', q.size);
 });
+
+// 10) Bitácora: anota cada movimiento (quién, qué, antes → después). Solo el servidor escribe; solo el Máster de Arturo la lee; nadie la borra ni la edita.
+const fsv2 = require('firebase-functions/v2/firestore');
+const conAuth = fsv2.onDocumentWrittenWithAuthContext || fsv2.onDocumentWritten;
+const correos = {};
+async function quien(e) {
+  const id = e.authId, ty = e.authType || '';
+  if (id && ty !== 'service_account' && ty !== 'system') {
+    if (correos[id]) return correos[id];
+    try { const u = await require('firebase-admin/auth').getAuth().getUser(id); return (correos[id] = u.email || id); } catch (er) { return id; }
+  }
+  if (ty === 'unauthenticated') return 'Sin cuenta';
+  return 'Sistema';
+}
+const corto = v => { if (v === undefined || v === null) return null; if (v && v.toMillis) return null; const s = typeof v === 'object' ? JSON.stringify(v) : String(v); return s.length > 80 ? s.slice(0, 77) + '…' : s; };
+const igual = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+// Compara campos (sin los que solo son de control) y regresa [{c, a, b}]
+function cambios(a, b, saltar) {
+  a = a || {}; b = b || {}; const r = [];
+  new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { if (saltar.includes(k) || igual(a[k], b[k])) return; const x = corto(a[k]), y = corto(b[k]); if (x === null && y === null) return; r.push({c: k, a: x, b: y}); });
+  return r;
+}
+async function anota(e, col, d) {
+  const ac = !e.data.before.exists ? 'alta' : !e.data.after.exists ? 'borrado' : 'cambio';
+  if (ac === 'cambio' && !(d.cam && d.cam.length) && !d.siempre) return;
+  delete d.siempre;
+  await db.collection('bitacora').add({f: Date.now(), por: await quien(e), col, id: e.params.id, ac, ...d}).catch(er => console.warn('bitácora', er));
+}
+const vigila = (col, saltar, extra) => conAuth(col + '/{id}', async e => {
+  const a = e.data.before.exists ? e.data.before.data() : null, b = e.data.after.exists ? e.data.after.data() : null;
+  const d = {cam: cambios(a, b, saltar)};
+  if (extra) { const x = extra(a, b, e); if (x === false) return; Object.assign(d, x); }
+  await anota(e, col, d);
+});
+// Inventario: una línea por producto, con el motivo (pedido o a mano)
+exports.bitInventario = conAuth('inventario/{id}', async e => {
+  const a = e.data.before.exists ? e.data.before.data() : {}, b = e.data.after.exists ? e.data.after.data() : {};
+  const it = [];
+  ['q', 'm'].forEach(c => { const A = a[c] || {}, B = b[c] || {}; new Set([...Object.keys(A), ...Object.keys(B)]).forEach(k => { if (!igual(A[k], B[k])) it.push({k, c, a: A[k] ?? null, b: B[k] ?? null}); }); });
+  if (!it.length) return;
+  const mv = b.mv || {};
+  const mot = mv.t === 'p' ? (mv.q ? 'Pedido aceptado ' : 'Pedido regresado ') + (mv.n || '') : 'A mano';
+  await db.collection('bitacora').add({f: Date.now(), por: await quien(e), col: 'inventario', id: e.params.id, ac: 'cambio', it: it.slice(0, 60), mot}).catch(er => console.warn('bitácora', er));
+});
+exports.bitCatalogo = vigila('catalogo', ['en']);
+exports.bitCostos = vigila('costos', []);
+exports.bitClientes = vigila('clientes', []);
+exports.bitListas = vigila('listas', []);
+exports.bitPatrocinios = vigila('patrocinios', []);
+exports.bitRutas = vigila('rutas', ['ids', 'ik', 'f']);
+exports.bitDisp = vigila('dueno_disp', ['f']);
+// Datos de seguridad: nunca se anota el contenido, solo que cambió
+exports.bitDueno = conAuth('dueno/{id}', async e => {
+  const id = e.params.id;
+  if (id === 'banco' || id === 'config') return anota(e, 'dueno', {cam: [], siempre: true});
+  if (id === 'ajustes') return anota(e, 'dueno', {cam: cambios(e.data.before.data(), e.data.after.data(), ['f'])});
+});
+// Pedidos: solo los cambios que hace alguien con cuenta (tú o el encargado), no los del repartidor ni el cliente
+exports.bitPedidos = conAuth('pedidos/{id}', async e => {
+  const ty = e.authType || ''; if (!e.authId || ty === 'unauthenticated') return;
+  const a = e.data.before.exists ? e.data.before.data() : null, b = e.data.after.exists ? e.data.after.data() : null;
+  if (!a && b) return; // pedido nuevo: ya llega como aviso
+  const cam = cambios(a, b, ['f', 'c', 'vi']);
+  await anota(e, 'pedidos', {cam, n: num((b || a || {}).p)});
+});

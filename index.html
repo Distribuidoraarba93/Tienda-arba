@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='256'</script>
+<script>window.ARBA_APPV='257'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2320,16 +2320,18 @@ window.ARBA_FB={ADMIN,
   async repaMarca(id,s,code,t){const d={s,r:code,f:fs.serverTimestamp()};if(t)d.t=String(t).slice(0,60);
     try{await fs.updateDoc(fs.doc(db,'pedidos',id),d)}catch(e){if(!d.t)throw e;delete d.t;await fs.updateDoc(fs.doc(db,'pedidos',id),d)}},
   FK,
+  /* Bitácora (solo el Máster de Arturo la lee): los más nuevos primero; 'antes' = f del último que ya se vio */
+  async bitacora(antes,n){const q=[];if(antes)q.push(fs.where('f','<',antes));q.push(fs.orderBy('f','desc'));const r=await fs.getDocs(fs.query(fs.collection(db,'bitacora'),...q,fs.limit(n||60)));return r.docs.map(d=>({id:d.id,...d.data()}))},
   docMerge(col,id,d){return fs.setDoc(fs.doc(db,col,id),d,{merge:true})},
   docVer(col,id,cb){return fs.onSnapshot(fs.doc(db,col,id),s=>cb(s.exists()?s.data():null),()=>cb(null))},
   async invPon(ik,key,q,m){const r=fs.doc(db,'inventario',ik);await fs.setDoc(r,{},{merge:true});const u={};
-    u['q.'+key]=q==null?fs.deleteField():q;u['m.'+key]=m==null?fs.deleteField():m;return fs.updateDoc(r,u)},
+    u['q.'+key]=q==null?fs.deleteField():q;u['m.'+key]=m==null?fs.deleteField():m;u.mv={t:'m'};return fs.updateDoc(r,u)},
   /* Descuenta (quitar=true) o regresa (false) al inventario lo que lleva un pedido. Usa transacción para no descontar dos veces. */
   invPedido(id,quitar,ik,desde){return fs.runTransaction(db,async tx=>{const pr=fs.doc(db,'pedidos_priv',id),iv=fs.doc(db,'inventario',ik);
     const s=await tx.get(pr),si=await tx.get(iv);if(!s.exists()||!si.exists())return 0;const x=s.data();
     if(!!x.iv===quitar)return 0;if(quitar&&desde&&x.c&&x.c.toMillis&&x.c.toMillis()<desde)return 0;
     const q=si.data().q||{},n={};(x.i||'').split(',').filter(Boolean).forEach(t=>{const [k,c]=t.split('*'),f=FK(k);if(q[f]!=null)n[f]=(n[f]||0)+(+c||1)});
-    const u={};Object.keys(n).forEach(f=>u['q.'+f]=fs.increment(quitar?-n[f]:n[f]));if(Object.keys(u).length)tx.update(iv,u);tx.update(pr,{iv:quitar});return Object.keys(n).length})},
+    const u={};Object.keys(n).forEach(f=>u['q.'+f]=fs.increment(quitar?-n[f]:n[f]));if(Object.keys(u).length){const nn=(/^ARBA-(\d+)/.exec(x.p||id)||[])[1];u.mv={t:'p',q:quitar,n:nn?'#'+nn:''};tx.update(iv,u)}tx.update(pr,{iv:quitar});return Object.keys(n).length})},
   /* Notificaciones push: guarda el token de este celular. pr = promesa de Notification.requestPermission() pedida al tocar el botón. */
   async pushActivar(o,pr){if(!VAPID)throw new Error('sin-vapid');const perm=await pr;if(perm!=='granted')throw new Error('permiso');
     const mm=await import(BASE+'firebase-messaging.js');if(!(await mm.isSupported()))throw new Error('nosoporta');
@@ -3849,7 +3851,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
    +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button></div>'
    +'<h5>Productos y promoción</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
-   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
+   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
    +'</div></div>';
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
@@ -3867,7 +3869,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  window.ARBA_SOLO=function(el,btn){soloQuita();var tx=document.querySelector('#panel .tx'),p=document.getElementById('panel');if(!el||!tx||!tx.contains(el))return;
@@ -6168,6 +6170,53 @@ document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]')
 <script>
 /* Mientras deslizas se esconde la burbuja de ayuda para no tapar productos */
 (()=>{let t;addEventListener('scroll',()=>{document.body.classList.add('desliza');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('desliza'),700)},{passive:true})})();
+</script>
+<script>
+/* 📜 Bitácora del Máster: quién movió qué, cuándo, antes → después. Solo la ve Arturo (la escribe el servidor). */
+(()=>{const pv=document.getElementById('pPriv');if(!pv)return;
+const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB,esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.createElement('div');box.id='bitAdm';box.innerHTML=`<h4 style="margin:18px 0 6px">📜 Bitácora</h4><p class="note">Todo lo que se mueve en tu tienda: quién, cuándo y cómo estaba antes → después. Solo tú la ves y nadie la puede borrar.</p>
+<div class="ichips" id="bitF" role="group"></div><div id="bitL"><p class="note">Toca 📜 Bitácora en el menú para cargarla.</p></div><button type="button" class="sec" id="bitMas" hidden style="width:100%;margin-top:8px">Ver más</button>`;
+pv.appendChild(box);
+let L=[],fin=false,filtro='todo',cargando=false,NOM=null;
+const GR={todo:['Todo'],inv:['📦 Inventario',['inventario']],prod:['🏷️ Productos',['catalogo','costos']],ped:['📋 Pedidos',['pedidos']],seg:['🔐 Seguridad',['dueno','dueno_disp']],otro:['Otros',null]};
+const CAMPO={pr:'Precio',n:'Nombre',oculto:'Oculto',borr:'Borrador',c:'Costo',p:'Proveedor',s:'Estatus',d:'Descripción',ok:'Aprobado',l:'Lista',r:'Repartidor',cat:'Categoría',u:'Presentación',foto:'Foto',v:'Opciones',q:'Hay',m:'Avisar en',com:'Comisión',comR:'Comisión repartidor',nt:'Nota'};
+const DIN=new Set(['pr','c']);
+function nombres(){if(NOM)return NOM;const t=T(),FK=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_'),m={},id={};
+  ((t&&t.P)||[]).forEach(p=>{m[FK(p.id)]=p.n;id[p.id]=p.n;(p.v||[]).forEach((o,i)=>m[FK(p.id+':'+i)]=p.n+' · '+o.n)});return NOM={m,id}}
+const val=(c,v)=>{if(v==null||v==='')return '—';if(DIN.has(c)&&!isNaN(+v)&&T()&&T().fmt)return T().fmt(+v);if(v==='true')return 'Sí';if(v==='false')return 'No';return v};
+const quien=p=>{const F=FB();return p&&F&&p.toLowerCase()===F.ADMIN?'Tú':p||'—'};
+function titulo(x){const N=nombres(),cn=(x.cam||[]).find(c=>c.c==='n'),nm=(cn&&(cn.b||cn.a))||'';
+  const ac={alta:'nuevo',borrado:'borrado',cambio:'cambio'}[x.ac]||'';
+  switch(x.col){
+    case 'inventario':return '📦 Inventario · '+(x.mot||'');
+    case 'catalogo':return '🏷️ Producto '+(N.id[x.id]||nm||x.id)+(x.ac==='borrado'?' · borrado o regresado a como estaba':x.ac==='alta'?' · guardado':'');
+    case 'costos':return '💰 Costo de '+(N.id[x.id]||x.id);
+    case 'clientes':return '👥 Cliente '+(nm||x.id)+' · '+ac;
+    case 'listas':return '🏪 Lista de precios '+(nm||'')+' · '+ac;
+    case 'patrocinios':return '📣 Patrocinio '+(nm||'')+' · '+ac;
+    case 'rutas':return '🚚 Repartidor '+(nm||'')+' · '+ac;
+    case 'dueno_disp':return '📱 Celular '+(nm||'')+' · '+(x.ac==='borrado'?'quitado':x.ac==='alta'?'nuevo':'cambio');
+    case 'dueno':return {banco:'🔐 Datos bancarios cambiados',config:'🔐 Códigos de rescate cambiados',ajustes:'⚙️ Comisiones'}[x.id]||'🔐 '+x.id;
+    case 'pedidos':return '📋 Pedido '+(x.n||'')+(x.ac==='borrado'?' · borrado':'');
+    default:return x.col+' · '+ac}}
+function detalle(x){const N=nombres();
+  if(x.col==='inventario')return (x.it||[]).map(i=>`<li>${esc(N.m[i.k]||i.k)}: ${i.c==='q'?'Hay':'Avisar en'} <b>${esc(i.a==null?'—':i.a)} → ${esc(i.b==null?'—':i.b)}</b></li>`).join('');
+  if(x.col==='dueno'&&x.id!=='ajustes')return '';
+  return (x.cam||[]).filter(c=>!(c.c==='n'&&x.ac!=='cambio')).slice(0,12).map(c=>`<li>${esc(CAMPO[c.c]||c.c)}: <b>${esc(val(c.c,c.a))} → ${esc(val(c.c,c.b))}</b></li>`).join('')}
+function grupo(x){for(const [k,[,cols]] of Object.entries(GR))if(cols&&cols.includes(x.col))return k;return 'otro'}
+function pinta(){const F=box.querySelector('#bitF');F.innerHTML=Object.entries(GR).map(([k,[t]])=>`<button type="button" data-bf="${k}" class="${filtro===k?'on':''}">${t}</button>`).join('');
+  const X=L.filter(x=>filtro==='todo'||grupo(x)===filtro),el=box.querySelector('#bitL');
+  el.innerHTML=X.length?X.map(x=>{const d=new Date(x.f||0),de=detalle(x);return `<div class="negrow" style="display:block"><div><b>${esc(titulo(x))}</b><span>${esc(d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}))} · ${esc(quien(x.por))}</span></div>${de?`<ul style="margin:4px 0 0;padding-left:18px;font-size:13px">${de}</ul>`:''}</div>`}).join(''):'<p class="note">No hay movimientos en esta vista todavía.</p>';
+  box.querySelector('#bitMas').hidden=fin}
+async function carga(mas){const F=FB();if(cargando||!F||!F.admin||!F.admin()||!F.bitacora||!(window.ARBA_LOCK&&window.ARBA_LOCK.ok()))return;cargando=true;
+  if(!mas){L=[];fin=false;NOM=null;box.querySelector('#bitL').innerHTML='<p class="note">Cargando…</p>'}
+  try{const r=await F.bitacora(mas&&L.length?L[L.length-1].f:0,60);L=L.concat(r);fin=r.length<60;pinta()}
+  catch(e){console.warn('bitácora',e);box.querySelector('#bitL').innerHTML='<p class="note">No se pudo abrir la bitácora. Falta subir las reglas nuevas desde Cloud Shell, o revisa tu internet.</p>'}
+  cargando=false}
+box.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){filtro=b.dataset.bf;pinta();return}if(e.target.id==='bitMas')carga(true)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-du="bit"]'))setTimeout(()=>carga(false),500)});
+})();
 </script>
 </body>
 </html>
