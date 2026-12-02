@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='255'</script>
+<script>window.ARBA_APPV='256'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2449,8 +2449,8 @@ ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
  if('edx' in b.dataset)cerrar();
  else if('oadd' in b.dataset)ed.querySelector('#edOps').insertAdjacentHTML('beforeend',opRow());
  else if('oq' in b.dataset)b.closest('.edop').remove();
- else if('edrst' in b.dataset){if(confirm('¿Regresar este producto a como estaba originalmente?')){await F.negBorrar('catalogo',cur);msg('Listo, regresó a como estaba');cerrar()}}
- else if('eddel' in b.dataset){if(confirm('¿Borrar este producto?')){await F.negBorrar('catalogo',cur);msg('Producto borrado');cerrar();T().$('#modal')&&T().$('#modal').classList.remove('on')}}
+ else if('edrst' in b.dataset){if(confirm('¿Regresar este producto a como estaba originalmente?')&&await window.ARBA_HUELLA()){await F.negBorrar('catalogo',cur);msg('Listo, regresó a como estaba');cerrar()}}
+ else if('eddel' in b.dataset){if(confirm('¿Borrar este producto?')&&await window.ARBA_HUELLA()){await F.negBorrar('catalogo',cur);msg('Producto borrado');cerrar();T().$('#modal')&&T().$('#modal').classList.remove('on')}}
  else if('edsave' in b.dataset){const g=s=>ed.querySelector(s).value.trim();const n=g('#edN');if(!n){msg('Ponle nombre al producto');return}
    let cat=g('#edC');if(cat==='__n')cat=g('#edCN');if(!cat){msg('Escoge o escribe la categoría');return}
    const prev=T().P.find(x=>x.id===cur)||OV[cur]||{};const ops=[...ed.querySelectorAll('.edop')].map((r,i)=>{const on=r.querySelector('[data-on]').value.trim();if(!on)return null;
@@ -2719,7 +2719,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
      ov.innerHTML=`<div style="background:#14213d;border:2px solid #2fb34a;border-radius:16px;padding:16px;max-width:420px;width:100%;color:#fff"><b style="font-size:18px">📤 App de ${esc(r.n)} lista</b><p style="margin:8px 0;font-size:14px;opacity:.85">Código para iPhone: <b>${t}</b> · funciona una vez y vence en 7 días.</p><a class="go" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;margin:8px 0" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a><button type="button" class="sec" data-cp style="width:100%;margin:4px 0">📋 Copiar mensaje</button><button type="button" class="sec" data-cx style="width:100%;margin:4px 0">Cerrar</button></div>`;
      ov.addEventListener('click',async ev=>{if(ev.target===ov||ev.target.closest('[data-cx]')){ov.remove();return}if(ev.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(txt);T().toast('📋 Copiado, pégalo en WhatsApp')}catch(_){prompt('Copia este mensaje:',txt)}}});
      document.body.appendChild(ov)}
-   else if(b.dataset.repQuita){const r=RUT.find(x=>x.id===b.dataset.repQuita);if(!confirm('¿Quitarle la app a '+r.n+' en el celular donde la tiene? Para que la vuelva a usar le mandas una liga nueva.'))return;
+   else if(b.dataset.repQuita){const r=RUT.find(x=>x.id===b.dataset.repQuita);if(!confirm('¿Quitarle la app a '+r.n+' en el celular donde la tiene? Para que la vuelva a usar le mandas una liga nueva.')||!await window.ARBA_HUELLA())return;
      const code='R'+(r.n.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6))+rnd(5);const {id,...d}=r;await F.docSet('rutas',code,d);await F.negBorrar('rutas',r.id);T().toast('🔒 Listo, '+r.n+' ya no puede entrar con ese celular')}
    else if(b.dataset.repMsg){const r=RUT.find(x=>x.id===b.dataset.repMsg);const t=(prompt('Aviso para '+r.n+' (le llega como notificación):')||'').trim().slice(0,300);if(!t)return;
      await F.docMerge('rutas',r.id,{m:[...(r.m||[]).slice(-9),{t,f:Date.now()}]});T().toast('💬 Aviso enviado a '+r.n)}
@@ -2727,7 +2727,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
    else if(b.dataset.ubi){const id=b.dataset.ubi,ra=RUT.find(x=>x.id===asignado(id));if(!ra)return;const ac=(ra.e&&ra.e[id]&&ra.e[id].u)||'';
      const u=prompt('Pega aquí la ubicación que te mandó el cliente por WhatsApp (el link de Google Maps o la dirección). Al repartidor le sale el botón "Cómo llegar".',ac);if(u==null)return;
      await F.docMerge('rutas',ra.id,{e:{[id]:{u:u.trim().slice(0,500)}}});T().toast(u.trim()?'📍 Ubicación enviada a '+ra.n:'Ubicación borrada')}
-   else if(b.dataset.repDel){if(confirm('¿Borrar este repartidor? Ya no podrá ver entregas.'))await F.negBorrar('rutas',b.dataset.repDel)}
+   else if(b.dataset.repDel){if(confirm('¿Borrar este repartidor? Ya no podrá ver entregas.')&&await window.ARBA_HUELLA())await F.negBorrar('rutas',b.dataset.repDel)}
   }catch(err){console.warn(err);T().toast('No se pudo. ¿Ya publicaste las reglas de Firebase?')}});
 function iniciar(){const F=FB();un.forEach(f=>f());un=[];if(!F||!F.admin||!F.admin()||!(window.ARBA_LOCK&&window.ARBA_LOCK.ok()))return;
   un.push(F.negVer('rutas',L=>{RUT=(L||[]).sort((a,b)=>a.n.localeCompare(b.n));pinta();if(window.ARBA_PEDPINTA)window.ARBA_PEDPINTA()}),F.lista(rows=>{PED=rows;pinta()}))}
@@ -2807,6 +2807,10 @@ window.ARBA_LOCK={ok:()=>ok()||estado==='pasar',
   bloquear(){try{sessionStorage.removeItem('arba-unl')}catch(e){}estado=null;bioYa=false;refrescar()},
   /* Pide la huella de este celular (para cosas delicadas, como cambiar los datos bancarios) */
   async huella(){if(!bioSi())return 'no';try{await bioUsar();return 'ok'}catch(e){return 'fallo'}}};
+/* Para movimientos delicados del Máster (borrar, PIN, códigos): pide la huella y regresa true si pasó */
+window.ARBA_HUELLA=async()=>{const h=await window.ARBA_LOCK.huella();const m=t=>{try{T().toast(t)}catch(e){}};
+  if(h==='no'){m('Para esto se pide tu huella. Actívala en Menú → 🔐 Seguridad → 👆 Activar huella aquí.');return false}
+  if(h!=='ok'){m('No se reconoció la huella. Vuelve a intentarlo.');return false}return true};
 /* Si la app se queda abierta y pasan los 10 minutos, al volver a ella vuelve a salir la huella */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!ok())bioYa=false});
 const $b=s=>document.querySelector(s);
@@ -2854,8 +2858,8 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.sgDel){if(confirm('¿Quitar este celular? Ya no podrá abrir tu panel.')){await F.negBorrar('dueno_disp',b.dataset.sgDel);msg('Celular quitado')}}
   else if(b.dataset.sg==='lock')window.ARBA_LOCK.bloquear();
   else if(b.dataset.sg==='bio'){await bioCrear();msg('Huella activada en este celular 👆')}
-  else if(b.dataset.sg==='pin'){LS.d('arba-pin');estado='pin-nuevo';try{sessionStorage.removeItem('arba-unl')}catch(err){}refrescar()}
-  else if(b.dataset.sg==='cod'){if(!confirm('Los códigos anteriores dejarán de servir. ¿Generar nuevos?'))return;const cod=Array.from({length:10},()=>rnd(4)+'-'+rnd(4));
+  else if(b.dataset.sg==='pin'){if(!await window.ARBA_HUELLA())return;LS.d('arba-pin');estado='pin-nuevo';try{sessionStorage.removeItem('arba-unl')}catch(err){}refrescar()}
+  else if(b.dataset.sg==='cod'){if(!confirm('Los códigos anteriores dejarán de servir. ¿Generar nuevos?')||!await window.ARBA_HUELLA())return;const cod=Array.from({length:10},()=>rnd(4)+'-'+rnd(4));
     await F.docSet('dueno','config',{rc:await Promise.all(cod.map(c=>H(c))),f:Date.now()});window._lkCod=cod;estado='codigos';try{sessionStorage.removeItem('arba-unl')}catch(err){}refrescar()}
  }catch(err){console.warn(err);msg('No se pudo. Intenta otra vez.')}});
 })();
@@ -2942,7 +2946,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     const p={};sec.querySelectorAll('#nlRows input').forEach(i=>{if(i.value!=='')p[i.dataset.k]=Math.round(parseFloat(i.value)*100)/100});
     await F.negGuardar('listas',b.dataset.nlSave,{n,d:Math.max(0,Math.min(50,parseFloat($$('#nlD').value)||0)),p});$$('#negEd').hidden=true;T().toast('Lista guardada ✅')}
   else if(b.dataset.nlDel){if(CS.some(c=>c.l===b.dataset.nlDel)){T().toast('Esa lista tiene clientes. Cámbialos de lista primero.');return}
-    if(confirm('¿Borrar esta lista?')){await F.negBorrar('listas',b.dataset.nlDel);$$('#negEd').hidden=true}}
+    if(confirm('¿Borrar esta lista?')&&await window.ARBA_HUELLA()){await F.negBorrar('listas',b.dataset.nlDel);$$('#negEd').hidden=true}}
   else if('ncAdd' in b.dataset){const n=$$('#ncNom').value.trim();let l=$$('#ncLis').value;const nt=($$('#ncNt').value||'').trim().slice(0,120);if(!n){T().toast('Escribe el nombre del cliente');return}
     const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);let nueva=null;
     if(!l||l==='__propia'){nueva={id:'L'+rid(12),n:'Precios de '+n.slice(0,50),d:0,p:{}};await F.negGuardar('listas',nueva.id,{n:nueva.n,d:0,p:{}});l=nueva.id}
@@ -2953,7 +2957,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.ncWa){const c=CS.find(x=>x.id===b.dataset.ncWa);const url=location.origin+location.pathname+'?c='+c.id;
     const msg=`Hola ${c.n} 👋 Esta es tu liga de Distribuidora ARBA con tus precios de negocio:\n${url}\n\nSi la abres desde la app, toca "¿Eres tienda o restaurante?" hasta abajo y pon tu código: ${c.id}`;
     const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-  else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.'))await F.negBorrar('clientes',b.dataset.ncDel)}
+  else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.')&&await window.ARBA_HUELLA())await F.negBorrar('clientes',b.dataset.ncDel)}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya publicaste las reglas nuevas de Firebase?')}});
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
@@ -3783,7 +3787,7 @@ function crea(){if($('#patAdm'))return $('#patAdm');const pv=$('#pPriv');if(!pv)
       try{const {id,...r}=p;await FB().docSet('patrocinios',id,{...r,hasta:nv,on:true});toast('📅 Listo: ahora dura hasta el '+nv)}catch(er){xt.disabled=false;toast('No se pudo cambiar la fecha')}return}
     const pb=e.target.closest('[data-pborr]');if(pb){const p=PAT.find(x=>x.id===pb.dataset.pborr);if(!p)return;pb.disabled=true;try{const {id,...r}=p;await FB().docSet('patrocinios',id,{...r,borr:!p.borr});toast(p.borr?'✅ Publicado: ya lo ven tus clientes':'🙈 Ahora es borrador: solo tú lo ves')}catch(er){pb.disabled=false;toast('No se pudo cambiar')}return}
     const a=e.target.closest('[data-pact]');if(a){const p=PAT.find(x=>x.id===a.dataset.pact);if(!p)return;a.disabled=true;try{const {id,...r}=p;await FB().docSet('patrocinios',id,{...r,on:p.on===false})}catch(er){toast('No se pudo cambiar')}return}
-    const x=e.target.closest('[data-pdel]');if(x){if(!confirm('¿Borrar este patrocinio?'))return;const pp=PAT.find(q=>q.id===x.dataset.pdel);try{await FB().negBorrar('patrocinios',x.dataset.pdel);await FB().negBorrar('pstats',x.dataset.pdel);if(pp&&pp.vpath)await FB().borraArchivo(pp.vpath).catch(()=>{})}catch(er){}toast('Patrocinio borrado');return}
+    const x=e.target.closest('[data-pdel]');if(x){if(!confirm('¿Borrar este patrocinio?')||!await window.ARBA_HUELLA())return;const pp=PAT.find(q=>q.id===x.dataset.pdel);try{await FB().negBorrar('patrocinios',x.dataset.pdel);await FB().negBorrar('pstats',x.dataset.pdel);if(pp&&pp.vpath)await FB().borraArchivo(pp.vpath).catch(()=>{})}catch(er){}toast('Patrocinio borrado');return}
     const r=e.target.closest('[data-prep]');if(r){const p=PAT.find(q=>q.id===r.dataset.prep),s=ST[r.dataset.prep]||{};if(!p)return;const pc=s.v?Math.round((s.c||0)*1000/s.v)/10:0;
       const m='📣 Reporte de tu anuncio en Distribuidora ARBA\n'+p.t+'\n'+(p.desde?'Del '+p.desde:'')+(p.hasta?' al '+p.hasta:'')+'\n👁️ Lo vieron: '+(s.v||0)+' veces\n👆 Le picaron: '+(s.c||0)+' veces ('+pc+'%)\n¡Gracias por anunciarte con nosotros! 🙌';
       window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank')}});
