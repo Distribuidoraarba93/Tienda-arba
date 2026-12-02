@@ -84,6 +84,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - Sin permiso puede: ver pedidos, aceptarlos, cambiar estatus, asignar repartidor y hacer pedidos. NO inventario (Arturo no quiere que se lo alteren).
   - Todo lo demás (precios, productos, borrar, patrocinios, clientes, datos bancarios, celulares) crea una solicitud que le llega a Arturo como notificación en su Máster; él aprueba con huella.
   - El propio Arturo también: los movimientos delicados en su Máster piden su huella.
+  - **Bitácora de movimientos** (solo en el Máster de Arturo, no en el del encargado): cada cambio de inventario, y de lo demás, con quién, cuándo, qué producto y antes → después (ej. "Platos: 5 → 2, Juan, 2 dic 3:10 pm, por pedido #801 / ajuste a mano"). Nadie la puede borrar ni editar, solo agregar.
   - Si Arturo pierde sus dos celulares Máster: recuperar por su correo (cuenta de Google) más los códigos de rescate.
 - Orden acordado, paso por paso: 1) subir reglas en Cloud Shell, 2) App Check, 3) verificación en dos pasos en Google, GitHub y Namecheap, 4) huella en movimientos delicados del Máster, 5) Máster de encargado.
 - Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
