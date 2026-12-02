@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='250'</script>
+<script>window.ARBA_APPV='251'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1791,15 +1791,22 @@ async function initBanco(sube){if(bRef)return;
   try{const r={get:()=>F.docGet('dueno','banco'),set:o=>F.docSet('dueno','banco',o)};const d=await r.get();bRef=r;
     const t=d?String(d.t||''):'';
     if(sube&&banco()){await r.set({t:banco()});bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
-    else if(t){$('#pBanco').value=t;try{localStorage.setItem('arba-banco',t)}catch(e){}bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
+    else if(t){$('#pBanco').value=t;bLock(true);try{localStorage.setItem('arba-banco',t)}catch(e){}bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
     else if(banco()){await r.set({t:banco()});bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
   }catch(e){bRef=null;bSt(banco()?'Guardados solo en este celular.':'')}}
 function bGuarda(v){try{localStorage.setItem('arba-banco',v)}catch(err){}
   clearTimeout(bTimer);if(!bRef){bSt('Guardados solo en este celular.');bTry=0;initBanco(true);return}bSt('Guardando…');
   bBusy=bBusy.then(()=>bRef.set({t:v})).then(()=>bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.'),()=>bSt('No se pudo guardar en tu cuenta; quedaron en este celular.'))}
-$('#pBanco').addEventListener('input',e=>{const v=e.target.value;try{localStorage.setItem('arba-banco',v)}catch(err){}
-  clearTimeout(bTimer);if(!bRef){bSt('Guardado en este celular. Toca 💾 Guardar para que quede en tu cuenta.');return}bSt('Guardando…');bTimer=setTimeout(()=>bGuarda(v),900)});
-document.addEventListener('click',e=>{if(e.target.closest('#pBguarda'))bGuarda($('#pBanco').value)});
+/* Ya guardados quedan cerrados: para cambiarlos se pide la huella */
+function bLock(on){const t=$('#pBanco'),b=$('#pBguarda');if(!t||!b)return;t.readOnly=on;t.style.opacity=on?'.75':'';b.textContent=on?'🔒 Cambiar datos bancarios (pide huella)':'💾 Guardar datos bancarios';b.className=on?'sec':'go'}
+bLock(!!banco());
+$('#pBanco').addEventListener('input',()=>{if(!$('#pBanco').readOnly)bSt('Sin guardar todavía: toca 💾 Guardar.')});
+document.addEventListener('click',async e=>{if(!e.target.closest('#pBguarda'))return;const t=$('#pBanco');
+  if(t.readOnly){const L=window.ARBA_LOCK,r=L&&L.huella?await L.huella():'no';
+    if(r==='ok'){bLock(false);t.focus();bSt('Ya puedes cambiarlos. Al terminar toca 💾 Guardar.')}
+    else if(r==='no')bSt('Este celular no tiene huella activada. Actívala en ☰ Menú → 🛡️ Seguridad.');
+    else bSt('No se reconoció la huella. Vuelve a intentarlo.');return}
+  const v=t.value.trim();bGuarda(v);if(v)bLock(true)});
 const MSG={
   ok:(n,p)=>{let x=`Hola${n}, tu pedido${p} de Distribuidora ARBA fue ACEPTADO ✅.`;
     if(pA){x+=`\n\n💰 Para empezar a preparar tu pedido necesitamos tu anticipo del 35%: ${pA}. El resto lo pagas al recibir.`;
@@ -2794,7 +2801,9 @@ function pantalla(box){const s=estado;let h='';
   else if(f&&!(s==='bloqueado'&&bioSi()&&bioFallos()<5))setTimeout(()=>f.focus(),100)}
 window.ARBA_LOCK={ok:()=>ok()||estado==='pasar',
   async pinta(box){if(estado==null&&!cargando){pantalla(box);await revisar()}if(!cargando)pantalla(box)},
-  bloquear(){try{sessionStorage.removeItem('arba-unl')}catch(e){}estado=null;bioYa=false;refrescar()}};
+  bloquear(){try{sessionStorage.removeItem('arba-unl')}catch(e){}estado=null;bioYa=false;refrescar()},
+  /* Pide la huella de este celular (para cosas delicadas, como cambiar los datos bancarios) */
+  async huella(){if(!bioSi())return 'no';try{await bioUsar();return 'ok'}catch(e){return 'fallo'}}};
 /* Si la app se queda abierta y pasan los 10 minutos, al volver a ella vuelve a salir la huella */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!ok())bioYa=false});
 const $b=s=>document.querySelector(s);
