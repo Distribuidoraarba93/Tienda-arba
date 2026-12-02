@@ -94,7 +94,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   2. Alta del encargado desde el Máster (colección `encargados/{correo}`), su app con su propia cuenta de Google y reglas `esEncargado()`: pedidos, pedidos_priv, asignar repartidor, levantar pedidos y ayudante de compras (lee costos); nada de inventario.
   3. Solicitudes de autorización: lo demás le llega al Máster de Arturo y lo aprueba con huella.
 - **Siguiente (2 dic, 3:40 pm):** Arturo pidió pausa con todo respaldado. Al volver, decidir entre: a) terminar los pendientes para lanzar (recomendado, porque todavía no tiene encargado) o b) armar la parte 2 del Máster del encargado. Arturo decidió que la huella NO se pida al cambiar precios ni al guardar productos. Notas para la parte 2: la asignación de repartidor hoy escribe la ruta completa (`docSet('rutas',…)` cerca de la línea 2706, dentro de un módulo solo para admin); el ayudante de compras no está en este repositorio; el inventario al aceptar debería hacerse en el servidor cuando acepte el encargado (la transacción es segura porque usa la marca `iv` del pedido).
-- **Respaldo:** etiqueta de git `respaldo-v257-2dic` (para regresar: `git checkout respaldo-v257-2dic`).
+- **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
 7. Faltan 19 fotos:
