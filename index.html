@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='249'</script>
+<script>window.ARBA_APPV='250'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1214,6 +1214,7 @@ header .bar{position:relative}
       <button class="sec" data-reset style="grid-column:1/-1">Limpiar para otro pedido</button>
     </div>
     <label>Tus datos bancarios (solo tú los ves, no salen en la tienda)<textarea id="pBanco" placeholder="Banco: …&#10;CLABE: …&#10;A nombre de: …"></textarea></label>
+    <button type="button" class="go" id="pBguarda" style="width:100%;margin-top:6px">💾 Guardar datos bancarios</button>
     <p class="note" id="pBst"></p>
     </div>
   </div></div></div>
@@ -1783,18 +1784,22 @@ $('#pBanco').value=banco();
 let bRef=null,bTimer=0,bBusy=Promise.resolve();
 const bSt=t=>{$('#pBst').textContent=t};
 let bTry=0;
-async function initBanco(){if(bRef!==null)return;bRef=false;
-  if(!(window.claude&&window.claude.use)&&bTry++<20){bRef=null;setTimeout(initBanco,500);return}
-  try{const c=window.claude;const db=c&&c.use?await c.use('db'):null;
-    if(!db){bSt(banco()?'Guardados solo en este celular.':'');return}
-    const r=db.doc('privado/banco');const s=await r.get();bRef=r;
-    const t=s.exists?String((s.data()||{}).t||''):'';
-    if(t){$('#pBanco').value=t;try{localStorage.setItem('arba-banco',t)}catch(e){}bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
+/* Datos bancarios: se guardan en tu Firebase (dueno/banco, solo el Máster puede leerlo) y en el celular */
+const bFB=()=>{const F=window.ARBA_FB;return F&&F.admin&&F.admin()&&F.docGet&&F.docSet?F:null};
+async function initBanco(sube){if(bRef)return;
+  const F=bFB();if(!F){if(bTry++<40){setTimeout(()=>initBanco(sube),500)}else{bTry=0;bSt(banco()?'Guardados solo en este celular.':'')}return}
+  try{const r={get:()=>F.docGet('dueno','banco'),set:o=>F.docSet('dueno','banco',o)};const d=await r.get();bRef=r;
+    const t=d?String(d.t||''):'';
+    if(sube&&banco()){await r.set({t:banco()});bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
+    else if(t){$('#pBanco').value=t;try{localStorage.setItem('arba-banco',t)}catch(e){}bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
     else if(banco()){await r.set({t:banco()});bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.')}
-  }catch(e){bRef=false;bSt(banco()?'Guardados solo en este celular.':'')}}
+  }catch(e){bRef=null;bSt(banco()?'Guardados solo en este celular.':'')}}
+function bGuarda(v){try{localStorage.setItem('arba-banco',v)}catch(err){}
+  clearTimeout(bTimer);if(!bRef){bSt('Guardados solo en este celular.');bTry=0;initBanco(true);return}bSt('Guardando…');
+  bBusy=bBusy.then(()=>bRef.set({t:v})).then(()=>bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.'),()=>bSt('No se pudo guardar en tu cuenta; quedaron en este celular.'))}
 $('#pBanco').addEventListener('input',e=>{const v=e.target.value;try{localStorage.setItem('arba-banco',v)}catch(err){}
-  clearTimeout(bTimer);if(!bRef){bSt('Guardados solo en este celular.');return}bSt('Guardando…');
-  bTimer=setTimeout(()=>{bBusy=bBusy.then(()=>bRef.set({t:v})).then(()=>bSt('✅ Guardados en tu cuenta: los ves en cualquier celular.'),()=>bSt('No se pudo guardar en tu cuenta; quedaron en este celular.'))},900)});
+  clearTimeout(bTimer);if(!bRef){bSt('Guardado en este celular. Toca 💾 Guardar para que quede en tu cuenta.');return}bSt('Guardando…');bTimer=setTimeout(()=>bGuarda(v),900)});
+document.addEventListener('click',e=>{if(e.target.closest('#pBguarda'))bGuarda($('#pBanco').value)});
 const MSG={
   ok:(n,p)=>{let x=`Hola${n}, tu pedido${p} de Distribuidora ARBA fue ACEPTADO ✅.`;
     if(pA){x+=`\n\n💰 Para empezar a preparar tu pedido necesitamos tu anticipo del 35%: ${pA}. El resto lo pagas al recibir.`;

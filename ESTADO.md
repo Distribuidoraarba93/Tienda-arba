@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026, 11:25 pm · versión de la app **249**
+Actualizado: 1 dic 2026, 11:35 pm · versión de la app **250**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -63,7 +63,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 ## Pendientes
 
 ### Para lanzar
-1. Datos bancarios para transferencias.
+1. Datos bancarios para transferencias: Arturo ya los escribió (1 dic); falta confirmar que se guardaron en su cuenta con la versión 250.
 2. Pedido de prueba con un repartidor, de principio a fin. Hay pedidos de prueba #784 y #785; el #785 todavía no tiene repartidor.
    - **Probar la app de reparto en iPhone con la versión 222:** borrar el ícono "Entregas" que se agregó antes, abrir la liga otra vez (código FAVQUNUK, si no se ha usado), agregar a inicio y ver que pida el código. Con la versión 221 abría la tienda en vez de pedir el código.
 3. Borrar los pedidos de prueba.
@@ -86,6 +86,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ### Hecho el 30 nov y el 1 dic
 - Versión 247: en el Máster, el botón "Abrir" de un pedido (en 📋 Pedidos y en Programados) cerraba todo y regresaba a la tienda. El botón atrás del celular confundía el cambio de liga con "atrás". Ya abre el pedido. Versión 248: al abrirlo, la pantalla baja sola hasta el pedido (antes se quedaba arriba, en Patrocinios, y parecía que no abría). Versión 249: al tocar "Abrir" se ve SOLO ese pedido (título "📋 Pedido": botones y, hasta abajo, la casilla "Tus datos bancarios"); ya no salen Patrocinios, Ventas, etc. Para volver a la lista, tocar 📋 Pedidos.
+- Versión 250: los datos bancarios solo se guardaban en el celular (el código buscaba una base de datos de prueba que no existe en la tienda real). Ahora se guardan en Firebase en `dueno/banco` (solo el Máster lo lee; las reglas ya lo permitían, no hubo que subir reglas) y hay botón "💾 Guardar datos bancarios". Pendiente: que Arturo confirme que le sale "✅ Guardados en tu cuenta".
 - Dominio: al dominio le faltaban los registros AAAA y en datos 5G de Telcel la tienda no abría desde las 3:30 pm del 30 nov. Ya se agregaron. El iPhone necesitó reiniciarse.
 - Fotos nuevas: los 8 dulces nuevos, Coffee Mate, charola grande, molde pay 4", domo pay 9", azúcar en saco, Bonafont, Splenda, Choco Kiwi, mandil, jabón para manos rosa (etiqueta sin marca), multilimpiador 20 L (sin marca), Vitabag mediana, bolsa suelta 15x25 y piedra para plancha.
 - Precios: Rockaleta de 25 piezas a 183.89 pesos; Vero Bomba Chile a 87.60 pesos (+15).
