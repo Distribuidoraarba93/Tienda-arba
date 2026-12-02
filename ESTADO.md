@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **243**
+Actualizado: 1 dic 2026 · versión de la app **246**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -39,6 +39,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
+
+- **Borradores primero (1 dic):** todo lo nuevo (productos, patrocinios, videos) se sube como **borrador**, que solo se ve en el Máster, hasta que Arturo diga que se publique. En `productos.txt` va con `borrador: si`, en `patrocinios.json` con `"borr": true`, y desde el Máster con la casilla 🙈 Borrador (en el editor de productos y en Patrocinios, donde viene marcada de inicio). Para publicar se quita la marca, o en el Máster con "✅ Publicar". `window.ARBA_YO()` decide quién los ve (Máster sin vista de cliente).
 
 - **Dinero:** siempre en pesos y con la palabra "pesos", nunca el signo $. Nunca 666 en precios ni en folios.
 - **Cambios:** solo aplicar lo que se tenga seguro; si hay duda, preguntar.
