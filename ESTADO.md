@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026, 11:15 pm · versión de la app **247**
+Actualizado: 1 dic 2026, 11:20 pm · versión de la app **248**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -85,7 +85,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 13. Precios por cliente: ya quedaron todos. Luján: burrito en paquete de 20 a 46 pesos (23 por cada 10; producto t14, solo para Luján). Ángel ya quedó (cliente nuevo): montado jumbo chica a 7 pesos la pieza. Mayra ya quedó: burro jumbo a 3.50 pesos la pieza y montado jumbo a 6 pesos la pieza. Nova ya quedó: burrito a 17 pesos (se quitó la tortilla normal a 17, era el mismo paquete de burrito) y buñuelo chica a 15 pesos.
 
 ### Hecho el 30 nov y el 1 dic
-- Versión 247: en el Máster, el botón "Abrir" de un pedido (en 📋 Pedidos y en Programados) cerraba todo y regresaba a la tienda. El botón atrás del celular confundía el cambio de liga con "atrás". Ya abre el pedido. Ahí, hasta abajo, está la casilla "Tus datos bancarios".
+- Versión 247: en el Máster, el botón "Abrir" de un pedido (en 📋 Pedidos y en Programados) cerraba todo y regresaba a la tienda. El botón atrás del celular confundía el cambio de liga con "atrás". Ya abre el pedido. Versión 248: al abrirlo, la pantalla baja sola hasta el pedido (antes se quedaba arriba, en Patrocinios, y parecía que no abría). Hasta abajo de los botones del pedido está la casilla "Tus datos bancarios".
 - Dominio: al dominio le faltaban los registros AAAA y en datos 5G de Telcel la tienda no abría desde las 3:30 pm del 30 nov. Ya se agregaron. El iPhone necesitó reiniciarse.
 - Fotos nuevas: los 8 dulces nuevos, Coffee Mate, charola grande, molde pay 4", domo pay 9", azúcar en saco, Bonafont, Splenda, Choco Kiwi, mandil, jabón para manos rosa (etiqueta sin marca), multilimpiador 20 L (sin marca), Vitabag mediana, bolsa suelta 15x25 y piedra para plancha.
 - Precios: Rockaleta de 25 piezas a 183.89 pesos; Vero Bomba Chile a 87.60 pesos (+15).
