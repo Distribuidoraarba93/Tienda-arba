@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='240'</script>
+<script>window.ARBA_APPV='241'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -763,7 +763,19 @@ html.claro #duBar .duon{background:#2e7d3218!important;color:#1b2433!important;b
 .slide.spon{background-size:cover!important;background-position:center!important;grid-template-columns:1fr!important}
 .slide.spon>div{max-width:70%}.slide.spon h2{color:#fff}.slide.spon p{color:#f1f1f1}
 .chip.pspon{background:#ffffffdd!important;color:#152016!important;font-size:11px!important;letter-spacing:.3px}
-.amigos{margin:16px 0 4px}#patVer .pvgt{margin:10px 0 0;font-weight:800;color:#f4b400}#patVer .pvgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;padding-bottom:4px}#patVer .pvgal{min-height:min(56vh,440px);flex-shrink:0}#patVer .pvgal img{flex:0 0 auto;height:min(56vh,440px);width:auto;max-width:none;scroll-snap-align:center;border-radius:12px;background:#000}#patVer .pv2{background:#ffffff1a!important;color:#fff!important;margin-top:6px}.aslides .slide.spon{min-height:170px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
+.amigos{margin:16px 0 4px}
+#aRow .slide.pkb{overflow:hidden;background:var(--pc,#0b1525)!important}
+#aRow .pkbi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;animation:pkb 14s ease-in-out infinite alternate;transform-origin:70% 50%}
+#aRow .pkbs{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--pc,#000) 88%,transparent) 0%,color-mix(in srgb,var(--pc,#000) 55%,transparent) 40%,transparent 66%)}
+#aRow .slide.pkb>div{position:relative;z-index:2}
+@keyframes pkb{from{transform:scale(1)}to{transform:scale(1.14) translateX(-3%)}}
+#aRow .plg{display:flex;align-items:center;gap:8px;margin-bottom:6px}#aRow .plg img{width:34px;height:34px;border-radius:50%;border:2px solid var(--pc2,#f4b400)}#aRow .plg b{font:600 13px Poppins,sans-serif;color:var(--pc2,#fff)}
+#aRow .slide[style*="--pc"] h2{color:#fff}#aRow .slide[style*="--pc"] .pill{background:var(--pc2,#f4b400);color:#2a0d12}
+.pab{display:block;font:600 12px Poppins,sans-serif;margin:2px 0 8px;color:#ffb4a8}.pab.on{color:#86efac}
+#patVer.pbr .pvbox{background:linear-gradient(180deg,var(--pc) 0%,#140a0d 100%);border:1px solid color-mix(in srgb,var(--pc2) 50%,transparent)}
+#patVer .pvhd{display:flex;gap:10px;align-items:center;padding-right:48px}#patVer .pvhd img{width:52px;height:52px;border-radius:50%;border:2px solid var(--pc2,#f4b400)}#patVer .pvhd b{display:block;font:22px/1.1 Anton,Impact,sans-serif;color:var(--pc2,#fff)}#patVer .pvhd small{display:block;opacity:.85}#patVer .pvhd .pab{margin:2px 0 0}
+#patVer.pbr .pvgo:not(.pv2){background:var(--pc2);color:#2a0d12}#patVer.pbr .pvgt{color:var(--pc2)}
+@media (prefers-reduced-motion:reduce){#aRow .pkbi{animation:none}}#patVer .pvgt{margin:10px 0 0;font-weight:800;color:#f4b400}#patVer .pvgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;padding-bottom:4px}#patVer .pvgal{min-height:min(56vh,440px);flex-shrink:0}#patVer .pvgal img{flex:0 0 auto;height:min(56vh,440px);width:auto;max-width:none;scroll-snap-align:center;border-radius:12px;background:#000}#patVer .pv2{background:#ffffff1a!important;color:#fff!important;margin-top:6px}.aslides .slide.spon{min-height:170px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
 .arow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.arow::-webkit-scrollbar{display:none}
 .acard{flex:none;width:150px;display:grid;justify-items:center;gap:4px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:center;font-family:Poppins,sans-serif;position:relative}
 .acard::after{content:"Patrocinado";position:absolute;top:6px;right:8px;font-size:9px;opacity:.6}
@@ -3664,8 +3676,10 @@ function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
   if(sec){sec.hidden=!A.length;const ar=$('#aRow');ar.innerHTML='';
     A.forEach(p=>{const b=document.createElement('button');b.className='slide spon';b.dataset.pat=p.id;b.type='button';
       const vd=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
-      b.style.backgroundImage=vd?'url("'+p.img+'")':'linear-gradient(90deg,#000d 0%,#0009 45%,#0000 80%),url("'+p.img+'")';if(vd)b.classList.add('pvd');
-      b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'')+'<div><span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'<span class="pill">'+esc(p.b||'Ver más')+' →</span></div>';
+      if(p.col){b.style.setProperty('--pc',p.col);b.style.setProperty('--pc2',p.col2||'#f4b400')}
+      if(vd){b.style.backgroundImage='url("'+p.img+'")';b.classList.add('pvd')}else{b.classList.add('pkb');b.style.backgroundImage='none'}
+      b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'<img class="pkbi" src="'+esc(p.img)+'" alt=""><i class="pkbs"></i>')
+        +'<div>'+(p.logo?'<span class="plg"><img src="'+esc(p.logo)+'" alt=""><b>'+esc(p.n||'')+'</b></span>':'')+'<span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+abierto(p)+'<span class="pill">'+(p.gal&&p.gal.length?'📋 Ver menú':esc(p.b||'Ver más'))+' →</span></div>';
       ar.appendChild(b)});
     const ad=$('#aDots');if(ad){ad.hidden=A.length<2;ad.innerHTML=A.map((x,k)=>'<i'+(k?'':' class="on"')+'></i>').join('')}
     aGira()}
@@ -3678,7 +3692,8 @@ document.addEventListener('click',e=>{const sn=e.target.closest('[data-psnd]');i
 function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause());let w=document.getElementById('patVer');if(w)w.remove();
   w=document.createElement('div');w.id='patVer';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');const u=liga(p.url),wa=/wa\.me/.test(u);
   const esV=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
-  w.innerHTML='<div class="pvbox"><button type="button" class="pvx" data-pvx aria-label="Cerrar">✕</button>'+(esV?'<video src="'+esc(p.vid)+'" poster="'+p.img+'" controls autoplay playsinline></video>':'<img src="'+p.img+'" alt="">')
+  if(p.col){w.style.setProperty('--pc',p.col);w.style.setProperty('--pc2',p.col2||'#f4b400');w.classList.add('pbr')}
+  w.innerHTML='<div class="pvbox"><button type="button" class="pvx" data-pvx aria-label="Cerrar">✕</button>'+(p.logo?'<div class="pvhd"><img src="'+esc(p.logo)+'" alt=""><div><b>'+esc(p.n||p.t)+'</b>'+(p.lugar?'<small>📍 '+esc(p.lugar)+'</small>':'')+abierto(p)+'</div></div>':'')+(esV?'<video src="'+esc(p.vid)+'" poster="'+p.img+'" controls autoplay playsinline></video>':'<img src="'+p.img+'" alt="">')
     +'<div class="pvtx"><span class="chip pspon">Patrocinado</span><b>'+esc(p.t)+'</b>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'</div>'
     +(Array.isArray(p.gal)&&p.gal.length?'<p class="pvgt">📋 Su menú (desliza →)</p><div class="pvgal">'+p.gal.map(g=>'<img src="'+esc(g)+'" alt="Menú">').join('')+'</div>':'')
     +(u?'<a class="pvgo'+(wa?' wa':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener" data-pvgo>'+(wa?'💬 ':'')+esc(p.b||(wa?'Escribirles por WhatsApp':'Ver más'))+' →</a>':'')
@@ -3691,6 +3706,8 @@ function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause(
   const esc2=ev=>{if(ev.key==='Escape'){cierra();document.removeEventListener('keydown',esc2)}};document.addEventListener('keydown',esc2)}
 {const st=document.createElement('style');st.textContent='#patVer{position:fixed;inset:0;z-index:140;background:#000d;display:grid;place-items:center;padding:14px}#patVer .pvbox{position:relative;width:100%;max-width:560px;max-height:96vh;overflow:auto;background:#101a2c;color:#fff;border-radius:18px;padding:12px;display:grid;gap:10px}#patVer video,#patVer .pvbox>img{width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain;display:block}#patVer .pvx{position:absolute;top:18px;right:18px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}#patVer .pvtx b{display:block;font:22px/1.1 Anton,Impact,sans-serif;margin-top:6px}#patVer .pvtx p{margin:4px 0 0;opacity:.85}#patVer .pvgo{display:block;text-align:center;padding:15px;border-radius:14px;background:#f4c20d;color:#0b1525;font-weight:800;font-size:17px;text-decoration:none}#patVer .pvgo.wa{background:#25d366;color:#fff}#patVer .pvback{padding:12px;border-radius:14px;border:0;background:#ffffff1a;color:#fff;font:700 15px Poppins,system-ui;cursor:pointer}';document.head.appendChild(st)}
 /* Patrocinios cargados por Claude en patrocinios.json (salen junto a los del Máster) */
+const abierto=p=>{if(!Array.isArray(p.hor))return '';const d=new Date(),m=d.getHours()*60+d.getMinutes(),[a,c]=p.hor,h=x=>{const H=Math.floor(x/60),M=x%60;return (H%12||12)+(M?':'+String(M).padStart(2,'0'):'')+(H<12?' am':' pm')};
+  return m>=a&&m<c?'<span class="pab on">● Abierto ahora · cierra '+h(c)+'</span>':'<span class="pab">● Cerrado · abre '+h(a)+'</span>'};
 let EST=[];fetch('patrocinios.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{EST=Array.isArray(L)?L:[];pinta();estStats()}).catch(()=>{});
 function estStats(){const F=FB();if(!EST.length||!F||!F.admin||!F.admin()||!F.docGet)return;EST.forEach(p=>F.docGet('pstats',p.id).then(d=>{if(!d)F.docSet('pstats',p.id,{v:0,c:0}).catch(()=>{})}).catch(()=>{}))}
 addEventListener('arba-auth',()=>setTimeout(estStats,800));
