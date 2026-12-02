@@ -71,6 +71,15 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 5. Probar los avisos: activarlos en la app de cliente y ver que en el Máster salga "1 cliente lo recibe".
 6. Que los repartidores reinstalen la app desde distribuidoraarba.com.
 
+### Seguridad (revisión de reglas de Firebase, 2 dic)
+- Bien: todo lo privado (pedidos_priv, costos, dueno, banco, ventas, clientes) solo lo lee la cuenta arturo.arba93@gmail.com; el resto de la base está cerrada; cliente y repartidor solo ven lo suyo con su liga o código.
+- Puntos débiles propuestos (sin cambiar todavía, esperan visto bueno de Arturo):
+  1. `registros/{tel}`: cualquiera que sepa un número puede reescribir el registro de ese cliente (nombre, si acepta ofertas).
+  2. `pedidos`: cualquiera puede crear pedidos falsos en cantidad (no hay límite). Ayuda: activar Firebase App Check.
+  3. `push`: se puede reescribir el token de aviso de otro si se conoce su id.
+  4. `contador`: alguien podría brincar el folio hasta 1200 números.
+- Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
+
 ### Datos que faltan de Arturo
 7. Faltan 19 fotos:
    - Tortillas: gorditas (por ahora están ocultas en la tienda).
