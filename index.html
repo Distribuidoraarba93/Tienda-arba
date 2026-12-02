@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='239'</script>
+<script>window.ARBA_APPV='240'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -763,7 +763,7 @@ html.claro #duBar .duon{background:#2e7d3218!important;color:#1b2433!important;b
 .slide.spon{background-size:cover!important;background-position:center!important;grid-template-columns:1fr!important}
 .slide.spon>div{max-width:70%}.slide.spon h2{color:#fff}.slide.spon p{color:#f1f1f1}
 .chip.pspon{background:#ffffffdd!important;color:#152016!important;font-size:11px!important;letter-spacing:.3px}
-.amigos{margin:16px 0 4px}.aslides .slide.spon{min-height:170px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
+.amigos{margin:16px 0 4px}#patVer .pvgt{margin:10px 0 0;font-weight:800;color:#f4b400}#patVer .pvgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;padding-bottom:4px}#patVer .pvgal{min-height:min(56vh,440px);flex-shrink:0}#patVer .pvgal img{flex:0 0 auto;height:min(56vh,440px);width:auto;max-width:none;scroll-snap-align:center;border-radius:12px;background:#000}#patVer .pv2{background:#ffffff1a!important;color:#fff!important;margin-top:6px}.aslides .slide.spon{min-height:170px}.amigos h2{font:800 19px Poppins,sans-serif;margin:0 0 8px}
 .arow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.arow::-webkit-scrollbar{display:none}
 .acard{flex:none;width:150px;display:grid;justify-items:center;gap:4px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:center;font-family:Poppins,sans-serif;position:relative}
 .acard::after{content:"Patrocinado";position:absolute;top:6px;right:8px;font-size:9px;opacity:.6}
@@ -3659,7 +3659,7 @@ function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
     b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'')+'<div><span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'<span class="pill">'+esc(p.b||'Ver más')+' →</span></div>';
     const ref=vis[Math.min(1+k*2,vis.length)]||null;sl.insertBefore(b,ref&&ref.parentNode===sl?ref:null)});
   if(ds){const n=sl.querySelectorAll('.slide:not([hidden])').length;if(ds.children.length!==n)ds.innerHTML='<i class="on"></i>'+'<i></i>'.repeat(Math.max(0,n-1))}
-  const A=PAT.filter(p=>vivo(p)),sec=$('#amigos');
+  const A=[...PAT,...EST].filter(p=>vivo(p)),sec=$('#amigos');
   /* Negocios amigos: carrusel igual al de arriba (una tarjeta grande a la vez, pasa sola cada 6 segundos) */
   if(sec){sec.hidden=!A.length;const ar=$('#aRow');ar.innerHTML='';
     A.forEach(p=>{const b=document.createElement('button');b.className='slide spon';b.dataset.pat=p.id;b.type='button';
@@ -3673,14 +3673,16 @@ function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
       if(e.isIntersecting&&e.intersectionRatio>=.6)suma(e.target.dataset.pat,'v')}),{threshold:[0,.6]});
     document.querySelectorAll('.spon[data-pat],.acard[data-pat]').forEach(e=>io.observe(e))}}
 document.addEventListener('click',e=>{const sn=e.target.closest('[data-psnd]');if(sn){e.preventDefault();e.stopPropagation();const vv=sn.parentElement.querySelector('video.pvid');if(vv){vv.muted=!vv.muted;sn.textContent=vv.muted?'🔇':'🔊';if(!vv.muted){const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{})}}return}
-  const b=e.target.closest('.spon[data-pat],.acard[data-pat]');if(!b)return;e.preventDefault();e.stopPropagation();const p=PAT.find(x=>x.id===b.dataset.pat);if(!p)return;suma(p.id,'c');verVideo(p)},true);
+  const b=e.target.closest('.spon[data-pat],.acard[data-pat]');if(!b)return;e.preventDefault();e.stopPropagation();const p=[...PAT,...EST].find(x=>x.id===b.dataset.pat);if(!p)return;suma(p.id,'c');verVideo(p)},true);
 /* Al tocar un patrocinio se abre en grande (video con sonido o foto) y el cliente decide si va a WhatsApp o a la página, o sigue comprando */
 function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause());let w=document.getElementById('patVer');if(w)w.remove();
   w=document.createElement('div');w.id='patVer';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');const u=liga(p.url),wa=/wa\.me/.test(u);
   const esV=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
   w.innerHTML='<div class="pvbox"><button type="button" class="pvx" data-pvx aria-label="Cerrar">✕</button>'+(esV?'<video src="'+esc(p.vid)+'" poster="'+p.img+'" controls autoplay playsinline></video>':'<img src="'+p.img+'" alt="">')
     +'<div class="pvtx"><span class="chip pspon">Patrocinado</span><b>'+esc(p.t)+'</b>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'</div>'
+    +(Array.isArray(p.gal)&&p.gal.length?'<p class="pvgt">📋 Su menú (desliza →)</p><div class="pvgal">'+p.gal.map(g=>'<img src="'+esc(g)+'" alt="Menú">').join('')+'</div>':'')
     +(u?'<a class="pvgo'+(wa?' wa':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener" data-pvgo>'+(wa?'💬 ':'')+esc(p.b||(wa?'Escribirles por WhatsApp':'Ver más'))+' →</a>':'')
+    +(p.url2?'<a class="pvgo pv2" href="'+esc(liga(p.url2))+'" target="_blank" rel="noopener" data-pvgo>'+esc(p.b2||'Ver más')+'</a>':'')
     +'<button type="button" class="pvback" data-pvx>Seguir comprando</button></div>';
   document.body.appendChild(w);document.documentElement.style.overflow='hidden';
   const v=w.querySelector('video');if(v){v.muted=false;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
@@ -3688,6 +3690,10 @@ function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause(
   w.addEventListener('click',ev=>{if(ev.target.closest('[data-pvx]')||ev.target===w)cierra();else if(ev.target.closest('[data-pvgo]'))setTimeout(cierra,300)});
   const esc2=ev=>{if(ev.key==='Escape'){cierra();document.removeEventListener('keydown',esc2)}};document.addEventListener('keydown',esc2)}
 {const st=document.createElement('style');st.textContent='#patVer{position:fixed;inset:0;z-index:140;background:#000d;display:grid;place-items:center;padding:14px}#patVer .pvbox{position:relative;width:100%;max-width:560px;max-height:96vh;overflow:auto;background:#101a2c;color:#fff;border-radius:18px;padding:12px;display:grid;gap:10px}#patVer video,#patVer .pvbox>img{width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain;display:block}#patVer .pvx{position:absolute;top:18px;right:18px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}#patVer .pvtx b{display:block;font:22px/1.1 Anton,Impact,sans-serif;margin-top:6px}#patVer .pvtx p{margin:4px 0 0;opacity:.85}#patVer .pvgo{display:block;text-align:center;padding:15px;border-radius:14px;background:#f4c20d;color:#0b1525;font-weight:800;font-size:17px;text-decoration:none}#patVer .pvgo.wa{background:#25d366;color:#fff}#patVer .pvback{padding:12px;border-radius:14px;border:0;background:#ffffff1a;color:#fff;font:700 15px Poppins,system-ui;cursor:pointer}';document.head.appendChild(st)}
+/* Patrocinios cargados por Claude en patrocinios.json (salen junto a los del Máster) */
+let EST=[];fetch('patrocinios.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{EST=Array.isArray(L)?L:[];pinta();estStats()}).catch(()=>{});
+function estStats(){const F=FB();if(!EST.length||!F||!F.admin||!F.admin()||!F.docGet)return;EST.forEach(p=>F.docGet('pstats',p.id).then(d=>{if(!d)F.docSet('pstats',p.id,{v:0,c:0}).catch(()=>{})}).catch(()=>{}))}
+addEventListener('arba-auth',()=>setTimeout(estStats,800));
 let on=false;function arranca(){const F=FB();if(on||!F||!F.negVer)return;on=true;F.negVer('patrocinios',L=>{PAT=(L||[]);pinta();try{adm()}catch(e){}});}
 const t0=setInterval(()=>{if(FB()&&FB().negVer){clearInterval(t0);arranca()}},400);
 

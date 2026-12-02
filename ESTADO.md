@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **239**
+Actualizado: 1 dic 2026 · versión de la app **240**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -35,6 +35,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Saludo de temporada (1 dic):** al abrir la app el 24 y 25 de diciembre sale una tarjeta animada de Navidad (árbol con foquitos, regalos y nieve). El 31 de diciembre y el 1 de enero sale la de Año Nuevo, con fuegos artificiales. Sale una vez al día; para probar se usa `?saludo=navidad` o `?saludo=anio`. En el servidor (`functions/index.js`), `felicitaciones` manda la notificación el 24 de diciembre a las 12 pm y `felicitacionAnio` el 1 de enero a las 12 pm, solo a los clientes que aceptaron avisos.
 - **🔔 Buzón de notificaciones (1 dic):** la campanita junto al ⚙️ (y también en la app de reparto) muestra las últimas 60 notificaciones que llegaron a ese celular, con un globito rojo para las nuevas. `sw.js` las guarda en la caja `arba-notis` (`./__notis.json`), que no se borra al actualizar. Solo se guardan las que llegaron desde la versión 237.
 - **Buzón del Máster (1 dic, v239):** en el Máster, la 🔔 lee de Firebase la colección `dueno_notis`, la misma en sus dos celulares. Tiene filtros: Todas, 🛒 Pedidos, 📅 Programados y 🚚 Repartidores. Al tocar un aviso abre Pedidos, Programados o Solicitudes. El servidor (`alDueno` en `functions/index.js`) guarda cada aviso al dueño, y `limpiaBuzon` borra todos los días a las 3:30 am lo de más de 30 días. Reglas: `dueno_notis` solo la lee y borra el admin. Ya se subió el 1 de diciembre.
+- **Patrocinios cargados por Claude (`patrocinios.json`):** salen junto a los del Máster en Negocios amigos. Llevan `gal` (fotos del menú que se deslizan en la ventana) y un segundo botón (`b2`/`url2`). Las fotos van en `img/pat/`. **Terracota Café** (4 tarjetas, del 1 dic 2026 al 7 ene 2027): Instagram @terracota_cafe, en Plaza Albero, abierto de 7 am a 10:30 pm. Las estadísticas se crean solas en `pstats` cuando el Máster abre la app. No se editan desde el Máster: se cambian en el archivo.
 - **Fotos:** van en `img/NOMBRE.webp`, de 600×600 con fondo blanco, y se asignan con `foto: NOMBRE` en `productos.txt`.
 
 ## Reglas del dueño (Arturo)
