@@ -99,7 +99,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Servidor y reglas subidos desde Cloud Shell el 1 de diciembre (Deploy complete).
 - Patrocinio de Terracota: pasó de fotos a una tarjeta con video (15 s), con logo, colores guinda y dorado, "Abierto ahora" y su menú sin las orillas negras. Las hojas se renombraron a `-v2` porque el celular guardaba las viejas (la caja de fotos no se borra al actualizar: **si se cambia una foto, cambiarle el nombre**).
 - Modo borrador para productos y patrocinios (v246).
-- **Pendiente de respuesta:** Terracota ya está publicado (se subió antes de la regla de borradores). Falta que Arturo diga si se queda publicado o se pasa a borrador.
+- Terracota: Arturo confirmó el 1 dic que se queda **publicado**.
 
 ### Producción del pizarrón para el miércoles 2 dic (sin cargar todavía)
 - Arturo dijo que todavía faltaban pedidos; **no se ha cargado a Producción**. Cuando mande la foto final, se carga con fecha 2026-12-02.
