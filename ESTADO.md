@@ -97,6 +97,9 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - 🔔 Campanita de notificaciones, que late cuando hay nuevas. Clientes y repartidores guardan las últimas 60 en su celular; el Máster guarda 30 días en Firebase, iguales en sus dos celulares y con filtros.
 - "Mandar app" al repartidor abre una ventanita con WhatsApp y Copiar. La liga de reparto ahora va a `reparto.html`.
 - Servidor y reglas subidos desde Cloud Shell el 1 de diciembre (Deploy complete).
+- Patrocinio de Terracota: pasó de fotos a una tarjeta con video (15 s), con logo, colores guinda y dorado, "Abierto ahora" y su menú sin las orillas negras. Las hojas se renombraron a `-v2` porque el celular guardaba las viejas (la caja de fotos no se borra al actualizar: **si se cambia una foto, cambiarle el nombre**).
+- Modo borrador para productos y patrocinios (v246).
+- **Pendiente de respuesta:** Terracota ya está publicado (se subió antes de la regla de borradores). Falta que Arturo diga si se queda publicado o se pasa a borrador.
 
 ### Producción del pizarrón para el miércoles 2 dic (sin cargar todavía)
 - Arturo dijo que todavía faltaban pedidos; **no se ha cargado a Producción**. Cuando mande la foto final, se carga con fecha 2026-12-02.
