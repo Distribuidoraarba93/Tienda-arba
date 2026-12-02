@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='246'</script>
+<script>window.ARBA_APPV='247'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4564,6 +4564,8 @@ function revisa(){const n=!!abierta();
   else if(!n&&empujado){empujado=false;if(history.state&&history.state.arbaOv){saltar=1;history.back()}}}
 window.addEventListener('popstate',e=>{
   if(saltar){saltar=0;e.stopImmediatePropagation();return}
+  /* Tocar "Abrir" en un pedido cambia la liga a #panel-arba: no es el botón atrás, no se cierra nada */
+  if(location.hash.indexOf('#panel-arba')===0)return;
   const k=abierta();
   if(k){e.stopImmediatePropagation();empujado=false;try{k.c()}catch(er){}setTimeout(revisa,60);return}
   /* Nada abierto y ya es la pantalla principal de la app: pide confirmar antes de salir */
