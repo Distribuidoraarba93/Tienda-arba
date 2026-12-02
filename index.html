@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='254'</script>
+<script>window.ARBA_APPV='255'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2287,8 +2287,8 @@ const ADMIN='arturo.arba93@gmail.com';
 try{
 const [{initializeApp},fs,au,acm]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-firestore.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-app-check.js').catch(()=>null)]);
 const app=initializeApp({apiKey:"AIzaSyAdaIYUNiV7QqWbqYkDICKIxzi1nETzXVc",authDomain:"distribuidora-arba.firebaseapp.com",projectId:"distribuidora-arba",storageBucket:"distribuidora-arba.firebasestorage.app",messagingSenderId:"410489305670",appId:"1:410489305670:web:c271c21931c6e9682da847"});
-/* App Check: Firebase solo acepta lo que viene de la app de verdad (reCAPTCHA v3), no de robots. Si falla, la app sigue igual. */
-try{if(acm&&!/^(localhost|127\.)/.test(location.hostname))acm.initializeAppCheck(app,{provider:new acm.ReCaptchaV3Provider('6Ldk9TwuAAAAAPnZn77qYx8azmgmjINiNEaLXLMR'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}
+/* App Check: Firebase solo acepta lo que viene de la app de verdad (reCAPTCHA / Fraud Defense), no de robots. Si falla, la app sigue igual. */
+try{if(acm&&!/^(localhost|127\.)/.test(location.hostname))acm.initializeAppCheck(app,{provider:new acm.ReCaptchaEnterpriseProvider('6Ldk9TwuAAAAAPnZn77qYx8azmgmjINiNEaLXLMR'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}
 const db=fs.getFirestore(app),auth=au.getAuth(app);
 const ok=/^ARBA-[\d-]+_[a-z0-9]{6,20}$/;
 const FK=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_');
