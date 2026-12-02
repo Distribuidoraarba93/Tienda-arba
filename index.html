@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='252'</script>
+<script>window.ARBA_APPV='253'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3291,7 +3291,13 @@ function notifRow(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=m
     av=on?'<p class="ajn ok">📣 Recibes promociones y el recordatorio de las 5 pm · <a href="#" class="ajlink" data-ajav="0">ya no quiero</a></p>'
       :'<button type="button" class="ajb" data-ajav="1">📣 Recibir promociones y recordatorios</button><p class="ajn">Te avisamos de ofertas y, a las 5 pm, para que hagas tu pedido de mañana.</p>'}
   return `<span class="lbl">Notificaciones</span>${h}${av}`}
-function avReg(v){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');if(!r||!r.tel)return;r.av=v;localStorage.setItem('arba-reg',JSON.stringify(r));const F=window.ARBA_FB;if(r.ok&&F&&F.docMerge)F.docMerge('registros',r.tel,{n:r.n,tel:r.tel,i:r.i||'es',f:r.f,av:v}).catch(()=>{})}catch(e){}}
+/* Registro del cliente con llave secreta que cambia en cada guardado: así nadie más puede cambiar el registro de otro número.
+   r.k = llave actual (solo la sabe este celular). En cada cambio se manda kp = llave actual y k = llave nueva. */
+window.ARBA_REGW=(function(){let cola=Promise.resolve();const nk=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').slice(0,32)};
+  return function(d,merge){cola=cola.then(async()=>{const F=window.ARBA_FB;if(!F||!F.docSet)throw new Error('sin-fb');let r=null;try{r=JSON.parse(localStorage.getItem('arba-reg')||'null')}catch(e){}if(!r||!r.tel)throw new Error('sin-reg');
+    const k=nk(),x={...d,k,...(r.k?{kp:r.k}:{})};await (merge&&F.docMerge?F.docMerge('registros',r.tel,x):F.docSet('registros',r.tel,x));
+    try{const r2=JSON.parse(localStorage.getItem('arba-reg')||'null')||r;r2.k=k;localStorage.setItem('arba-reg',JSON.stringify(r2))}catch(e){}});return cola}})();
+function avReg(v){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');if(!r||!r.tel)return;r.av=v;localStorage.setItem('arba-reg',JSON.stringify(r));if(r.ok)window.ARBA_REGW({n:r.n,tel:r.tel,i:r.i||'es',f:r.f,av:v},true).catch(()=>{})}catch(e){}}
 function avNombre(){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');return r&&r.n?String(r.n).trim():''}catch(e){return ''}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ajav]');if(!b)return;e.preventDefault();const on=b.dataset.ajav==='1',F=window.ARBA_FB;
   if(!F||!F.avisosSet){window.ARBA_T.toast('Espera unos segundos y vuelve a intentar.');return}
@@ -4164,7 +4170,7 @@ function holaCli(){const h=document.getElementById('cliHola');if(!h)return;let r
 window.ARBA_HOLA=holaCli;
 function bCierra(facil){setTimeout(holaCli,50);if(bw){const v=bw.querySelector('video');if(v)v.pause();bw.remove();bw=null}LSet('arba-bienv','1');if(!fz)document.body.classList.remove('fzon');if(facil)abre()}
 function regSube(){let r=null;try{r=JSON.parse(LS('arba-reg')||'null')}catch(e){}if(!r||r.ok)return;
-  const go=()=>{const F=window.ARBA_FB;if(!F||!F.docSet)return;F.docSet('registros',r.tel,{n:r.n,tel:r.tel,i:r.i,f:r.f,o:!!r.o,...(r.tc?{tc:r.tc,tf:+r.tf||r.f}:{}),...(r.av?{av:r.av}:{})}).then(()=>{r.ok=1;LSet('arba-reg',JSON.stringify(r))},e=>console.warn('registro',e))};
+  const go=()=>{const F=window.ARBA_FB;if(!F||!F.docSet||!window.ARBA_REGW)return;window.ARBA_REGW({n:r.n,tel:r.tel,i:r.i,f:r.f,o:!!r.o,...(r.tc?{tc:r.tc,tf:+r.tf||r.f}:{}),...(r.av?{av:r.av}:{})}).then(()=>{try{const r2=JSON.parse(LS('arba-reg')||'null')||r;r2.ok=1;LSet('arba-reg',JSON.stringify(r2))}catch(e){}},e=>console.warn('registro',e))};
   if(window.ARBA_FB)go();else window.addEventListener('arba-fb',go,{once:true})}
 function bClic(e){const g=s=>e.target.closest(s);
   if(g('[data-bs]'))return bPinta(tcOk()?2:'tc');
@@ -4183,7 +4189,7 @@ function bClic(e){const g=s=>e.target.closest(s);
     if(dig.length<10){T().toast(L('Escribe tu WhatsApp de 10 dígitos','Write your 10-digit WhatsApp'));bw.querySelector('#bwT').focus();return}
     let m={};try{m=JSON.parse(LS('arba-mis')||'{}')}catch(er){}m.n=n.slice(0,80);m.tel=dig;LSet('arba-mis',JSON.stringify(m));D.n=m.n;D.t=dig;
     let tcx={};try{tcx=JSON.parse(LS('arba-tc')||'{}')}catch(er){}const ob=bw.querySelector('#bwO');
-    LSet('arba-reg',JSON.stringify({n:m.n,tel:dig,i:EN?'en':'es',f:Date.now(),o:!!(ob&&ob.checked),tc:tcx.v||TC_V,tf:tcx.f||Date.now()}));regSube();
+    {let vk='';try{const v0=JSON.parse(LS('arba-reg')||'null');if(v0&&v0.tel===dig&&v0.k)vk=v0.k}catch(er){}LSet('arba-reg',JSON.stringify({n:m.n,tel:dig,i:EN?'en':'es',f:Date.now(),o:!!(ob&&ob.checked),tc:tcx.v||TC_V,tf:tcx.f||Date.now(),...(vk?{k:vk}:{})}))}regSube();
     T().toast(L('¡Gracias, ','Thanks, ')+n.split(' ')[0]+'! 💛');bCierra(fac())}}
 window.ARBA_COMO=()=>bAbre(true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-como]')){const w=document.getElementById('ajW');if(w)w.remove();bAbre(true)}
@@ -4251,7 +4257,7 @@ function escucha(){const F=window.ARBA_FB;if(un||!F||!F.admin||!F.admin()||!F.ne
 document.addEventListener('input',e=>{if(e.target.id==='cliQ'){qq=e.target.value;pinta()}});
 document.addEventListener('click',e=>{const fb=e.target.closest('[data-clif]');if(fb){fo=fb.dataset.clif;document.querySelectorAll('[data-clif]').forEach(b=>b.classList.toggle('on',b===fb));pinta();return}
   const ob=e.target.closest('[data-clio]');if(ob&&L){const x=L.find(y=>y.tel===ob.dataset.clio);if(!x)return;if(!confirm(x.o?'¿Quitarle las ofertas a '+x.n+'? (por ejemplo, si te pidió que ya no le mandes)':'¿Marcar que '+x.n+' SÍ quiere ofertas? Hazlo solo si él te lo pidió.'))return;
-    const d={n:x.n,tel:x.tel,i:x.i||'es',f:x.f||Date.now(),o:!x.o,...(x.tc?{tc:x.tc,tf:+x.tf||x.f}:{}),...(x.av?{av:x.av}:{})};window.ARBA_FB.docSet('registros',x.tel,d).then(()=>window.ARBA_T.toast('Listo'),()=>window.ARBA_T.toast('No se pudo. Revisa tu internet.'));return}
+    window.ARBA_FB.docMerge('registros',x.tel,{o:!x.o}).then(()=>window.ARBA_T.toast('Listo'),()=>window.ARBA_T.toast('No se pudo. Revisa tu internet.'));return}
   if(e.target.closest('[data-clicopia]')&&L){const S=L.filter(x=>x.o);if(!S.length){window.ARBA_T.toast('Nadie ha aceptado ofertas todavía');return}const t=S.map(x=>x.tel).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>window.ARBA_T.toast(S.length+' números copiados (solo los que aceptan ofertas)'),()=>window.ARBA_T.toast('No se pudo copiar'))}
   if(e.target.closest('#duBar [data-du="cli"]')){caja();escucha()}});
 window.addEventListener('arba-auth',()=>setTimeout(escucha,300));window.addEventListener('arba-fb',()=>setTimeout(escucha,300));

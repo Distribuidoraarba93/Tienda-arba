@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026, 11:50 pm · versión de la app **252**
+Actualizado: 2 dic 2026, 12:50 am · versión de la app **253**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -73,11 +73,12 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ### Seguridad (revisión de reglas de Firebase, 2 dic)
 - Bien: todo lo privado (pedidos_priv, costos, dueno, banco, ventas, clientes) solo lo lee la cuenta arturo.arba93@gmail.com; el resto de la base está cerrada; cliente y repartidor solo ven lo suyo con su liga o código.
-- Puntos débiles propuestos (sin cambiar todavía, esperan visto bueno de Arturo):
-  1. `registros/{tel}`: cualquiera que sepa un número puede reescribir el registro de ese cliente (nombre, si acepta ofertas).
-  2. `pedidos`: cualquiera puede crear pedidos falsos en cantidad (no hay límite). Ayuda: activar Firebase App Check.
-  3. `push`: se puede reescribir el token de aviso de otro si se conoce su id.
-  4. `contador`: alguien podría brincar el folio hasta 1200 números.
+- Versión 253 + reglas nuevas (Arturo aprobó arreglar todo):
+  1. `registros/{tel}`: cada celular guarda una llave secreta (`k` en arba-reg); en cada cambio manda `kp` = llave actual y `k` = nueva (`window.ARBA_REGW`). Las reglas solo dejan cambiar si `kp` coincide. Registros viejos sin llave se pueden cambiar una vez (ahí se les pone). El Máster cambia "ofertas" con merge (no borra la llave). Si un cliente cambia de celular, su registro viejo ya no se actualiza desde el nuevo (queda el que tenía).
+  2. `push`: ya no se puede cambiar el token de un aviso existente.
+  3. `contador`: el folio solo avanza de 12 en 12 como máximo.
+  4. Pedidos falsos en cantidad: falta **Firebase App Check** (reCAPTCHA), necesita que Arturo cree la llave en la consola. Pendiente.
+- **Las reglas nuevas hay que subirlas desde Cloud Shell** (mismo comando de siempre). Mientras no se suban, los registros nuevos de clientes no se guardan en Firebase (se reintentan solos después).
 - Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
 
 ### Datos que faltan de Arturo

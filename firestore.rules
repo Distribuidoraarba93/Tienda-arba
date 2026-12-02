@@ -172,7 +172,7 @@ service cloud.firestore {
         && request.resource.data.f == request.time;
     }
 
-    // Número de pedido consecutivo (empieza en 777 y se brinca cualquier número con 666)
+    // Número de pedido consecutivo (empieza en 777 y se brinca cualquier número con 666). Solo avanza de poquito en poquito (máximo 12)
     match /contador/{d} {
       allow get: if true;
       allow create: if d == 'pedidos' && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 777;
@@ -180,13 +180,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n'])
         && request.resource.data.n is int
         && request.resource.data.n > resource.data.n
-        && request.resource.data.n <= resource.data.n + 1200);
+        && request.resource.data.n <= resource.data.n + 12);
     }
 
     // Notificaciones: cada celular guarda su token (dueño, repartidor o cliente de un pedido)
     match /push/{id} {
       allow get, list, delete: if esAdmin();
-      allow create, update: if request.resource.data.keys().hasOnly(['t', 'rol', 'p', 'r', 'n', 'f'])
+      function pushOk() {
+        return request.resource.data.keys().hasOnly(['t', 'rol', 'p', 'r', 'n', 'f'])
         && request.resource.data.t is string && request.resource.data.t.size() < 400
         && request.resource.data.f == request.time
         && ((request.resource.data.rol == 'dueno' && esAdmin())
@@ -196,6 +197,10 @@ service cloud.firestore {
               && exists(/databases/$(database)/documents/pedidos/$(request.resource.data.p)))
           || (request.resource.data.rol in ['avisos', 'avisosno'] && !('p' in request.resource.data) && !('r' in request.resource.data)
               && (!('n' in request.resource.data) || (request.resource.data.n is string && request.resource.data.n.size() <= 40))));
+      }
+      allow create: if pushOk();
+      // Nadie puede cambiar el aviso de otro celular: el token debe ser el mismo que ya estaba
+      allow update: if pushOk() && request.resource.data.t == resource.data.t;
     }
 
     // Comunicados que el dueño manda como notificación a los clientes con avisos activados (solo el dueño)
@@ -206,16 +211,25 @@ service cloud.firestore {
     // Clientes registrados en la bienvenida (nombre, WhatsApp, si aceptó ofertas y la versión de términos que aceptó). Cualquiera se registra; solo tú ves la lista
     match /registros/{tel} {
       allow get, list, delete: if esAdmin();
-      allow create, update: if tel.matches('^[0-9]{10}$')
-        && request.resource.data.keys().hasOnly(['n', 'tel', 'i', 'f', 'o', 'tc', 'tf', 'av'])
-        && (!('av' in request.resource.data) || request.resource.data.av in ['si', 'no'])
-        && (!('o' in request.resource.data) || request.resource.data.o is bool)
-        && (!('tc' in request.resource.data) || (request.resource.data.tc is string && request.resource.data.tc.size() <= 20))
-        && (!('tf' in request.resource.data) || request.resource.data.tf is number)
-        && request.resource.data.tel == tel
-        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
-        && request.resource.data.i in ['es', 'en']
-        && request.resource.data.f is number;
+      function regOk() {
+        return tel.matches('^[0-9]{10}$')
+          && request.resource.data.keys().hasOnly(['n', 'tel', 'i', 'f', 'o', 'tc', 'tf', 'av', 'k', 'kp'])
+          && (!('av' in request.resource.data) || request.resource.data.av in ['si', 'no'])
+          && (!('o' in request.resource.data) || request.resource.data.o is bool)
+          && (!('tc' in request.resource.data) || (request.resource.data.tc is string && request.resource.data.tc.size() <= 20))
+          && (!('tf' in request.resource.data) || request.resource.data.tf is number)
+          && (!('k' in request.resource.data) || (request.resource.data.k is string && request.resource.data.k.size() >= 16 && request.resource.data.k.size() <= 64))
+          && (!('kp' in request.resource.data) || (request.resource.data.kp is string && request.resource.data.kp.size() <= 64))
+          && request.resource.data.tel == tel
+          && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 80
+          && request.resource.data.i in ['es', 'en']
+          && request.resource.data.f is number;
+      }
+      allow create: if regOk();
+      // Cambiar un registro: solo el celular que lo hizo (manda su llave secreta actual y una nueva) o tú
+      allow update: if esAdmin() || (regOk() && (
+        !('k' in resource.data)
+        || (request.resource.data.kp == resource.data.k && request.resource.data.k != resource.data.k)));
     }
 
     // Todo lo demás cerrado
