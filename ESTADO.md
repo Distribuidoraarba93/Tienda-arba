@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 2 dic 2026, 3:30 pm · versión de la app **256**
+Actualizado: 2 dic 2026, 4:00 pm · versión de la app **257**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -89,6 +89,10 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Orden acordado, paso por paso: 1) ~~subir reglas en Cloud Shell~~ (hecho), 2) ~~App Check~~ (registrado con Fraud Defense; falta Aplicar ~4 dic), 3) ~~verificación en dos pasos~~ (2 dic: Google ya la tenía desde 2021; GitHub y Namecheap activadas con Google Authenticator; Namecheap con Domain Lock ON, Auto-Renew ON y privacidad ON), 4) huella en movimientos delicados del Máster (v256, ver abajo), 5) Máster de encargado.
 - **Versión 256 (2 dic): huella en lo delicado del Máster.** `window.ARBA_HUELLA()` (junto a `ARBA_LOCK`) pide la huella y regresa true/false; si el celular no tiene huella, avisa que se active en Seguridad. Ya la piden, después del "¿Seguro?": borrar producto, regresar producto a como estaba, borrar repartidor, quitarle la app a un repartidor, borrar lista de precios, borrar cliente, borrar patrocinio, cambiar PIN y generar nuevos códigos de rescate (además de datos bancarios y aprobar/borrar celulares, que ya la pedían). **Falta que Arturo decida** si también se pide al cambiar precios o guardar un producto (podría ser molesto en cada cambio).
 - Cuentas: verificación en dos pasos en Google, GitHub y Namecheap; bloqueo de dominio en Namecheap.
+- **Máster de encargado, en 3 partes** (Arturo todavía no tiene encargado; lo dará de alta él mismo con su Gmail. El encargado podrá levantar pedidos de clientes y pedir a proveedores con el ayudante, y sí ve nombre, WhatsApp y dirección de los clientes):
+  1. **Bitácora (v257, 2 dic). FALTA SUBIR SERVIDOR Y REGLAS desde Cloud Shell.** El servidor (`functions/index.js`, sección 10, funciones `bit*` con `onDocumentWrittenWithAuthContext`) anota en la colección `bitacora` cada cambio de inventario (por producto: Hay / Avisar en; motivo: Pedido aceptado #N, Pedido regresado o A mano, con el campo `mv` que ahora ponen `invPon` e `invPedido`), catálogo, costos, clientes, listas, patrocinios, repartidores, celulares, datos bancarios y códigos (sin el contenido), comisiones y cambios de pedidos hechos con cuenta. Guarda quién (correo; sale "Tú" si es Arturo). Reglas: `bitacora` solo lectura para el admin; nadie la escribe ni la borra desde la app. En el Máster: Menú → Mi cuenta → 📜 Bitácora, con filtros y "Ver más".
+  2. Alta del encargado desde el Máster (colección `encargados/{correo}`), su app con su propia cuenta de Google y reglas `esEncargado()`: pedidos, pedidos_priv, asignar repartidor, levantar pedidos y ayudante de compras (lee costos); nada de inventario.
+  3. Solicitudes de autorización: lo demás le llega al Máster de Arturo y lo aprueba con huella.
 
 ### Datos que faltan de Arturo
 7. Faltan 19 fotos:
