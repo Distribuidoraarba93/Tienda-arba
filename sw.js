@@ -1,4 +1,4 @@
-const C='arba-v253',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v254',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
@@ -8,6 +8,8 @@ const guardado=q=>{const u=new URL(q.url);if(u.origin===location.origin&&/\.txt$
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);if(/\.(mp4|webm)$/i.test(u.pathname))return;
   /* ?ping: la app revisa si de verdad hay conexión con la tienda; va directo a internet, nunca a lo guardado */
   if(u.searchParams.has('ping'))return;
+  /* reCAPTCHA / App Check: siempre directo a internet */
+  if(/recaptcha/.test(u.pathname)||/firebaseappcheck/.test(u.hostname))return;
   const propio=u.origin===location.origin;if(!propio&&!/(^|\.)(gstatic\.com|googleapis\.com)$/.test(u.hostname)||/firestore|identitytoolkit|securetoken|fcm|firebasestorage/.test(u.hostname))return;
   const fresco=q.mode==='navigate'||(propio&&/\.(html|txt|json|js)$|\/$/.test(u.pathname));
   /* El catálogo se guarda siempre en un solo lugar (sin el ?número), para que sin señal salga el más nuevo y no uno viejo */

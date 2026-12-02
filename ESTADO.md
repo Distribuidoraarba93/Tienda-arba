@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 2 dic 2026, 12:50 am · versión de la app **253**
+Actualizado: 2 dic 2026, 12:50 am · versión de la app **254**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -77,7 +77,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   1. `registros/{tel}`: cada celular guarda una llave secreta (`k` en arba-reg); en cada cambio manda `kp` = llave actual y `k` = nueva (`window.ARBA_REGW`). Las reglas solo dejan cambiar si `kp` coincide. Registros viejos sin llave se pueden cambiar una vez (ahí se les pone). El Máster cambia "ofertas" con merge (no borra la llave). Si un cliente cambia de celular, su registro viejo ya no se actualiza desde el nuevo (queda el que tenía).
   2. `push`: ya no se puede cambiar el token de un aviso existente.
   3. `contador`: el folio solo avanza de 12 en 12 como máximo.
-  4. Pedidos falsos en cantidad: falta **Firebase App Check** (reCAPTCHA), necesita que Arturo cree la llave en la consola. Pendiente.
+  4. Pedidos falsos: **App Check** con reCAPTCHA v3 (llave del sitio 6Ldk9TwuAAAAAPnZn77qYx8azmgmjINiNEaLXLMR, proyecto DISTRIBUIDORA ARBA, dominios distribuidoraarba.com, www y github.io). Versión 254 ya manda el token (sin aplicar). Falta: Arturo pega la clave secreta en Firebase → App Check → app web; revisar en unos días que las solicitudes salgan "verificadas" y luego darle **Aplicar** a Firestore. El letrero de reCAPTCHA va oculto y la nota de Google está en Ajustes.
 - Reglas nuevas subidas desde Cloud Shell el 2 dic, 12:50 am ("Deploy complete!", compilaron sin errores).
 - **Plan acordado (2 dic) — Máster de encargado con permisos (por hacer):**
   - El encargado entra con SU propia cuenta de Google (nunca la de Arturo) y un rol "encargado" en las reglas.

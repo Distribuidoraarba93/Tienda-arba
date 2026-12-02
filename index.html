@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='253'</script>
+<script>window.ARBA_APPV='254'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -755,6 +755,7 @@ body.dueno .htips .hduen.pend em{background:#e53935;color:#fff}
 body.dueno #rep{display:none!important}
 
 #panel.solo .dsolo-x{display:none!important}
+.grecaptcha-badge{visibility:hidden!important}
 #duBar .duon{background:#7ed95726!important;color:#fff!important;border-color:#7ed957!important}
 /* Con el menú abierto solo se marca Menú */
 #duBar:has(#duMenuB.duon) .duon:not(#duMenuB){background:#ffffff10!important;border-color:#ffffff2b!important}
@@ -2284,8 +2285,10 @@ const BASE='https://www.gstatic.com/firebasejs/10.12.2/';
 const VAPID='BAscqtnxiJoNkFMiy5FtmlxYLCtAMRo3pdmR9Cr6t6AP7ko2jz2_tP6LT08bBUbDaYNIc2lxq8yRQVM0ZkWehZs';
 const ADMIN='arturo.arba93@gmail.com';
 try{
-const [{initializeApp},fs,au]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-firestore.js'),import(BASE+'firebase-auth.js')]);
+const [{initializeApp},fs,au,acm]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-firestore.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-app-check.js').catch(()=>null)]);
 const app=initializeApp({apiKey:"AIzaSyAdaIYUNiV7QqWbqYkDICKIxzi1nETzXVc",authDomain:"distribuidora-arba.firebaseapp.com",projectId:"distribuidora-arba",storageBucket:"distribuidora-arba.firebasestorage.app",messagingSenderId:"410489305670",appId:"1:410489305670:web:c271c21931c6e9682da847"});
+/* App Check: Firebase solo acepta lo que viene de la app de verdad (reCAPTCHA v3), no de robots. Si falla, la app sigue igual. */
+try{if(acm&&!/^(localhost|127\.)/.test(location.hostname))acm.initializeAppCheck(app,{provider:new acm.ReCaptchaV3Provider('6Ldk9TwuAAAAAPnZn77qYx8azmgmjINiNEaLXLMR'),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}
 const db=fs.getFirestore(app),auth=au.getAuth(app);
 const ok=/^ARBA-[\d-]+_[a-z0-9]{6,20}$/;
 const FK=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_');
@@ -3275,7 +3278,7 @@ function vfRow(A){const cur=A.v==='lista'?'lista':(A.f||'normales');const O=[['l
   return `<span class="lbl">Ver productos</span><div class="ops ops4">${O.map(([v,n,sm])=>`<button type="button" data-k="vf" data-v="${v}" class="${cur===v?'on':''}">${n}<small>${sm}</small></button>`).join('')}</div>`}
 function abre(){const A=Object.assign({i:'es',l:'normal',f:'normales',v:'cuadricula',t:'oscuro'},ld());let w=document.getElementById('ajW');if(w)w.remove();w=document.createElement('div');w.id='ajW';
   const g=(k,t)=>`<span class="lbl">${t}</span><div class="ops">${OPS[k].map(([v,n,s])=>`<button type="button" data-k="${k}" data-v="${v}" class="${A[k]===v?'on':''}"${k==='l'?` style="font-size:${v==='chica'?12.5:v==='grande'?17:14.5}px"`:''}>${n}${s&&k!=='l'?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
-  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular. · Versión ${window.ARBA_APPV||""}</p></div>`;
+  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular. · Versión ${window.ARBA_APPV||""}<br>Protegido con reCAPTCHA de Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidad</a> y <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Términos</a></p></div>`;
   document.body.appendChild(w);
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-k]');if(!b)return;const A2=ld();const cambiaIdioma=b.dataset.k==='i'&&(A2.i||'es')!==b.dataset.v;if(b.dataset.k==='vf'){if(b.dataset.v==='lista')A2.v='lista';else{A2.v='cuadricula';A2.f=b.dataset.v}}else A2[b.dataset.k]=b.dataset.v;try{localStorage.setItem(K,JSON.stringify(A2))}catch(er){}if(cambiaIdioma){location.reload();return}aplica(A2);
     w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))})}
