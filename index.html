@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='251'</script>
+<script>window.ARBA_APPV='252'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2843,6 +2843,10 @@ window.addEventListener('arba-auth',verDisp);
 setTimeout(refrescar,0);
 sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB(),msg=t=>T().toast(t);
  try{
+  /* Aprobar o quitar un celular pide la huella de este celular */
+  if(b.dataset.sgOk||b.dataset.sgDel){const Lk=window.ARBA_LOCK,h=Lk&&Lk.huella?await Lk.huella():'no';
+    if(h==='no'){msg('Primero toca 👆 Activar huella aquí: para aprobar o borrar celulares se pide tu huella.');return}
+    if(h!=='ok'){msg('No se reconoció la huella. Vuelve a intentarlo.');return}}
   if(b.dataset.sgOk){const L=await F.docGet('dueno_disp',b.dataset.sgOk);if(L&&confirm('¿Aprobar "'+L.n+'"? Solo hazlo si es tu celular.')){await F.docSet('dueno_disp',b.dataset.sgOk,{...L,ok:true});msg('Aprobado ✅')}}
   else if(b.dataset.sgDel){if(confirm('¿Quitar este celular? Ya no podrá abrir tu panel.')){await F.negBorrar('dueno_disp',b.dataset.sgDel);msg('Celular quitado')}}
   else if(b.dataset.sg==='lock')window.ARBA_LOCK.bloquear();
