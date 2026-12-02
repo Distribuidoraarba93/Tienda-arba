@@ -3,8 +3,8 @@
   "id": "terracota1",
   "n": "Terracota Café",
   "t": "Terracota Café",
-  "d": "Café de especialidad y repostería horneada ahí mismo.",
-  "img": "img/pat/terracota-espresso.webp",
+  "d": "Café de especialidad, frappés y repostería horneada ahí mismo.",
+  "img": "img/pat/terracota-poster.webp",
   "b": "📸 Ver su Instagram",
   "url": "https://instagram.com/terracota_cafe",
   "b2": "📍 Cómo llegar",
@@ -25,112 +25,6 @@
    1350
   ],
   "lugar": "Plaza Albero, Chihuahua",
-  "pos": "50% 60%"
- },
- {
-  "id": "terracota2",
-  "n": "Terracota Café",
-  "t": "Tu café para llevar",
-  "d": "Fríos, calientes y frappés. Ordena y recoge en Plaza Albero.",
-  "img": "img/pat/terracota-mano.webp",
-  "b": "📸 Ver su Instagram",
-  "url": "https://instagram.com/terracota_cafe",
-  "b2": "📍 Cómo llegar",
-  "url2": "https://www.google.com/maps/search/?api=1&query=Terracota+Caf%C3%A9+Plaza+Albero+Chihuahua",
-  "gal": [
-   "img/pat/terracota-menu-frias.webp",
-   "img/pat/terracota-menu-calientes.webp"
-  ],
-  "desde": "2026-12-01",
-  "hasta": "2027-01-07",
-  "logo": "img/pat/terracota-logo.webp",
-  "col": "#7a1f2b",
-  "col2": "#e8c98a",
-  "hor": [
-   420,
-   1350
-  ],
-  "lugar": "Plaza Albero, Chihuahua",
-  "pos": "50% 45%"
- },
- {
-  "id": "terracota3",
-  "n": "Terracota Café",
-  "t": "Navidad en Terracota",
-  "d": "Ginger, Marshmallow, Pistachio y White Mocha Mint.",
-  "img": "img/pat/terracota-navidad.webp",
-  "b": "📸 Ver su Instagram",
-  "url": "https://instagram.com/terracota_cafe",
-  "b2": "📍 Cómo llegar",
-  "url2": "https://www.google.com/maps/search/?api=1&query=Terracota+Caf%C3%A9+Plaza+Albero+Chihuahua",
-  "gal": [
-   "img/pat/terracota-menu-calientes.webp",
-   "img/pat/terracota-menu-frias.webp"
-  ],
-  "desde": "2026-12-01",
-  "hasta": "2027-01-07",
-  "logo": "img/pat/terracota-logo.webp",
-  "col": "#7a1f2b",
-  "col2": "#e8c98a",
-  "hor": [
-   420,
-   1350
-  ],
-  "lugar": "Plaza Albero, Chihuahua",
-  "pos": "50% 55%"
- },
- {
-  "id": "terracota4",
-  "n": "Terracota Café",
-  "t": "Tu nuevo lugar favorito",
-  "d": "Café, pan recién horneado y alimentos. Ordena y recoge.",
-  "img": "img/pat/terracota-barra.webp",
-  "b": "📸 Ver su Instagram",
-  "url": "https://instagram.com/terracota_cafe",
-  "b2": "📍 Cómo llegar",
-  "url2": "https://www.google.com/maps/search/?api=1&query=Terracota+Caf%C3%A9+Plaza+Albero+Chihuahua",
-  "gal": [
-   "img/pat/terracota-menu-reposteria.webp",
-   "img/pat/terracota-menu-alimentos.webp",
-   "img/pat/terracota-menu-calientes.webp",
-   "img/pat/terracota-menu-frias.webp"
-  ],
-  "desde": "2026-12-01",
-  "hasta": "2027-01-07",
-  "logo": "img/pat/terracota-logo.webp",
-  "col": "#7a1f2b",
-  "col2": "#e8c98a",
-  "hor": [
-   420,
-   1350
-  ],
-  "lugar": "Plaza Albero, Chihuahua",
-  "pos": "40% 60%"
- },
- {
-  "id": "terracota5",
-  "n": "Terracota Café",
-  "t": "Iced Latte de temporada",
-  "d": "Frío, cremoso y con foam. Para cualquier hora del día.",
-  "img": "img/pat/terracota-iced.webp",
-  "b": "📸 Ver su Instagram",
-  "url": "https://instagram.com/terracota_cafe",
-  "b2": "📍 Cómo llegar",
-  "url2": "https://www.google.com/maps/search/?api=1&query=Terracota+Caf%C3%A9+Plaza+Albero+Chihuahua",
-  "gal": [
-   "img/pat/terracota-menu-frias.webp",
-   "img/pat/terracota-menu-calientes.webp"
-  ],
-  "desde": "2026-12-01",
-  "hasta": "2027-01-07",
-  "logo": "img/pat/terracota-logo.webp",
-  "col": "#7a1f2b",
-  "col2": "#e8c98a",
-  "hor": [
-   420,
-   1350
-  ],
-  "lugar": "Plaza Albero, Chihuahua",
-  "pos": "30% 55%"
+  "vid": "img/pat/terracota.mp4"
  }
 ]

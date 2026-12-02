@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='242'</script>
+<script>window.ARBA_APPV='243'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
@@ -766,6 +766,7 @@ html.claro #duBar .duon{background:#2e7d3218!important;color:#1b2433!important;b
 .amigos{margin:16px 0 4px}
 #aRow .slide.pkb{overflow:hidden;background:#0b0608!important;min-height:300px;display:flex!important;align-items:flex-end;padding:16px!important}
 #aRow .slide.pkb .pkbi{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;z-index:0;animation:pkb 16s ease-in-out infinite alternate;border-radius:0}
+#aRow .slide.pkb .pkbv{animation:none}
 #aRow .slide.pkb .pkbs{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(12,4,7,.96) 0%,rgba(12,4,7,.82) 34%,rgba(12,4,7,.25) 62%,rgba(12,4,7,0) 78%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%)}
 #aRow .slide.pkb>div{position:static;z-index:2;max-width:100%!important;width:100%}
 #aRow .slide.pkb>div>*{position:relative;z-index:2}
@@ -3682,10 +3683,10 @@ function pinta(){const sl=$('#slides'),ds=$('#dots');if(!sl)return;
   /* Negocios amigos: carrusel igual al de arriba (una tarjeta grande a la vez, pasa sola cada 6 segundos) */
   if(sec){sec.hidden=!A.length;const ar=$('#aRow');ar.innerHTML='';
     A.forEach(p=>{const b=document.createElement('button');b.className='slide spon';b.dataset.pat=p.id;b.type='button';
-      const vd=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
+      const vd=esVid(p);
       if(p.col){b.style.setProperty('--pc',p.col);b.style.setProperty('--pc2',p.col2||'#f4b400')}
-      if(vd){b.style.backgroundImage='url("'+p.img+'")';b.classList.add('pvd')}else{b.classList.add('pkb');b.style.backgroundImage='none'}
-      b.innerHTML=(vd?'<video class="pvid" src="'+esc(p.vid)+'" poster="'+p.img+'" muted loop playsinline preload="metadata"></video><i class="pvsh"></i><span class="psnd" data-psnd role="button" aria-label="Activar sonido">🔇</span>':'<img class="pkbi" src="'+esc(p.img)+'" alt=""'+(p.pos?' style="object-position:'+esc(p.pos)+'"':'')+'><i class="pkbs"></i>')
+      b.classList.add('pkb');b.style.backgroundImage='none';
+      b.innerHTML=(vd?'<video class="pvid pkbi pkbv" src="'+esc(p.vid)+'" poster="'+esc(p.img)+'" muted loop autoplay playsinline preload="auto"></video><i class="pkbs"></i>':'<img class="pkbi" src="'+esc(p.img)+'" alt=""'+(p.pos?' style="object-position:'+esc(p.pos)+'"':'')+'><i class="pkbs"></i>')
         +'<div>'+(p.logo?'<span class="plg"><img src="'+esc(p.logo)+'" alt=""><b>'+esc(p.n||'')+'</b></span>':'')+'<span class="chip pspon">Patrocinado</span><h2>'+esc(p.t)+'</h2>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+abierto(p)+'<span class="pill">'+(p.gal&&p.gal.length?'📋 Ver menú':esc(p.b||'Ver más'))+' →</span></div>';
       ar.appendChild(b)});
     const ad=$('#aDots');if(ad){ad.hidden=A.length<2;ad.innerHTML=A.map((x,k)=>'<i'+(k?'':' class="on"')+'></i>').join('')}
@@ -3698,7 +3699,7 @@ document.addEventListener('click',e=>{const sn=e.target.closest('[data-psnd]');i
 /* Al tocar un patrocinio se abre en grande (video con sonido o foto) y el cliente decide si va a WhatsApp o a la página, o sigue comprando */
 function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause());let w=document.getElementById('patVer');if(w)w.remove();
   w=document.createElement('div');w.id='patVer';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');const u=liga(p.url),wa=/wa\.me/.test(u);
-  const esV=/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'');
+  const esV=esVid(p);
   if(p.col){w.style.setProperty('--pc',p.col);w.style.setProperty('--pc2',p.col2||'#f4b400');w.classList.add('pbr')}
   w.innerHTML='<div class="pvbox"><button type="button" class="pvx" data-pvx aria-label="Cerrar">✕</button>'+(p.logo?'<div class="pvhd"><img src="'+esc(p.logo)+'" alt=""><div><b>'+esc(p.n||p.t)+'</b>'+(p.lugar?'<small>📍 '+esc(p.lugar)+'</small>':'')+abierto(p)+'</div></div>':'')+(esV?'<video src="'+esc(p.vid)+'" poster="'+p.img+'" controls autoplay playsinline></video>':'<img src="'+p.img+'" alt="">')
     +'<div class="pvtx"><span class="chip pspon">Patrocinado</span><b>'+esc(p.t)+'</b>'+(p.d?'<p>'+esc(p.d)+'</p>':'')+'</div>'
@@ -3715,6 +3716,7 @@ function verVideo(p){document.querySelectorAll('video.pvid').forEach(v=>v.pause(
 /* Patrocinios cargados por Claude en patrocinios.json (salen junto a los del Máster) */
 const abierto=p=>{if(!Array.isArray(p.hor))return '';const d=new Date(),m=d.getHours()*60+d.getMinutes(),[a,c]=p.hor,h=x=>{const H=Math.floor(x/60),M=x%60;return (H%12||12)+(M?':'+String(M).padStart(2,'0'):'')+(H<12?' am':' pm')};
   return m>=a&&m<c?'<span class="pab on">● Abierto ahora · cierra '+h(c)+'</span>':'<span class="pab">● Cerrado · abre '+h(a)+'</span>'};
+const esVid=p=>/^https:\/\/firebasestorage\.googleapis\.com\//.test(p.vid||'')||/^(img|clips)\/[\w\/.-]+\.mp4$/.test(p.vid||'');
 let EST=[];fetch('patrocinios.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{EST=Array.isArray(L)?L:[];pinta();estStats()}).catch(()=>{});
 function estStats(){const F=FB();if(!EST.length||!F||!F.admin||!F.admin()||!F.docGet)return;EST.forEach(p=>F.docGet('pstats',p.id).then(d=>{if(!d)F.docSet('pstats',p.id,{v:0,c:0}).catch(()=>{})}).catch(()=>{}))}
 addEventListener('arba-auth',()=>setTimeout(estStats,800));
