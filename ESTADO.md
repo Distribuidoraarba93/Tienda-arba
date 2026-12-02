@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 1 dic 2026 · versión de la app **246**
+Actualizado: 1 dic 2026, 6:50 pm · versión de la app **246**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -100,6 +100,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Patrocinio de Terracota: pasó de fotos a una tarjeta con video (15 s), con logo, colores guinda y dorado, "Abierto ahora" y su menú sin las orillas negras. Las hojas se renombraron a `-v2` porque el celular guardaba las viejas (la caja de fotos no se borra al actualizar: **si se cambia una foto, cambiarle el nombre**).
 - Modo borrador para productos y patrocinios (v246).
 - Terracota: Arturo confirmó el 1 dic que se queda **publicado**.
+- Revisión del 1 dic, 6:50 pm: v246 en línea, `sw.js` e `index.html` con la misma versión, los 39 `<script>` pasan `node --check` y Terracota está publicado (sin `borr`). Sin cambios en la app.
 
 ### Producción del pizarrón para el miércoles 2 dic (sin cargar todavía)
 - Arturo dijo que todavía faltaban pedidos; **no se ha cargado a Producción**. Cuando mande la foto final, se carga con fecha 2026-12-02.
