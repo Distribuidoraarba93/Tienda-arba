@@ -552,7 +552,7 @@ opción: Vaso 6J6 · 40/25 piezas | 482.92 pesos
 opción: Vaso 10J10 · 40/25 piezas | 668.7 pesos | foto vaso-dart
 opción: Vaso 16J16 · 25/20 piezas | 566.79 pesos
 opción: Envase 16MJ32 · 20/25 piezas | 549.31 pesos
-opción: Envase 32J32 · 20/15 piezas | 642.16 pesos | foto vaso-dart-32j32
+opción: Envase 32J32 · 20/15 piezas | 662.46 pesos | foto vaso-dart-32j32
 opción: Envase 60 oz · 30/10 piezas | 940.39 pesos | foto envase-dart-60
 
 Tapas Dart
@@ -651,7 +651,25 @@ foto: tapa-reyma-paquete
 dibujo: tapa
 descripción: Tapa térmica (unicel) para envase térmico Reyma de 1/2 litro y 1 litro. Pídelo y te confirmamos disponibilidad por WhatsApp.
 
+Tapa térmica con respiradero 32 oz
+id: ai2
+borrador: sí
+presentación: Escoge paquete o caja
+dibujo: tapa
+descripción: Tapa térmica con respiradero para envase térmico de 1 litro (32 oz). Deja salir el vapor para que la comida no se humedezca.
+opción: Paquete de 50 piezas | 56.01 pesos
+opción: Caja 10/50 · 500 piezas | 560.15 pesos
+
 ==================== Servilletas y empaque ====================
+
+Servilleta Dalia 450 piezas
+id: ai1
+borrador: sí
+presentación: Escoge paquete o caja
+dibujo: servilleta
+descripción: Servilleta Dalia, paquete con 450 piezas. Ideal para restaurantes, taquerías y puestos de comida.
+opción: Paquete de 450 piezas | 32.34 pesos
+opción: Caja 12/450 · 12 paquetes | 388.03 pesos
 
 Servilletas
 id: s1
@@ -890,6 +908,14 @@ opción: Rollo económico 60x90 · 20 piezas | 742.7 pesos
 opción: Rollo económico 70x90 · 20 piezas | 742.7 pesos
 opción: Rollo económico 90x120 · 20 piezas | 742.7 pesos
 
+Bolsa negra para basura 90x120 por kilo
+id: ai3
+borrador: sí
+precio: 50.03 pesos
+presentación: Por kilo
+dibujo: bolsa
+descripción: Bolsa negra para basura de 90x120, por kilo. Resistente, para botes grandes.
+
 Rollo de bolsa camiseta biodegradable
 id: dp27
 presentación: Pieza (rollo)
@@ -1043,7 +1069,7 @@ foto: popotes
 dibujo: palillo
 descripción: Popotes desechables.
 opción: Biodegradable estuchado 21 cm · 2,000 piezas (4/500) | 422.11 pesos | foto popotes
-opción: Biodegradable estuchado 26 cm · 2,000 piezas (4/500) | 469.14 pesos | foto popotes
+opción: Biodegradable estuchado 26 cm · 2,000 piezas (4/500) | 349.92 pesos | foto popotes
 opción: Biodegradable estuchado 26 cm a granel · 2,000 piezas | 418.19 pesos
 opción: Biodegradable neón 21 cm a granel · 5 kg | 816.76 pesos
 opción: 26 cm a granel · 5 kg | 417.23 pesos
