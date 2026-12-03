@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='267'</script>
+<script>window.ARBA_APPV='268'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1957,7 +1957,7 @@ function avisar(p,st){const m=NOTI[st];if(!m)return;if(st==='cancelado'&&(estTod
   const o=estTodos()[p]||{};const tt=m[0]+(o.t&&(st==='camino'||st==='aceptado'||st==='listo')?' · '+o.t:'');
   if(!document.hidden)toast(tt);
   /* Si este celular ya recibe avisos del servidor (push), no se repite aquí: antes salían 2 iguales */
-  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(async r=>{try{if(r.pushManager&&await r.pushManager.getSubscription())return}catch(e){}return r.showNotification(tt,{body:'Pedido '+p+' · '+m[1],icon:'icon-192.png',badge:'badge-96.png?v=2',tag:'arba-'+p,renotify:true,data:{url:location.origin+location.pathname+'#estatus?p='+encodeURIComponent(p)}})}).catch(()=>{})}
+  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(async r=>{try{if(r.pushManager&&await r.pushManager.getSubscription())return;if((await r.getNotifications({tag:'arba-'+p})).length)return}catch(e){}return r.showNotification(tt,{body:'Pedido '+p+' · '+m[1],icon:'icon-192.png',badge:'badge-96.png?v=2',tag:'arba-'+p,renotify:true,data:{url:location.origin+location.pathname+'#estatus?p='+encodeURIComponent(p)}})}).catch(()=>{})}
 const vig={};
 function vigilar(){const F=window.ARBA_FB;if(!F||!F.escuchar)return;const al=estTodos();
   Object.keys(al).forEach(p=>{const o=al[p];if(!o||!o.k||vig[p]||o.s==='entregado'||o.s==='cancelado'||Date.now()-(o.c||o.f||0)>7*864e5)return;

@@ -1,4 +1,4 @@
-const C='arba-v267',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v268',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
@@ -43,7 +43,9 @@ self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{}}catch(x)
     try{let v=0;const rv=await c.match('./__visto.json');if(rv)v=+(await rv.json()).v||0;const n=L.filter(x=>x.f>v).length;
       if(self.navigator.setAppBadge){if(n)await self.navigator.setAppBadge(n);else await self.navigator.clearAppBadge()}}catch(x){}
     const W=await clients.matchAll({type:'window',includeUncontrolled:true});W.forEach(w=>w.postMessage({t:'noti'}))}).catch(()=>{});
-  e.waitUntil(Promise.all([guarda,self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u,f},actions:/#estatus/.test(u)?[{action:'wa',title:'💬 ¿Dudas? WhatsApp'}]:undefined,vibrate:[200,100,200]})]))});
+  /* Si ya hay una con la misma etiqueta (ej. la que sacó la app), se quita para que no salgan 2 iguales (iPhone no las junta solo) */
+  const quita=d.tag?self.registration.getNotifications({tag:d.tag}).then(l=>l.forEach(x=>x.close())).catch(()=>{}):Promise.resolve();
+  e.waitUntil(Promise.all([guarda,quita.then(()=>self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u,f},actions:/#estatus/.test(u)?[{action:'wa',title:'💬 ¿Dudas? WhatsApp'}]:undefined,vibrate:[200,100,200]}))]))});
 
 /* Con wifi, la tienda pide guardar todas las fotos para verlas sin internet (de poquito en poquito) */
 self.addEventListener('message',e=>{const d=e.data||{};if(d.t!=='fotos'||!Array.isArray(d.l))return;
