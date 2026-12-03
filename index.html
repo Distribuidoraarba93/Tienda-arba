@@ -4064,9 +4064,17 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  /* ← Regresar: cada sección que abres queda en el historial; "←" (o el botón atrás del celular) te regresa a la que estabas */
  var soloSalta=false;
  function atrasVer(){var a=document.getElementById('duAtras');if(!a)return;var st=history.state||{};a.hidden=!(location.hash.indexOf('#panel-arba')===0&&((st.arbaSolo)||location.hash.indexOf('#panel-arba?')===0))}
- window.addEventListener('popstate',function(e){var st=e.state||{},mm=document.getElementById('duMenu'),menuEstaba=!!(mm&&!mm.hidden);setTimeout(function(){
+ /* Botones del Menú que abren una ventana encima (Producto nuevo, Ocultos, Ajustes): al cerrarla con atrás, vuelve el Menú */
+ var menuVolver=0;
+ document.addEventListener('click',function(e){var x=e.target.closest('#duMenu [data-du]');if(x&&/^(nuevo|ocultos|aj)$/.test(x.dataset.du))menuVolver=Date.now()},true);
+ window.addEventListener('popstate',function(e){var st=e.state||{},mm=document.getElementById('duMenu'),menuEstaba=!!(mm&&!mm.hidden);
+  if(menuVolver&&!menuEstaba){menuVolver=0;setTimeout(function(){var m2=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m2&&m2.hidden&&mb)mb.click();atrasVer()},150);return}
+  setTimeout(function(){
    /* Paso por paso: si la sección se abrió desde el Menú, atrás vuelve a abrir el Menú */
-   if(st.arbaMenu){if(!menuEstaba){soloQuita();var t0=document.getElementById('soloTit');if(t0)t0.remove();var mb=document.getElementById('duMenuB');if(mb&&mm&&mm.hidden)mb.click()}atrasVer();return}
+   var mb=document.getElementById('duMenuB');
+   if(st.arbaMenu){if(!menuEstaba){soloQuita();var t0=document.getElementById('soloTit');if(t0)t0.remove();if(mb&&mm&&mm.hidden)mb.click()}atrasVer();return}
+   /* Atrás con el Menú abierto: se cierra el Menú y se ve la pantalla de antes */
+   if(menuEstaba&&mm&&!mm.hidden&&mb&&location.hash.indexOf('#panel-arba')===0)mb.click();
    if(st.arbaSolo){var el=document.getElementById(st.arbaSolo);if(el){soloSalta=true;window.ARBA_SOLO(el,document.querySelector('#duBar [data-du="'+(st.du||'')+'"]'));soloSalta=false}}
    /* Atrás desde la primera sección: regresa al panel de pedidos (antes se quedaba en la misma pantalla y parecía que solo parpadeaba) */
    else if(!st.arbaOv&&location.hash==='#panel-arba'){soloQuita();var t=document.getElementById('soloTit');if(t)t.remove();var bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0}atrasVer()},60)});
