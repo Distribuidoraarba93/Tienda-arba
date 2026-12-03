@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='282'</script>
+<script>window.ARBA_APPV='283'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3979,7 +3979,7 @@ function crea(){if($('#patAdm'))return $('#patAdm');const pv=$('#pPriv');if(!pv)
     const pb=e.target.closest('[data-pborr]');if(pb){const p=PAT.find(x=>x.id===pb.dataset.pborr);if(!p)return;pb.disabled=true;try{const {id,...r}=p;await FB().docSet('patrocinios',id,{...r,borr:!p.borr});toast(p.borr?'✅ Publicado: ya lo ven tus clientes':'🙈 Ahora es borrador: solo tú lo ves')}catch(er){pb.disabled=false;toast('No se pudo cambiar')}return}
     const a=e.target.closest('[data-pact]');if(a){const p=PAT.find(x=>x.id===a.dataset.pact);if(!p)return;a.disabled=true;try{const {id,...r}=p;await FB().docSet('patrocinios',id,{...r,on:p.on===false})}catch(er){toast('No se pudo cambiar')}return}
     const x=e.target.closest('[data-pdel]');if(x){if(!confirm('¿Borrar este patrocinio?')||!await window.ARBA_HUELLA())return;const pp=PAT.find(q=>q.id===x.dataset.pdel);try{await FB().negBorrar('patrocinios',x.dataset.pdel);await FB().negBorrar('pstats',x.dataset.pdel);if(pp&&pp.vpath)await FB().borraArchivo(pp.vpath).catch(()=>{})}catch(er){}toast('Patrocinio borrado');return}
-    const r=e.target.closest('[data-prep]');if(r){const p=PAT.find(q=>q.id===r.dataset.prep),s=ST[r.dataset.prep]||{};if(!p)return;const pc=s.v?Math.round((s.c||0)*1000/s.v)/10:0;
+    const r=e.target.closest('[data-prep]');if(r){const p=PAT.find(q=>q.id===r.dataset.prep)||EST.find(q=>q.id===r.dataset.prep),s=ST[r.dataset.prep]||{};if(!p)return;const pc=s.v?Math.round((s.c||0)*1000/s.v)/10:0;
       const m='📣 Reporte de tu anuncio en Distribuidora ARBA\n'+p.t+'\n'+(p.desde?'Del '+p.desde:'')+(p.hasta?' al '+p.hasta:'')+'\n👁️ Lo vieron: '+(s.v||0)+' veces\n👆 Le picaron: '+(s.c||0)+' veces ('+pc+'%)\n¡Gracias por anunciarte con nosotros! 🙌';
       window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank')}});
   d.querySelector('#paF').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=d.querySelector('#paPv'),vv=d.querySelector('#paVv'),vn=d.querySelector('#paVn');
@@ -4018,12 +4018,13 @@ async function publica(b){const d=$('#patAdm'),v=s=>d.querySelector(s).value.tri
   catch(er){console.warn(er);toast(E?'No se pudieron guardar los cambios. Revisa tu internet.':'No se pudo publicar. ¿Ya subiste las reglas nuevas?')}b.disabled=false;b.textContent=EDIT?'💾 Guardar cambios':'📣 Publicar patrocinio'}
 function adm(){const F=FB();if(!F||!F.admin||!F.admin()||!document.body.classList.contains('dueno'))return;const d=crea();if(!d)return;
   if(!stOn){stOn=true;F.negVer('pstats',L=>{ST={};(L||[]).forEach(x=>ST[x.id]=x);adm()})}
-  const L=[...PAT].sort((a,b)=>(b.f||0)-(a.f||0)),h=hoy();
+  /* También los que carga Claude (patrocinios.json): se ven aquí con sus vistas y clics, y se cambian pidiéndoselo a Claude */
+  const L=[...PAT,...EST.filter(x=>!PAT.some(y=>y.id===x.id)).map(x=>({...x,_est:1}))].sort((a,b)=>(b.f||0)-(a.f||0)),h=hoy();
   d.querySelector('#patL').innerHTML=L.length?L.map(p=>{const s=ST[p.id]||{},pc=s.v?Math.round((s.c||0)*1000/s.v)/10:0,venc=p.hasta&&p.hasta<h,fal=p.hasta?Math.round((new Date(p.hasta+'T12:00')-new Date(h+'T12:00'))/864e5):null;
     const est=p.on===false?['pau','⏸️ Pausado']:venc?['ven','⏱️ Vencido']:p.desde&&p.desde>h?['pro','🕒 Empieza '+p.desde]:['act','✅ Activo'+(fal!=null?' · quedan '+fal+(fal===1?' día':' días'):'')];
     return `<div class="patc ${est[0]}"><img src="${p.img}" alt=""><div><b>${esc(p.t)}</b><small>🤝 Negocio amigo${p.borr?' · <b style="color:#c4b5fd">🙈 Borrador, solo tú lo ves</b>':''}${p.vid?' · 🎬 Video':''}${p.n?' · '+esc(p.n):''}</small><small>${p.desde?esc(p.desde):''}${p.hasta?' → '+esc(p.hasta):''}</small><span class="pst2">${est[1]}</span>
     <div class="pnum"><span>👁️ <b>${s.v||0}</b> vistas</span><span>👆 <b>${s.c||0}</b> clics</span><span><b>${pc}%</b></span></div>
-    <div class="pbt"><button type="button" class="${p.borr?'go':'sec'}" data-pborr="${p.id}">${p.borr?'✅ Publicar':'🙈 Pasar a borrador'}</button><button type="button" class="sec" data-pedit="${p.id}">✏️ Editar</button><button type="button" class="sec" data-pext="${p.id}">📅 +30 días</button><button type="button" class="sec" data-prep="${p.id}">📤 Reporte</button><button type="button" class="sec" data-pact="${p.id}">${p.on===false?'▶️ Activar':'⏸️ Pausar'}</button><button type="button" class="sec" data-pdel="${p.id}">🗑️</button></div></div></div>`}).join(''):'<p class="note">Todavía no tienes patrocinios.</p>'}
+    ${p._est?`<div class="pbt"><button type="button" class="sec" data-prep="${p.id}">📤 Reporte</button></div><small style="display:block;margin-top:6px;opacity:.75">🤖 Este lo armé yo (con video). Para cambiarlo, pausarlo o alargarlo, pídemelo en el chat.</small>`:`<div class="pbt"><button type="button" class="${p.borr?'go':'sec'}" data-pborr="${p.id}">${p.borr?'✅ Publicar':'🙈 Pasar a borrador'}</button><button type="button" class="sec" data-pedit="${p.id}">✏️ Editar</button><button type="button" class="sec" data-pext="${p.id}">📅 +30 días</button><button type="button" class="sec" data-prep="${p.id}">📤 Reporte</button><button type="button" class="sec" data-pact="${p.id}">${p.on===false?'▶️ Activar':'⏸️ Pausar'}</button><button type="button" class="sec" data-pdel="${p.id}">🗑️</button></div>`}</div></div>`}).join(''):'<p class="note">Todavía no tienes patrocinios.</p>'}
 window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));setInterval(()=>{if(!$('#patAdm'))adm()},2500);
 })();
 </script>
