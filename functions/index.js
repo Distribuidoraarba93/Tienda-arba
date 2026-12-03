@@ -139,7 +139,7 @@ exports.difusion = onDocumentCreated('difusion/{id}', async e => {
   await e.data.ref.update({ok: n || 0}).catch(() => {});
 });
 
-// 7) Recordatorio diario 5 pm (domingo a viernes) a los clientes que aceptaron avisos.
+// 7) Recordatorio diario 5 pm (domingo a viernes) a los clientes que el dueño marcó o que lo pidieron en sus Ajustes.
 //    Se apaga desde el Máster (estado/recordatorio.on = false) y no sale si mañana es día de cierre.
 const RECORDATORIO = '¡Buenas tardes! ¿Se le ofrece algo para mañana? Haga su pedido aquí antes de las 8 pm y se lo llevamos temprano. 🌮';
 exports.recordatorioClientes = onSchedule({schedule: '0 17 * * 0-5', timeZone: 'America/Chihuahua'}, async () => {
@@ -150,7 +150,11 @@ exports.recordatorioClientes = onSchedule({schedule: '0 17 * * 0-5', timeZone: '
   const manana = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
   const av = (await db.doc('estado/aviso').get()).data() || {};
   if (!av.off && av.tipo === 'cierre' && av.desde && manana >= av.desde && manana <= (av.hasta || av.desde)) { console.log('Mañana cerramos: sin recordatorio'); return; }
-  await enviar(await tokens({rol: 'avisos'}), {title: '🌮 Distribuidora ARBA', body: String(cfg.t || RECORDATORIO).slice(0, 220), url: TIENDA, tag: 'rec-' + manana});
+  // Solo a los que el dueño marcó (dueno/recordatorio.tels) y a los que lo pidieron en sus Ajustes (rec: true)
+  const sel = new Set(((await db.doc('dueno/recordatorio').get()).data() || {}).tels || []);
+  const s = await db.collection('push').where('rol', '==', 'avisos').get();
+  const lista = s.docs.filter(d => d.get('t') && (d.get('rec') === true || sel.has(d.get('tel')))).map(d => ({id: d.id, t: d.get('t')}));
+  await enviar(lista, {title: '🌮 Distribuidora ARBA', body: String(cfg.t || RECORDATORIO).slice(0, 220), url: TIENDA, tag: 'rec-' + manana});
 });
 
 // 8) Felicitaciones de temporada a los clientes que aceptaron avisos.

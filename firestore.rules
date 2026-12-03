@@ -187,7 +187,9 @@ service cloud.firestore {
     match /push/{id} {
       allow get, list, delete: if esAdmin();
       function pushOk() {
-        return request.resource.data.keys().hasOnly(['t', 'rol', 'p', 'r', 'n', 'f'])
+        return request.resource.data.keys().hasOnly(['t', 'rol', 'p', 'r', 'n', 'f', 'tel', 'rec'])
+        && (!('tel' in request.resource.data) || (request.resource.data.rol in ['avisos', 'avisosno'] && request.resource.data.tel is string && request.resource.data.tel.matches('^[0-9]{10}$')))
+        && (!('rec' in request.resource.data) || (request.resource.data.rol in ['avisos', 'avisosno'] && request.resource.data.rec is bool))
         && request.resource.data.t is string && request.resource.data.t.size() < 400
         && request.resource.data.f == request.time
         && ((request.resource.data.rol == 'dueno' && esAdmin())

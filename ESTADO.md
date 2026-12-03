@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 12:25 am · versión de la app **268**
+Actualizado: 3 dic 2026, 12:25 am · versión de la app **269**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -71,7 +71,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 2. Pedido de prueba con un repartidor, de principio a fin. Hay pedidos de prueba #784 y #785; el #785 todavía no tiene repartidor.
    - **Probar la app de reparto en iPhone con la versión 222:** borrar el ícono "Entregas" que se agregó antes, abrir la liga otra vez (código FAVQUNUK, si no se ha usado), agregar a inicio y ver que pida el código. Con la versión 221 abría la tienda en vez de pedir el código.
 3. Borrar los pedidos de prueba.
-4. ~~Aviso de cierre del 23 al 26 de diciembre~~: Arturo ya lo publicó (3 dic, 12:29 am).
+4. Aviso de cierre del 23 al 26 de diciembre: publicado el 3 dic, pero primero quedó como Aviso y luego como Cierre con fecha Desde 23 **nov** (debe ser 23 dic). Confirmar que quedó del 23 al 26 de dic.
 5. Probar los avisos: activarlos en la app de cliente y ver que en el Máster salga "1 cliente lo recibe".
 6. Que los repartidores reinstalen la app desde distribuidoraarba.com.
 
@@ -106,6 +106,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 266 (3 dic): número en el ícono de la app (como WhatsApp).** Cuando llega una notificación, el ícono de la app muestra cuántas no se han visto en la 🔔 (`setAppBadge`). `sw.js` lo pone al llegar el aviso (cuenta las de `__notis.json` más nuevas que `__visto.json`) y la app lo pone igual que el globito de la campanita; al abrir la 🔔 se borra. Funciona en iPhone (app agregada a inicio, con avisos activados). En Android depende del celular: Chrome no deja poner número, pero el ícono muestra el puntito o número del sistema mientras haya notificaciones en la barra. Arturo confirmó (3 dic) que ya sale el número y el punto.
 - **Versión 267 (3 dic): ya no salen 2 notificaciones iguales.** Al cambiar el estatus, el servidor manda el aviso (push) y la app, si estaba abierta o en segundo plano, también sacaba el suyo (`avisar()`), así que en iPhone salían dos ("💰 Pago recibido" y "💳 Pago recibido · #785"). Ahora `avisar()` solo saca la notificación si ese celular NO tiene push (`pushManager.getSubscription()`); el aviso en pantalla (toast) sigue igual.
 - **Versión 268 (3 dic):** con la 267 todavía salieron 2 en el iPhone (probablemente seguía en la 266). Segundo candado: `sw.js`, al llegar un push con etiqueta, cierra las que ya haya con la misma etiqueta antes de mostrarla; y `avisar()` no saca la suya si ya hay una con `arba-`+pedido. Arturo confirmó (3 dic, 12:27 am) que ya sale una sola.
+- **Versión 269 (3 dic): recordatorio de las 5 pm solo a quien lo quiere.** Antes le llegaba a todos los que aceptaron avisos. Ahora le llega a: a) los que Arturo marca con ⏰ en 👥 Clientes registrados (se guarda en `dueno/recordatorio.tels`, solo admin), y b) los que lo prenden en sus Ajustes ("⏰ Recordarme a las 5 pm pedir para mañana", apagado de inicio; `arba-rec`). En los dos casos necesitan avisos activados. El doc `push` de avisos ahora lleva `tel` (de su registro) y `rec`; si las reglas viejas no lo dejan, se guarda como antes. Quien dice "Sí, acepto" en la nota "¿Te recordamos tu pedido?" queda con `rec`. Los que ya tenían avisos antes quedan SIN recordatorio hasta que Arturo los marque (su `tel` se agrega solo al renovar, cada 3 días o al abrir Ajustes). **Falta subir servidor y reglas desde Cloud Shell**; mientras no se suban, el recordatorio sigue saliendo a todos los de avisos.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
