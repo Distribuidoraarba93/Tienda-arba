@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 12:25 am · versión de la app **271**
+Actualizado: 3 dic 2026, 12:25 am · versión de la app **272**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -111,7 +111,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 271 (3 dic): orden de compra y factura en pantalla para el cliente + 💳 Créditos.**
   - Orden: al cambiar el estatus a aceptado (o después) y al "Guardar precios", se publica la hoja del cliente en `ordenes/{pedido_clave}` (`h` = HTML de la hoja, sin vendedor, sin QR, sin campos para editar). En "Mi pedido" sale "🧾 Ver mi orden de compra" y se ve en pantalla (#ocW con data-ocxc/data-ocprc), con botón para guardar/imprimir.
   - Factura: "👁️ Ver factura" la muestra en pantalla (PDF con pdf.js 3.11.174 de cdnjs, se carga solo al usarlo; si falla, liga para abrir el PDF). El 📎 de la orden ahora acepta también **foto** (se achica a JPG, campo `img` en `facturas`), para subir la orden de compra de lo que se entregó cuando no hay factura.
-  - Créditos: `creditos/{codigo de cliente negocio}` = {n, on, s, M:[{t:'i'|'c'|'a', m, f, id, p, d}]}. Máster → "💳 Créditos" (abajo de Precios de negocio): total que le deben, lista (rojo si debe y lleva más de 15 días sin abonar), detalle con abonos/cargos a mano/borrar movimiento, "+ Poner a crédito" con lo que ya debe. Al subir factura o foto con 📎, si el cliente es a crédito pregunta cuánto sumar (propone el total de la orden; si ya estaba sumado ese pedido, lo reemplaza). Cliente: letrero rojo hasta arriba de "Mi pedido" con saldo, último abono y "Ver mi estado de cuenta". En la orden de compra del cliente a crédito sale su saldo (saldo anterior + este pedido); en la factura no (lo pidió así).
+  - Créditos: `creditos/{codigo de cliente negocio}` = {n, on, s, M:[{t:'i'|'c'|'a', m, f, id, p, d}]}. Máster → Menú → "💳 Créditos" (botón propio desde la v272; antes quedaba escondido porque Precios negocio muestra solo su sección): total que le deben, lista (rojo si debe y lleva más de 15 días sin abonar), detalle con abonos/cargos a mano/borrar movimiento, "+ Poner a crédito" con lo que ya debe. Al subir factura o foto con 📎, si el cliente es a crédito pregunta cuánto sumar (propone el total de la orden; si ya estaba sumado ese pedido, lo reemplaza). Cliente: letrero rojo hasta arriba de "Mi pedido" con saldo, último abono y "Ver mi estado de cuenta". En la orden de compra del cliente a crédito sale su saldo (saldo anterior + este pedido); en la factura no (lo pidió así).
   - Reglas nuevas: `ordenes` y `creditos` (get público con id/código exacto, escribe solo admin). Reglas y servidor subidos desde Cloud Shell el 3 dic, 3:15 am (Deploy complete, incluye v270). Cloud Shell salió del modo efímero.
   - Pendiente: borrado automático (órdenes 3 meses, facturas 1 año, Máster 1 año sin borrar lo de quien debe, con respaldo antes). Por ahora NO se borra nada.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
