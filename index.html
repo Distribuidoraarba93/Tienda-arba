@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='269'</script>
+<script>window.ARBA_APPV='270'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -709,6 +709,7 @@ html.claro [data-negcod]{color:#8a5a00!important;border-color:#d9a400!important}
 @media(prefers-reduced-motion:reduce){.avisob.nuevo,.avisob.nuevo .avi{animation:none}}
 .avisob .avi{font-size:22px;line-height:1.2}.avisob div{flex:1;display:grid;gap:2px}.avisob b{font-size:14.5px;line-height:1.3}.avisob b:first-letter{text-transform:uppercase}.avisob div span{font-size:13.5px;line-height:1.4;opacity:.92}
 .avisob button{border:0;background:none;color:inherit;font-size:16px;opacity:.6;padding:2px 4px}
+.avisob .avtodos{font-size:13px;font-weight:700;color:#f4b400;text-decoration:none;margin-top:4px;justify-self:start}
 body.repa .avisob{display:none!important}
 .avf{display:grid;gap:8px}.avpush{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}.avpush input{width:20px;height:20px;accent-color:#1f7a4d}.avpush .note{margin:0;font-weight:400}#avAdm .avf .opts:not(#avTipo){grid-template-columns:1fr 1fr}.avf .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}.avf .opts button{padding:10px 4px;font-size:13px;text-align:center}.avf .ed2{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.dlock .avisob{display:none!important}.avf textarea{min-height:70px}.avbtns{display:grid;grid-template-columns:1fr auto;gap:8px}.avbtns .sec{padding:0 16px}
 .histv{display:block;width:min(100%,300px);aspect-ratio:9/16;margin:6px auto 12px;border-radius:16px;background:#000;box-shadow:0 10px 24px #0007}
@@ -1132,6 +1133,7 @@ header .bar{position:relative}
     <div class="seg" role="group" aria-label="Para cuándo" id="cuSeg"><button type="button" class="on" data-cu="ya">Lo antes posible</button><button type="button" data-cu="prog">📅 Programar pedido</button></div>
     <div id="progBox" class="progbox" hidden>
       <label>Elige el día<input id="pgD" type="date"></label>
+      <a href="#" data-coms="cal" style="display:inline-block;font-size:13px;font-weight:700;color:#f4b400;text-decoration:none;margin:2px 0 6px">📅 Ver calendario (días que cerramos)</a>
       <div class="seg seg3" role="group" aria-label="Horario" id="pfSeg"><button type="button" class="on" data-pf="6 a 9 am">6 a 9 am</button><button type="button" data-pf="9 a 12 pm">9 a 12 pm</button><button type="button" data-pf="12 a 3 pm">12 a 3 pm</button></div>
       <p class="note" id="pgTxt">📅 Te escribimos antes de prepararlo para confirmar tu pedido. Entregamos de lunes a sábado.</p>
     </div>
@@ -1670,7 +1672,7 @@ function pgLimites(){const h=new Date(),mi=new Date(h);mi.setDate(h.getDate()+(h
 function pgPinta(){const v=$('#pgD').value;$('#pgTxt').innerHTML=v?`📅 Para el <b>${pgBonito(v)}</b>, de ${franja}. Te escribimos antes de prepararlo para confirmar tu pedido.`:'📅 Elige el día. Entregamos de lunes a sábado.'}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cu]');if(c){cuando=c.dataset.cu;document.querySelectorAll('[data-cu]').forEach(b=>b.classList.toggle('on',b===c));$('#progBox').hidden=cuando!=='prog';$('#pgD').required=cuando==='prog';if(cuando==='prog')pgLimites();return}
   const f=e.target.closest('[data-pf]');if(f){franja=f.dataset.pf;document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('on',b===f));pgPinta()}});
-$('#pgD').addEventListener('change',e=>{const v=e.target.value;if(v&&cerradoEl(v)){const a=avVivo(),[y,m,d]=(a.hasta||a.desde).split('-').map(Number);toast('Ese día estamos cerrados 🙏 Elige otro día');e.target.value=ymd(new Date(y,m-1,d+1));pgPinta();return}if(v){const [y,m,d]=v.split('-').map(Number);if(new Date(y,m-1,d).getDay()===0){toast('Los domingos no entregamos. Elige otro día 🙏');const x=new Date(y,m-1,d+1);e.target.value=ymd(x)}}pgPinta()});
+$('#pgD').addEventListener('change',e=>{const v=e.target.value;if(v&&cerradoEl(v)){const a=cierreDe(v),[y,m,d]=(a.hasta||a.desde).split('-').map(Number);toast('Ese día estamos cerrados 🙏 Elige otro día');e.target.value=ymd(new Date(y,m-1,d+1));pgPinta();return}if(v){const [y,m,d]=v.split('-').map(Number);if(new Date(y,m-1,d).getDay()===0){toast('Los domingos no entregamos. Elige otro día 🙏');const x=new Date(y,m-1,d+1);e.target.value=ymd(x)}}pgPinta()});
 window.ARBA_PROG=()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()};
 /* Datos del cliente guardados en su celular: nombre, WhatsApp y direcciones (sin contraseñas) */
 const misLee=()=>{try{return JSON.parse(localStorage.getItem('arba-mis')||'null')||{}}catch(e){return {}}};
@@ -1688,11 +1690,14 @@ const AVT={cierre:['🔒','Cerramos'],aviso:['📢','Aviso'],promo:['🎉','Prom
 const fBon=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')};
 const avRango=a=>a.desde&&a.hasta?(a.desde===a.hasta?'el '+fBon(a.desde):'del '+(a.desde.slice(0,7)===a.hasta.slice(0,7)?fBon(a.desde).replace(/ de [^ ]+$/,''):fBon(a.desde))+' al '+fBon(a.hasta)):a.desde?'desde el '+fBon(a.desde):a.hasta?'hasta el '+fBon(a.hasta):'';
 const avVivo=()=>{const a=window.ARBA_AVISO;if(!a||!a.t||a.off)return null;const h=ymd(new Date());if(a.hasta&&h>a.hasta)return null;return a};
-const cerradoEl=v=>{const a=avVivo();return !!(a&&a.tipo==='cierre'&&a.desde&&v>=a.desde&&v<=(a.hasta||a.desde))};
+/* Días de cierre: los guardados en estado/comunicados (C) más el comunicado de arriba si es cierre. Publicar otro comunicado NO borra los cierres */
+const cierres=()=>{const C=(((window.ARBA_COMS||{}).C)||[]).filter(c=>c&&c.desde);const a=avVivo();if(a&&a.tipo==='cierre'&&a.desde&&!C.some(c=>c.f===a.f))C.push(a);return C};
+const cierreDe=v=>cierres().find(c=>v>=c.desde&&v<=(c.hasta||c.desde));
+const cerradoEl=v=>!!cierreDe(v);window.ARBA_CIERRES=cierres;
 function avPinta(){const b=document.getElementById('avisoBar');if(!b)return;const a=avVivo();let visto='';try{visto=localStorage.getItem('arba-aviso-visto')||''}catch(e){}
   if(!a||visto===String(a.f)){b.hidden=true;return}const [ic,ti]=AVT[a.tipo]||AVT.aviso,r=(a.tipo!=='cierre'&&!a.hasta)?'':avRango(a);/* un aviso sin fecha final no dice "desde hoy": confunde */
   let leido='';try{leido=localStorage.getItem('arba-aviso-leido')||''}catch(e){}
-  b.className='avisob '+(a.tipo||'aviso')+(leido===String(a.f)?'':' nuevo');b.innerHTML=`<span class="avi">${ic}</span><div><b>${a.tipo==='cierre'?ti+(r?' '+esc(r):''):ti+(r?' · '+esc(r):'')}</b><span>${esc(a.t)}</span></div><button type="button" data-avx aria-label="Cerrar aviso">✕</button>`;b.hidden=false}
+  b.className='avisob '+(a.tipo||'aviso')+(leido===String(a.f)?'':' nuevo');b.innerHTML=`<span class="avi">${ic}</span><div><b>${a.tipo==='cierre'?ti+(r?' '+esc(r):''):ti+(r?' · '+esc(r):'')}</b><span>${esc(a.t)}</span><a href="#" data-coms class="avtodos">📢 Ver todos · 📅 Calendario</a></div><button type="button" data-avx aria-label="Cerrar aviso">✕</button>`;b.hidden=false}
 window.ARBA_AVPINTA=avPinta;
 /* Al tocar el aviso deja de parpadear (se guarda en ese celular) */
 document.addEventListener('click',e=>{const b=e.target.closest('#avisoBar.nuevo');if(!b)return;const a=avVivo();try{if(a)localStorage.setItem('arba-aviso-leido',String(a.f))}catch(er){}b.classList.remove('nuevo');
@@ -3433,7 +3438,8 @@ const esRepa=()=>document.body.classList.contains('repa')||!!LS.g('arba-repa')||
 let AGO_PUB=null;
 function agoVigila(){const F=FB();if(!F||!F.docVer||agoVigila.on)return;agoVigila.on=1;
   F.docVer('estado','recordatorio',d=>{try{recPinta(d)}catch(e){}});setTimeout(()=>{try{avSubs()}catch(e){}},1500);
-  F.docVer('estado','aviso',d=>{window.ARBA_AVISO=d;try{window.ARBA_AVPINTA&&window.ARBA_AVPINTA()}catch(e){}try{avFill(d)}catch(e){}});
+  F.docVer('estado','aviso',d=>{window.ARBA_AVISO=d;try{window.ARBA_AVPINTA&&window.ARBA_AVPINTA()}catch(e){}try{avFill(d)}catch(e){}try{comMigra()}catch(e){}});
+  F.docVer('estado','comunicados',d=>{window.ARBA_COMS=d||{};window.ARBA_COMS_OK=1;try{cieFill()}catch(e){}try{comMigra()}catch(e){}try{window.ARBA_COMPINTA&&window.ARBA_COMPINTA()}catch(e){}});
   F.docVer('estado','agotados',d=>{AGO_PUB=d&&d.ids||[];window.ARBA_AGO=new Set(AGO_PUB);try{T().renderGrid();T().renderCart()}catch(e){}})}
 
 /* ---------- 2) Liga de repartidor: se guarda y se borra de la dirección ---------- */
@@ -3459,7 +3465,9 @@ const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style=
 <label>Mensaje<textarea id="avTxt" maxlength="220" placeholder="Ej. Cerramos por Navidad. Haz tu pedido antes del 23 🎄"></textarea></label>
 <div class="ed2"><label>Desde (opcional)<input id="avDe" type="date"></label><label>Hasta (opcional)<input id="avHa" type="date"></label></div>
 <label class="avpush"><input type="checkbox" id="avPush" checked> 📲 Mandar también como notificación <span id="avSubs" class="note"></span></label>
-<div class="avbtns"><button type="button" class="go" data-avpub>📢 Publicar comunicado</button><button type="button" class="sec" data-avoff>Quitar</button></div><div id="avEst" class="note"></div></div>
+<div class="avbtns"><button type="button" class="go" data-avpub>📢 Publicar comunicado</button><button type="button" class="sec" data-avoff>Quitar</button></div><div id="avEst" class="note"></div>
+<p class="note" style="margin-top:8px">Arriba de la tienda sale solo el último. Los anteriores quedan en <b>📢 Comunicados</b> para tus clientes. "Quitar" solo lo quita de arriba: los cierres se quedan en esta lista hasta que los borres.</p>
+<h4 style="margin:14px 0 6px">🔒 Días de cierre guardados</h4><div id="cieL" class="note">Cargando…</div></div>
 <h4 style="margin:18px 0 6px">⏰ Recordatorio diario · 5 pm</h4><p class="note">De domingo a viernes a las 5 pm, para que hagan su pedido de mañana. Les llega solo a los que tú marcaste con ⏰ en 👥 Clientes registrados y a los que lo pidieron en sus Ajustes (en los dos casos, si tienen los avisos activados). No sale si mañana es día de cierre.</p>
 <div class="avf"><div class="opts" role="group"><button type="button" data-rec="1" class="on">✅ Activado</button><button type="button" data-rec="0">⏸️ Apagado</button></div>
 <label>Mensaje<textarea id="recTxt" maxlength="220"></textarea></label><div class="avbtns"><button type="button" class="go" data-recsave>💾 Guardar recordatorio</button></div><div id="recEst" class="note"></div></div>`;
@@ -3472,6 +3480,17 @@ avd.addEventListener('click',async e=>{const r=e.target.closest('[data-rec]');if
   const sv=e.target.closest('[data-recsave]');if(!sv)return;const t=(avd.querySelector('#recTxt').value||'').trim()||REC0;sv.disabled=true;
   try{await FB().docSet('estado','recordatorio',{on:recOn,t:t.slice(0,220),f:Date.now()});T().toast(recOn?'⏰ Recordatorio guardado':'⏸️ Recordatorio apagado')}catch(er){T().toast('No se pudo guardar. Revisa tu internet.')}sv.disabled=false});
 let avTipo='cierre';
+const hoyS=()=>{const h=new Date();return h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')};
+const fCorta=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')};
+const comsW=async upd=>{const c=window.ARBA_COMS||{};const n=upd({L:Array.isArray(c.L)?c.L.slice():[],C:Array.isArray(c.C)?c.C.slice():[]});if(!n)return;await FB().docSet('estado','comunicados',{L:n.L.slice(0,20),C:n.C.filter(x=>(x.hasta||x.desde)>=hoyS()).slice(0,30)})};
+function cieFill(){const box=avd.querySelector('#cieL');if(!box)return;const C=((window.ARBA_COMS||{}).C||[]).filter(x=>(x.hasta||x.desde)>=hoyS()).sort((a,b)=>a.desde<b.desde?-1:1);
+  box.innerHTML=C.length?C.map(x=>'<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>🔒 '+fCorta(x.desde)+(x.hasta&&x.hasta!==x.desde?' al '+fCorta(x.hasta):'')+'</b>'+(x.t?'<br><span>'+String(x.t).replace(/[&<>"']/g,'')+'</span>':'')+'</div><button type="button" class="sec" data-ciex="'+x.f+'" style="padding:6px 10px">🗑️ Borrar</button></div>').join(''):'No tienes cierres próximos.'}
+let comMig=0;function comMigra(){if(comMig||!window.ARBA_COMS_OK||window.ARBA_AVISO===undefined)return;const F=FB();if(!F||!F.admin||!F.admin())return;comMig=1;
+  const a=window.ARBA_AVISO,c=window.ARBA_COMS||{};if(!a||a.off||!a.t||!a.f)return;const L=c.L||[],C=c.C||[];
+  const nL=!L.some(x=>x.f===a.f),nC=a.tipo==='cierre'&&a.desde&&!C.some(x=>x.f===a.f);if(!nL&&!nC)return;
+  comsW(o=>{if(nL)o.L.unshift({t:a.t,tipo:a.tipo||'aviso',desde:a.desde||'',hasta:a.hasta||'',f:a.f});if(nC)o.C.push({t:a.t,desde:a.desde,hasta:a.hasta||a.desde,f:a.f});return o}).catch(()=>{comMig=0})}
+avd.addEventListener('click',async e=>{const b=e.target.closest('[data-ciex]');if(!b)return;const f=+b.dataset.ciex;if(!confirm('¿Borrar este cierre? Esos días ya se podrán escoger para pedidos.'))return;b.disabled=true;
+  try{await comsW(o=>({L:o.L,C:o.C.filter(x=>x.f!==f)}));const a=window.ARBA_AVISO;if(a&&a.f===f&&a.tipo==='cierre'&&!a.off)await FB().docSet('estado','aviso',{off:true,f:Date.now()});T().toast('Cierre borrado')}catch(er){b.disabled=false;T().toast('No se pudo. Revisa tu internet.')}});
 const avFill=a=>{if(!a)return;avTipo=a.tipo||'aviso';avd.querySelectorAll('[data-avt]').forEach(x=>x.classList.toggle('on',x.dataset.avt===avTipo));avd.querySelector('#avTxt').value=a.t||'';avd.querySelector('#avDe').value=a.desde||'';avd.querySelector('#avHa').value=a.hasta||'';
   const hoy=new Date(),h=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
   avd.querySelector('#avEst').innerHTML=a.off||!a.t?'Sin comunicado publicado.':a.hasta&&h>a.hasta?'⏱️ El comunicado ya venció y no se muestra.':'✅ <b>Publicado:</b> tus clientes lo están viendo.<br><span id="avVis">👀 Contando quién lo vio…</span>';
@@ -3482,6 +3501,8 @@ avd.addEventListener('click',async e=>{const t=e.target.closest('[data-avt]');if
   if(pb&&!txt){T().toast('Escribe el mensaje del comunicado');return}if(pb&&de&&ha&&ha<de){T().toast('La fecha "hasta" debe ser después de "desde"');return}
   const d=of?{off:true,f:Date.now()}:{t:txt.slice(0,220),tipo:avTipo,desde:de||'',hasta:ha||(avTipo==='cierre'?de:'')||'',f:Date.now()};
   (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);if(pb)await FB().docSet('pstats','av-'+d.f,{v:0,c:0}).catch(()=>{});
+    /* Se guarda en la lista de comunicados; si es cierre, también en los días de cierre (aunque después publiques otro) */
+    if(pb)await comsW(o=>{o.L.unshift({t:d.t,tipo:d.tipo,desde:d.desde,hasta:d.hasta,f:d.f});if(d.tipo==='cierre'&&d.desde){const h=d.hasta||d.desde;o.C=o.C.filter(x=>!(x.desde===d.desde&&(x.hasta||x.desde)===h));o.C.push({t:d.t,desde:d.desde,hasta:h,f:d.f})}return o}).catch(er=>{console.warn(er);T().toast('⚠️ Se publicó, pero no se guardó en la lista. Vuelve a publicarlo.')});
     let np='';if(pb&&avd.querySelector('#avPush').checked){const TT={cierre:'🔒 Aviso de cierre',promo:'🎉 Promoción',aviso:'📢 Aviso'};
       np=await FB().docSet('difusion',String(d.f),{t:(TT[avTipo]||'📢 Aviso')+' · Distribuidora ARBA',b:d.t,f:d.f}).then(()=>' y notificación enviada 📲',()=>' (la notificación no salió)')}
     T().toast(of?'Comunicado quitado':'📢 Comunicado publicado'+np)}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
@@ -3607,6 +3628,56 @@ window.addEventListener('arba-auth',()=>setTimeout(iniciar,200));
 })();
 </script>
 <script>
+/* ===== 📢 COMUNICADOS Y 📅 CALENDARIO (para clientes) =====
+   Lee estado/comunicados: L = últimos comunicados (el más nuevo primero), C = días de cierre guardados.
+   Arriba de la tienda solo sale el último; aquí se ven todos, y el calendario marca los días que cerramos. */
+(function(){
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fB=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')};
+const IC={cierre:'🔒',aviso:'📢',promo:'🎉'},TI={cierre:'Cierre',aviso:'Aviso',promo:'Promoción'};
+const cierres=()=>(window.ARBA_CIERRES?window.ARBA_CIERRES():[]);
+const cierreDe=v=>cierres().find(c=>v>=c.desde&&v<=(c.hasta||c.desde));
+let tab='com',mes=0;
+const rango=x=>x.desde?(x.hasta&&x.hasta!==x.desde?fB(x.desde)+' al '+fB(x.hasta):fB(x.desde)):'';
+const hace=f=>{const d=Math.floor((Date.now()-f)/864e5);return d<1?'hoy':d===1?'ayer':'hace '+d+' días'};
+function lista(){const c=window.ARBA_COMS||{};let L=Array.isArray(c.L)?c.L.slice():[];const a=window.ARBA_AVISO;if(a&&!a.off&&a.t&&a.f&&!L.some(x=>x.f===a.f))L.unshift(a);
+  const h=ymd(new Date());L=L.filter(x=>x&&x.t);if(!L.length)return '<p class="note" style="padding:10px 4px">Por ahora no hay comunicados.</p>';
+  return L.map((x,i)=>{const ven=x.hasta&&h>x.hasta;return '<div class="cmit '+esc(x.tipo||'aviso')+(ven?' ven':'')+'"><b>'+(IC[x.tipo]||'📢')+' '+(TI[x.tipo]||'Aviso')+(rango(x)?' · '+esc(rango(x)):'')+(i===0&&!ven?' <em>Nuevo</em>':'')+'</b><span>'+esc(x.t)+'</span><small>'+(ven?'Ya pasó · ':'')+'Publicado '+hace(x.f)+'</small></div>'}).join('')}
+function calendario(){const h=new Date();h.setHours(0,0,0,0);const base=new Date(h.getFullYear(),h.getMonth()+mes,1);const nm=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  const pri=(base.getDay()+6)%7,dias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();let g='';for(let i=0;i<pri;i++)g+='<span></span>';
+  for(let d=1;d<=dias;d++){const x=new Date(base.getFullYear(),base.getMonth(),d),v=ymd(x),c=cierreDe(v),pas=x<h,dom=x.getDay()===0;
+    g+='<span class="cd'+(pas?' pas':c?' cer':dom?' dom':' ok')+(x.getTime()===h.getTime()?' hoy':'')+'" title="'+(c?'Cerrado':dom?'Domingo: sin reparto':'Abierto')+'">'+d+'</span>'}
+  const prox=cierres().filter(c=>(c.hasta||c.desde)>=ymd(h)).sort((a,b)=>a.desde<b.desde?-1:1);
+  return '<div class="calhd"><button type="button" data-cmm="-1"'+(mes<=0?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'</b><button type="button" data-cmm="1"'+(mes>=3?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
+   +'<div class="calg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
+   +'<div class="calley"><span><i class="ok"></i>Abierto</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo sin reparto</span></div>'
+   +'<p class="note" style="margin:10px 2px 4px">Entregamos de lunes a sábado, de 6 am a 3 pm.</p>'
+   +(prox.length?'<b style="display:block;margin:8px 2px 4px">🔒 Próximos días de cierre</b>'+prox.map(c=>'<div class="cmit cierre"><b>'+esc(rango(c))+'</b>'+(c.t?'<span>'+esc(c.t)+'</span>':'')+'</div>').join(''):'<p class="note" style="margin:4px 2px">No tenemos cierres próximos.</p>')}
+function pinta(){const w=document.getElementById('comW');if(!w)return;w.querySelector('.cmbody').innerHTML=tab==='cal'?calendario():lista();w.querySelectorAll('[data-cmt]').forEach(b=>b.classList.toggle('on',b.dataset.cmt===tab))}
+function abre(t){tab=t||'com';mes=0;let w=document.getElementById('comW');if(w)w.remove();w=document.createElement('div');w.id='comW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="cmbox"><div class="cmhd"><b>📢 Comunicados</b><button type="button" data-cmx aria-label="Cerrar">✕</button></div><div class="opts cmtabs" role="group"><button type="button" data-cmt="com">📢 Comunicados</button><button type="button" data-cmt="cal">📅 Calendario</button></div><div class="cmbody"></div></div>';
+  document.body.appendChild(w);document.documentElement.style.overflow='hidden';pinta();
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-cmx]')){w.remove();document.documentElement.style.overflow='';return}
+    const b=e.target.closest('[data-cmt]');if(b){tab=b.dataset.cmt;pinta();return}const m=e.target.closest('[data-cmm]');if(m&&!m.disabled){mes=Math.max(0,Math.min(3,mes+(+m.dataset.cmm)));pinta()}})}
+window.ARBA_COMUNICADOS=abre;window.ARBA_COMPINTA=pinta;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-coms]');if(!b)return;e.preventDefault();e.stopPropagation();const np=document.getElementById('notPan');if(np)np.remove();abre(b.dataset.coms==='cal'?'cal':'com')},true);
+const st=document.createElement('style');st.textContent=`
+#comW{position:fixed;inset:0;z-index:10001;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px}
+#comW .cmbox{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--card,#14213d);color:inherit;border:1px solid var(--line,#ffffff22);border-radius:18px;padding:12px}
+#comW .cmhd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}#comW .cmhd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
+#comW .cmtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}#comW .cmtabs button{font-size:14px;padding:8px}
+#comW .cmit{display:grid;gap:3px;padding:10px 12px;border-radius:14px;border:1px solid #4f8cff88;background:#4f8cff14;margin-bottom:8px}
+#comW .cmit.cierre{border-color:#e53935aa;background:#e5393514}#comW .cmit.promo{border-color:#a78bfaaa;background:#8b5cf614}#comW .cmit.ven{opacity:.55}
+#comW .cmit span{font-size:14px;line-height:1.35;opacity:.9}#comW .cmit small{font-size:12px;opacity:.6}#comW .cmit em{font-style:normal;font-size:11px;background:#f4b400;color:#111;border-radius:8px;padding:1px 6px;margin-left:4px}
+#comW .calhd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#comW .calhd button{border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;border-radius:10px;padding:6px 12px;font-size:15px}#comW .calhd button:disabled{opacity:.3}
+#comW .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#comW .calg i{font-style:normal;font-size:12px;opacity:.6;padding:2px 0}
+#comW .cd{padding:9px 0;border-radius:10px;font-weight:700;font-size:14px}#comW .cd.ok{background:#2e9b5f33}#comW .cd.cer{background:#e53935;color:#fff}#comW .cd.dom{background:#ffffff14;opacity:.6}#comW .cd.pas{opacity:.25}#comW .cd.hoy{outline:2px solid #f4b400}
+#comW .calley{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:10px}#comW .calley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}#comW .calley i.ok{background:#2e9b5f88}#comW .calley i.cer{background:#e53935}#comW .calley i.dom{background:#ffffff33}`;
+document.head.appendChild(st);
+})();
+</script>
+<script>
 /* ===== 🔔 BUZÓN DE NOTIFICACIONES: aquí quedan todas las que llegaron, por si no las vieron =====
    El sw.js las guarda en la caja "arba-notis" cada vez que llega una. Sirve igual para clientes, Máster y repartidores. */
 (function(){
@@ -3632,6 +3703,7 @@ const KS={'':'Todas',ped:'🛒 Pedidos',prg:'📅 Programados',rep:'🚚 Reparti
 async function abre(re,fx){const M=esMaster()&&!!MN,L0=await lee(),L=M&&filtro?L0.filter(x=>x.k===filtro):L0;const pv=document.getElementById('notPan'),v=re&&pv?(+pv.dataset.v||visto()):visto();if(!re){const ah=Date.now();try{localStorage.setItem('arba-notis-v',String(ah))}catch(e){}guardaVisto(ah)}cuenta();
   let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.dataset.v=v;if(M)w.dataset.m='1';
   w.innerHTML='<div class="npbox"><div class="nphd"><b>🔔 Notificaciones</b><button type="button" data-npx aria-label="Cerrar">✕</button></div>'
+   +(M?'':'<button type="button" class="sec" data-coms style="width:100%;margin:0 0 10px">📢 Comunicados y 📅 calendario</button>')
    +(M?'<div class="opts npf" role="group">'+Object.keys(KS).map(k=>'<button type="button" data-npf="'+k+'" class="'+(filtro===k?'on':'')+'">'+KS[k]+'</button>').join('')+'</div>':'')
    +(L.length?'<div class="nplst">'+L.map((x,i)=>'<button type="button" class="npit'+(x.f>v?' nuevo':'')+(fx&&x.f===fx?' tocada':'')+'" data-npi="'+i+'">'+(fx&&x.f===fx?'<em>👆 La que tocaste</em>':'')+'<b>'+esc(x.t)+'</b>'+(x.b?'<span>'+esc(x.b)+'</span>':'')+'<small>'+esc(hace(x.f))+(x.f>v?' · nueva':'')+'</small></button>').join('')+'</div>'
      :'<p class="note" style="padding:14px">Todavía no te ha llegado ninguna notificación en este celular. Cuando llegue una, aquí se queda guardada.</p>')

@@ -150,6 +150,9 @@ exports.recordatorioClientes = onSchedule({schedule: '0 17 * * 0-5', timeZone: '
   const manana = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
   const av = (await db.doc('estado/aviso').get()).data() || {};
   if (!av.off && av.tipo === 'cierre' && av.desde && manana >= av.desde && manana <= (av.hasta || av.desde)) { console.log('Mañana cerramos: sin recordatorio'); return; }
+  // También los cierres guardados (aunque después se haya publicado otro comunicado)
+  const cs = ((await db.doc('estado/comunicados').get()).data() || {}).C || [];
+  if (cs.some(c => c && c.desde && manana >= c.desde && manana <= (c.hasta || c.desde))) { console.log('Mañana cerramos (cierre guardado): sin recordatorio'); return; }
   // Solo a los que el dueño marcó (dueno/recordatorio.tels) y a los que lo pidieron en sus Ajustes (rec: true)
   const sel = new Set(((await db.doc('dueno/recordatorio').get()).data() || {}).tels || []);
   const s = await db.collection('push').where('rol', '==', 'avisos').get();
