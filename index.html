@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='285'</script>
+<script>window.ARBA_APPV='286'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3610,7 +3610,7 @@ const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style
   try{const F=FB();const num=await F.folio();const ped='ARBA-'+num,k=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),id=ped+'_'+k;
     const tot=Math.round(mpTot()*100)/100,e8=v('#mpE'),dir=v('#mpDir'),no=v('#mpNo'),tel=v('#mpT').replace(/\D/g,'').slice(-10);
     /* Se crea como cualquier pedido (mismas reglas) y luego tú lo dejas aceptado y confirmado */
-    await F.crear(id,{p:ped,s:'recibido',e:e8==='Paso a recoger'?'r':'d'},{p:ped,n:n.slice(0,80),tel,g:'Por definir',T:T().fmt(tot),e:e8,i:ks.map(x=>x+'*'+MP[x]).join(',').slice(0,1500),k,pg,pf:v('#mpF'),...(dir&&e8!=='Paso a recoger'?{d:dir}:{}),no:('📝 Lo programé yo (no usa la app)'+(lib?' · 🛒 '+lib:'')+(no?' · '+no:'')).slice(0,300)});
+    await F.crear(id,{p:ped,s:'recibido',e:e8==='Paso a recoger'?'r':'d'},{p:ped,n:n.slice(0,80),tel,g:'Por definir',T:T().fmt(tot),e:e8,i:ks.map(x=>x+'*'+MP[x]).join(',').slice(0,1500),k,pg,pf:v('#mpF'),...(dir&&e8!=='Paso a recoger'?{d:dir}:{}),no:('Lo programé yo (no usa la app)'+(lib&&!ks.length?' · 🛒 '+lib:'')+(no?' · '+no:'')).slice(0,300)});
     await F.docMerge('pedidos_priv',id,{pc:Date.now()}).catch(()=>{});await F.docMerge('pedidos',id,{s:'aceptado',pc:pg}).catch(()=>{});
     MP={};['#mpN','#mpT','#mpDir','#mpNo','#mpQ'].forEach(x=>prg.querySelector(x).value='');mpPinta();prg.querySelector('#mpD').open=false;
     T().toast('📅 Guardado: '+T().pedN(ped)+' para el '+pg+'. Te aviso un día antes.')}
