@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='287'</script>
+<script>window.ARBA_APPV='288'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2079,7 +2079,9 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
   const fin=rows.filter(r=>['entregado','cancelado'].includes(r.s)).sort((a,b)=>ms(b)-ms(a)).slice(0,40);
   const urg=a=>a.sort((x,y)=>((y.pg===hoy)-(x.pg===hoy))||ms(x)-ms(y));urg(por);urg(prep);urg(cam);prg.sort((a,b)=>a.pg<b.pg?-1:1);
   const nAct=por.length+prep.length+cam.length;
-  const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?a.map(pedCard).join(''):`<p class="note">${vac}</p>`}</div>`;
+  /* Si un pedido no se puede dibujar, no se traba toda la lista: sale un aviso con el error en su lugar */
+  const tarjeta=r=>{try{return pedCard(r)}catch(er){console.warn('pedCard',r&&r.id,er);return `<div class="pcd"><div class="pct"><b>${esc(pedN((r&&r.p)||''))}</b></div><div class="pcm">⚠️ Este pedido no se pudo mostrar: ${esc(er&&er.message||er)}</div><div class="pcb"><button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div></div>`}};
+  const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?a.map(tarjeta).join(''):`<p class="note">${vac}</p>`}</div>`;
   if(pedTab==='pend'||(pedTabAuto&&pedTab==='nue'&&!por.length))pedTab=por.length?'nue':prep.length?'ace':cam.length?'cam':'nue';if(pedTabAuto&&por.length)pedTab='nue';
   const TB=[['nue','🆕',por.length,'Nuevos'],['ace','✅',prep.length,'Aceptados'],['cam','🚚',cam.length,'En camino'],['prg','📅',prg.length,'Programados'],['fin','🏁',fin.length,'Entregados']];
   L.innerHTML=`<div class="ptabs ptabs5">${TB.map(([k,ic,n,t])=>`<button type="button" data-ptab="${k}" class="${pedTab===k?'on':''}${k==='nue'&&n?' pnew':''}"><b>${ic} ${n}</b><span>${t}</span></button>`).join('')}</div>`+
@@ -2088,7 +2090,7 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
    :pedTab==='prg'?sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
    :sec('🏁 Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.'))}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;pedPinta();return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;try{pedPinta()}catch(er){console.warn(er);toast('⚠️ No se pudo abrir esa pestaña: '+(er&&er.message||er))}return}
   const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
   const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado')pedConfirmaWA(b.dataset.psig)}});
 /* Al aceptar: se abre tu WhatsApp en el chat del cliente con la confirmación y la liga de su estatus. Tú solo le das Enviar. */
