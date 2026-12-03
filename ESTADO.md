@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **275**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **276**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -170,3 +170,5 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Pago en línea, cuenta de cliente, repartidor en el mapa y Play Store.
 
 - **v275 (3 dic): orden de compra con clave SAT y precio sin IVA.** Columnas: Clave SAT (con la clave interna chiquita abajo) · Descripción (unidad abajo) · Cant. · Precio unitario sin IVA · IVA de la línea en pesos (con % abajo) · Importe con IVA. En el Máster el precio que se edita sigue siendo el de la tienda (con IVA), con la etiqueta "Precio con IVA"; al imprimir no sale. "Copiar para CONTPAQi" también trae la Clave SAT. La clave va en `productos.txt` como `sat: 12345678` (8 números). Se pusieron solo las seguras (57 productos): servilletas 14111705, cubiertos 52151503, vasos y tapas 52151504, platos 52151502, contenedores/envases/bowls/bisagras 52151506, popotes 52151507, bolsas plásticas 24111503, bolsas de basura 47121701, dulces 50161814, chocolate (Bubulubu) 50161813. Sin clave todavía (salen "Sin clave SAT"): tortillas, abarrotes, bebidas, botanas, limpieza, repostería, charolas, aluminio, guantes y demás higiene, combos. Arturo debe confirmarlas con su contador o con las de CONTPAQi.
+
+- **v276 (3 dic): facturas Jesús Manuel FA8314, City Club BBAAD-304187 y Diplas F128205.** Diplas ya estaba hecha en la v258 (charola 855, popote 26 cm, vaso Inix y molde de pay 4" coinciden). Ya estaban: aceite Kartamus (a1, costo 399, sigue en 458.85), Coca 600 (d8, costo 462, sigue en 531.30), chipotle Menú (a24: City Club 209, la tienda sigue en 211.50, casi sin ganancia: que Arturo decida) y canela C4 (a79: ahora costó 560 el kilo, antes 600; el precio sigue en 690 y 172.50: que Arturo decida si baja a 644 y 161). Clave SAT de las facturas puesta en a1, d8, a24 y a79. Nuevos en **borrador**, con 15% y clave SAT de la factura: nuez en mitades a80, piloncillo a81, almendra rebanada a82, pepita de calabaza a83, chile chiltepín a84, ajo en polvo económico a85, coctel de frutas Del Monte a86, leche condensada La Lechera a87, media crema Nestlé 8/225 g a88, cacahuate garapiñado b24 (costo con IEPS 8%: 85 el kilo) y alcohol sólido 24 piezas h6 (IVA 16%). Costos en el lote COSUPD `2026-12-03a`. Faltan: fotos de todos, tamaño del coctel y de la leche condensada, y qué Coffee Mate es el de 150 pesos de City Club.

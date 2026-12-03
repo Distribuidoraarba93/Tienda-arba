@@ -1150,6 +1150,15 @@ foto: guante-latex
 dibujo: guante
 descripción: Guante de látex talla grande, caja con 100 piezas.
 
+Alcohol sólido para buffet
+id: h6
+sat: 52151900
+borrador: sí
+precio: 516.35 pesos
+presentación: Caja con 24 piezas
+dibujo: caja
+descripción: Alcohol sólido envasado para mantener calientes los alimentos en charolas de buffet y chafers. Caja con 24 piezas.
+
 ==================== Abarrotes ====================
 
 Frijol cocido
@@ -1163,6 +1172,7 @@ descripción: Frijol cocido listo para calentar y servir, en bolsa de 800 g.
 
 Aceite vegetal Kartamus
 id: a1
+sat: 12181602
 precio: 458.85 pesos
 presentación: Caja con 12 botellas de 900 ml
 foto: aceite-kartamus
@@ -1299,6 +1309,7 @@ descripción: Rajas de jalapeño en escabeche Menú, bolsa de 3 kg con zanahoria
 
 Chiles chipotles enteros adobados Menú
 id: a24
+sat: 50405600
 precio: 211.5 pesos
 presentación: Lata de 2.8 kg (1.54 kg drenado)
 foto: chipotle-menu
@@ -1396,6 +1407,7 @@ descripción: Ajo entero extra grande a granel, fresco y de buen tamaño para co
 
 Canela C4 5 pulgadas
 id: a79
+sat: 50171550
 presentación: Raja a granel · escoge cantidad
 foto: canela-raja
 dibujo: caja
@@ -1862,6 +1874,93 @@ presentación: 200 sobres de 4 g
 dibujo: caja
 descripción: Sustituto de crema para café Coffee Mate en sobres individuales de 4 g, 200 piezas.
 
+Nuez en mitades
+id: a80
+sat: 50192110
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Nuez pecanera en mitades, limpia y lista para buñuelos, pays, ensaladas y repostería.
+opción: 1/4 kg | 86.26 pesos
+opción: 1 kg | 345.02 pesos
+
+Piloncillo
+id: a81
+sat: 50161509
+borrador: sí
+precio: 40.25 pesos
+presentación: 1 kg
+dibujo: caja
+descripción: Piloncillo para miel de buñuelos, café de olla, ponche y capirotada.
+
+Almendra rebanada
+id: a82
+sat: 50192100
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Almendra rebanada para repostería, ensaladas, postres y decoración.
+opción: 1/4 kg | 94.88 pesos
+opción: 1 kg | 379.50 pesos
+
+Pepita de calabaza
+id: a83
+sat: 10151529
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Pepita de calabaza pelada, para botanear, ensaladas, mole y repostería.
+opción: 1/4 kg | 43.13 pesos
+opción: 1 kg | 172.50 pesos
+
+Chile chiltepín
+id: a84
+sat: 50425519
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Chile chiltepín seco, muy picoso, para salsas, caldos y para servir en la mesa.
+opción: 100 g | 149.50 pesos
+opción: 1/4 kg | 373.75 pesos
+opción: 1 kg | 1495 pesos
+
+Ajo en polvo económico
+id: a85
+sat: 50171550
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Ajo en polvo para sazonar carnes, guisos, salsas y papas.
+opción: 1/4 kg | 21.56 pesos
+opción: 1 kg | 86.25 pesos
+
+Coctel de frutas en almíbar Del Monte
+id: a86
+sat: 73131900
+borrador: sí
+precio: 205.85 pesos
+presentación: Lata
+dibujo: botella
+descripción: Coctel de frutas Del Monte en almíbar, para postres, gelatinas y ensaladas de frutas.
+
+Leche condensada La Lechera
+id: a87
+sat: 50131700
+borrador: sí
+precio: 263.35 pesos
+presentación: Pieza
+dibujo: botella
+descripción: Leche condensada La Lechera para postres, pays, flanes y café.
+
+Media crema Nestlé
+id: a88
+sat: 50131702
+borrador: sí
+precio: 182.84 pesos
+presentación: Paquete de 8 latas de 225 g
+dibujo: botella
+descripción: Media crema Nestlé para postres, salsas, cremas y café. Paquete de 8 latas de 225 g.
+
 ==================== Bebidas ====================
 
 Bebida Arizona lata 460 ml varios sabores
@@ -1906,6 +2005,7 @@ descripción: Coca-Cola regular en lata, paquete de 24.
 
 Refresco Coca-Cola regular 600 ml
 id: d8
+sat: 50202306
 oculto: sí
 solo para: Carboneras
 precio: 531.3 pesos
@@ -2427,6 +2527,16 @@ opción: Mini rueda · 15 kg | 793.88 pesos | foto minirueda
 opción: Zarape · 20 kg | 1058.49 pesos | foto zarape
 opción: Rotini · 20 kg | 1058.49 pesos | foto rotini
 opción: Anillo · 20 kg | 1058.49 pesos | foto anillo
+
+Cacahuate garapiñado
+id: b24
+sat: 50192100
+borrador: sí
+presentación: A granel · escoge cantidad
+dibujo: caja
+descripción: Cacahuate garapiñado dulce y crujiente, para botanear, fiestas y bolsitas de dulces.
+opción: 1/4 kg | 24.44 pesos
+opción: 1 kg | 97.75 pesos
 
 ==================== Dulces ====================
 
