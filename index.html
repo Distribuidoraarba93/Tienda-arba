@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='264'</script>
+<script>window.ARBA_APPV='265'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1187,7 +1187,7 @@ header .bar{position:relative}
     <button type="button" class="ajshare" data-shapp style="margin:4px 0 8px">📤 Compartir la app <small style="font-weight:600;opacity:.85">(liga normal, sin comisión)</small></button>
     <div id="pFb" style="margin:6px 0 12px"></div>
     <div id="pPriv" hidden>
-    <a href="https://claude.ai/artifact/Hbi7Xc6pyCCSiRghuohZCK" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0 8px;padding:8px 14px;border-radius:999px;background:#3f9b2f;color:#fff;font-weight:600;text-decoration:none">📦 Mi inventario</a>
+    <a href="#" data-invapp style="display:inline-block;margin:4px 0 8px;padding:8px 14px;border-radius:999px;background:#3f9b2f;color:#fff;font-weight:600;text-decoration:none">📦 Mi inventario</a>
     <div id="pQuick" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px"><div id="pResumen" class="note" style="grid-column:1/-1;font-weight:600;color:var(--ink)"></div><button class="go" data-st="ok" style="background:#2e8b2e;font-size:17px;padding:16px 8px">✅ Aceptar pedido</button><button class="sec" data-st="cancel" style="background:#b3261e;color:#fff;border-color:#b3261e;font-size:17px;padding:16px 8px">❌ Cancelar pedido</button><a id="pInv" hidden target="_blank" rel="noopener" style="grid-column:1/-1;display:none;text-align:center;background:#f2c230;color:#111;border-radius:12px;padding:14px;font-weight:700;text-decoration:none">📦 Ahora descuéntalo del inventario</a></div>
     <p class="note">Contesta a tus clientes con un toque. Se abre WhatsApp con el mensaje listo para enviar.</p>
     <label>Pega aquí el mensaje del pedido<textarea id="pMsg" placeholder="Copia el mensaje del pedido que te llegó por WhatsApp y pégalo aquí: se llenan los datos solos"></textarea></label>
@@ -1833,7 +1833,9 @@ const MSG={
 };
 let pp='',pe='',pT='',pA='',pI=[],pK='';
 const INV='https://claude.ai/artifact/Hbi7Xc6pyCCSiRghuohZCK';
-document.addEventListener('click',e=>{const b=e.target.closest('#pQuick [data-st=ok]');if(!b||!pI.length)return;const ped=$('#pPed').value.trim();const hx=Array.from(new TextEncoder().encode(JSON.stringify({p:ped,i:pI}))).map(x=>x.toString(16).padStart(2,'0')).join('');const a=$('#pInv');a.href=INV+'#pedido-'+hx;a.hidden=false;a.style.display='block'});
+/* Al aceptar, el inventario se descuenta solo dentro de la app (ya no se abre la página de internet). Este botón solo lleva a tu 📦 Inventario. */
+document.addEventListener('click',e=>{const b=e.target.closest('#pQuick [data-st=ok]');if(!b||!pI.length)return;const a=$('#pInv');a.removeAttribute('target');a.href='#';a.textContent='📦 Se descuenta solo del inventario · Ver inventario';a.hidden=false;a.style.display='block'});
+document.addEventListener('click',e=>{const a=e.target.closest('#pInv,[data-invapp]');if(!a)return;e.preventDefault();const bi=document.querySelector('#duBar [data-du="inv"]');if(bi)bi.click()});
 const PRC=[];P.forEach(p=>p.v?p.v.forEach(o=>{PRC.push([p.n+' '+o.n+' ('+p.u+')',o.pr,o.my]);PRC.push([p.n+' '+o.n,o.pr,o.my])}):(PRC.push([p.n+' ('+p.u+')',p.pr,p.my]),PRC.push([p.n,p.pr,p.my])));
 function revisa(t){let exp=0,n=0;const bad=[];
   t.split('\n').forEach(l=>{const m=l.trim().match(/^•\s*(\d+)\s*x\s*(.+)$/);if(!m)return;n++;

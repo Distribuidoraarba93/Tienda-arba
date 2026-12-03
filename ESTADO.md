@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 2 dic 2026, 6:50 pm · versión de la app **264**
+Actualizado: 2 dic 2026, 7:00 pm · versión de la app **265**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -102,6 +102,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 262 (2 dic): mensajes de WhatsApp del panel.** El de "Pedido aceptado" quedó más corto (solo primer nombre, #N en vez de ARBA-N, anticipo, datos bancarios, regla de cancelación completa, tiempo y estatus). Todos los mensajes usan primer nombre y #N. Si un mensaje ya se mandó para ese pedido (se guarda 7 días en el celular, `arba-waenv`), el botón dice "↻ Reenviar: …" y antes de mandarlo pregunta "¿Lo quieres reenviar?".
 - **Versión 263 (2 dic): después de aceptar, avisos solo por la app.** En el panel del pedido, los botones 🔔 Va en camino, Listo para recoger, Pago recibido y Pedido entregado ya no abren WhatsApp: cambian el estatus y el servidor le manda la notificación al cliente (`SOLO_APP`). Si el pedido no está en línea (sin clave `pK`), se manda por WhatsApp como antes. Por WhatsApp siguen: aceptado (confirmación), cancelado, confirmar pedido, transferencia, link, terminal, factura y "no tenemos". En la pantalla de estatus del cliente el botón dice "💬 ¿Dudas? Escríbenos por WhatsApp", y en Android las notificaciones de estatus traen el botón "💬 ¿Dudas? WhatsApp" (sw.js, acción `wa`).
 - **Versión 264 (2 dic): saber qué cliente tiene avisos.** Cada pedido activo muestra "🔔 Le llegan los avisos de la app" o "🔕 No tiene avisos de la app: los estatus van por WhatsApp" (revisa si hay un celular en `push` con `p` = id del pedido; `F.pushDe`, caché `ARBA_PUSHC` de 2 min). Los botones de estatus del panel solo avisan por la app si el cliente SÍ tiene avisos; si no, el botón sale con 💬 y abre WhatsApp como antes.
+- **Versión 265 (2 dic): adiós a la página de inventario de internet.** Los botones "📦 Ahora descuéntalo del inventario" y "📦 Mi inventario" del panel abrían la página vieja en claude.ai; ahora abren el 📦 Inventario de la app (por categorías). Al aceptar, el inventario se descuenta solo dentro de la app (como ya pasaba). La constante `INV` quedó sin usar.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
