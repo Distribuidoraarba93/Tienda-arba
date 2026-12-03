@@ -108,8 +108,8 @@ exports.solicitudNueva = onDocumentCreated('solicitudes/{id}', async e => {
   });
 });
 
-// 5) Recordatorio diario 8 am (Chihuahua): pedidos programados para mañana y los que faltan de confirmar
-exports.recordatorioProgramados = onSchedule({schedule: '0 8 * * *', timeZone: 'America/Chihuahua'}, async () => {
+// 5) Recordatorio diario 5 pm (Chihuahua): pedidos programados para mañana y los que faltan de confirmar
+exports.recordatorioProgramados = onSchedule({schedule: '0 17 * * *', timeZone: 'America/Chihuahua'}, async () => {
   const hoy = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Chihuahua'}));
   const f = n => { const d = new Date(hoy); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const s = await db.collection('pedidos_priv').where('pg', '>=', f(0)).where('pg', '<=', f(5)).get();
