@@ -19,6 +19,9 @@
 #                                     el de su categoría. El precio siempre va CON IVA;
 #                                     esto solo sirve para desglosar el IVA)
 #
+#    sat: 52151504                   (opcional: clave SAT de producto o servicio,
+#                                     8 números; sale en la orden de compra)
+#
 #  En una opción también puedes poner mayoreo y foto, separados con | :
 #    opción: Paquete de 10 piezas | 25 pesos | mayoreo desde 5, 22 pesos | foto tortilla-harina
 #
@@ -189,6 +192,7 @@ descripción: Tortillas de harina para gorditas de 12 a 14 cm aprox. Importante:
 
 Contenedor blanco
 id: c1
+sat: 52151506
 presentación: Liso o con división · 200 piezas
 foto: cont-blanco
 dibujo: contenedor
@@ -199,6 +203,7 @@ opción: 9x9 | 555.39 pesos
 
 Contenedor negro
 id: c2
+sat: 52151506
 presentación: Liso o con división · 200 piezas
 foto: cont-negro
 dibujo: contenedorN
@@ -208,6 +213,7 @@ opción: 9x9 | 627.27 pesos
 
 Contenedor para hamburguesa
 id: c3
+sat: 52151506
 presentación: Caja
 foto: ham-beige
 dibujo: contenedor
@@ -235,6 +241,7 @@ descripción: Charola de unicel para comida.
 
 Bisagra NTR 22x14
 id: x1
+sat: 52151506
 precio: 1030.33 pesos
 presentación: Caja con 250 piezas
 foto: bisagra-ntr
@@ -243,6 +250,7 @@ descripción: Contenedor de bisagra 22x14 para comida para llevar. Cierra firme 
 
 Botanero base y domo 31 cm
 id: x2
+sat: 52151506
 precio: 1206.71 pesos
 presentación: Caja con 50 piezas (base con domo)
 foto: botanero
@@ -275,6 +283,7 @@ descripción: Charolas de aluminio grandes desechables, paquete con 5 piezas. Pa
 
 Contenedor biodegradable
 id: dp1
+sat: 52151506
 presentación: Caja con 200 piezas (4/50)
 foto: contenedor-bio-liso
 dibujo: contenedor
@@ -288,6 +297,7 @@ opción: 9x9 con división | 674.31 pesos | foto contenedor-bio-division
 
 Contenedor para hot dog y sándwich
 id: dp2
+sat: 52151506
 presentación: Caja
 foto: hotdog
 dibujo: contenedor
@@ -322,6 +332,7 @@ opción: #835 · 500 piezas (10/50) | 269.2 pesos
 
 Platos de unicel
 id: dp5
+sat: 52151502
 presentación: Caja con 500 piezas
 foto: platos-unicel
 dibujo: charola
@@ -340,6 +351,7 @@ opción: #8 hondo biodegradable | 616.81 pesos | foto plato-bio-8
 
 Domos y bases de plástico transparente
 id: dp6
+sat: 52151506
 presentación: Caja
 foto: domo-pastel
 dibujo: contenedorN
@@ -358,6 +370,7 @@ opción: R-550 · 50 piezas | 1051.99 pesos
 
 Bisagras de plástico transparente
 id: dp7
+sat: 52151506
 presentación: Caja
 foto: bisagra
 dibujo: contenedorN
@@ -373,6 +386,7 @@ opción: RB-180 14x14 para hamburguesa · 250 piezas | 595.59 pesos
 
 Bisagra para ensalada 17 cm negra
 id: dp8
+sat: 52151506
 foto: bisagra-ensalada-negra
 precio: 1124.68 pesos
 presentación: Caja con 150 piezas
@@ -414,6 +428,7 @@ opción: Molde para pay 4" AL-09 · paquete de 50 piezas | 80.47 pesos | foto mo
 
 Vaso de papel blanco Inix 8 oz
 id: v9
+sat: 52151504
 precio: 1210.29 pesos
 presentación: Caja con 1,000 piezas
 foto: vaso-papel-inix
@@ -422,6 +437,7 @@ descripción: Vaso de papel blanco Inix de 8 oz para café, té, champurrado y b
 
 Vaso térmico
 id: v1
+sat: 52151504
 presentación: Caja
 foto: vaso-termico
 dibujo: vaso
@@ -437,6 +453,7 @@ opción: #12A · 40/25 piezas | 683.47 pesos
 
 Vaso EU
 id: v3
+sat: 52151504
 presentación: Caja
 foto: vaso-eu
 dibujo: vasoEU
@@ -451,6 +468,7 @@ opción: #14EU · paquete de 50 piezas | 79.35 pesos
 
 Vaso PL #8
 id: x5
+sat: 52151504
 precio: 577.61 pesos
 presentación: 20/50 · 1,000 piezas
 foto: vaso-pl-azul
@@ -459,6 +477,7 @@ descripción: Vaso de plástico #8 para agua, refresco, aguas frescas y bebidas 
 
 Vaso tipo cristal
 id: x6
+sat: 52151504
 precio: 1668.66 pesos
 presentación: Caja 40/25
 dibujo: vasoEU
@@ -467,6 +486,7 @@ descripción: Vaso desechable tipo cristal, transparente y resistente. Da buena 
 
 Tapas plásticas
 id: x8
+sat: 52151504
 presentación: Escoge para qué vaso o envase
 foto: tapa-4a8
 dibujo: tapa
@@ -490,6 +510,7 @@ opción: Con ranura para vaso 32 EU · caja 20/25 | 508.36 pesos
 
 Vaso plástico desechable
 id: dp12
+sat: 52151504
 presentación: Caja
 foto: vaso-pl-azul
 dibujo: vaso
@@ -510,6 +531,7 @@ opción: #7 Solo Cup · 20/50 piezas | 2500.43 pesos
 
 Vasitos de plástico para salsa (soufflé)
 id: dp13
+sat: 52151504
 presentación: Caja
 foto: souffle-colores
 fotos: souffle-pila
@@ -523,6 +545,7 @@ opción: 2 oz negro · 1,200 piezas (12/100) | 463.11 pesos | foto vasito-2oz-ne
 
 Tapa para vasito de salsa
 id: dp14
+sat: 52151504
 presentación: Caja
 foto: tapa-souffle-solo
 dibujo: tapa
@@ -536,6 +559,7 @@ opción: Para vasito 2 oz · 2,500 piezas (20/125) | 619.24 pesos
 
 Envase de plástico Reyma
 id: dp15
+sat: 52151506
 presentación: Caja 20/25 (500 piezas)
 foto: envase-plastico-12
 dibujo: envase
@@ -560,6 +584,7 @@ opción: Envase 32J32 · paquete de 15 piezas | 41.67 pesos | foto vaso-dart-32j
 
 Tapas Dart
 id: dp17
+sat: 52151504
 foto: tapas-dart
 presentación: Caja
 dibujo: tapa
@@ -576,6 +601,7 @@ opción: Térmica 60 oz · 30/10 piezas | 1104.68 pesos
 
 Vaso biodegradable
 id: dp18
+sat: 52151504
 foto: vaso-biodegradable
 presentación: Caja
 dibujo: vasoEU
@@ -586,6 +612,7 @@ opción: #32 EU · 20/25 piezas | 1463.64 pesos
 
 Vaso y tapa Primo #0
 id: lb47
+sat: 52151504
 presentación: Escoge vaso o tapa · se venden por separado
 dibujo: vaso
 foto: primo-0-azul
@@ -598,6 +625,7 @@ opción: Tapa Primo #0 · caja con 2,000 piezas (40/50) | 310.24 pesos | foto ta
 
 Bowl café
 id: e1
+sat: 52151506
 presentación: Caja
 foto: bowl-kraft-ensalada
 fotos: bowl-kraft-set
@@ -610,6 +638,7 @@ opción: 26 oz con tapa · 300 piezas | 1615.81 pesos
 
 Tapa para bowl
 id: e2
+sat: 52151504
 presentación: Caja
 foto: bowl-kraft-tapa
 dibujo: tapa
@@ -619,6 +648,7 @@ opción: 44 oz · 300 piezas | 968.13 pesos
 
 Bowl para ensalada Inix 24 oz
 id: lb48
+sat: 52151506
 foto: bowl-ensalada-inix-caja
 presentación: Caja con 200 piezas
 dibujo: bowl
@@ -628,6 +658,7 @@ opción: Tapa para bowl de ensalada · 200 piezas | 697.24 pesos
 
 Envase y tapa Primo 4 oz
 id: e3
+sat: 52151506
 presentación: Escoge envase o tapa · se venden por separado
 foto: envase-primo-4oz
 fotos: envase-primo
@@ -638,6 +669,7 @@ opción: Tapa para envase Primo #3 y #4 · 1,200 piezas | 427 pesos | foto tapa-
 
 Envase térmico Reyma
 id: x9
+sat: 52151506
 presentación: Caja · escoge 1/2 litro, 1 litro o 60 oz
 foto: envase-reyma-unicel
 dibujo: envase
@@ -648,6 +680,7 @@ opción: 60 oz · caja 30/10 | 760.56 pesos | foto contenedor-reyma-60
 
 Tapa térmica Reyma
 id: x11
+sat: 52151504
 precio: 450.86 pesos
 presentación: Caja 20/25
 foto: tapa-reyma-paquete
@@ -656,6 +689,7 @@ descripción: Tapa térmica (unicel) para envase térmico Reyma de 1/2 litro y 1
 
 Tapa térmica con respiradero 32 oz
 id: ai2
+sat: 52151504
 borrador: sí
 presentación: Escoge paquete o caja
 dibujo: tapa
@@ -667,6 +701,7 @@ opción: Caja 10/50 · 500 piezas | 560.15 pesos
 
 Servilleta Dalia 450 piezas
 id: ai1
+sat: 14111705
 borrador: sí
 presentación: Escoge paquete o caja
 dibujo: servilleta
@@ -676,6 +711,7 @@ opción: Caja 12/450 · 12 paquetes | 388.03 pesos
 
 Servilletas
 id: s1
+sat: 14111705
 presentación: Caja
 foto: serv-colibri
 dibujo: servilleta
@@ -708,6 +744,7 @@ descripción: Película plástica Vitafilm de 18 pulgadas para emplayar.
 
 Bolsas de plástico sueltas
 id: bs
+sat: 24111503
 foto: bolsa-natural
 presentación: Por kilo · escoge la medida
 dibujo: bolsa
@@ -718,6 +755,7 @@ opción: 70x90 | 82.65 pesos
 
 Bolsas de plástico en rollo
 id: br
+sat: 24111503
 foto: bolsa-rollo
 fotos: bolsa-rollo-reyma
 presentación: Por kilo · escoge la medida
@@ -773,6 +811,7 @@ descripción: Papel menú deli para envolver tacos, burritos y tortas o forrar c
 
 Servilleta Dalia interdoblada blanca
 id: x22
+sat: 14111705
 precio: 414 pesos
 presentación: 12/250 piezas
 foto: servilleta-dalia
@@ -797,6 +836,7 @@ descripción: Toalla en rollo café Dalia para despachador. Rendidora, para bañ
 
 Bolsa camiseta por caja
 id: dp24
+sat: 24111503
 presentación: Caja · escoge tipo, medida y caja
 foto: bolsa-camiseta
 dibujo: bolsa
@@ -843,6 +883,7 @@ opción: Pana biodegradable chica blanca · bulto 25 kg | 1800.12 pesos
 
 Bolsa transparente por caja
 id: dp25
+sat: 24111503
 foto: bolsa-natural
 presentación: Caja · baja densidad · escoge medida
 dibujo: bolsa
@@ -890,6 +931,7 @@ opción: 90x1.20 · bulto 25 kg | 1868.63 pesos
 
 Bolsa para basura
 id: dp26
+sat: 47121701
 presentación: Escoge medida y presentación
 foto: bolsa-basura
 dibujo: bolsa
@@ -913,6 +955,7 @@ opción: Rollo económico 90x120 · 20 piezas | 742.7 pesos
 
 Bolsa negra para basura 90x120 por kilo
 id: ai3
+sat: 47121701
 borrador: sí
 precio: 56.55 pesos
 presentación: Por kilo
@@ -921,6 +964,7 @@ descripción: Bolsa negra para basura de 90x120, por kilo. Resistente, para bote
 
 Rollo de bolsa camiseta biodegradable
 id: dp27
+sat: 24111503
 presentación: Pieza (rollo)
 foto: bolsa-bio
 dibujo: rollo
@@ -1027,6 +1071,7 @@ descripción: Cuchara sopera desechable tipo americana, resistente para sopas, c
 
 Cucharas desechables
 id: dp19
+sat: 52151503
 presentación: Caja
 foto: cuchara
 dibujo: palillo
@@ -1045,6 +1090,7 @@ opción: Grande Reynbow · 1,000 piezas (40/25) | 467.07 pesos
 
 Cuchara-tenedor (spork)
 id: lb46
+sat: 52151503
 precio: 293.28 pesos
 presentación: Caja con 1,000 piezas (40/25)
 foto: spork
@@ -1053,6 +1099,7 @@ descripción: Cuchara y tenedor en una sola pieza, de plástico desechable.
 
 Tenedores desechables
 id: dp20
+sat: 52151503
 presentación: Caja
 foto: tenedores-blancos
 dibujo: palillo
@@ -1067,6 +1114,7 @@ opción: Slim Kawi · 1,000 piezas | 212.23 pesos
 
 Popotes
 id: dp21
+sat: 52151507
 presentación: Caja
 foto: popotes
 dibujo: palillo
@@ -2384,6 +2432,7 @@ opción: Anillo · 20 kg | 1058.49 pesos | foto anillo
 
 Paleta de chile Rockaleta 25 piezas
 id: b10
+sat: 50161814
 precio: 183.89 pesos
 presentación: Bolsa con 25 paletas de 24 g
 foto: rockaleta
@@ -2392,6 +2441,7 @@ descripción: Paleta de chile Rockaleta, bolsa con 25 piezas.
 
 Paletas surtidas Vero Mix Banda Fuego
 id: b11
+sat: 50161814
 precio: 142.6 pesos
 presentación: Bolsa con 65 piezas · 940 g
 foto: mix-fuego
@@ -2400,6 +2450,7 @@ descripción: Paletas surtidas Vero Mix Banda Fuego, bolsa con 65 piezas.
 
 Bubulubu Mini Ricolino
 id: b12
+sat: 50161813
 precio: 123.05 pesos
 presentación: Bolsa con 25 piezas
 foto: bubulubu-mini
@@ -2424,6 +2475,7 @@ descripción: Churro Loko de La Orquídea, bolsa de 400 g.
 
 Serpentina de tamarindo La Orquídea Mega
 id: b14
+sat: 50161814
 foto: serpentina-tamarindo
 precio: 41.88 pesos
 presentación: Bolsa con 20 piezas
@@ -2432,6 +2484,7 @@ descripción: Serpentina Mega de tamarindo La Orquídea, bolsa con 20 piezas.
 
 Gomitas Lucky Gotitas
 id: b23
+sat: 50161814
 foto: gomitas-gotitas
 precio: 89.4 pesos
 presentación: Bolsa de 1 kg
@@ -2440,6 +2493,7 @@ descripción: Gomitas Lucky en forma de gotitas, bolsa de 1 kg. Para dulceros, f
 
 Gomitas Lucky Ositos
 id: b16
+sat: 50161814
 foto: gomitas-ositos
 precio: 99.96 pesos
 presentación: Bolsa de 1 kg
@@ -2448,6 +2502,7 @@ descripción: Gomitas Lucky en forma de ositos, bolsa de 1 kg. Para dulceros, fi
 
 Gomitas Lucky Tiburones
 id: b17
+sat: 50161814
 foto: gomitas-tiburones
 precio: 99.96 pesos
 presentación: Bolsa de 1 kg
@@ -2456,6 +2511,7 @@ descripción: Gomitas Lucky en forma de tiburones, bolsa de 1 kg. Para dulceros,
 
 Paleta de chile Rockaleta 18 piezas
 id: b18
+sat: 50161814
 foto: rockaleta-18
 precio: 143.28 pesos
 presentación: Bolsa con 18 paletas de 24 g · 432 g
@@ -2464,6 +2520,7 @@ descripción: Paleta enchilada Rockaleta con centro de goma de mascar, bolsa con
 
 Paleta Vero Bomba Chile
 id: b19
+sat: 50161814
 foto: vero-bomba-chile
 precio: 87.6 pesos
 presentación: Bolsa con 40 paletas · 600 g
@@ -2472,6 +2529,7 @@ descripción: Paleta Vero Bomba Chile sabor fresa rellena de chile, bolsa con 40
 
 Rockaleta Bola
 id: b20
+sat: 50161814
 foto: rocka-bola
 precio: 49.44 pesos
 presentación: Bolsa con 20 piezas de 16 g · 320 g
@@ -2480,6 +2538,7 @@ descripción: Rockaleta Bola de Sonric's, dulce enchilado con centro de goma de 
 
 Paletas surtidas Vero Mix Banda Fuego 20 piezas
 id: b21
+sat: 50161814
 foto: vero-mix-chico-fuego
 precio: 52.44 pesos
 presentación: Bolsa con 20 paletas · 290 g
@@ -2488,6 +2547,7 @@ descripción: Surtido de paletas Vero Mix Banda Fuego (Trabalenguas, Elotes, San
 
 Paletas surtidas Vero Mix Dulce Club 20 piezas
 id: b22
+sat: 50161814
 foto: vero-mix-chico-club
 precio: 52.44 pesos
 presentación: Bolsa con 20 paletas

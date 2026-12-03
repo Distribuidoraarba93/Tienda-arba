@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 12:25 am · versión de la app **274**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **275**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -168,3 +168,5 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Que el ticket de "Te lo igualamos" llegue directo al Máster, en vez de por WhatsApp.
 - Mandar avisos solo a los clientes de negocio.
 - Pago en línea, cuenta de cliente, repartidor en el mapa y Play Store.
+
+- **v275 (3 dic): orden de compra con clave SAT y precio sin IVA.** Columnas: Clave SAT (con la clave interna chiquita abajo) · Descripción (unidad abajo) · Cant. · Precio unitario sin IVA · IVA de la línea en pesos (con % abajo) · Importe con IVA. En el Máster el precio que se edita sigue siendo el de la tienda (con IVA), con la etiqueta "Precio con IVA"; al imprimir no sale. "Copiar para CONTPAQi" también trae la Clave SAT. La clave va en `productos.txt` como `sat: 12345678` (8 números). Se pusieron solo las seguras (57 productos): servilletas 14111705, cubiertos 52151503, vasos y tapas 52151504, platos 52151502, contenedores/envases/bowls/bisagras 52151506, popotes 52151507, bolsas plásticas 24111503, bolsas de basura 47121701, dulces 50161814, chocolate (Bubulubu) 50161813. Sin clave todavía (salen "Sin clave SAT"): tortillas, abarrotes, bebidas, botanas, limpieza, repostería, charolas, aluminio, guantes y demás higiene, combos. Arturo debe confirmarlas con su contador o con las de CONTPAQi.

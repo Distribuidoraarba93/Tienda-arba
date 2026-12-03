@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='274'</script>
+<script>window.ARBA_APPV='275'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1393,7 +1393,7 @@ function leerProductos(txt){const N=s=>{if(s==null)return null;const m=String(s)
    if(!kv){p.d+=(p.d?' ':'')+l;return}
    const k=key(kv[1]),v=kv[2].trim();
    if(k==='id')p.id=v;else if(k==='precio')p.pr=/cotiz/i.test(v)?null:N(v);else if(k==='presentacion')p.u=v;
-   else if(k==='mayoreo'){const r=MY(v);if(r){p.my=r.m;if(r.u)p.myu=r.u}}else if(k==='etiqueta')p.tag=v;else if(k==='minimo'){const m=N(v);if(m>1)p.min=m}else if(k==='paso'){const m=N(v);if(m>1)p.paso=m}else if(k==='iva'){const m=N(v);if([0,8,16].includes(m))p.iva=m}else if(k==='foto')p.img=v;else if(k==='fotos')p.gal=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='dibujo')p.art=v;else if(k==='oculto')p.oculto=/^(s|y|1|true)/i.test(v);else if(k==='borrador')p.borr=/^(s|y|1|true)/i.test(v);else if(k==='solo para')p.solo=v;else if(k==='antes'){const m=N(v);if(m)p.an=m}else if(k==='oferta hasta'&&/^\d{4}-\d{2}-\d{2}$/.test(v))p.oh=v;
+   else if(k==='mayoreo'){const r=MY(v);if(r){p.my=r.m;if(r.u)p.myu=r.u}}else if(k==='etiqueta')p.tag=v;else if(k==='minimo'){const m=N(v);if(m>1)p.min=m}else if(k==='paso'){const m=N(v);if(m>1)p.paso=m}else if(k==='iva'){const m=N(v);if([0,8,16].includes(m))p.iva=m}else if(k==='sat'){const m=v.match(/\d{8}/);if(m)p.sat=m[0]}else if(k==='foto')p.img=v;else if(k==='fotos')p.gal=v.split(',').map(x=>x.trim()).filter(Boolean);else if(k==='dibujo')p.art=v;else if(k==='oculto')p.oculto=/^(s|y|1|true)/i.test(v);else if(k==='borrador')p.borr=/^(s|y|1|true)/i.test(v);else if(k==='solo para')p.solo=v;else if(k==='antes'){const m=N(v);if(m)p.an=m}else if(k==='oferta hasta'&&/^\d{4}-\d{2}-\d{2}$/.test(v))p.oh=v;
    else if(k==='descripcion')p.d=v;
    else if(k==='opcion'){const a=v.split('|').map(s=>s.trim());const o={n:a[0],pr:/cotiz/i.test(a[1]||'')?null:N(a[1]),img:null,my:null};a.slice(2).forEach(s=>{if(/^mayoreo/i.test(s)){const r=MY(s);if(r)o.my=r.m}else if(/^foto/i.test(s))o.img=s.replace(/^foto\s*:?\s*/i,'')});(p.v=p.v||[]).push(o)}});
   if(p&&p.n){if(!p.id)p.id='p'+(++n)+'-'+p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,20);if(!p.art)p.art='caja';if(!p.v&&p.pr===undefined)p.pr=null;if(!p.d)p.d='Pídelo y te confirmamos precio y disponibilidad por WhatsApp.';out.push(p)}});
@@ -6148,13 +6148,14 @@ const st=document.createElement('style');st.textContent=`
 .ocHoja .ocFir div{border-top:1px solid #1b2433;padding-top:5px}
 .ocHoja .ocPie{margin-top:18px;font-size:10.5px;color:#6b7685;text-align:center}
 .ocHoja .ocAv{font-size:11px;color:#9a6b00;margin:6px 0 0}
-@media(max-width:560px){#ocW .ocHoja{padding:16px 12px}.ocHoja .ocTit{margin:12px -12px;padding:10px 12px}.ocHoja .ocHd{flex-direction:column}.ocHoja .ocEm{text-align:left}.ocHoja table{font-size:11px}.ocHoja td input{width:62px}}
+.ocHoja .ocU{display:block;font-size:10.5px;color:#6b7685;font-weight:400}.ocHoja .ocSin{color:#9a6b00;font-size:11px}.ocHoja td input{display:block;margin:2px 0 0 auto}
+@media(max-width:560px){#ocW .ocHoja{padding:16px 12px}.ocHoja .ocTit{margin:12px -12px;padding:10px 12px}.ocHoja .ocHd{flex-direction:column}.ocHoja .ocEm{text-align:left}.ocHoja table{font-size:11px}.ocHoja td input{width:62px}.ocHoja th{white-space:normal;font-size:10.5px;padding:7px 3px}.ocHoja td{padding:6px 3px}.ocHoja .ocU{font-size:9.5px}}
 @media print{@page{size:letter;margin:12mm}
  body>*:not(#ocW){display:none!important}html,body{background:#fff!important;color-scheme:light!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
  .ocHoja .ocPie{margin-top:8px} #ocW .ocHoja{font-size:11.5px!important;min-height:245mm;display:flex;flex-direction:column}.ocHoja .ocG{grid-template-columns:repeat(3,1fr);gap:7px 9px}.ocHoja .ocG div{min-height:0;padding:6px 9px}.ocHoja h3{margin:10px 0 6px;font-size:14px}.ocHoja td{padding:6px}.ocHoja th{padding:9px 6px}.ocHoja .ocLg{gap:16px}.ocHoja .ocLg img{width:110px;height:110px}.ocHoja .ocLg b{font-size:28px}.ocHoja .ocLg small{font-size:12px}.ocHoja .ocEm{font-size:13px;line-height:1.6}.ocHoja .ocEm b{font-size:15px}.ocHoja .ocInf{grid-template-columns:1fr 170px}.ocHoja .ocTit h2{font-size:26px}.ocHoja .ocTot{width:340px;max-width:none;box-sizing:border-box}.ocHoja .ocTot .tt{font-size:19px}.ocHoja .ocCom{padding:10px 14px}.ocHoja .ocFir{margin-top:auto;padding-top:26px;font-size:12px}.ocHoja .ocPie{margin-top:12px}
  #ocW{position:static;background:#fff;padding:0;overflow:visible}#ocW .ocBar,.ocHoja .ocAv{display:none!important}
  #ocW .ocHoja{max-width:none;border-radius:0;padding:0}.ocHoja .ocTit{margin:14px 0;padding:10px 12px}
- .ocHoja td input{border:0;background:none;padding:0;width:auto}
+ .ocHoja td input,.ocHoja .ocPci{display:none!important}
  .ocHoja th,.ocHoja .ocTit,.ocHoja .ocTot,.ocHoja .ocCom{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
 document.head.appendChild(st);
 
@@ -6177,7 +6178,7 @@ async function renglones(r){const L=[];let neg=null;
     if(neg){let np=null;if(neg.p&&neg.p[k]!=null)np=+neg.p[k];else if(neg.d>0&&b.pr!=null)np=r2(b.pr*(1-neg.d/100));if(np!=null&&(pr==null||np<pr||!(my&&c>=my[0])))pr=np}
     if(oc[k]!=null)pr=+oc[k];
     const iva=T().ivaDe(p);
-    L.push({k,cl:clave(id,vi),d:p.n,c,u:String((o?o.n:p.u)||'Pieza').split(' · ')[0],pr:pr==null?null:+pr,iva})}
+    L.push({k,cl:clave(id,vi),sat:p.sat||'',d:p.n,c,u:String((o?o.n:p.u)||'Pieza').split(' · ')[0],pr:pr==null?null:+pr,iva})}
   return L}
 
 function calc(L){let base=0,iva=0,tot=0,mix=false,falta=false;
@@ -6194,9 +6195,14 @@ function pinta(){document.getElementById('ocHoja').innerHTML=hoja(R,LIN,false)}
 function hoja(r,LIN,cli){const f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0);
   const est={recibido:'Por aceptar',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Cancelado'}[r.s]||'';
   const entF=r.pg?new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+(r.pf?' · '+r.pf:''):'El mismo día / al confirmar';
-  const filas=LIN.map((l,i)=>{const imp=l.pr==null?null:r2(l.pr*l.c);return `<tr><td>${e(l.cl)}</td><td>${e(l.d)}</td><td class="c">${l.c}</td><td>${e(l.u)}</td>
-    <td class="n">${cli?(l.pr==null?'Por cotizar':num(l.pr)):`<input inputmode="decimal" data-ocpr="${i}" value="${l.pr==null?'':l.pr}" placeholder="cotizar" aria-label="Precio">`}</td>
-    <td class="c">${l.iva==null?'Mixto':l.iva+'%'}</td><td class="n"><b>${imp==null?'—':num(imp)}</b></td></tr>`}).join('');
+  /* v275: Clave SAT (sat: en productos.txt) con la clave interna chiquita abajo; precio unitario SIN IVA, IVA de la línea en pesos e importe con IVA.
+     En el Máster el precio que se edita sigue siendo el de la tienda (con IVA). */
+  const filas=LIN.map((l,i)=>{const imp=l.pr==null?null:r2(l.pr*l.c);
+    const su=l.pr==null?null:(l.iva?r2(l.pr/(1+l.iva/100)):l.pr);
+    const iv=imp==null||l.iva==null?null:r2(imp-r2(imp/(1+l.iva/100)));
+    return `<tr><td>${l.sat?e(l.sat):'<span class="ocSin">Sin clave SAT</span>'}<span class="ocU">${e(l.cl)}</span></td><td>${e(l.d)}<span class="ocU">${e(l.u)}</span></td><td class="c">${l.c}</td>
+    <td class="n">${su==null?(cli?'Por cotizar':''):(l.iva==null?num(su)+'<span class="ocU">con IVA</span>':num(su))}${cli?'':`<span class="ocU ocPci">Precio con IVA</span><input inputmode="decimal" data-ocpr="${i}" value="${l.pr==null?'':l.pr}" placeholder="cotizar" aria-label="Precio con IVA">`}</td>
+    <td class="n">${l.iva==null?'Mixto':(iv==null?'—':num(iv))+'<span class="ocU">'+l.iva+'%</span>'}</td><td class="n"><b>${imp==null?'—':num(imp)}</b></td></tr>`}).join('');
   return `
   <div class="ocHd"><div class="ocLg"><img src="img/logo.webp?v=2" alt=""><div><b>DISTRIBUIDORA ARBA</b><small>Desechables, abarrotes y tortillas Los 2 Carnales</small></div></div>
    <div class="ocEm"><b>Distribuidora ARBA</b><br>Chihuahua, Chihuahua, México<br>WhatsApp 614 107 7999</div></div>
@@ -6218,7 +6224,7 @@ function hoja(r,LIN,cli){const f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r
    <div><label>Régimen fiscal</label>${e(f.reg)}</div><div><label>Uso de CFDI</label>${e(f.uso)}</div>
    <div><label>Código postal</label>${e(f.cp)}</div><div><label>Correo</label>${e(f.mail)}</div></div>`:''}
   <h3>Productos de la orden <small style="font-weight:500;color:#6b7685">· ${LIN.length} producto(s)</small></h3>
-  <table><thead><tr><th>Clave</th><th>Descripción</th><th class="c">Cant.</th><th>Unidad</th><th class="n">Precio</th><th class="c">IVA</th><th class="n">Importe</th></tr></thead><tbody>${filas}</tbody></table>
+  <table><thead><tr><th>Clave SAT</th><th>Descripción</th><th class="c">Cant.</th><th class="n">Precio unitario sin IVA</th><th class="n">IVA</th><th class="n">Importe</th></tr></thead><tbody>${filas}</tbody></table>
   ${cli?'':'<p class="ocAv">✏️ Si un precio no es el correcto, cámbialo aquí y toca "Guardar precios" (solo cambia en esta orden).</p>'}
   <div class="ocTot"><div><span>Subtotal sin IVA</span><b>${num(t.base)} pesos</b></div><div><span>IVA</span><b>${num(t.iva)} pesos</b></div>
    <div class="tt"><span>Total</span><span>${num(t.tot)} pesos</span></div>
@@ -6227,7 +6233,7 @@ function hoja(r,LIN,cli){const f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r
   ${t.falta&&!cli?'<p style="font-size:11px;color:#b3261e;text-align:right;margin:4px 0 0">Hay productos por cotizar: ponles precio antes de mandarla.</p>':''}
   <h3>Comentarios</h3><div class="ocCom">${e(r.no||'Sin comentarios')}</div>
   <div class="ocFir"><div>Entregó · Distribuidora ARBA</div><div>Recibió (nombre, firma y fecha)</div></div>
-  <div class="ocPie">Precios en pesos mexicanos (MXN) con IVA incluido. Precios sujetos a cambio sin previo aviso.</div>`}
+  <div class="ocPie">Clave SAT: clave de producto o servicio del catálogo del SAT (CFDI 4.0). Precio unitario sin IVA: precio de una unidad antes de impuesto. IVA: impuesto de la línea. Importe: total de la línea con IVA incluido.<br>Precios en pesos mexicanos (MXN). Precios sujetos a cambio sin previo aviso.</div>`}
 /* Publica la hoja del cliente en ordenes/{pedido_clave} (la lee solo quien tiene la liga de su pedido) */
 async function publicaOrden(r){if(!r||!FB())return;const L=await renglones(r);const t=calc(L);
   const c=r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0);let h=hoja({...r,c},L,true);
@@ -6254,8 +6260,8 @@ async function sumaCredito(r){const cod=codDe(r);if(!cod)return;const cr=await F
 window.ARBA_OCPUB=async id=>{const r=(window._fbRows||[]).find(x=>x.id===id);if(r)await publicaOrden(r)};
 
 function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
-  const H=['Clave','Descripción','Cantidad','Unidad','Precio con IVA','Precio sin IVA','IVA %','Importe con IVA'];
-  const rows=LIN.map(l=>{const s=l.pr==null?'':(l.iva?r2(l.pr/(1+l.iva/100)):l.pr);return [l.cl,l.d,l.c,l.u,l.pr==null?'':l.pr,s,l.iva==null?'Mixto':l.iva,l.pr==null?'':r2(l.pr*l.c)].join('\t')});
+  const H=['Clave','Clave SAT','Descripción','Cantidad','Unidad','Precio con IVA','Precio sin IVA','IVA %','Importe con IVA'];
+  const rows=LIN.map(l=>{const s=l.pr==null?'':(l.iva?r2(l.pr/(1+l.iva/100)):l.pr);return [l.cl,l.sat||'',l.d,l.c,l.u,l.pr==null?'':l.pr,s,l.iva==null?'Mixto':l.iva,l.pr==null?'':r2(l.pr*l.c)].join('\t')});
   return ['Orden de compra '+T().pedN(r.p||'')+' · Distribuidora ARBA','Cliente: '+(r.n||'')+(r.cn?' ('+String(r.cn).split(' · ')[0]+')':''),
     f?`RFC: ${f.rfc}\tRazón social: ${f.rs}\tCP: ${f.cp}\tRégimen: ${f.reg}\tUso CFDI: ${f.uso}\tCorreo: ${f.mail}`:'Sin datos de factura',
     'Forma de pago: '+(r.g||''),'',H.join('\t'),...rows,'',`Subtotal sin IVA\t${t.base}`,`IVA\t${t.iva}`,`Total\t${t.tot}`].join('\n')}
