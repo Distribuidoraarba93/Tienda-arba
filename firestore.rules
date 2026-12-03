@@ -45,6 +45,18 @@ service cloud.firestore {
       allow list, write: if esAdmin();
     }
 
+    // Orden de compra que ve el cliente (hoja sin datos privados): solo con el link de su pedido (número + clave); solo tú la publicas
+    match /ordenes/{id} {
+      allow get: if true;
+      allow list, write: if esAdmin();
+    }
+
+    // Créditos: el cliente ve su saldo solo si conoce su código exacto (como sus precios); solo tú registras cargos y abonos
+    match /creditos/{codigo} {
+      allow get: if true;
+      allow list, write: if esAdmin();
+    }
+
     // Datos privados del pedido (nombre, WhatsApp, productos): solo los ves tú
     match /pedidos_priv/{id} {
       allow create: if exists(/databases/$(database)/documents/pedidos/$(id))

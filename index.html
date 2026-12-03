@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='270'</script>
+<script>window.ARBA_APPV='271'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1937,12 +1937,14 @@ function estHero(o,n,rec){const ic=['📝','✅','💰',rec?'📦':'🚚','🎉'
    <div class="dh-track"><div class="dh-fill" style="width:${pct}%"></div>${act?`<div class="dh-truck" style="left:${pct}%">🚚</div>`:''}
    ${ic.map((x,i)=>`<div class="dh-st${i+1<=n?' ok':''}${i+1===n?' now':''}" style="left:${i*25}%"><span>${x}</span><small>${lb[i]}</small></div>`).join('')}</div></div>`}
 setInterval(()=>document.querySelectorAll('[data-eta]').forEach(e=>{const d=+e.dataset.eta-Date.now();e.textContent=d>60000?'en '+(d>=3600000?Math.floor(d/3600000)+' h '+Math.round(d%3600000/60000)+' min':Math.round(d/60000)+' min'):d>-600000?'¡ya casi!':''}),1000);
+/* Saldo a crédito (si el cliente de negocio tiene crédito): sale hasta arriba de Mi pedido */
+const CREDH=()=>{try{return window.ARBA_CREDH?window.ARBA_CREDH():''}catch(e){return ''}};
 function estHtml(p){const o=estTodos()[p];if(!o)return '<h3>Estatus de tu pedido</h3><p>No encontramos ese pedido en este celular. Abre el link que te mandamos por WhatsApp.</p>';
   const rec=o.e==='r'||o.s==='listo';const n=EST_ORDEN[o.s]||1;
   const pasos=[['recibido','Pedido recibido','Ya nos llegó tu pedido por WhatsApp.'],['aceptado','Pedido aceptado','Lo estamos preparando.'],['pagado','Pago recibido','Gracias, ya quedó tu pago.'],
     rec?['listo','Listo para recoger','Ya puedes pasar por él.']:['camino','Va en camino','Tu pedido ya va para allá. 🚚'],['entregado',rec?'Recogido':'Entregado','¡Gracias por tu compra!']];
   const fec=new Date(o.f||Date.now()).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-  let h=`<h3>Tu pedido ${pedN(p)}</h3><p class="note" style="margin:0">Actualizado: ${fec}</p>`;
+  let h=CREDH()+`<h3>Tu pedido ${pedN(p)}</h3><p class="note" style="margin:0">Actualizado: ${fec}</p>`;
   if(o.rp&&(o.s==='cancelado'||o.s==='recibido'))return h+`<div class="corrnota">✏️ <span>Este pedido lo cambiaste por tu pedido corregido</span> <b>${pedN(o.rp)}</b></div><button class="sec" style="padding:0 14px" data-estver="${esc(o.rp)}">Ver mi pedido corregido</button>`;
   if(o.s==='cancelado')return h+`<div class="estcan">❌ Este pedido fue cancelado</div><p>Si tienes dudas, escríbenos y te ayudamos con otra opción.</p><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, tengo una duda sobre mi pedido '+pedN(p))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`;
   if(o.pg&&n<3)h+=`<div class="progbox" style="margin:10px 0"><b>📅 Pedido programado</b><span>Para el ${pgBonito(o.pg)}, de ${esc(o.pf||'')}. Te escribimos antes de prepararlo para confirmarlo.</span></div>`;
@@ -1953,7 +1955,8 @@ function estHtml(p){const o=estTodos()[p];if(!o)return '<h3>Estatus de tu pedido
   if(n===2&&!o.t)h+='<p class="note">Te avisamos por WhatsApp en cuanto cambie.</p>';
   const nb=n<5?campana():'';
   if(o.s==='recibido'&&corrU(p))h+=`<div class="corrbox"><button type="button" class="go" data-corrige="${esc(p)}">✏️ Corregir mi pedido</button><small>Puedes cambiarlo mientras todavía no lo aceptamos.</small></div>`;
-  if(o.fx)h+=`<div class="factbox"><b>🧾 Tu factura ya está lista</b><div><button type="button" class="go" data-factdl="${esc(p)}" data-ft="pdf">Descargar PDF</button><button type="button" class="sec" data-factdl="${esc(p)}" data-ft="xml">Descargar XML</button></div></div>`;
+  if(['aceptado','pagado','camino','listo','entregado'].includes(o.s))h+=`<p style="margin:12px 0 0"><button type="button" class="sec" style="padding:0 14px" data-verorden="${esc(p)}">🧾 Ver mi orden de compra</button></p>`;
+  if(o.fx)h+=`<div class="factbox"><b>🧾 Tu factura ya está lista</b><div><button type="button" class="go" data-factver="${esc(p)}">👁️ Ver factura</button><button type="button" class="sec" data-factdl="${esc(p)}" data-ft="pdf">Descargar</button><button type="button" class="sec" data-factdl="${esc(p)}" data-ft="xml">XML</button></div></div>`;
   return h+nb+`<a class="wa" style="display:inline-block;margin-top:10px" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, tengo una duda sobre mi pedido '+pedN(p))}" target="_blank" rel="noopener">💬 ¿Dudas? Escríbenos por WhatsApp</a>`}
 /* Avisos en el celular cuando cambia el estatus */
 const NOTI={aceptado:['✅ Pedido aceptado','Ya estamos preparando tu pedido.'],pagado:['💰 Pago recibido','Gracias, ya quedó registrado tu pago.'],camino:['🚚 Tu pedido va en camino','Ya va para allá. ¡Prepárate!'],listo:['📦 Listo para recoger','Tu pedido ya está listo, puedes pasar por él.'],entregado:['🎉 Pedido entregado','¡Gracias por tu compra! Cada pedido tuyo hace crecer a una familia chihuahuense 💛'],cancelado:['❌ Pedido cancelado','Escríbenos si tienes dudas.']};
@@ -1979,7 +1982,7 @@ function estAbrir(p){if(p==='*')p='';closeAll();const all=estTodos(),ks=Object.k
     :(()=>{const NM={recibido:'Recibido',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Cancelado'};
       const bt=k=>{const o=all[k];return `<button data-estver="${k}">Pedido ${pedN(k)} · ${o.rp&&(o.s==='cancelado'||o.s==='recibido')?'Corregido → '+pedN(o.rp):(o.s==='entregado'?'✅ ':'')+(NM[o.s]||'')}</button>`};
       const fin=k=>['entregado','cancelado'].includes(all[k].s),act=ks.filter(k=>!fin(k)),hech=ks.filter(fin).slice(0,7);
-      return '<h3>Mis pedidos</h3>'+(act.length?'<div class="estlist">'+act.map(bt).join('')+'</div>':'')
+      return CREDH()+'<h3>Mis pedidos</h3>'+(act.length?'<div class="estlist">'+act.map(bt).join('')+'</div>':'')
         +(hech.length?'<h4 style="margin:14px 0 6px">✅ Entregados</h4><div class="estlist">'+hech.slice(0,3).map(bt).join('')+'</div>'
           +(hech.length>3?'<div class="estlist" id="estMas" hidden>'+hech.slice(3).map(bt).join('')+'</div><p style="margin-top:8px"><button type="button" class="sec" style="padding:0 14px" onclick="const m=document.getElementById(\'estMas\');m.hidden=!m.hidden;this.textContent=m.hidden?\'Ver anteriores ('+(hech.length-3)+')\':\'Ocultar anteriores\'">Ver anteriores ('+(hech.length-3)+')</button></p>':''):'')})();
   $('#estBox').insertAdjacentHTML('beforeend','<p style="margin-top:14px"><button type="button" class="sec" style="padding:0 14px" data-misfact>🧾 Mis facturas</button></p>');
@@ -2102,7 +2105,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fbin],[dat
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pcan]');if(!b)return;const F=window.ARBA_FB;if(!F)return;b.disabled=true;
   F.cambiar(b.dataset.pcan,{s:'cancelado'}).then(()=>toast('Pedido anterior cancelado ✅ (al cliente no le llega aviso de cancelado)'),()=>{b.disabled=false;toast('No se pudo cancelar')})});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-fbst]');if(!t)return;const F=window.ARBA_FB;if(!F)return;
-  F.cambiar(t.dataset.fbst,{s:t.value}).then(()=>toast('Estatus cambiado a: '+EST_NOM[t.value]),()=>toast('No se pudo cambiar el estatus'))});
+  F.cambiar(t.dataset.fbst,{s:t.value}).then(()=>{toast('Estatus cambiado a: '+EST_NOM[t.value]);
+    /* Al aceptar (o después), el cliente ya puede ver su orden de compra en Mi pedido */
+    if(['aceptado','pagado','camino','listo','entregado'].includes(t.value)&&window.ARBA_OCPUB)setTimeout(()=>window.ARBA_OCPUB(t.dataset.fbst).catch(()=>{}),400)},()=>toast('No se pudo cambiar el estatus'))});
 window.addEventListener('arba-fb',()=>{fbPanel();vigilar();const q=window._fbQ||[];window._fbQ=[];q.forEach(([fn,a])=>{try{window.ARBA_FB[fn](...a)}catch(e){}});if(estAbierto)estVivo(estAbierto)});
 window.addEventListener('arba-auth',fbPanel);fbPanel();vigilar();
 $('#misPed').onclick=()=>estAbrir('');
@@ -2958,6 +2963,46 @@ const sec=document.createElement('div');sec.id='negAdm';sec.innerHTML=`
 <div id="negCli"></div>
 <div class="negnew"><input id="ncNom" placeholder="Nombre del cliente (ej. Super Pacheco o Pepito)"><select id="ncLis"></select><input id="ncNt" maxlength="120" placeholder="Condiciones que verá (opcional, ej. Sin devoluciones)"><button type="button" class="go" data-nc-add>+ Agregar cliente</button></div>`;
 box.appendChild(sec);
+/* ---------- 💳 Créditos (solo Máster) ---------- */
+const crs=document.createElement('div');crs.id='credAdm';crs.innerHTML=`<h4 style="margin:18px 0 6px">💳 Créditos</h4>
+<p class="note">Clientes de negocio a los que les fías. Lo que se entrega se suma al subir su factura o la foto de su orden (📎 en la orden de compra); los abonos los registras aquí y se restan. El cliente ve su saldo hasta arriba en "Mi pedido".</p>
+<div id="crTot" class="crtot"></div><div id="crLst"></div><div id="crDet" hidden></div>
+<div class="negnew"><select id="crSel"></select><input id="crIni" inputmode="decimal" placeholder="Lo que ya te debe hoy (pesos)"><button type="button" class="go" data-cr-add>+ Poner a crédito</button></div>`;
+box.appendChild(crs);
+let CRS=[],crAbre='';
+const fmtP=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' pesos';
+const fcr=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const SAL=M=>window.ARBA_SALDO?window.ARBA_SALDO(M):0;
+function pintaCr(){const $c=q=>crs.querySelector(q);const act=CRS.filter(c=>c.on!==false);
+  const dias=c=>{const ab=(c.M||[]).filter(m=>m.t==='a').sort((a,b)=>b.f-a.f)[0];const ini=(c.M||[])[0];const ref=ab?ab.f:(ini?ini.f:Date.now());return Math.floor((Date.now()-ref)/864e5)};
+  const L=act.map(c=>({c,s:SAL(c.M),d:dias(c),ab:(c.M||[]).filter(m=>m.t==='a').sort((a,b)=>b.f-a.f)[0]})).sort((a,b)=>(b.s>0)-(a.s>0)||b.d-a.d);
+  $c('#crTot').innerHTML=act.length?'Te deben en total: <b>'+fmtP(L.reduce((a,x)=>a+Math.max(0,x.s),0))+'</b> · '+act.length+' cliente(s) a crédito':'Todavía no tienes clientes a crédito.';
+  $c('#crLst').innerHTML=L.map(x=>`<button type="button" class="crrow${x.s>0&&x.d>15?' rojo':''}" data-cr-ver="${esc(x.c.id)}"><b>${esc(x.c.n||x.c.id)}</b><span>Debe <b>${fmtP(x.s)}</b> · ${x.ab?'último abono '+fmtP(x.ab.m)+' el '+fcr(x.ab.f):'sin abonos'} · ${x.d} días sin pagar</span></button>`).join('');
+  const usados=new Set(act.map(c=>c.id));$c('#crSel').innerHTML='<option value="">Escoge el cliente…</option>'+CS.filter(c=>!usados.has(c.id)).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+  if(crAbre)detCr(crAbre)}
+function detCr(id){const c=CRS.find(x=>x.id===id);const d=crs.querySelector('#crDet');if(!c){d.hidden=true;crAbre='';return}crAbre=id;d.hidden=false;
+  const M=(c.M||[]).slice().sort((a,b)=>b.f-a.f);
+  d.innerHTML=`<div class="neged"><b style="font-size:16px">💳 ${esc(c.n||c.id)} · debe ${fmtP(SAL(c.M))}</b>
+   <div class="pbtns" style="margin:8px 0"><button type="button" class="go" data-cr-ab="${esc(id)}">➕ Registrar abono</button><button type="button" class="sec" data-cr-cg="${esc(id)}">➕ Cargo a mano</button><button type="button" class="sec" data-cr-x>Cerrar</button></div>
+   ${M.map(m=>`<div class="crmv"><span>${fcr(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+esc(m.p?'#'+m.p:'')+'':'Saldo anterior / ajuste'}${m.d?' · '+esc(m.d):''}</span><b class="${m.t==='a'?'ab':''}">${m.t==='a'?'−':'+'}${fmtP(m.m)}</b><button type="button" class="sec" style="padding:2px 8px" data-cr-del="${esc(id)}" data-f="${m.f}" aria-label="Borrar movimiento">🗑️</button></div>`).join('')||'<p class="note">Sin movimientos.</p>'}
+   <p style="margin-top:10px"><button type="button" class="sec" data-cr-off="${esc(id)}">Quitar crédito a este cliente</button></p></div>`}
+const pide=(t,v)=>{const x=prompt(t,v||'');if(x==null)return null;const m=Math.round((parseFloat(String(x).replace(/[^\d.]/g,''))||0)*100)/100;return m>0?m:0};
+crs.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB(),G=window.ARBA_CREDG;
+  try{
+  if(b.dataset.crVer){detCr(b.dataset.crVer);crs.querySelector('#crDet').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if('crX' in b.dataset){crAbre='';crs.querySelector('#crDet').hidden=true}
+  else if('crAdd' in b.dataset){const id=crs.querySelector('#crSel').value;if(!id){T().toast('Escoge el cliente');return}const c=CS.find(x=>x.id===id);
+    const ini=Math.round((parseFloat(String(crs.querySelector('#crIni').value).replace(/[^\d.]/g,''))||0)*100)/100;const M=ini>0?[{t:'i',m:ini,f:Date.now(),d:'Saldo que ya traía'}]:[];
+    await F.negGuardar('creditos',id,{n:c?c.n:id,on:true,M,s:ini,u:Date.now()});crs.querySelector('#crIni').value='';T().toast('💳 '+(c?c.n:id)+' ya está a crédito');crAbre=id}
+  else if(b.dataset.crAb){const m=pide('¿Cuánto abonó? (pesos)');if(!m)return;const nota=prompt('Nota (opcional, ej. transferencia, efectivo):','')||'';
+    const sal=await G(b.dataset.crAb,M=>{M.push({t:'a',m,f:Date.now(),...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M});T().toast('✅ Abono registrado. Ahora debe '+fmtP(sal))}
+  else if(b.dataset.crCg){const m=pide('¿Cuánto le sumo? (pesos)');if(!m)return;const nota=prompt('¿De qué es? (opcional)','')||'';
+    const sal=await G(b.dataset.crCg,M=>{M.push({t:'i',m,f:Date.now(),...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M});T().toast('Sumado. Ahora debe '+fmtP(sal))}
+  else if(b.dataset.crDel){if(!confirm('¿Borrar este movimiento? El saldo se recalcula.'))return;const f=+b.dataset.f;const sal=await G(b.dataset.crDel,M=>M.filter(x=>x.f!==f));T().toast('Movimiento borrado. Saldo: '+fmtP(sal))}
+  else if(b.dataset.crOff){if(!confirm('¿Quitarle el crédito? Ya no verá su saldo en la app (el historial se guarda).')||!await window.ARBA_HUELLA())return;
+    const c=CRS.find(x=>x.id===b.dataset.crOff);const {id,...d}=c;await F.negGuardar('creditos',id,{...d,on:false});crAbre='';T().toast('Crédito quitado')}
+  }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya subiste las reglas nuevas de Firebase?')}});
+const crst2=document.createElement('style');crst2.textContent='#credAdm .crtot{margin:4px 0 8px;font-size:15px}#credAdm .crrow{display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:0 0 6px;border-radius:12px;border:1px solid var(--line,#ffffff22);background:transparent;color:inherit}#credAdm .crrow span{font-size:13px;opacity:.85}#credAdm .crrow.rojo{border-color:#e53935;background:#e5393518}#credAdm .crmv{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid #ffffff1a}#credAdm .crmv span{flex:1}#credAdm .crmv b.ab{color:#7ed957}';document.head.appendChild(crst2);
 let LS=[],CS=[],unsub=[];const $$=s=>sec.querySelector(s);const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
 function pintaL(){$$('#negListas').innerHTML=LS.length?LS.map(l=>`<div class="negrow"><div><b>${esc(l.n)}</b><span>${l.d?l.d+'% de descuento':'Sin descuento general'} · ${Object.keys(l.p||{}).length} precios especiales · ${CS.filter(c=>c.l===l.id).length} clientes</span></div><button type="button" class="sec" data-nl-ed="${l.id}">Editar</button></div>`).join(''):'<p class="note">Todavía no tienes listas.</p>';
@@ -2998,7 +3043,8 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.')&&await window.ARBA_HUELLA())await F.negBorrar('clientes',b.dataset.ncDel)}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya publicaste las reglas nuevas de Firebase?')}});
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
-  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();if(x)altas()}))}
+  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();try{pintaCr()}catch(er){}if(x)altas()}),
+    F.negVer('creditos',x=>{CRS=x||[];try{pintaCr()}catch(er){}}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
 const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9,'t13':9},'Sin devoluciones']]],['2026-11-29e',['El Viejón']],['2026-11-29f',[['Nova',{'t1:0':17}],'Ángel','Salo','Luján']]];
 const COSUPD=[['2026-11-30l',{a1:{c:399,p:'City Club'},a12:{c:300,p:'City Club'},a40:{c:90,p:'City Club'},d8:{c:462,p:'City Club'},x27:{c:99,p:'City Club'}}],['2026-11-30k',{b23:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b16:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b17:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b18:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b19:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b20:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b21:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b22:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'}}],['2026-11-30j',{b23:{c:74.5,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b16:{c:83.3,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b17:{c:86.19,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b18:{c:119.4,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b19:{c:60.5,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b20:{c:41.2,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b21:{c:43.7,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b22:{c:43.7,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'}}],['2026-11-30i',{a15:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a71:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a72:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},x24:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},dp31:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a73:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a74:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a75:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'}}],['2026-11-30h',{a73:{c:511.34,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a74:{c:59.66,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a75:{c:201.84,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a76:{c:65,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a77:{c:35,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a78:{v:{0:135,1:67.5},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a79:{v:{0:150,1:600},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a58:{c:575,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'}}],['2026-11-30g',{a15:{c:193.17,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a71:{c:116.45,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a72:{c:64.38,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},x24:{c:52.51,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},dp31:{v:{1:315.08},p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'}}]];
@@ -6124,13 +6170,15 @@ let R=null,LIN=[];
 const qrUrl=r=>{const [p,k]=String(r.id||'').split('_');return T().TIENDA_URL+'#estatus?'+new URLSearchParams({p:r.p||p,s:r.s||'recibido',e:r.e==='Paso a recoger'?'r':'d',k:r.k||k||'',qr:'1'}).toString()};
 const qrSvg=r=>{try{return window.ARBA_QRSVG(qrUrl(r))}catch(er){return ''}};
 function fecha(ms){return ms?new Date(ms).toLocaleString('es-MX',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}
-function pinta(){const r=R,f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r.c.toMillis():0;
+function pinta(){document.getElementById('ocHoja').innerHTML=hoja(R,LIN,false)}
+/* cli=true: la hoja que ve el cliente (sin campos para editar, sin vendedor ni QR) */
+function hoja(r,LIN,cli){const f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0);
   const est={recibido:'Por aceptar',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Cancelado'}[r.s]||'';
   const entF=r.pg?new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+(r.pf?' · '+r.pf:''):'El mismo día / al confirmar';
   const filas=LIN.map((l,i)=>{const imp=l.pr==null?null:r2(l.pr*l.c);return `<tr><td>${e(l.cl)}</td><td>${e(l.d)}</td><td class="c">${l.c}</td><td>${e(l.u)}</td>
-    <td class="n"><input inputmode="decimal" data-ocpr="${i}" value="${l.pr==null?'':l.pr}" placeholder="cotizar" aria-label="Precio"></td>
+    <td class="n">${cli?(l.pr==null?'Por cotizar':num(l.pr)):`<input inputmode="decimal" data-ocpr="${i}" value="${l.pr==null?'':l.pr}" placeholder="cotizar" aria-label="Precio">`}</td>
     <td class="c">${l.iva==null?'Mixto':l.iva+'%'}</td><td class="n"><b>${imp==null?'—':num(imp)}</b></td></tr>`}).join('');
-  document.getElementById('ocHoja').innerHTML=`
+  return `
   <div class="ocHd"><div class="ocLg"><img src="img/logo.webp?v=2" alt=""><div><b>DISTRIBUIDORA ARBA</b><small>Desechables, abarrotes y tortillas Los 2 Carnales</small></div></div>
    <div class="ocEm"><b>Distribuidora ARBA</b><br>Chihuahua, Chihuahua, México<br>WhatsApp 614 107 7999</div></div>
   <div class="ocTit"><div><small>DETALLE DE LA ORDEN</small><h2>Orden de compra ${e(T().pedN(r.p||''))}</h2></div><span class="ocEs">${e(est)}</span></div>
@@ -6143,24 +6191,48 @@ function pinta(){const r=R,f=fiscal(r.fa),t=calc(LIN),ms=r.c&&r.c.toMillis?r.c.t
    <div><label>Entrega</label>${e(r.e||'—')}</div>
    <div><label>Forma de pago</label>${e(r.g||'—')}</div>
    ${r.d?`<div class="w"><label>Dirección / lugar</label>${e(r.d)}</div>`:''}
-   <div><label>Vendedor que lo recomendó</label>${r.v?e(r.v):'<span class="vd">Venta directa (sin vendedor)</span>'}</div>
+   ${cli?'':`<div><label>Vendedor que lo recomendó</label>${r.v?e(r.v):'<span class="vd">Venta directa (sin vendedor)</span>'}</div>`}
    <div><label>Fecha de recepción</label>${r.re?e(fecha(r.re)):r.s==='entregado'?'Entregado':'Sin registrar'}</div>
-  </div><div class="ocQr">${qrSvg(r)}<small>Escanéalo para ver el estatus del pedido</small></div></div>
+  </div>${cli?'':`<div class="ocQr">${qrSvg(r)}<small>Escanéalo para ver el estatus del pedido</small></div>`}</div>
   ${f?`<h3>Datos para factura</h3><div class="ocG">
    <div><label>RFC</label>${e(f.rfc)}</div><div><label>Razón social</label>${e(f.rs)}</div>
    <div><label>Régimen fiscal</label>${e(f.reg)}</div><div><label>Uso de CFDI</label>${e(f.uso)}</div>
    <div><label>Código postal</label>${e(f.cp)}</div><div><label>Correo</label>${e(f.mail)}</div></div>`:''}
   <h3>Productos de la orden <small style="font-weight:500;color:#6b7685">· ${LIN.length} producto(s)</small></h3>
   <table><thead><tr><th>Clave</th><th>Descripción</th><th class="c">Cant.</th><th>Unidad</th><th class="n">Precio</th><th class="c">IVA</th><th class="n">Importe</th></tr></thead><tbody>${filas}</tbody></table>
-  <p class="ocAv">✏️ Si un precio no es el correcto, cámbialo aquí y toca "Guardar precios" (solo cambia en esta orden).</p>
+  ${cli?'':'<p class="ocAv">✏️ Si un precio no es el correcto, cámbialo aquí y toca "Guardar precios" (solo cambia en esta orden).</p>'}
   <div class="ocTot"><div><span>Subtotal sin IVA</span><b>${num(t.base)} pesos</b></div><div><span>IVA</span><b>${num(t.iva)} pesos</b></div>
    <div class="tt"><span>Total</span><span>${num(t.tot)} pesos</span></div>
    ${r.a?`<div><span>Anticipo 35%</span><b>${e(r.a)}</b></div>`:''}</div>
   ${t.mix?'<p style="font-size:11px;color:#6b7685;text-align:right;margin:4px 0 0">Los combos llevan productos con y sin IVA; su IVA va dentro del subtotal y se desglosa en la factura.</p>':''}
-  ${t.falta?'<p style="font-size:11px;color:#b3261e;text-align:right;margin:4px 0 0">Hay productos por cotizar: ponles precio antes de mandarla.</p>':''}
+  ${t.falta&&!cli?'<p style="font-size:11px;color:#b3261e;text-align:right;margin:4px 0 0">Hay productos por cotizar: ponles precio antes de mandarla.</p>':''}
   <h3>Comentarios</h3><div class="ocCom">${e(r.no||'Sin comentarios')}</div>
   <div class="ocFir"><div>Entregó · Distribuidora ARBA</div><div>Recibió (nombre, firma y fecha)</div></div>
   <div class="ocPie">Precios en pesos mexicanos (MXN) con IVA incluido. Precios sujetos a cambio sin previo aviso.</div>`}
+/* Publica la hoja del cliente en ordenes/{pedido_clave} (la lee solo quien tiene la liga de su pedido) */
+async function publicaOrden(r){if(!r||!FB())return;const L=await renglones(r);const t=calc(L);
+  const c=r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0);let h=hoja({...r,c},L,true);
+  /* Cliente a crédito: su saldo también sale en la orden de compra (no en la factura) */
+  const cod=codDe(r);if(cod){try{const cr=await FB().docGet('creditos',cod);if(cr&&cr.on!==false){const ya=(cr.M||[]).some(m=>m.t==='c'&&m.id===r.id),sal=saldoDe(cr.M);
+    h+=`<div class="ocTot" style="margin-top:14px;background:#fdecea;border:1px solid #f5b5ae"><div><b style="color:#b3261e">⚠️ Estado de tu cuenta a crédito</b></div>`
+     +(ya?`<div class="tt" style="color:#b3261e"><span>Saldo pendiente</span><span>${num(sal)} pesos</span></div>`
+        :`<div><span>Saldo anterior</span><b>${num(sal)} pesos</b></div><div><span>Este pedido</span><b>${num(t.tot)} pesos</b></div><div class="tt" style="color:#b3261e"><span>Saldo con este pedido</span><span>${num(r2(sal+t.tot))} pesos</span></div>`)
+     +`<div style="font-size:11px;color:#6b7685">El total final es el de lo que se entrega.</div></div>`}}catch(er){}}
+  await FB().docSet('ordenes',r.id,{p:r.p||'',f:Date.now(),t:t.tot,h})}
+/* ===== 💳 CRÉDITOS: creditos/{codigo del cliente negocio} = {n, on, s (saldo), M:[{t:'i'|'c'|'a', m, f, id?, p?, d?}]}
+   i = saldo inicial / ajuste, c = cargo (lo que se entregó: factura u orden), a = abono. Lo lee el cliente con su código; solo tú lo cambias. */
+const codDe=r=>r&&r.cn?String(r.cn).split(' · ').pop().trim():'';
+const saldoDe=M=>r2((M||[]).reduce((a,m)=>a+(m.t==='a'?-1:1)*(+m.m||0),0));
+async function credGuarda(cod,fn){const cr=await FB().docGet('creditos',cod);if(!cr)throw new Error('sin crédito');const M=fn((cr.M||[]).slice());
+  await FB().docSet('creditos',cod,{...cr,M:M.slice(-300),s:saldoDe(M),u:Date.now()});return saldoDe(M)}
+window.ARBA_CREDG=credGuarda;window.ARBA_SALDO=saldoDe;
+async function sumaCredito(r){const cod=codDe(r);if(!cod)return;const cr=await FB().docGet('creditos',cod).catch(()=>null);if(!cr||cr.on===false)return;
+  const prev=(cr.M||[]).find(m=>m.t==='c'&&m.id===r.id);const tot=calc(await renglones(r)).tot;
+  const v=prompt((prev?'Este pedido ya estaba sumado ('+num(prev.m)+' pesos). ¿Cuánto debe quedar?':'💳 '+(cr.n||'Este cliente')+' es a crédito. ¿Cuánto le sumo a su saldo? (total de la factura u orden de lo que se entregó)'),String(prev?prev.m:tot));
+  if(v==null)return;const m=r2(parseFloat(String(v).replace(/[^\d.]/g,''))||0);if(!(m>0)){T().toast('No se sumó nada al saldo');return}
+  const sal=await credGuarda(cod,M=>{const o=M.filter(x=>!(x.t==='c'&&x.id===r.id));o.push({t:'c',m,f:Date.now(),id:r.id,p:r.p||''});return o});
+  T().toast('💳 Sumado. Saldo de '+(cr.n||'tu cliente')+': '+num(sal)+' pesos');publicaOrden(r).catch(()=>{})}
+window.ARBA_OCPUB=async id=>{const r=(window._fbRows||[]).find(x=>x.id===id);if(r)await publicaOrden(r)};
 
 function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
   const H=['Clave','Descripción','Cantidad','Unidad','Precio con IVA','Precio sin IVA','IVA %','Importe con IVA'];
@@ -6172,7 +6244,7 @@ function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
 async function abrir(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(r)abrirR(r)}
 async function abrirR(r){R=r;const fin=['entregado','cancelado'].includes(r.s);
   let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
-  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button><button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura':'Subir factura'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;
+  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button><button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura / foto':'Subir factura o foto de la orden'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;
   w.hidden=false;document.documentElement.style.overflow='hidden';
   LIN=await renglones(r);pinta()}
 function cerrar(){const w=document.getElementById('ocW');if(w){w.hidden=true;w.innerHTML=''}document.documentElement.style.overflow=''}
@@ -6187,23 +6259,29 @@ document.addEventListener('click',async ev=>{
     try{const re=Date.now();await FB().cambiar(R.id,{s:'entregado'});await FB().docMerge('pedidos_priv',R.id,{re}).catch(()=>{});R.s='entregado';R.re=re;en.remove();pinta();T().toast('🎉 Pedido entregado y fecha de recepción guardada')}
     catch(er){en.disabled=false;T().toast('No se pudo marcar. Revisa tu internet.')}return}
   const sv=ev.target.closest('[data-ocsv]');if(sv){const oc={};LIN.forEach(l=>{if(l.pr!=null)oc[l.k]=l.pr});sv.disabled=true;
-    try{await FB().docMerge('pedidos_priv',R.id,{oc});R.oc=oc;T().toast('💾 Precios guardados en esta orden')}catch(er){T().toast('No se pudieron guardar. Revisa tu internet.')}sv.disabled=false;return}});
+    try{await FB().docMerge('pedidos_priv',R.id,{oc});R.oc=oc;T().toast('💾 Precios guardados en esta orden');
+      if(['aceptado','pagado','camino','listo','entregado'].includes(R.s))publicaOrden(R).catch(()=>{})}catch(er){T().toast('No se pudieron guardar. Revisa tu internet.')}sv.disabled=false;return}});
 /* ===== FACTURAS: tú subes el PDF y XML timbrados (CONTPAQi) a cada pedido; el cliente los descarga en "🧾 Mis facturas".
    Firestore: facturas/{pedido_clave} = {p, f, pdf (base64), xml}; el pedido público lleva fx:true para que el cliente sepa que ya está. */
 const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
-async function subirFactura(files){const L=[...files];const pdf=L.find(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'),xml=L.find(f=>/\.xml$/i.test(f.name)||/xml/.test(f.type));
-  if(!pdf&&!xml){T().toast('Escoge el PDF y el XML de la factura');return}
+/* Foto (ej. la orden de compra firmada): se achica a JPG para que quepa */
+const achica=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1600;if(Math.max(w,h)>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d.split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+async function subirFactura(files){const L=[...files];const pdf=L.find(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'),xml=L.find(f=>/\.xml$/i.test(f.name)||/xml/.test(f.type)),img=L.find(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));
+  if(!pdf&&!xml&&!img){T().toast('Escoge el PDF y el XML de la factura, o la foto de la orden');return}
   if((pdf?pdf.size:0)+(xml?xml.size:0)>700*1024){T().toast('La factura pesa mucho (máximo 700 KB entre PDF y XML)');return}
   const d={p:R.p||'',f:Date.now()};if(pdf)d.pdf=b64(await pdf.arrayBuffer());if(xml)d.xml=await xml.text();
-  T().toast('Subiendo factura…');
-  try{const old=R.fe?await FB().docGet('facturas',R.id).catch(()=>null):null;if(old){if(!d.pdf&&old.pdf)d.pdf=old.pdf;if(!d.xml&&old.xml)d.xml=old.xml}
+  if(img&&!pdf){try{d.img=await achica(img)}catch(er){T().toast('No se pudo leer la foto. Intenta con otra.');return}}
+  T().toast(img&&!pdf?'Subiendo foto…':'Subiendo factura…');
+  try{const old=R.fe?await FB().docGet('facturas',R.id).catch(()=>null):null;if(old){if(!d.pdf&&!d.img&&old.pdf)d.pdf=old.pdf;if(!d.xml&&old.xml)d.xml=old.xml}
     await FB().docSet('facturas',R.id,d);await FB().docMerge('pedidos',R.id,{fx:true});const fe=Date.now();await FB().docMerge('pedidos_priv',R.id,{fe}).catch(()=>{});R.fe=fe;
-    const falta=!d.pdf?' (falta el PDF)':!d.xml?' (falta el XML)':'';T().toast('🧾 Factura subida'+falta+'. Tu cliente ya la puede descargar');
+    const falta=d.img?'':!d.pdf?' (falta el PDF)':!d.xml?' (falta el XML)':'';T().toast((d.img?'🧾 Foto subida':'🧾 Factura subida'+falta)+'. Tu cliente ya la puede ver');
+    try{await sumaCredito(R)}catch(er){console.warn(er)}
     const b=document.querySelector('[data-ocfac]');if(b)b.textContent='📎 Cambiar factura';
     const tel=String(R.tel||'').replace(/\D/g,'').slice(-10);
     if(tel.length===10&&confirm('¿Avisarle por WhatsApp a '+(R.n||'tu cliente')+' que su factura ya está en la app?')){
       const [pp,kk]=String(R.id).split('_');const liga=T().TIENDA_URL+'#estatus?'+new URLSearchParams({p:R.p||pp,s:R.s||'entregado',e:R.e==='Paso a recoger'?'r':'d',k:R.k||kk}).toString();
-      window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent('Hola'+(R.n?' '+String(R.n).split(' ')[0]:'')+', tu factura del pedido '+T().pedN(R.p||'')+' ya está lista 🧾. La puedes descargar (PDF y XML) en la app, en "Mis facturas":\n'+liga),'_blank')}}
+      window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent('Hola'+(R.n?' '+String(R.n).split(' ')[0]:'')+', tu factura del pedido '+T().pedN(R.p||'')+' ya está lista 🧾. La puedes ver en la app, en "Mis facturas":\n'+liga),'_blank')}}
   catch(er){console.warn(er);T().toast('No se pudo subir la factura. Revisa tu internet.')}}
 document.addEventListener('change',async ev=>{if(ev.target.id!=='ocFile')return;const f=ev.target.files;if(f&&f.length)await subirFactura(f);ev.target.value=''});
 
@@ -6211,8 +6289,9 @@ document.addEventListener('change',async ev=>{if(ev.target.id!=='ocFile')return;
 const misPeds=()=>{try{return JSON.parse(localStorage.getItem('arba-pedidos')||'{}')}catch(er){return {}}};
 async function bajar(p,tipo){const o=misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
   const esp=()=>new Promise(r=>{if(FB())return r();window.addEventListener('arba-fb',r,{once:true})});await esp();
-  try{const d=await FB().docGet('facturas',p+'_'+o.k);if(!d||!d[tipo]){T().toast(tipo==='xml'?'Esta factura todavía no tiene XML':'Esta factura todavía no tiene PDF');return}
-    let blob;if(tipo==='pdf'){const bin=atob(d.pdf),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type:'application/pdf'})}
+  try{const d=await FB().docGet('facturas',p+'_'+o.k);if(d&&tipo==='pdf'&&!d.pdf&&d.img)tipo='jpg';if(!d||!d[tipo==='jpg'?'img':tipo]){T().toast(tipo==='xml'?'Esta factura todavía no tiene XML':'Esta factura todavía no tiene PDF');return}
+    let blob;if(tipo==='jpg'){const bin=atob(d.img),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type:'image/jpeg'})}
+    else if(tipo==='pdf'){const bin=atob(d.pdf),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type:'application/pdf'})}
     else blob=new Blob([d.xml],{type:'application/xml'});
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Factura_ARBA_'+T().pedN(p).replace('#','')+'.'+tipo;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
   catch(er){console.warn(er);T().toast('No se pudo descargar. Revisa tu internet.')}}
@@ -6223,9 +6302,49 @@ async function misFacturas(){const box=document.getElementById('estBox');if(!box
   if(FB())await Promise.all(ks.filter(p=>!al[p].fx).map(async p=>{try{const d=await FB().docGet('pedidos',p+'_'+al[p].k);if(d&&d.fx)al[p].fx=1}catch(er){}}));
   try{localStorage.setItem('arba-pedidos',JSON.stringify(al))}catch(er){}
   const L=ks.filter(p=>al[p].fx);
-  box.innerHTML='<h3>🧾 Mis facturas</h3>'+(L.length?'<div class="factlist">'+L.map(p=>`<div class="factbox"><b>Pedido ${e(T().pedN(p))}</b><div><button type="button" class="go" data-factdl="${e(p)}" data-ft="pdf">Descargar PDF</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="xml">Descargar XML</button></div></div>`).join('')+'</div>'
+  box.innerHTML='<h3>🧾 Mis facturas</h3>'+(L.length?'<div class="factlist">'+L.map(p=>`<div class="factbox"><b>Pedido ${e(T().pedN(p))}</b><div><button type="button" class="go" data-factver="${e(p)}">👁️ Ver factura</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="pdf">Descargar</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="xml">XML</button></div></div>`).join('')+'</div>'
     :'<p>Todavía no tienes facturas aquí.</p><p class="note">Si pediste factura en tu pedido, aquí te aparece en cuanto la tengamos lista y te avisamos por WhatsApp. Solo se ven las facturas de los pedidos hechos desde este celular.</p>')
     +'<p style="margin-top:14px"><button type="button" class="sec" style="padding:0 14px" data-estver="*">Ver mis pedidos</button></p>'}
+/* Ver en pantalla (sin descargar nada): orden de compra y factura */
+const esperaFB=()=>new Promise(r=>{if(FB())return r();window.addEventListener('arba-fb',r,{once:true});setTimeout(r,8000)});
+function visor(tit,html){let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
+  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocprc>🖨️ Guardar / Imprimir</button><button type="button" data-ocxc>✕ Cerrar</button></div><div class="ocHoja" id="ocHoja">${html}</div>`;
+  w.hidden=false;w.dataset.tit=tit;document.documentElement.style.overflow='hidden';w.scrollTop=0}
+async function verOrden(p){const o=misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
+  visor('OrdenCompra_'+T().pedN(p).replace('#','')+'_ARBA','<p>Cargando tu orden…</p>');await esperaFB();
+  try{const d=FB()?await FB().docGet('ordenes',p+'_'+o.k):null;const h=document.getElementById('ocHoja');if(!h)return;
+    h.innerHTML=d&&d.h?d.h:'<p>Tu orden de compra todavía no está lista. Te aparece aquí en cuanto aceptemos tu pedido.</p>'}
+  catch(er){const h=document.getElementById('ocHoja');if(h)h.innerHTML='<p>No se pudo cargar. Revisa tu internet.</p>'}}
+/* PDF en pantalla con pdf.js (se carga solo cuando se ocupa); si no se puede, se abre el PDF */
+let pdfjs=null;const cargaPdfjs=()=>pdfjs||(pdfjs=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(er){no(er)}};sc.onerror=()=>{pdfjs=null;no()};document.head.appendChild(sc)}));
+async function verFactura(p){const o=misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
+  visor('Factura_'+T().pedN(p).replace('#','')+'_ARBA','<p>Cargando tu factura…</p>');await esperaFB();
+  let d=null;try{d=FB()?await FB().docGet('facturas',p+'_'+o.k):null}catch(er){}
+  const h=document.getElementById('ocHoja');if(!h)return;
+  if(!d||(!d.pdf&&!d.img)){h.innerHTML='<p>Tu factura todavía no está lista.</p>';return}
+  if(d.img){h.innerHTML=`<img src="data:image/jpeg;base64,${d.img}" alt="Factura" style="width:100%;height:auto;display:block;border-radius:6px">`;return}
+  const bin=atob(d.pdf),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  try{const lib=await cargaPdfjs();const doc=await lib.getDocument({data:a}).promise;h.innerHTML='';
+    for(let i=1;i<=Math.min(doc.numPages,10);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1}),k=Math.min(2.5,(1400/v0.width));const v=pg.getViewport({scale:k});
+      const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.cssText='width:100%;height:auto;display:block;margin:0 0 10px';h.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
+  catch(er){console.warn(er);const u=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));h.innerHTML=`<p>No se pudo mostrar aquí.</p><p><a href="${u}" target="_blank" rel="noopener" style="font-weight:700">👉 Abrir mi factura</a></p>`}}
+document.addEventListener('click',ev=>{const w=document.getElementById('ocW');if(!w||w.hidden)return;
+  if(ev.target.closest('[data-ocxc]')){w.hidden=true;w.innerHTML='';document.documentElement.style.overflow='';return}
+  if(ev.target.closest('[data-ocprc]')){const t0=document.title;document.title=w.dataset.tit||t0;window.print();setTimeout(()=>{document.title=t0},1500)}});
+/* 💳 Saldo a crédito del cliente (con su código de negocio): hasta arriba de Mi pedido */
+let CR=null,crT=0,crCod='';
+const crHtml=()=>{if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M);if(!(sal>0))return '';
+  const ab=(CR.M||[]).filter(m=>m.t==='a').sort((a,b)=>b.f-a.f)[0];const fc=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+  const mv=(CR.M||[]).slice().sort((a,b)=>b.f-a.f).slice(0,30).map(m=>`<div class="crmv"><span>${fc(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+e(T().pedN(m.p||'')):'Saldo anterior'}${m.d?' · '+e(m.d):''}</span><b class="${m.t==='a'?'ab':''}">${m.t==='a'?'−':'+'}${num(m.m)}</b></div>`).join('');
+  return `<div class="crban"><b>⚠️ Saldo pendiente: ${num(sal)} pesos</b><span>${ab?'Último abono: '+num(ab.m)+' pesos el '+fc(ab.f)+'.':'Todavía no hay abonos registrados.'} Por favor ponte al corriente con tu pago. ¡Gracias por tu preferencia!</span>
+    <details><summary>Ver mi estado de cuenta</summary>${mv}</details></div>`};
+window.ARBA_CREDH=()=>{let cod='';try{cod=localStorage.getItem('arba-cli')||''}catch(er){}if(!cod)return '';
+  if(cod!==crCod||Date.now()-crT>60000){crCod=cod;crT=Date.now();(async()=>{await esperaFB();try{CR=FB()?await FB().docGet('creditos',cod):null}catch(er){CR=null}
+    const b=document.getElementById('credBox');if(b)b.innerHTML=crHtml()})()}
+  return '<div id="credBox">'+(cod===crCod?crHtml():'')+'</div>'};
+const crst=document.createElement('style');crst.textContent='.crban{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e5393522;border:2px solid #e53935;display:grid;gap:4px}.crban>b{font-size:17px;color:#ff6b6b}.crban>span{font-size:13.5px;line-height:1.4}.crban summary{cursor:pointer;font-weight:700;font-size:13px;margin-top:4px;color:#f4b400}.crmv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #ffffff1a}.crmv b.ab{color:#7ed957}';document.head.appendChild(crst);
+document.addEventListener('click',ev=>{const vo=ev.target.closest('[data-verorden]');if(vo){verOrden(vo.dataset.verorden);return}const vf=ev.target.closest('[data-factver]');if(vf){verFactura(vf.dataset.factver);return}});
 document.addEventListener('click',ev=>{const f=ev.target.closest('[data-factdl]');if(f){bajar(f.dataset.factdl,f.dataset.ft);return}
   if(ev.target.closest('[data-misfact]'))misFacturas();
   if(ev.target.closest('[data-ocfac]')){const i=document.getElementById('ocFile');if(i)i.click()}});
