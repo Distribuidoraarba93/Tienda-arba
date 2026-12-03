@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='265'</script>
+<script>window.ARBA_APPV='266'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3611,9 +3611,13 @@ const hace=f=>{const m=Math.round((Date.now()-f)/60000);if(m<1)return 'ahorita';
 async function cuenta(){const L=await lee(),v=visto(),n=L.filter(x=>x.f>v).length;
   const a=document.getElementById('notN');if(a){a.textContent=n>9?'9+':n;a.hidden=!n}
   document.querySelectorAll('[data-notis]').forEach(b=>b.classList.toggle('late',n>0));
-  document.querySelectorAll('.notN2').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n})}
+  document.querySelectorAll('.notN2').forEach(b=>{b.textContent=n>9?'9+':n;b.hidden=!n});
+  /* Número en el ícono de la app (como WhatsApp): el mismo que la campanita */
+  try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}}
+/* Le avisa al sw.js hasta dónde ya se vio, para que cuente bien el número del ícono */
+const guardaVisto=f=>{try{caches.open('arba-notis').then(c=>c.put('./__visto.json',new Response(JSON.stringify({v:f}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}};
 const KS={'':'Todas',ped:'🛒 Pedidos',prg:'📅 Programados',rep:'🚚 Repartidores'};
-async function abre(re,fx){const M=esMaster()&&!!MN,L0=await lee(),L=M&&filtro?L0.filter(x=>x.k===filtro):L0;const pv=document.getElementById('notPan'),v=re&&pv?(+pv.dataset.v||visto()):visto();if(!re){try{localStorage.setItem('arba-notis-v',String(Date.now()))}catch(e){}}cuenta();
+async function abre(re,fx){const M=esMaster()&&!!MN,L0=await lee(),L=M&&filtro?L0.filter(x=>x.k===filtro):L0;const pv=document.getElementById('notPan'),v=re&&pv?(+pv.dataset.v||visto()):visto();if(!re){const ah=Date.now();try{localStorage.setItem('arba-notis-v',String(ah))}catch(e){}guardaVisto(ah)}cuenta();
   let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.dataset.v=v;if(M)w.dataset.m='1';
   w.innerHTML='<div class="npbox"><div class="nphd"><b>🔔 Notificaciones</b><button type="button" data-npx aria-label="Cerrar">✕</button></div>'
    +(M?'<div class="opts npf" role="group">'+Object.keys(KS).map(k=>'<button type="button" data-npf="'+k+'" class="'+(filtro===k?'on':'')+'">'+KS[k]+'</button>').join('')+'</div>':'')
@@ -3653,6 +3657,7 @@ const st=document.createElement('style');st.textContent=`
 #notPan .npit small{opacity:.6;font-size:12px}`;
 document.head.appendChild(st);
 if(document.readyState!=='loading')cuenta();else document.addEventListener('DOMContentLoaded',cuenta);
+guardaVisto(visto());/* al abrir, el sw.js aprende lo que ya se vio (para no contar las viejas) */
 })();
 </script>
 <script>

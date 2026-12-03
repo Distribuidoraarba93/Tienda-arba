@@ -1,4 +1,4 @@
-const C='arba-v265',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v266',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
@@ -39,6 +39,9 @@ self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{}}catch(x)
   const guarda=caches.open(NC).then(async c=>{let L=[];try{const r=await c.match('./__notis.json');if(r)L=await r.json()}catch(x){}
     L=[{t,b,u,f,g:d.tag||''},...L.filter(x=>!d.tag||x.g!==d.tag)].slice(0,60);
     await c.put('./__notis.json',new Response(JSON.stringify(L),{headers:{'Content-Type':'application/json'}}));
+    /* Número en el ícono de la app (como WhatsApp): cuántas no ha visto en la 🔔 */
+    try{let v=0;const rv=await c.match('./__visto.json');if(rv)v=+(await rv.json()).v||0;const n=L.filter(x=>x.f>v).length;
+      if(self.navigator.setAppBadge){if(n)await self.navigator.setAppBadge(n);else await self.navigator.clearAppBadge()}}catch(x){}
     const W=await clients.matchAll({type:'window',includeUncontrolled:true});W.forEach(w=>w.postMessage({t:'noti'}))}).catch(()=>{});
   e.waitUntil(Promise.all([guarda,self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u,f},actions:/#estatus/.test(u)?[{action:'wa',title:'💬 ¿Dudas? WhatsApp'}]:undefined,vibrate:[200,100,200]})]))});
 
