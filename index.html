@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='261'</script>
+<script>window.ARBA_APPV='262'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1809,17 +1809,16 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#pBguarda'))re
     else bSt('No se reconoció la huella. Vuelve a intentarlo.');return}
   const v=t.value.trim();bGuarda(v);if(v)bLock(true)});
 const MSG={
-  ok:(n,p)=>{let x=`Hola${n}, tu pedido${p} de Distribuidora ARBA fue ACEPTADO ✅.`;
-    if(pA){x+=`\n\n💰 Para empezar a preparar tu pedido necesitamos tu anticipo del 35%: ${pA}. El resto lo pagas al recibir.`;
-      x+=/Link/.test(pp)?' En un momento te mandamos tu link de pago.':`\n\nDatos para tu anticipo:\n${banco()}\nMándanos tu comprobante por aquí.`;
-      x+='\n\nRecuerda: si cancelas cuando tu pedido ya está preparado o al momento de la entrega, el anticipo no se devuelve.\n\n'}
-    else if(/Transferencia/.test(pp))x+=`\n\nDatos para tu transferencia:\n${banco()}\nMándanos tu comprobante por aquí.\n\n`;
-    else if(/Link/.test(pp))x+=' En un momento te mandamos tu link para pagar con tarjeta.';
-    else if(/Terminal/.test(pp))x+=' Llevamos terminal para cobrarte con tarjeta.';
+  ok:(n,p)=>{let x=`Hola${n}, tu pedido${p} fue ACEPTADO ✅ ¡Gracias!`;
+    if(pA){x+=`\n\n💰 Anticipo 35%: ${pA} (el resto al recibir).`;
+      x+=/Link/.test(pp)?' Te mandamos tu link de pago en un momento.':`\n${banco()}\nMándanos tu comprobante por aquí.`;
+      x+='\n\nSi cancelas cuando ya está preparado o al entregar, el anticipo no se devuelve.'}
+    else if(/Transferencia/.test(pp))x+=`\n\n💳 Para tu transferencia:\n${banco()}\nMándanos tu comprobante por aquí.`;
+    else if(/Link/.test(pp))x+='\n\n💳 Te mandamos tu link de pago en un momento.';
+    else if(/Terminal/.test(pp))x+='\n\n💳 Llevamos terminal para cobrarte con tarjeta.';
     const tm=$('#pTiempo').value.trim();
-    if(tm)x+=(x.endsWith('\n')?'':'\n\n')+(pe==='Paso a recoger'?'🕒 Listo para recoger en: ':'🕒 Tiempo de entrega: ')+tm+'.\n\n';
-    x+=(x.endsWith('\n')?'':' ')+(pe==='Paso a recoger'?'Te avisamos cuando esté listo para recoger.':pe?'Te avisamos cuando vaya en camino.':'En breve te avisamos cuando vaya en camino o esté listo.');
-    return x+' ¡Gracias por tu compra!'},
+    if(tm)x+='\n\n🕒 '+(pe==='Paso a recoger'?'Listo para recoger en: ':'Entrega: ')+tm+'.';
+    return x},
   trans:(n,p)=>`Hola${n}, para tu pedido${p} te comparto los datos para la transferencia:\n\n${banco()}\n\nCuando la hagas, mándanos tu comprobante por aquí. ¡Gracias!`,
   link:(n,p,l)=>`Hola${n}, aquí está tu link para pagar tu pedido${p} con tarjeta 💳:\n${l}\n\nCuando quede pagado te confirmamos. ¡Gracias!`,
   terminal:(n,p)=>`Hola${n}, para tu pedido${p} llevamos terminal para que pagues con tarjeta al recibir 💳.`,
@@ -1847,11 +1846,22 @@ $('#pMsg').addEventListener('input',e=>{const t=e.target.value,g=r=>((t.match(r)
   $('#pChk').textContent=revisa(t);
   const pn=g(/pedido\s+#(\d+)/i),ped=pn?'ARBA-'+pn:g(/PEDIDO\s+(ARBA-[\d-]+)/),nom=g(/Nombre:\s*(.+)/)||g(/👤\s*(.+)/),tel=g(/WhatsApp:\s*([\d ]+)/);
   pp=g(/Pago:\s*(.+)/);pT=g(/Total:\s*(.+)/);pA=g(/Anticipo (?:50|35)%:\s*([\d.,]+ pesos)/);pe=/Paso a recoger/.test(t)?'Paso a recoger':/Entrega a domicilio|Domicilio:|Punto medio/.test(t)?'Entrega a domicilio':'';
-  if(ped){$('#pPed').value=ped;$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'))}if(nom)$('#pNom').value=nom;if(tel)$('#pTel').value=tel;if(ped||tel)toast('Datos del pedido listos')});
+  if(ped){$('#pPed').value=ped;$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'))}if(nom)$('#pNom').value=nom;if(tel)$('#pTel').value=tel;if(ped||tel){toast('Datos del pedido listos');marcaEnv()}});
 function aviso(st){const tel=digits($('#pTel').value);if(tel.length<10){toast('Escribe el WhatsApp del cliente');return}
   const n=$('#pNom').value.trim(),p=$('#pPed').value.trim(),l=$('#pLink').value.trim();if(st==='link'&&!/^https?:\/\//.test(l)){toast('Pega primero el link de pago');$('#pLink').focus();return}
-  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}let m=MSG[st](n?' '+n:'',p?' '+p:'',l);estFbCambia(p,st);const el=estLink(p,st);if(el)m+=`\n\n📍 Mira el estatus de tu pedido aquí:\n${el}`;openWA('52'+tel,m)}
-function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSearchParams(location.hash.split('?')[1]||'');closeAll();history.replaceState(null,'',location.pathname+location.search+'#panel-arba');if(qs.get('p')){$('#pPed').value=qs.get('p');$('#pNom').value=qs.get('n')||'';$('#pTel').value=qs.get('t')||'';pp=qs.get('g')||'';pT=qs.get('T')||'';pA=qs.get('a')||'';pe=qs.get('e')||'';pK=(qs.get('k')||'').replace(/[^a-z0-9]/g,'');pI=(qs.get('i')||'').split(',').filter(Boolean).map(s=>{const [k,n]=s.split('*');return [k,+n||1]});$('#pInv').hidden=true;$('#pInv').style.display='none';$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));$('#pResumen').textContent='Pedido '+qs.get('p')+(qs.get('n')?' · '+qs.get('n'):'')+(pT?' · '+pT:'')+(pp?' · '+pp:'');$('#pQuick').hidden=false;$('#pQuick').style.display='grid'}else{$('#pQuick').hidden=true;$('#pQuick').style.display='none'}$('#panel').classList.add('on');$('#veil').classList.add('on');initBanco();if(qs.get('p'))setTimeout(()=>{const q=$('#pQuick');if(!q||q.hidden)return;/* En el Máster: al abrir un pedido se ve SOLO ese pedido (botones y datos bancarios), sin Patrocinios, Ventas, etc. */const pv=$('#pPriv'),fin=$('#pBst'),tx=$('#panel .tx');if(window.ARBA_SOLO&&pv&&fin&&tx&&fin.parentElement===pv&&q.parentElement===pv){document.querySelectorAll('.dsolo-x').forEach(e=>e.classList.remove('dsolo-x'));let t=$('#soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedido';Array.from(tx.children).forEach(c=>{if(c!==pv&&c!==t)c.classList.add('dsolo-x')});let v=false;Array.from(pv.children).forEach(c=>{if(c===q)v=true;if(!v)c.classList.add('dsolo-x');if(c===fin)v=false});$('#panel').classList.add('solo','conTit');const bx=$('#panel .box');if(bx)bx.scrollTop=0}else q.scrollIntoView({block:'start'})},400)}}
+  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}const kE=(p||tel)+'|'+st,yaE=waEnv()[kE];
+  if(yaE&&!confirm('Ya le mandaste "'+(ENV_N[st]||st)+'"'+(p?' del pedido '+p.replace(/^ARBA-/,'#'):'')+' '+haceE(yaE)+'.\n\n¿Lo quieres reenviar?'))return;
+  const n1=n.split(/\s+/)[0];let m=MSG[st](n1?' '+n1:'',p?' '+p.replace(/^ARBA-/,'#'):'',l);estFbCambia(p,st);const el=estLink(p,st);if(el)m+=`\n\n📍 Estatus de tu pedido:\n${el}`;
+  const E=waEnv();E[kE]=Date.now();Object.keys(E).forEach(k=>{if(Date.now()-E[k]>7*864e5)delete E[k]});try{localStorage.setItem('arba-waenv',JSON.stringify(E))}catch(er){}
+  openWA('52'+tel,m);marcaEnv()}
+/* Mensajes ya mandados (en este celular, 7 días): el botón cambia a "↻ Reenviar" y pregunta antes de mandarlo otra vez */
+const ENV_N={ok:'aceptado',cancel:'cancelado',verif:'confirma tu pedido',trans:'datos de transferencia',link:'link de pago',terminal:'cobro con terminal',camino:'va en camino',listo:'listo para recoger',pago:'pago recibido',entregado:'entregado',factura:'factura',no:'no tenemos'};
+function waEnv(){try{return JSON.parse(localStorage.getItem('arba-waenv')||'{}')||{}}catch(e){return {}}}
+function haceE(t){const m=Math.round((Date.now()-t)/60000);return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'}
+function marcaEnv(){const p=$('#pPed').value.trim(),tel=digits($('#pTel').value),E=waEnv();
+  document.querySelectorAll('#panel [data-st]').forEach(b=>{if(!b.dataset.t0)b.dataset.t0=b.textContent;const ya=E[(p||tel)+'|'+b.dataset.st];
+    b.textContent=ya?'↻ Reenviar: '+(ENV_N[b.dataset.st]||b.dataset.t0):b.dataset.t0;b.style.opacity=ya?'.7':''})}
+function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSearchParams(location.hash.split('?')[1]||'');closeAll();history.replaceState(null,'',location.pathname+location.search+'#panel-arba');if(qs.get('p')){$('#pPed').value=qs.get('p');$('#pNom').value=qs.get('n')||'';$('#pTel').value=qs.get('t')||'';pp=qs.get('g')||'';pT=qs.get('T')||'';pA=qs.get('a')||'';pe=qs.get('e')||'';pK=(qs.get('k')||'').replace(/[^a-z0-9]/g,'');pI=(qs.get('i')||'').split(',').filter(Boolean).map(s=>{const [k,n]=s.split('*');return [k,+n||1]});$('#pInv').hidden=true;$('#pInv').style.display='none';$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));$('#pResumen').textContent='Pedido '+qs.get('p')+(qs.get('n')?' · '+qs.get('n'):'')+(pT?' · '+pT:'')+(pp?' · '+pp:'');$('#pQuick').hidden=false;$('#pQuick').style.display='grid';setTimeout(marcaEnv,0)}else{$('#pQuick').hidden=true;$('#pQuick').style.display='none'}$('#panel').classList.add('on');$('#veil').classList.add('on');initBanco();if(qs.get('p'))setTimeout(()=>{const q=$('#pQuick');if(!q||q.hidden)return;/* En el Máster: al abrir un pedido se ve SOLO ese pedido (botones y datos bancarios), sin Patrocinios, Ventas, etc. */const pv=$('#pPriv'),fin=$('#pBst'),tx=$('#panel .tx');if(window.ARBA_SOLO&&pv&&fin&&tx&&fin.parentElement===pv&&q.parentElement===pv){document.querySelectorAll('.dsolo-x').forEach(e=>e.classList.remove('dsolo-x'));let t=$('#soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedido';Array.from(tx.children).forEach(c=>{if(c!==pv&&c!==t)c.classList.add('dsolo-x')});let v=false;Array.from(pv.children).forEach(c=>{if(c===q)v=true;if(!v)c.classList.add('dsolo-x');if(c===fin)v=false});$('#panel').classList.add('solo','conTit');const bx=$('#panel .box');if(bx)bx.scrollTop=0}else q.scrollIntoView({block:'start'})},400)}}
 /* ===== ESTATUS DEL PEDIDO =====
    El dueño manda desde el panel un link con el estatus; el cliente lo abre y ve en qué va su pedido.
    Los pedidos del cliente se guardan en su celular (arba-pedidos) para que los vuelva a ver con "📍 Mi pedido". */
