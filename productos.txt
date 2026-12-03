@@ -1880,6 +1880,7 @@ id: a80
 sat: 50192110
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: nuez-mitades
 dibujo: caja
 descripción: Nuez pecanera en mitades, limpia y lista para buñuelos, pays, ensaladas y repostería.
 opción: 1/4 kg | 86.26 pesos
@@ -1891,6 +1892,7 @@ sat: 50161509
 borrador: sí
 precio: 40.25 pesos
 presentación: 1 kg
+foto: piloncillo
 dibujo: caja
 descripción: Piloncillo para miel de buñuelos, café de olla, ponche y capirotada.
 
@@ -1899,6 +1901,7 @@ id: a82
 sat: 50192100
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: almendra-rebanada
 dibujo: caja
 descripción: Almendra rebanada para repostería, ensaladas, postres y decoración.
 opción: 1/4 kg | 94.88 pesos
@@ -1909,6 +1912,7 @@ id: a83
 sat: 10151529
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: pepita-calabaza
 dibujo: caja
 descripción: Pepita de calabaza pelada, para botanear, ensaladas, mole y repostería.
 opción: 1/4 kg | 43.13 pesos
@@ -1919,6 +1923,7 @@ id: a84
 sat: 50425519
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: chile-chiltepin
 dibujo: caja
 descripción: Chile chiltepín seco, muy picoso, para salsas, caldos y para servir en la mesa.
 opción: 100 g | 149.50 pesos
@@ -1930,6 +1935,7 @@ id: a85
 sat: 50171550
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: ajo-polvo
 dibujo: caja
 descripción: Ajo en polvo para sazonar carnes, guisos, salsas y papas.
 opción: 1/4 kg | 21.56 pesos
@@ -1940,18 +1946,20 @@ id: a86
 sat: 73131900
 borrador: sí
 precio: 205.85 pesos
-presentación: Lata
+presentación: Lata de 820 g
+foto: coctel-del-monte
 dibujo: botella
-descripción: Coctel de frutas Del Monte en almíbar, para postres, gelatinas y ensaladas de frutas.
+descripción: Coctel de frutas Del Monte en almíbar, lata de 820 g (480 g drenado), para postres, gelatinas y ensaladas de frutas.
 
 Leche condensada La Lechera
 id: a87
 sat: 50131700
 borrador: sí
 precio: 263.35 pesos
-presentación: Pieza
+presentación: Paquete de 8 latas
+foto: lechera-8-latas
 dibujo: botella
-descripción: Leche condensada La Lechera para postres, pays, flanes y café.
+descripción: Leche condensada La Lechera para postres, pays, flanes y café. Paquete de 8 latas.
 
 Media crema Nestlé
 id: a88
@@ -1959,6 +1967,7 @@ sat: 50131702
 borrador: sí
 precio: 182.84 pesos
 presentación: Paquete de 8 latas de 225 g
+foto: media-crema-nestle
 dibujo: botella
 descripción: Media crema Nestlé para postres, salsas, cremas y café. Paquete de 8 latas de 225 g.
 
