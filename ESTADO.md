@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **281**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **282**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -177,3 +177,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v279 (3 dic):** coctel Del Monte (a86): eran 3 latas por 179 pesos → costo 59.67 por lata, precio 68.62 por lata, mínimo 3.
 - **v280 (3 dic):** alcohol sólido h6: paquete de 24 latas de 200 g, foto con la marca de la tienda tapada. Falta foto de cacahuate garapiñado (b24) y gramos de La Lechera.
 - **v281 (3 dic):** La Lechera a87: paquete de 8 latas de 375 g. Solo falta foto del cacahuate garapiñado (b24).
+- **v282 (3 dic):** foto del cacahuate garapiñado (b24). Los 11 nuevos de las facturas del 3 dic ya tienen foto; siguen en borrador hasta que Arturo los publique.

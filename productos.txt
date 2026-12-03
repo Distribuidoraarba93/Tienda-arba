@@ -2545,6 +2545,7 @@ id: b24
 sat: 50192100
 borrador: sí
 presentación: A granel · escoge cantidad
+foto: cacahuate-garapinado
 dibujo: caja
 descripción: Cacahuate garapiñado dulce y crujiente, para botanear, fiestas y bolsitas de dulces.
 opción: 1/4 kg | 24.44 pesos
