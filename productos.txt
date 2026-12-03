@@ -1945,11 +1945,12 @@ Coctel de frutas en almíbar Del Monte
 id: a86
 sat: 73131900
 borrador: sí
-precio: 205.85 pesos
+precio: 68.62 pesos
+mínimo: 3
 presentación: Lata de 820 g
 foto: coctel-del-monte
 dibujo: botella
-descripción: Coctel de frutas Del Monte en almíbar, lata de 820 g (480 g drenado), para postres, gelatinas y ensaladas de frutas.
+descripción: Coctel de frutas Del Monte en almíbar, lata de 820 g (480 g drenado), para postres, gelatinas y ensaladas de frutas. Precio por lata; compra mínima 3 latas.
 
 Leche condensada La Lechera
 id: a87

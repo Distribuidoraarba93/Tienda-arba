@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **278**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **279**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -174,3 +174,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v276 (3 dic): facturas Jesús Manuel FA8314, City Club BBAAD-304187 y Diplas F128205.** Diplas ya estaba hecha en la v258 (charola 855, popote 26 cm, vaso Inix y molde de pay 4" coinciden). Ya estaban: aceite Kartamus (a1, costo 399, sigue en 458.85), Coca 600 (d8, costo 462, sigue en 531.30), chipotle Menú (a24: City Club 209, la tienda sigue en 211.50, casi sin ganancia: que Arturo decida) y canela C4 (a79: ahora costó 560 el kilo, antes 600; el precio sigue en 690 y 172.50: que Arturo decida si baja a 644 y 161). Clave SAT de las facturas puesta en a1, d8, a24 y a79. Nuevos en **borrador**, con 15% y clave SAT de la factura: nuez en mitades a80, piloncillo a81, almendra rebanada a82, pepita de calabaza a83, chile chiltepín a84, ajo en polvo económico a85, coctel de frutas Del Monte a86, leche condensada La Lechera a87, media crema Nestlé 8/225 g a88, cacahuate garapiñado b24 (costo con IEPS 8%: 85 el kilo) y alcohol sólido 24 piezas h6 (IVA 16%). Costos en el lote COSUPD `2026-12-03a`. Faltan: fotos de todos, tamaño del coctel y de la leche condensada, y qué Coffee Mate es el de 150 pesos de City Club.
 - **v277 (3 dic):** chipotle Menú a24 sube a 240.35 (15% sobre 209 de City Club; costo guardado). Canela se queda en 690 (Arturo). El Coffee Mate de 150 pesos de City Club es el de sobres (a70): clave SAT 50201714; precio sigue en 201.25.
 - **v278 (3 dic):** fotos de a80–a88 (nuez, piloncillo, almendra, pepita, chiltepín, ajo en polvo sin la marca de agua, coctel 820 g, La Lechera 8 latas, media crema). Siguen en borrador. Falta foto de cacahuate garapiñado (b24) y alcohol sólido (h6); confirmar si el coctel de 179 pesos en City Club es una sola lata de 820 g y los gramos de La Lechera.
+- **v279 (3 dic):** coctel Del Monte (a86): eran 3 latas por 179 pesos → costo 59.67 por lata, precio 68.62 por lata, mínimo 3.
