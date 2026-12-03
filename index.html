@@ -756,6 +756,8 @@ body.dueno .htips .hduen.pend em{background:#e53935;color:#fff}
 body.dueno #rep{display:none!important}
 
 #panel.solo .dsolo-x{display:none!important}
+/* Sin escoger nada del Menú (ej. al abrir un pedido) solo se ven los pedidos y la hoja del pedido; cada sección sale solo desde su botón del Menú */
+#panel:not(.solo) #pPriv>[id$="Adm"]{display:none!important}
 .grecaptcha-badge{visibility:hidden!important}
 #duBar .duon{background:#7ed95726!important;color:#fff!important;border-color:#7ed957!important}
 /* Con el menú abierto solo se marca Menú */
