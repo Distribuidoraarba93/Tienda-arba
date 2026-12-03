@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='284'</script>
+<script>window.ARBA_APPV='285'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3587,23 +3587,30 @@ const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style
 /* ---- Programar un pedido a mano (Máster) ---- */
 {let MP={};const mpQ=()=>prg.querySelector('#mpQ'),mpTot=()=>Object.entries(MP).reduce((a,[k,c])=>{const it=T().item(k);return a+(it&&it.pr!=null?T().upI(it,c)*c:0)},0);
  const mpPinta=()=>{const t=T(),q=t.norm(mpQ().value||'').trim();
-  prg.querySelector('#mpR').innerHTML=q.length<2?'':claves().filter(x=>t.norm(x.n+' '+x.o+' '+x.u).includes(q)).slice(0,8).map(x=>`<button type="button" class="sec mpi" data-mpadd="${esc(x.k)}">➕ ${esc(x.n)}${x.o?' · '+esc(x.o):''}</button>`).join('')||'<p class="note">No encontré ese producto.</p>';
+  /* Busca por palabras (ignora números y "de"): "6 de burrito" encuentra burrito; si no, usa la última palabra */
+  const W=q.split(/\s+/).filter(w=>w.length>1&&!/^\d/.test(w)&&!['de','del','la','las','los','el','con','y','para'].includes(w));
+  const txt=x=>t.norm(x.n+' '+x.o+' '+x.u+' '+x.c),pal=w=>{const r=w.replace(/(es|s)$/,'');return y=>txt(y).includes(w)||(r.length>2&&txt(y).includes(r))};
+  /* Si escribiste varios ("6 de burrito, 20 tacos") salen opciones de cada uno */
+  const SEG=q.split(/\d+/).map(g=>g.split(/[\s,]+/).filter(w=>w.length>1&&!['de','del','la','las','los','el','con','y','para'].includes(w))).filter(g=>g.length);
+  let H=[];const ya=new Set();(SEG.length?SEG:[W]).forEach(g=>{let h=claves().filter(x=>g.every(w=>pal(w)(x)));if(!h.length)h=claves().filter(pal(g[g.length-1]));h.slice(0,5).forEach(x=>{if(!ya.has(x.k)){ya.add(x.k);H.push(x)}})});
+  prg.querySelector('#mpR').innerHTML=!W.length?'':H.slice(0,12).map(x=>`<button type="button" class="sec mpi" data-mpadd="${esc(x.k)}">➕ ${esc(x.n)}${x.o?' · '+esc(x.o):''}</button>`).join('')||'<p class="note">No encontré ese producto. Si quieres, déjalo escrito así y se guarda como nota del pedido.</p>';
   const ks=Object.keys(MP);prg.querySelector('#mpC').innerHTML=ks.length?ks.map(k=>{const it=t.item(k);return `<div class="mpl"><span>${esc(it?it.name:k)}</span><input type="number" inputmode="numeric" min="0" data-mpq="${esc(k)}" value="${MP[k]}"><button type="button" class="sec" data-mpdel="${esc(k)}" aria-label="Quitar">✕</button></div>`}).join('')+`<p style="margin:6px 0;font-weight:700">Total aprox.: ${t.fmt(Math.round(mpTot()*100)/100)}</p>`:''};
  const man=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  prg.addEventListener('toggle',e=>{if(e.target.id==='mpD'&&e.target.open){const f=prg.querySelector('#mpD8');f.min=man();if(!f.value)f.value=man()}},true);
  prg.addEventListener('input',e=>{if(e.target.id==='mpQ')mpPinta();const q=e.target.closest('[data-mpq]');if(q){const n=Math.max(0,parseInt(q.value)||0);if(n)MP[q.dataset.mpq]=n;else delete MP[q.dataset.mpq]}});
  prg.addEventListener('change',e=>{if(e.target.closest('[data-mpq]'))mpPinta()});
- prg.addEventListener('click',async e=>{const a=e.target.closest('[data-mpadd]');if(a){const k=a.dataset.mpadd,it=T().item(k),mn=(it&&it.p&&it.p.min)||1;MP[k]=(MP[k]||0)+(MP[k]?((it&&it.p&&it.p.paso)||1):mn);mpQ().value='';mpPinta();return}
+ prg.addEventListener('click',async e=>{const a=e.target.closest('[data-mpadd]');if(a){const k=a.dataset.mpadd,it=T().item(k),mn=(it&&it.p&&it.p.min)||1;MP[k]=(MP[k]||0)+(MP[k]?((it&&it.p&&it.p.paso)||1):mn);mpPinta();return}/* lo escrito se queda, para seguir agregando los demás */
   const dl=e.target.closest('[data-mpdel]');if(dl){delete MP[dl.dataset.mpdel];mpPinta();return}
   const ok=e.target.closest('[data-mpok]');if(!ok)return;const v=id=>(prg.querySelector(id).value||'').trim();
   const n=v('#mpN'),pg=v('#mpD8'),ks=Object.keys(MP).filter(k=>MP[k]>0);
-  if(!n){T().toast('Escribe el nombre del cliente');return}if(!pg||pg<man()){T().toast('Escoge un día de mañana en adelante');return}if(!ks.length){T().toast('Agrega al menos un producto');return}
+  if(!n){T().toast('Escribe el nombre del cliente');return}if(!pg||pg<man()){T().toast('Escoge un día de mañana en adelante');return}const lib=v('#mpQ');if(!ks.length&&!lib){T().toast('Escribe qué pidió o agrega un producto');return}
+  if(!ks.length&&!confirm('No escogiste productos de la lista, se guarda lo que escribiste como nota ("'+lib+'"). Así no cuenta para la producción. ¿Lo guardo así?'))return;
   const C=window.ARBA_CIERRES?window.ARBA_CIERRES():[];if(C.some(c=>pg>=c.desde&&pg<=(c.hasta||c.desde))&&!confirm('Ese día tienes cierre. ¿Lo guardo de todos modos?'))return;
   ok.disabled=true;ok.textContent='Guardando…';
   try{const F=FB();const num=await F.folio();const ped='ARBA-'+num,k=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),id=ped+'_'+k;
     const tot=Math.round(mpTot()*100)/100,e8=v('#mpE'),dir=v('#mpDir'),no=v('#mpNo'),tel=v('#mpT').replace(/\D/g,'').slice(-10);
     /* Se crea como cualquier pedido (mismas reglas) y luego tú lo dejas aceptado y confirmado */
-    await F.crear(id,{p:ped,s:'recibido',e:e8==='Paso a recoger'?'r':'d'},{p:ped,n:n.slice(0,80),tel,g:'Por definir',T:T().fmt(tot),e:e8,i:ks.map(x=>x+'*'+MP[x]).join(',').slice(0,1500),k,pg,pf:v('#mpF'),...(dir&&e8!=='Paso a recoger'?{d:dir}:{}),no:('📝 Lo programé yo (no usa la app)'+(no?' · '+no:'')).slice(0,300)});
+    await F.crear(id,{p:ped,s:'recibido',e:e8==='Paso a recoger'?'r':'d'},{p:ped,n:n.slice(0,80),tel,g:'Por definir',T:T().fmt(tot),e:e8,i:ks.map(x=>x+'*'+MP[x]).join(',').slice(0,1500),k,pg,pf:v('#mpF'),...(dir&&e8!=='Paso a recoger'?{d:dir}:{}),no:('📝 Lo programé yo (no usa la app)'+(lib?' · 🛒 '+lib:'')+(no?' · '+no:'')).slice(0,300)});
     await F.docMerge('pedidos_priv',id,{pc:Date.now()}).catch(()=>{});await F.docMerge('pedidos',id,{s:'aceptado',pc:pg}).catch(()=>{});
     MP={};['#mpN','#mpT','#mpDir','#mpNo','#mpQ'].forEach(x=>prg.querySelector(x).value='');mpPinta();prg.querySelector('#mpD').open=false;
     T().toast('📅 Guardado: '+T().pedN(ped)+' para el '+pg+'. Te aviso un día antes.')}
