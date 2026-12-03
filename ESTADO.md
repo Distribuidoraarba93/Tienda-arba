@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 12:20 am · versión de la app **266**
+Actualizado: 3 dic 2026, 12:25 am · versión de la app **267**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -104,6 +104,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 264 (2 dic): saber qué cliente tiene avisos.** Cada pedido activo muestra "🔔 Le llegan los avisos de la app" o "🔕 No tiene avisos de la app: los estatus van por WhatsApp" (revisa si hay un celular en `push` con `p` = id del pedido; `F.pushDe`, caché `ARBA_PUSHC` de 2 min). Los botones de estatus del panel solo avisan por la app si el cliente SÍ tiene avisos; si no, el botón sale con 💬 y abre WhatsApp como antes.
 - **Versión 265 (2 dic): adiós a la página de inventario de internet.** Los botones "📦 Ahora descuéntalo del inventario" y "📦 Mi inventario" del panel abrían la página vieja en claude.ai; ahora abren el 📦 Inventario de la app (por categorías). Al aceptar, el inventario se descuenta solo dentro de la app (como ya pasaba). La constante `INV` quedó sin usar.
 - **Versión 266 (3 dic): número en el ícono de la app (como WhatsApp).** Cuando llega una notificación, el ícono de la app muestra cuántas no se han visto en la 🔔 (`setAppBadge`). `sw.js` lo pone al llegar el aviso (cuenta las de `__notis.json` más nuevas que `__visto.json`) y la app lo pone igual que el globito de la campanita; al abrir la 🔔 se borra. Funciona en iPhone (app agregada a inicio, con avisos activados). En Android depende del celular: Chrome no deja poner número, pero el ícono muestra el puntito o número del sistema mientras haya notificaciones en la barra. Falta que Arturo confirme que se ve.
+- **Versión 267 (3 dic): ya no salen 2 notificaciones iguales.** Al cambiar el estatus, el servidor manda el aviso (push) y la app, si estaba abierta o en segundo plano, también sacaba el suyo (`avisar()`), así que en iPhone salían dos ("💰 Pago recibido" y "💳 Pago recibido · #785"). Ahora `avisar()` solo saca la notificación si ese celular NO tiene push (`pushManager.getSubscription()`); el aviso en pantalla (toast) sigue igual.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
