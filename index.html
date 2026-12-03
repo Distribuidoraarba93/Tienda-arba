@@ -4068,7 +4068,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  var menuVolver=0;
  document.addEventListener('click',function(e){var x=e.target.closest('#duMenu [data-du]');if(x&&/^(nuevo|ocultos|aj)$/.test(x.dataset.du))menuVolver=Date.now()},true);
  window.addEventListener('popstate',function(e){var st=e.state||{},mm=document.getElementById('duMenu'),menuEstaba=!!(mm&&!mm.hidden);
-  if(menuVolver&&!menuEstaba){menuVolver=0;setTimeout(function(){var m2=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m2&&m2.hidden&&mb)mb.click();atrasVer()},150);return}
+  if(menuVolver&&!menuEstaba&&Date.now()-menuVolver>450){menuVolver=0;setTimeout(function(){var m2=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m2&&m2.hidden&&mb)mb.click();atrasVer()},150);return}
   setTimeout(function(){
    /* Paso por paso: si la sección se abrió desde el Menú, atrás vuelve a abrir el Menú */
    var mb=document.getElementById('duMenuB');
@@ -4794,6 +4794,11 @@ function veil(){const v=$('#veil'),p=$('#panel');if(!v)return;const usa=['#modal
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
   {a:()=>!!$('#qrRepa'),c:()=>$('#qrRepa').remove()},
+  /* Ventanas que abre el Menú del Máster y otras: Ajustes, Producto nuevo/editar, Mi empresa, Comunicados */
+  {a:()=>!!$('#ajW'),c:()=>clk('#ajW [data-x]')||$('#ajW').remove()},
+  {a:()=>vis('#edProd'),c:()=>clk('#edProd [data-edx]')},
+  {a:()=>vis('#empW'),c:()=>clk('#empW [data-empx]')},
+  {a:()=>!!$('#comW'),c:()=>clk('#comW [data-cmx]')||$('#comW').remove()},
   {a:()=>!!$('#patVer'),c:()=>clk('#patVer [data-pvx]')||$('#patVer').remove()},
   {a:()=>!!$('#repaW .rfb'),c:()=>{const f=$('#repaW .rfb');const x=f.querySelector('[data-rfx],[data-x],.sec');if(x)x.click();else f.remove()}},
   {a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')},
