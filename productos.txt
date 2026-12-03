@@ -1310,7 +1310,7 @@ descripción: Rajas de jalapeño en escabeche Menú, bolsa de 3 kg con zanahoria
 Chiles chipotles enteros adobados Menú
 id: a24
 sat: 50405600
-precio: 211.5 pesos
+precio: 240.35 pesos
 presentación: Lata de 2.8 kg (1.54 kg drenado)
 foto: chipotle-menu
 dibujo: caja
@@ -1868,6 +1868,7 @@ descripción: Endulzante Splenda en sobres individuales, caja con 700 piezas.
 
 Crema para café Coffee Mate en sobres
 id: a70
+sat: 50201714
 foto: coffee-mate-sobres
 precio: 201.25 pesos
 presentación: 200 sobres de 4 g
