@@ -1958,10 +1958,10 @@ id: a87
 sat: 50131700
 borrador: sí
 precio: 263.35 pesos
-presentación: Paquete de 8 latas
+presentación: Paquete de 8 latas de 375 g
 foto: lechera-8-latas
 dibujo: botella
-descripción: Leche condensada La Lechera para postres, pays, flanes y café. Paquete de 8 latas.
+descripción: Leche condensada La Lechera para postres, pays, flanes y café. Paquete de 8 latas de 375 g.
 
 Media crema Nestlé
 id: a88
