@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='283'</script>
+<script>window.ARBA_APPV='284'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3574,7 +3574,41 @@ avd.addEventListener('click',async e=>{const t=e.target.closest('[data-avt]');if
     let np='';if(pb&&avd.querySelector('#avPush').checked){const TT={cierre:'🔒 Aviso de cierre',promo:'🎉 Promoción',aviso:'📢 Aviso'};
       np=await FB().docSet('difusion',String(d.f),{t:(TT[avTipo]||'📢 Aviso')+' · Distribuidora ARBA',b:d.t,f:d.f}).then(()=>' y notificación enviada 📲',()=>' (la notificación no salió)')}
     T().toast(of?'Comunicado quitado':'📢 Comunicado publicado'+np)}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
-const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style="margin:18px 0 6px">📅 Pedidos programados</h4><p class="note">Pedidos que tus clientes apartaron para otro día. Te llega un aviso al recibirlo y otro <b>un día antes a las 8 am</b>. Confírmalo con el cliente antes de prepararlo.</p><div id="prgL"><p class="note">Cargando…</p></div>`;
+const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style="margin:18px 0 6px">📅 Pedidos programados</h4><p class="note">Pedidos que tus clientes apartaron para otro día. Te llega un aviso al recibirlo y otro <b>un día antes a las 8 am</b>. Confírmalo con el cliente antes de prepararlo.</p>
+<details id="mpD" class="mpd"><summary>➕ Programar un pedido yo (cliente que no usa la app)</summary>
+ <div class="mpf"><label>Cliente<input id="mpN" maxlength="80" placeholder="Nombre (ej. Doña Lupe)"></label>
+ <label>WhatsApp (opcional)<input id="mpT" inputmode="tel" maxlength="15" placeholder="614 123 4567"></label>
+ <div class="mp2"><label>Día<input id="mpD8" type="date"></label><label>Horario<select id="mpF"><option>6 a 9 am</option><option>9 a 12 pm</option><option>12 a 3 pm</option></select></label></div>
+ <div class="mp2"><label>Entrega<select id="mpE"><option>Entrega a domicilio</option><option>Paso a recoger</option></select></label><label>Dirección (opcional)<input id="mpDir" maxlength="200"></label></div>
+ <label>¿Qué pidió?<input id="mpQ" placeholder="🔎 Busca: tortilla, montado, frijol…" autocomplete="off"></label><div id="mpR"></div><div id="mpC"></div>
+ <label>Nota (opcional)<input id="mpNo" maxlength="200" placeholder="Ej. lo recoge su hijo"></label>
+ <button type="button" class="go" data-mpok>📅 Guardar pedido programado</button><p class="note">Te llega el aviso un día antes a las 8 am, igual que los de la app, y cuenta para la producción.</p></div></details>
+<div id="prgL"><p class="note">Cargando…</p></div>`;
+/* ---- Programar un pedido a mano (Máster) ---- */
+{let MP={};const mpQ=()=>prg.querySelector('#mpQ'),mpTot=()=>Object.entries(MP).reduce((a,[k,c])=>{const it=T().item(k);return a+(it&&it.pr!=null?T().upI(it,c)*c:0)},0);
+ const mpPinta=()=>{const t=T(),q=t.norm(mpQ().value||'').trim();
+  prg.querySelector('#mpR').innerHTML=q.length<2?'':claves().filter(x=>t.norm(x.n+' '+x.o+' '+x.u).includes(q)).slice(0,8).map(x=>`<button type="button" class="sec mpi" data-mpadd="${esc(x.k)}">➕ ${esc(x.n)}${x.o?' · '+esc(x.o):''}</button>`).join('')||'<p class="note">No encontré ese producto.</p>';
+  const ks=Object.keys(MP);prg.querySelector('#mpC').innerHTML=ks.length?ks.map(k=>{const it=t.item(k);return `<div class="mpl"><span>${esc(it?it.name:k)}</span><input type="number" inputmode="numeric" min="0" data-mpq="${esc(k)}" value="${MP[k]}"><button type="button" class="sec" data-mpdel="${esc(k)}" aria-label="Quitar">✕</button></div>`}).join('')+`<p style="margin:6px 0;font-weight:700">Total aprox.: ${t.fmt(Math.round(mpTot()*100)/100)}</p>`:''};
+ const man=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ prg.addEventListener('toggle',e=>{if(e.target.id==='mpD'&&e.target.open){const f=prg.querySelector('#mpD8');f.min=man();if(!f.value)f.value=man()}},true);
+ prg.addEventListener('input',e=>{if(e.target.id==='mpQ')mpPinta();const q=e.target.closest('[data-mpq]');if(q){const n=Math.max(0,parseInt(q.value)||0);if(n)MP[q.dataset.mpq]=n;else delete MP[q.dataset.mpq]}});
+ prg.addEventListener('change',e=>{if(e.target.closest('[data-mpq]'))mpPinta()});
+ prg.addEventListener('click',async e=>{const a=e.target.closest('[data-mpadd]');if(a){const k=a.dataset.mpadd,it=T().item(k),mn=(it&&it.p&&it.p.min)||1;MP[k]=(MP[k]||0)+(MP[k]?((it&&it.p&&it.p.paso)||1):mn);mpQ().value='';mpPinta();return}
+  const dl=e.target.closest('[data-mpdel]');if(dl){delete MP[dl.dataset.mpdel];mpPinta();return}
+  const ok=e.target.closest('[data-mpok]');if(!ok)return;const v=id=>(prg.querySelector(id).value||'').trim();
+  const n=v('#mpN'),pg=v('#mpD8'),ks=Object.keys(MP).filter(k=>MP[k]>0);
+  if(!n){T().toast('Escribe el nombre del cliente');return}if(!pg||pg<man()){T().toast('Escoge un día de mañana en adelante');return}if(!ks.length){T().toast('Agrega al menos un producto');return}
+  const C=window.ARBA_CIERRES?window.ARBA_CIERRES():[];if(C.some(c=>pg>=c.desde&&pg<=(c.hasta||c.desde))&&!confirm('Ese día tienes cierre. ¿Lo guardo de todos modos?'))return;
+  ok.disabled=true;ok.textContent='Guardando…';
+  try{const F=FB();const num=await F.folio();const ped='ARBA-'+num,k=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),id=ped+'_'+k;
+    const tot=Math.round(mpTot()*100)/100,e8=v('#mpE'),dir=v('#mpDir'),no=v('#mpNo'),tel=v('#mpT').replace(/\D/g,'').slice(-10);
+    /* Se crea como cualquier pedido (mismas reglas) y luego tú lo dejas aceptado y confirmado */
+    await F.crear(id,{p:ped,s:'recibido',e:e8==='Paso a recoger'?'r':'d'},{p:ped,n:n.slice(0,80),tel,g:'Por definir',T:T().fmt(tot),e:e8,i:ks.map(x=>x+'*'+MP[x]).join(',').slice(0,1500),k,pg,pf:v('#mpF'),...(dir&&e8!=='Paso a recoger'?{d:dir}:{}),no:('📝 Lo programé yo (no usa la app)'+(no?' · '+no:'')).slice(0,300)});
+    await F.docMerge('pedidos_priv',id,{pc:Date.now()}).catch(()=>{});await F.docMerge('pedidos',id,{s:'aceptado',pc:pg}).catch(()=>{});
+    MP={};['#mpN','#mpT','#mpDir','#mpNo','#mpQ'].forEach(x=>prg.querySelector(x).value='');mpPinta();prg.querySelector('#mpD').open=false;
+    T().toast('📅 Guardado: '+T().pedN(ped)+' para el '+pg+'. Te aviso un día antes.')}
+  catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}ok.disabled=false;ok.textContent='📅 Guardar pedido programado'});
+ const st=document.createElement('style');st.textContent='#prgAdm .mpd{margin:8px 0 12px;border:1px dashed #f4b400;border-radius:12px;padding:8px 12px}#prgAdm .mpd summary{cursor:pointer;font-weight:700;color:#f4b400}#prgAdm .mpf{display:grid;gap:8px;margin-top:10px}#prgAdm .mp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#prgAdm #mpR{display:grid;gap:6px}#prgAdm .mpi{text-align:left;padding:8px 10px;font-size:14px}#prgAdm .mpl{display:grid;grid-template-columns:1fr 70px auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}#prgAdm .mpl input{padding:6px;text-align:center}';document.head.appendChild(st)}
 const sol=document.createElement('div');sol.id='solAdm';sol.innerHTML=`<h4 style="margin:18px 0 6px">🙋 Solicitudes de repartidores</h4><p class="note">Lo que tus repartidores te piden con <b>“Ocupo esto”</b> y sus avisos de que algo se está acabando.</p><div id="solL"><p class="note">Cargando…</p></div>`;
 {const anc=document.getElementById('entAdm')||document.getElementById('venAdm');if(anc&&anc.parentNode===pv){pv.insertBefore(avd,anc.nextSibling);pv.insertBefore(sol,anc.nextSibling);pv.insertBefore(inv,anc.nextSibling);pv.insertBefore(prg,anc.nextSibling)}else{pv.prepend(avd);pv.prepend(sol);pv.prepend(inv);pv.prepend(prg)}}
 let IK='',DESDE=0,INV={q:{},m:{}},filtro='todo',un=[],SOLS=null,visto=null,pend=false;
