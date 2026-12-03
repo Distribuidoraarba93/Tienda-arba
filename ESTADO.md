@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 2 dic 2026, 7:00 pm · versión de la app **265**
+Actualizado: 3 dic 2026, 12:20 am · versión de la app **266**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -103,6 +103,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 263 (2 dic): después de aceptar, avisos solo por la app.** En el panel del pedido, los botones 🔔 Va en camino, Listo para recoger, Pago recibido y Pedido entregado ya no abren WhatsApp: cambian el estatus y el servidor le manda la notificación al cliente (`SOLO_APP`). Si el pedido no está en línea (sin clave `pK`), se manda por WhatsApp como antes. Por WhatsApp siguen: aceptado (confirmación), cancelado, confirmar pedido, transferencia, link, terminal, factura y "no tenemos". En la pantalla de estatus del cliente el botón dice "💬 ¿Dudas? Escríbenos por WhatsApp", y en Android las notificaciones de estatus traen el botón "💬 ¿Dudas? WhatsApp" (sw.js, acción `wa`).
 - **Versión 264 (2 dic): saber qué cliente tiene avisos.** Cada pedido activo muestra "🔔 Le llegan los avisos de la app" o "🔕 No tiene avisos de la app: los estatus van por WhatsApp" (revisa si hay un celular en `push` con `p` = id del pedido; `F.pushDe`, caché `ARBA_PUSHC` de 2 min). Los botones de estatus del panel solo avisan por la app si el cliente SÍ tiene avisos; si no, el botón sale con 💬 y abre WhatsApp como antes.
 - **Versión 265 (2 dic): adiós a la página de inventario de internet.** Los botones "📦 Ahora descuéntalo del inventario" y "📦 Mi inventario" del panel abrían la página vieja en claude.ai; ahora abren el 📦 Inventario de la app (por categorías). Al aceptar, el inventario se descuenta solo dentro de la app (como ya pasaba). La constante `INV` quedó sin usar.
+- **Versión 266 (3 dic): número en el ícono de la app (como WhatsApp).** Cuando llega una notificación, el ícono de la app muestra cuántas no se han visto en la 🔔 (`setAppBadge`). `sw.js` lo pone al llegar el aviso (cuenta las de `__notis.json` más nuevas que `__visto.json`) y la app lo pone igual que el globito de la campanita; al abrir la 🔔 se borra. Funciona en iPhone (app agregada a inicio, con avisos activados). En Android depende del celular: Chrome no deja poner número, pero el ícono muestra el puntito o número del sistema mientras haya notificaciones en la barra. Falta que Arturo confirme que se ve.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
