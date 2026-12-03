@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='263'</script>
+<script>window.ARBA_APPV='264'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1849,7 +1849,8 @@ $('#pMsg').addEventListener('input',e=>{const t=e.target.value,g=r=>((t.match(r)
   if(ped){$('#pPed').value=ped;$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'))}if(nom)$('#pNom').value=nom;if(tel)$('#pTel').value=tel;if(ped||tel){toast('Datos del pedido listos');marcaEnv()}});
 function aviso(st){const tel=digits($('#pTel').value);if(tel.length<10){toast('Escribe el WhatsApp del cliente');return}
   const n=$('#pNom').value.trim(),p=$('#pPed').value.trim(),l=$('#pLink').value.trim();if(st==='link'&&!/^https?:\/\//.test(l)){toast('Pega primero el link de pago');$('#pLink').focus();return}
-  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}const kE=(p||tel)+'|'+st,yaE=waEnv()[kE],soloApp=SOLO_APP.includes(st)&&!!pK&&/^ARBA-[\d-]+$/.test(p);
+  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}const kE=(p||tel)+'|'+st,yaE=waEnv()[kE],soloApp=SOLO_APP.includes(st)&&!!pK&&/^ARBA-[\d-]+$/.test(p)&&window.ARBA_PUSHC&&window.ARBA_PUSHC[p+'_'+pK]&&window.ARBA_PUSHC[p+'_'+pK].v===true;
+  if(SOLO_APP.includes(st)&&pK&&!soloApp)toast('🔕 Este cliente no tiene avisos de la app: va por WhatsApp');
   if(soloApp){if(yaE&&!confirm('Ya le avisaste "'+(ENV_N[st]||st)+'" del pedido '+p.replace(/^ARBA-/,'#')+' '+haceE(yaE)+'.\n\n¿Le avisas otra vez?'))return;
     estFbCambia(p,st);const E=waEnv();E[kE]=Date.now();try{localStorage.setItem('arba-waenv',JSON.stringify(E))}catch(er){}
     setTimeout(()=>toast('🔔 Listo: se le avisó por la app'),900);marcaEnv();return}
@@ -1860,13 +1861,14 @@ function aviso(st){const tel=digits($('#pTel').value);if(tel.length<10){toast('E
 /* Mensajes ya mandados (en este celular, 7 días): el botón cambia a "↻ Reenviar" y pregunta antes de mandarlo otra vez */
 /* Después de aceptar, estos avisos le llegan al cliente solo por la app (notificación); si tiene dudas, en su pedido está el botón de WhatsApp.
    Si el pedido no está en línea (no hay clave), se manda por WhatsApp como antes. */
-const SOLO_APP=['camino','listo','pago','entregado'];
+const SOLO_APP=['camino','listo','pago','entregado'];window.ARBA_MARCAENV=()=>marcaEnv();
 const ENV_N={ok:'aceptado',cancel:'cancelado',verif:'confirma tu pedido',trans:'datos de transferencia',link:'link de pago',terminal:'cobro con terminal',camino:'va en camino',listo:'listo para recoger',pago:'pago recibido',entregado:'entregado',factura:'factura',no:'no tenemos'};
 function waEnv(){try{return JSON.parse(localStorage.getItem('arba-waenv')||'{}')||{}}catch(e){return {}}}
 function haceE(t){const m=Math.round((Date.now()-t)/60000);return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'}
-function marcaEnv(){const p=$('#pPed').value.trim(),tel=digits($('#pTel').value),E=waEnv();
+function marcaEnv(){const p=$('#pPed').value.trim(),tel=digits($('#pTel').value),E=waEnv(),pid=pK&&/^ARBA-[\d-]+$/.test(p)?p+'_'+pK:'',av=pid?pushEstado(pid):undefined;
   document.querySelectorAll('#panel [data-st]').forEach(b=>{if(!b.dataset.t0)b.dataset.t0=b.textContent;const ya=E[(p||tel)+'|'+b.dataset.st];
-    b.textContent=ya?(SOLO_APP.includes(b.dataset.st)&&pK?'🔔 Ya avisado: ':'↻ Reenviar: ')+(ENV_N[b.dataset.st]||b.dataset.t0):b.dataset.t0;b.style.opacity=ya?'.7':''})}
+    const app=SOLO_APP.includes(b.dataset.st)&&av===true,t0=SOLO_APP.includes(b.dataset.st)?(app?b.dataset.t0:b.dataset.t0.replace('🔔','💬')):b.dataset.t0;
+    b.textContent=ya?(app?'🔔 Ya avisado: ':'↻ Reenviar: ')+(ENV_N[b.dataset.st]||t0):t0;b.style.opacity=ya?'.7':''})}
 function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSearchParams(location.hash.split('?')[1]||'');closeAll();history.replaceState(null,'',location.pathname+location.search+'#panel-arba');if(qs.get('p')){$('#pPed').value=qs.get('p');$('#pNom').value=qs.get('n')||'';$('#pTel').value=qs.get('t')||'';pp=qs.get('g')||'';pT=qs.get('T')||'';pA=qs.get('a')||'';pe=qs.get('e')||'';pK=(qs.get('k')||'').replace(/[^a-z0-9]/g,'');pI=(qs.get('i')||'').split(',').filter(Boolean).map(s=>{const [k,n]=s.split('*');return [k,+n||1]});$('#pInv').hidden=true;$('#pInv').style.display='none';$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));$('#pResumen').textContent='Pedido '+qs.get('p')+(qs.get('n')?' · '+qs.get('n'):'')+(pT?' · '+pT:'')+(pp?' · '+pp:'');$('#pQuick').hidden=false;$('#pQuick').style.display='grid';setTimeout(marcaEnv,0)}else{$('#pQuick').hidden=true;$('#pQuick').style.display='none'}$('#panel').classList.add('on');$('#veil').classList.add('on');initBanco();if(qs.get('p'))setTimeout(()=>{const q=$('#pQuick');if(!q||q.hidden)return;/* En el Máster: al abrir un pedido se ve SOLO ese pedido (botones y datos bancarios), sin Patrocinios, Ventas, etc. */const pv=$('#pPriv'),fin=$('#pBst'),tx=$('#panel .tx');if(window.ARBA_SOLO&&pv&&fin&&tx&&fin.parentElement===pv&&q.parentElement===pv){document.querySelectorAll('.dsolo-x').forEach(e=>e.classList.remove('dsolo-x'));let t=$('#soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedido';Array.from(tx.children).forEach(c=>{if(c!==pv&&c!==t)c.classList.add('dsolo-x')});let v=false;Array.from(pv.children).forEach(c=>{if(c===q)v=true;if(!v)c.classList.add('dsolo-x');if(c===fin)v=false});$('#panel').classList.add('solo','conTit');const bx=$('#panel .box');if(bx)bx.scrollTop=0}else q.scrollIntoView({block:'start'})},400)}}
 /* ===== ESTATUS DEL PEDIDO =====
    El dueño manda desde el panel un link con el estatus; el cliente lo abre y ve en qué va su pedido.
@@ -2021,7 +2023,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   const corr=(coP?`<div class="pcorr">✏️ Corrige al pedido ${esc(pedN(coP))}${coR&&coR.s!=='cancelado'?` <button type="button" data-pcan="${esc(coR.id)}">❌ Cancelar el ${esc(pedN(coP))}</button>`:coR?' · ya cancelado ✅':''}</div>`:'')
     +(nvR?`<div class="pcorr">✏️ El cliente lo corrigió: ahora es el ${esc(pedN(nvR.p))}</div>`:'');
   return `<div class="pcd ${cl}${tarde?' tarde':''}"><div class="pct"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
-  <div class="pcn">${esc(r.n||'')}${r.cn?' · <small>🏪 '+esc(r.cn)+'</small>':''}</div>${regBadge(r)}${corr}
+  <div class="pcn">${esc(r.n||'')}${r.cn?' · <small>🏪 '+esc(r.cn)+'</small>':''}</div>${regBadge(r)}${pushBadge(r)}${corr}
   ${prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
   <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
   ${r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:''}${r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:''}
@@ -2029,6 +2031,12 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>${pedRepSel(r)}${pedVisto(r)}
   <div class="pcb">${sg?`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`:''}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
   <select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select></div></div>`}
+/* ¿Al cliente le llegan los avisos de la app? (tiene celular registrado para este pedido). Se revisa una vez y se guarda un rato. */
+function pushEstado(id){const C=window.ARBA_PUSHC||(window.ARBA_PUSHC={}),v=C[id];if(v&&(v.v||Date.now()-v.t<120000))return v.v;
+  if(!v||!v.c){const F=window.ARBA_FB;if(F&&F.pushDe&&F.admin&&F.admin()){C[id]={v:v?v.v:undefined,t:v?v.t:0,c:1};F.pushDe(id).then(x=>{C[id]={v:x,t:Date.now()};clearTimeout(window._pbT);window._pbT=setTimeout(()=>{try{window.ARBA_PEDPINTA&&window.ARBA_PEDPINTA()}catch(e){}try{window.ARBA_MARCAENV&&window.ARBA_MARCAENV()}catch(e){}},300)},()=>{C[id]={v:undefined,t:0}})}}
+  return v?v.v:undefined}
+function pushBadge(r){if(['entregado','cancelado'].includes(r.s))return '';const v=pushEstado(r.id);if(v===undefined)return '';
+  return v?'<div class="pcm" style="color:#7ed957;font-weight:700">🔔 Le llegan los avisos de la app</div>':'<div class="pcm" style="color:#ffb74d;font-weight:700">🔕 No tiene avisos de la app: los estatus van por WhatsApp</div>'}
 /* Elegir repartidor desde el mismo pedido (solo a domicilio o punto medio, ya aceptado) */
 function pedVisto(r){const A=window.ARBA_ASIG;if(!A||!['aceptado','pagado','camino'].includes(r.s))return '';const c=A.de(r.id);if(!c)return '';const R=A.rut().find(x=>x.id===c),n=R?R.n:'El repartidor';
   const vm=r.vi&&r.vi.toMillis?r.vi.toMillis():0;
@@ -2361,6 +2369,7 @@ window.ARBA_FB={ADMIN,
     const reg=await navigator.serviceWorker.ready;const t=await mm.getToken(mm.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});if(!t)throw new Error('sin-token');
     const id=('avisos_'+t.slice(-40)).replace(/[^A-Za-z0-9_-]/g,'_');
     await fs.setDoc(fs.doc(db,'push',id),{t,rol:on?'avisos':'avisosno',...(n?{n:String(n).slice(0,40)}:{}),f:fs.serverTimestamp()});return true},
+  pushDe(pid){return fs.getDocs(fs.query(fs.collection(db,'push'),fs.where('p','==',pid),fs.limit(1))).then(q=>!q.empty)},
   repasPush(){return fs.getDocs(fs.query(fs.collection(db,'push'),fs.where('rol','==','repa'))).then(q=>{const o={};q.docs.forEach(d=>{const r=d.get('r');if(r)o[r]=(o[r]||0)+1});return o})},
   avisosCuenta(){return fs.getCountFromServer(fs.query(fs.collection(db,'push'),fs.where('rol','==','avisos'))).then(s=>s.data().count)},
   folio(){const r=fs.doc(db,'contador','pedidos');return fs.runTransaction(db,async tx=>{const d=await tx.get(r);let n=d.exists()?d.data().n+1:777;while(String(n).includes('666'))n++;if(d.exists())tx.update(r,{n});else tx.set(r,{n});return n})},
