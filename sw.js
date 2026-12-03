@@ -1,4 +1,4 @@
-const C='arba-v262',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v263',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))))});
@@ -23,6 +23,9 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
 /* Al tocar una notificación: si es un aviso normal (sin pantalla especial), la app abre y te enseña esa misma notificación en el buzón.
    Si lleva a un lugar (estatus del pedido, panel, saludo), te lleva ahí como siempre. */
 self.addEventListener('notificationclick',e=>{e.notification.close();const d=e.notification.data||{},u=d.url||'./',f=+d.f||0;
+  /* Botón "¿Dudas? WhatsApp" en los avisos de estatus (Android) */
+  if(e.action==='wa'){let p='';try{p=new URLSearchParams((new URL(u,self.location.href).hash.split('?')[1])||'').get('p')||''}catch(er){}
+    const n=(/^ARBA-(\d+)/.exec(p)||[])[1];e.waitUntil(clients.openWindow('https://wa.me/526141077999?text='+encodeURIComponent('Hola, tengo una duda sobre mi pedido'+(n?' #'+n:''))));return}
   let x=null;try{x=new URL(u,self.location.href)}catch(er){}const simple=!!(x&&x.origin===self.location.origin&&!x.hash&&!x.search);
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
     for(const c of l){if('focus' in c){if(simple)c.postMessage({t:'notitap',f});else c.navigate(u);return c.focus()}}
@@ -37,7 +40,7 @@ self.addEventListener('push',e=>{let j={};try{j=e.data?e.data.json():{}}catch(x)
     L=[{t,b,u,f,g:d.tag||''},...L.filter(x=>!d.tag||x.g!==d.tag)].slice(0,60);
     await c.put('./__notis.json',new Response(JSON.stringify(L),{headers:{'Content-Type':'application/json'}}));
     const W=await clients.matchAll({type:'window',includeUncontrolled:true});W.forEach(w=>w.postMessage({t:'noti'}))}).catch(()=>{});
-  e.waitUntil(Promise.all([guarda,self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u,f},vibrate:[200,100,200]})]))});
+  e.waitUntil(Promise.all([guarda,self.registration.showNotification(t,{body:b,icon:d.icon||'icon-192.png',badge:'badge-96.png?v=2',tag:d.tag||undefined,renotify:!!d.tag,data:{url:u,f},actions:/#estatus/.test(u)?[{action:'wa',title:'💬 ¿Dudas? WhatsApp'}]:undefined,vibrate:[200,100,200]})]))});
 
 /* Con wifi, la tienda pide guardar todas las fotos para verlas sin internet (de poquito en poquito) */
 self.addEventListener('message',e=>{const d=e.data||{};if(d.t!=='fotos'||!Array.isArray(d.l))return;

@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 2 dic 2026, 6:30 pm · versión de la app **262**
+Actualizado: 2 dic 2026, 6:40 pm · versión de la app **263**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -100,6 +100,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Siguiente (2 dic, 3:40 pm):** Arturo pidió pausa con todo respaldado. Al volver, decidir entre: a) terminar los pendientes para lanzar (recomendado, porque todavía no tiene encargado) o b) armar la parte 2 del Máster del encargado. Arturo decidió que la huella NO se pida al cambiar precios ni al guardar productos. Notas para la parte 2: la asignación de repartidor hoy escribe la ruta completa (`docSet('rutas',…)` cerca de la línea 2706, dentro de un módulo solo para admin); el ayudante de compras no está en este repositorio; el inventario al aceptar debería hacerse en el servidor cuando acepte el encargado (la transacción es segura porque usa la marca `iv` del pedido).
 - **Versión 261 (2 dic): notificaciones.** Al tocar una notificación normal (sin pantalla especial), la app ya no se recarga: abre el buzón 🔔 y marca en verde esa notificación ("👆 La que tocaste"). `sw.js` guarda la hora `f` en la notificación; si la app está abierta le manda `notitap`, y si está cerrada la abre con `?nt=f`, que la app lee y luego borra de la dirección. Las que llevan a un lugar (estatus del pedido, panel, saludo) siguen llevando ahí. Se quitó el texto "Se guardan las últimas 60…" del buzón de clientes y repartidores (el límite de 60 sigue).
 - **Versión 262 (2 dic): mensajes de WhatsApp del panel.** El de "Pedido aceptado" quedó más corto (solo primer nombre, #N en vez de ARBA-N, anticipo, datos bancarios, regla de cancelación completa, tiempo y estatus). Todos los mensajes usan primer nombre y #N. Si un mensaje ya se mandó para ese pedido (se guarda 7 días en el celular, `arba-waenv`), el botón dice "↻ Reenviar: …" y antes de mandarlo pregunta "¿Lo quieres reenviar?".
+- **Versión 263 (2 dic): después de aceptar, avisos solo por la app.** En el panel del pedido, los botones 🔔 Va en camino, Listo para recoger, Pago recibido y Pedido entregado ya no abren WhatsApp: cambian el estatus y el servidor le manda la notificación al cliente (`SOLO_APP`). Si el pedido no está en línea (sin clave `pK`), se manda por WhatsApp como antes. Por WhatsApp siguen: aceptado (confirmación), cancelado, confirmar pedido, transferencia, link, terminal, factura y "no tenemos". En la pantalla de estatus del cliente el botón dice "💬 ¿Dudas? Escríbenos por WhatsApp", y en Android las notificaciones de estatus traen el botón "💬 ¿Dudas? WhatsApp" (sw.js, acción `wa`).
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
