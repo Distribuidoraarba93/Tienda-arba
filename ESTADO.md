@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **279**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **280**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -175,3 +175,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v277 (3 dic):** chipotle Menú a24 sube a 240.35 (15% sobre 209 de City Club; costo guardado). Canela se queda en 690 (Arturo). El Coffee Mate de 150 pesos de City Club es el de sobres (a70): clave SAT 50201714; precio sigue en 201.25.
 - **v278 (3 dic):** fotos de a80–a88 (nuez, piloncillo, almendra, pepita, chiltepín, ajo en polvo sin la marca de agua, coctel 820 g, La Lechera 8 latas, media crema). Siguen en borrador. Falta foto de cacahuate garapiñado (b24) y alcohol sólido (h6); confirmar si el coctel de 179 pesos en City Club es una sola lata de 820 g y los gramos de La Lechera.
 - **v279 (3 dic):** coctel Del Monte (a86): eran 3 latas por 179 pesos → costo 59.67 por lata, precio 68.62 por lata, mínimo 3.
+- **v280 (3 dic):** alcohol sólido h6: paquete de 24 latas de 200 g, foto con la marca de la tienda tapada. Falta foto de cacahuate garapiñado (b24) y gramos de La Lechera.

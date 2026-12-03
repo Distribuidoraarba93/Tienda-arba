@@ -1155,9 +1155,10 @@ id: h6
 sat: 52151900
 borrador: sí
 precio: 516.35 pesos
-presentación: Caja con 24 piezas
+presentación: Paquete de 24 latas de 200 g
+foto: alcohol-solido
 dibujo: caja
-descripción: Alcohol sólido envasado para mantener calientes los alimentos en charolas de buffet y chafers. Caja con 24 piezas.
+descripción: Alcohol sólido envasado para mantener calientes los alimentos en charolas de buffet y chafers. Paquete de 24 latas de 200 g.
 
 ==================== Abarrotes ====================
 
