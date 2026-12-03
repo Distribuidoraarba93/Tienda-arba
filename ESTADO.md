@@ -71,7 +71,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 2. Pedido de prueba con un repartidor, de principio a fin. Hay pedidos de prueba #784 y #785; el #785 todavía no tiene repartidor.
    - **Probar la app de reparto en iPhone con la versión 222:** borrar el ícono "Entregas" que se agregó antes, abrir la liga otra vez (código FAVQUNUK, si no se ha usado), agregar a inicio y ver que pida el código. Con la versión 221 abría la tienda en vez de pedir el código.
 3. Borrar los pedidos de prueba.
-4. Aviso de cierre del 23 al 26 de diciembre: publicado el 3 dic, pero primero quedó como Aviso y luego como Cierre con fecha Desde 23 **nov** (debe ser 23 dic). Confirmar que quedó del 23 al 26 de dic.
+4. ~~Aviso de cierre~~: publicado como 🔒 Cierre del 23 al 26 dic 2026 (3 dic, 1:14 am).
 5. Probar los avisos: activarlos en la app de cliente y ver que en el Máster salga "1 cliente lo recibe".
 6. Que los repartidores reinstalen la app desde distribuidoraarba.com.
 
