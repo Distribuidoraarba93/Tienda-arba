@@ -51,6 +51,33 @@ service cloud.firestore {
       allow list, write: if esAdmin();
     }
 
+    // Empresas cliente: la dueña (con su código) configura colaboradores y si autoriza sus pedidos.
+    // Solo existe si el código es de un cliente de negocio real.
+    match /empresas/{codigo} {
+      allow get: if exists(/databases/$(database)/documents/clientes/$(codigo));
+      allow list, delete: if esAdmin();
+      allow create, update: if esAdmin() || (exists(/databases/$(database)/documents/clientes/$(codigo))
+        && request.resource.data.keys().hasOnly(['n', 'aut', 'ver', 'cols', 'u'])
+        && request.resource.data.aut is bool
+        && request.resource.data.ver in ['todos', 'suyos']
+        && request.resource.data.cols is map && request.resource.data.cols.size() <= 30
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60);
+      // Pedidos de colaboradores (por autorizar / historial de la empresa)
+      match /pend/{id} {
+        allow get, list: if exists(/databases/$(database)/documents/clientes/$(codigo));
+        allow delete: if esAdmin();
+        allow create: if exists(/databases/$(database)/documents/clientes/$(codigo))
+          && request.resource.data.keys().hasOnly(['t', 'n', 'c', 'tot', 'q', 'e', 'd', 'no', 'g', 'pg', 'pf', 'fa', 'f', 's', 'p'])
+          && request.resource.data.s in ['pend', 'env']
+          && request.resource.data.t is string && request.resource.data.t in get(/databases/$(database)/documents/empresas/$(codigo)).data.cols
+          && request.resource.data.n is string && request.resource.data.n.size() <= 40
+          && request.resource.data.c is map && request.resource.data.c.size() <= 150;
+        allow update: if exists(/databases/$(database)/documents/clientes/$(codigo))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'p', 'fa2'])
+          && request.resource.data.s in ['aut', 'rech'];
+      }
+    }
+
     // Créditos: el cliente ve su saldo solo si conoce su código exacto (como sus precios); solo tú registras cargos y abonos
     match /creditos/{codigo} {
       allow get: if true;

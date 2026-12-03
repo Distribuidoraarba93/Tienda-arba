@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='273'</script>
+<script>window.ARBA_APPV='274'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1767,14 +1767,18 @@ $('#form').addEventListener('submit',e=>{
   const ent=entrega==='Paso a recoger'?'🏠 Paso a recoger':entrega==='Punto medio'?'📍 Punto medio: '+pmv:'🚚 Domicilio: '+dir;
   const lines=ks.map(k=>{const it=item(k),c=cart[k];if(it.pr==null)quote=true;else tot+=upI(it,c)*c;return `• ${c} x ${it.name}`});
   const msg=[pg?`📅 Pedido programado ${pedN(ped)}`:`🛒 Nuevo pedido ${pedN(ped)}`,co?`✏️ Corrige al pedido ${pedN(co)} (ese ya no va)`:'',pg?`🗓️ Para el ${pgBonito(pg)}, de ${franja}`:'',...lines,`Total: ${fmt(Math.round(tot*100)/100)}${quote?' + por cotizar':''}`,`Pago: ${pago==='Tarjeta'?'Tarjeta ('+tar+')':pago}`,tot>=500?`Anticipo 35%: ${fmt(Math.round(tot*0.35*100)/100)}`:'',ent,`👤 ${nom}`,fa?(()=>{const x=ivaCalc();return '🧾 Pide factura · IVA: '+fmt(x.iva)+(x.mix?' + combos':'')})():''].filter(Boolean).join('\n');
+  /* 🏢 Colaborador de una empresa cliente: si su empresa pide autorizar, el pedido va primero a la dueña (no a la tienda) */
+  if(window.ARBA_COLPEND&&window.ARBA_COLPEND({c:Object.fromEntries(ks.map(k=>[k,cart[k]])),tot:Math.round(tot*100)/100,q:quote,e:entrega,d:entrega==='Entrega a domicilio'?dir:entrega==='Punto medio'?'Punto medio: '+pmv:'',no:nota,g:pago==='Tarjeta'?'Tarjeta ('+tar+')':pago,pg,pf:pg?franja:'',fa}))return;
   const sinRed=!RED||!navigator.onLine;const nota0=sinRed?('📶 Hecho sin señal '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+(nota?' · '+nota:'')):nota;
-  const notaF=co?('✏️ Reemplaza al pedido '+pedN(co)+(nota0?' · '+nota0:'')):nota0;
+  let notaF=co?('✏️ Reemplaza al pedido '+pedN(co)+(nota0?' · '+nota0:'')):nota0;
+  {const pp=window.ARBA_COLPOR?window.ARBA_COLPOR():'';if(pp&&!notaF.includes(pp))notaF=pp+(notaF?' · '+notaF:'')}
   try{const U={c:Object.fromEntries(ks.map(k=>[k,cart[k]])),f:Date.now(),p:ped};localStorage.setItem('arba-ultimo',JSON.stringify(U));
     const H=repHist().map(({ks,...x})=>x).filter(x=>JSON.stringify(x.c)!==JSON.stringify(U.c)&&(!co||x.p!==co));localStorage.setItem('arba-hist',JSON.stringify([U,...H].slice(0,6)))}catch(e){}
   const eT=entrega==='Paso a recoger'?'r':entrega?'d':'';estGuarda(ped,'recibido',eT,'',0,kk);if(co){try{const A=estTodos();if(A[co]){A[co].rp=ped;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}corrSet('')}if(pg){try{const A=estTodos();if(A[ped]){A[ped].pg=pg;A[ped].pf=franja;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}}
   const lug=entrega==='Entrega a domicilio'?dir:entrega==='Punto medio'?'Punto medio: '+pmv:'';
   obAgrega(ped+'_'+kk,{p:ped,s:'recibido',e:eT},{p:ped,n:nom.slice(0,80),tel:tel.slice(0,15),g:(pago==='Tarjeta'?'Tarjeta ('+tar+')':pago).slice(0,60),T:fmt(Math.round(tot*100)/100),a:tot>=500?fmt(Math.round(tot*0.35*100)/100):'',e:entrega.slice(0,40),i:ks.map(k=>k+'*'+cart[k]).join(',').slice(0,1500),k:kk,...($('#vend').value.trim()?{v:$('#vend').value.trim().slice(0,40)}:{}),...(window.ARBA_NEG?{cn:(window.ARBA_NEG.n+' · '+window.ARBA_NEG.c).slice(0,80)}:{}),...(lug?{d:lug.slice(0,200)}:{}),...(notaF?{no:notaF.slice(0,300)}:{}),...(fa?{fa:fa.slice(0,400)}:{}),...(pg?{pg,pf:franja}:{}),...refDe()},sinRed);
   if(!sinRed)toast('Enviando tu pedido…');
+  try{window.ARBA_COLHECHO&&window.ARBA_COLHECHO(ped,Object.fromEntries(ks.map(k=>[k,cart[k]])),Math.round(tot*100)/100)}catch(er){}
   cart={};save();renderCart();$('#foot').hidden=false;$('#items').hidden=false;$('#form').hidden=true;{const y=document.querySelector('[data-cu="ya"]');if(y)y.click()}
   if(sinRed){$('#items').innerHTML=`<div class="empty sinred"><b>📶 Estás sin internet</b><br><span>Tu pedido quedó guardado en tu celular:</span> <b>${pedN(ped)}</b><br><span>Llega solo a la tienda en cuanto tengas señal. Si lo quieres mandar ya, elige cómo:</span>
 <a class="wa sb" href="whatsapp://send?phone=${WHATS}&text=${encodeURIComponent(msg)}">💬 Mandar por WhatsApp</a><small>Funciona si tu plan trae WhatsApp sin datos</small>
@@ -2131,7 +2135,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
   if(navigator.share)navigator.share({title:p.n,text:txt,url}).catch(()=>{});
   else{try{navigator.clipboard.writeText(txt+' '+url);toast('Link copiado 📋 Pégalo donde quieras')}catch(err){prompt('Copia el link:',url)}}});
 {const qp=new URLSearchParams(location.search).get('p');if(qp&&P.find(x=>x.id===qp))setTimeout(()=>openModal(qp),400)}
-window.ARBA_T={ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir,item,upI,openDrawer,repUlt,renderGrid,renderCart,renderCats,CATS,agot,TIENDA_URL};
+window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir,item,upI,openDrawer,repUlt,renderGrid,renderCart,renderCats,CATS,agot,TIENDA_URL};
 }
 </script>
 <script>
@@ -2932,7 +2936,7 @@ function barra(c){let b=document.getElementById('negBar');
   if(!c){if(b)b.remove();document.body.classList.remove('neg');return}
   if(!b){b=document.createElement('div');b.id='negBar';document.body.prepend(b)}
   document.body.classList.add('neg');
-  const e=t=>String(t||'').replace(/[&<>"]/g,'');b.innerHTML=`🏪 Hola, <b>${e(c.n)}</b> · Estos son tus precios${c.nt?` · <span class="negnt">📌 ${e(c.nt)}</span>`:''} <button type="button" data-negsalir>Salir</button>`}
+  const e=t=>String(t||'').replace(/[&<>"]/g,'');b.innerHTML=`🏪 Hola, <b>${e(c.n)}</b> · Estos son tus precios${c.nt?` · <span class="negnt">📌 ${e(c.nt)}</span>`:''} <button type="button" data-empabre>🏢 ${window.ARBA_ESCOL&&window.ARBA_ESCOL()?'Pedidos de la empresa':'Mi empresa'}<i id="empN" hidden></i></button> <button type="button" data-negsalir>Salir</button>`;try{window.ARBA_EMPCUENTA&&window.ARBA_EMPCUENTA()}catch(er){}}
 async function entrar(code,silencio){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return;
   const go=async()=>{try{const c=await FB().negocio(code);
       if(!c){if(!silencio)T().toast('Ese código no existe. Revísalo con Distribuidora ARBA 🙏');try{if(silencio)localStorage.removeItem('arba-cli')}catch(e){}return}
@@ -2941,7 +2945,7 @@ async function entrar(code,silencio){code=(code||'').toUpperCase().replace(/[^A-
     catch(e){if(!silencio)T().toast('No pudimos revisar el código. Intenta de nuevo en un momento.')}};
   if(FB()&&FB().negocio)go();else window.addEventListener('arba-fb',go,{once:true})}
 window.ARBA_NEG_APLICAR=aplicar;
-function salir(){try{localStorage.removeItem('arba-cli')}catch(e){}window.ARBA_NEG=null;window.ARBA_NEGC=null;aplicar(null);T().toast('Volviste a los precios normales')}
+function salir(){try{localStorage.removeItem('arba-cli');localStorage.removeItem('arba-col')}catch(e){}window.ARBA_NEG=null;window.ARBA_NEGC=null;aplicar(null);T().toast('Volviste a los precios normales')}
 // botón en el pie de página
 const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='negfoot';
   d.innerHTML='<button type="button" data-negcod>🏪 ¿Eres tienda o restaurante? Pon tu código de negocio</button>';f.prepend(d)}
@@ -6475,6 +6479,103 @@ async function carga(mas){const F=FB();if(cargando||!F||!F.admin||!F.admin()||!F
   cargando=false}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){filtro=b.dataset.bf;pinta();return}if(e.target.id==='bitMas')carga(true)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-du="bit"]'))setTimeout(()=>carga(false),500)});
+})();
+</script>
+<script>
+/* ===== 🏢 EMPRESAS CLIENTE: colaboradores que piden y la dueña autoriza =====
+   empresas/{código}: {n, aut (¿autoriza la dueña?), ver ('todos'|'suyos'), cols:{token:{n,on,f}}}
+   empresas/{código}/pend/{id}: pedidos de colaboradores {t (token), n (quién), c (carrito), tot, e, d, no, g, pg, pf, fa, f, s:'pend'|'env'|'aut'|'rech', p (folio)}
+   Dueña = celular con el código de la empresa. Colaborador = celular que entró con ?c=CÓDIGO&col=TOKEN.
+   A la tienda solo le llega lo que la dueña autoriza (o directo, si ella apagó la autorización). */
+(function(){
+const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB;
+const e=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(x){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}},r:k=>{try{localStorage.removeItem(k)}catch(x){}}};
+const cod=()=>(LS.g('arba-cli')||'');
+const col=()=>{try{const x=JSON.parse(LS.g('arba-col')||'null');return x&&x.c===cod()?x:null}catch(z){return null}};
+window.ARBA_ESCOL=()=>!!col();
+let EMP=null,PEND=[],unE=null,unP=null,AUTID='';
+const fmt=n=>T().fmt(n);
+/* Liga de colaborador */
+{const q=new URLSearchParams(location.search),t=(q.get('col')||'').replace(/[^a-z0-9]/gi,'').slice(0,24),c=(q.get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(t&&c){LS.s('arba-col',JSON.stringify({c,t}));LS.s('arba-cli',c)}}
+const esperaFB=()=>new Promise(r=>{if(FB())return r();window.addEventListener('arba-fb',r,{once:true})});
+async function vigila(){const c=cod();if(!c){EMP=null;return}await esperaFB();const F=FB();if(!F||!F.docVer)return;
+  if(unE)unE();unE=F.docVer('empresas',c,d=>{EMP=d||{};const k=col();
+    if(k){const m=(EMP.cols||{})[k.t];if(!m||m.on===false){if(m&&m.on===false){LS.r('arba-col');T().toast('Tu acceso como colaborador se quitó. Pregunta a tu empresa.')}}else if(m.n!==k.n)LS.s('arba-col',JSON.stringify({...k,n:m.n}))}
+    cuenta();pinta()});
+  if(unP)unP();unP=F.negVer('empresas/'+c+'/pend',L=>{PEND=(L||[]).sort((a,b)=>b.f-a.f);cuenta();pinta()})}
+window.addEventListener('arba-fb',vigila);setTimeout(vigila,1500);
+function cuenta(){const n=col()?0:PEND.filter(x=>x.s==='pend').length;const i=document.getElementById('empN');if(i){i.hidden=!n;i.textContent=n;
+  const b=i.parentElement;if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent='🏢 '+(col()?'Pedidos de la empresa':'Mi empresa')}}
+window.ARBA_EMPCUENTA=cuenta;
+window.ARBA_COLPOR=()=>{const k=col();if(!k)return '';const m=((EMP||{}).cols||{})[k.t];const n=(m&&m.n)||k.n;return n?'👤 Pedido por: '+n:''};
+/* Colaborador manda pedido → si la empresa autoriza, va a la dueña */
+window.ARBA_COLPEND=d=>{const k=col();if(!k)return false;
+  if(!EMP){T().toast('Espera un segundo, estamos revisando tu empresa…');vigila();return true}
+  const m=(EMP.cols||{})[k.t];if(!m||m.on===false){T().toast('Ya no tienes acceso como colaborador. Pregunta a tu empresa.');return true}
+  k.n=m.n;if(EMP.aut===false)return false;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const x={t:k.t,n:String(k.n).slice(0,40),c:d.c,tot:d.tot,q:!!d.q,e:String(d.e||'').slice(0,40),d:String(d.d||'').slice(0,200),no:String(d.no||'').slice(0,300),g:String(d.g||'').slice(0,60),pg:d.pg||'',pf:d.pf||'',fa:String(d.fa||'').slice(0,400),f:Date.now(),s:'pend'};
+  T().toast('Mandando a tu empresa para autorizar…');
+  FB().docSet('empresas/'+k.c+'/pend',id,x).then(()=>{T().setCart({});const $=T().$;$('#form').hidden=true;$('#foot').hidden=false;$('#items').hidden=false;
+    $('#items').innerHTML=`<div class="empty">📨 <b>Tu pedido se mandó a ${e((window.ARBA_NEG||{}).n||'tu empresa')} para que lo autoricen.</b><br><span>En cuanto lo autoricen, nos llega a nosotros. Lo ves en 🏢 Pedidos de la empresa.</span><br><button class="sec" style="margin-top:12px;padding:0 16px" data-empabre>🏢 Ver pedidos de la empresa</button></div>`},
+    er=>{console.warn(er);T().toast('No se pudo mandar. Revisa tu internet e intenta de nuevo.')});return true};
+/* Pedido ya enviado a la tienda: si era de colaborador (sin autorización) o lo autorizó la dueña, queda registrado */
+window.ARBA_COLHECHO=(ped,c,tot)=>{const F=FB(),cd=cod();if(!F||!cd)return;
+  if(AUTID){const id=AUTID;AUTID='';F.docMerge('empresas/'+cd+'/pend',id,{s:'aut',p:ped,fa2:Date.now()}).catch(()=>{});return}
+  const k=col();if(k)k.n=(((EMP||{}).cols||{})[k.t]||{}).n||k.n;if(k&&k.n)F.docSet('empresas/'+cd+'/pend',Date.now().toString(36)+Math.random().toString(36).slice(2,7),{t:k.t,n:String(k.n).slice(0,40),c,tot,f:Date.now(),s:'env',p:ped}).catch(()=>{})};
+/* ---------- Ventana ---------- */
+const EST={pend:'⏳ Esperando autorización',env:'✅ Enviado a la tienda',aut:'✅ Autorizado y enviado',rech:'❌ Rechazado'};
+const prods=c=>Object.entries(c||{}).map(([k,n])=>{const it=T().item(k);return n+' x '+(it?it.name:'(producto ya no disponible)')}).join('<br>');
+const fch=ms=>new Date(ms).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function fila(x,acc){return `<div class="emit ${x.s}"><b>${EST[x.s]||''}${x.p?' · '+e(T().pedN(x.p)):''}</b><span>👤 ${e(x.n)} · ${fch(x.f)}${x.tot!=null?' · '+fmt(x.tot)+(x.q?' + por cotizar':''):''}</span><small>${prods(x.c)}</small>${x.no?`<small>📝 ${e(x.no)}</small>`:''}
+  ${acc&&x.s==='pend'?`<div class="ebt"><button type="button" class="go" data-empaut="${e(x.id)}">✅ Autorizar</button><button type="button" class="sec" data-emprech="${e(x.id)}">❌ Rechazar</button></div>`:''}</div>`}
+function html(){const k=col(),n=e((window.ARBA_NEG||{}).n||'Tu empresa');if(!cod())return '<p>Primero entra con tu código de negocio.</p>';
+  if(k){const L=PEND.filter(x=>(EMP||{}).ver==='todos'||x.t===k.t);
+    return `<p class="note">Eres colaborador de <b>${n}</b> como <b>${e(k.n||'')}</b>. ${(EMP||{}).aut===false?'Tus pedidos llegan directo a la tienda.':'Tus pedidos los autoriza tu empresa antes de llegar a la tienda.'}</p>`+(L.map(x=>fila(x,false)).join('')||'<p class="note">Todavía no hay pedidos.</p>')}
+  const cols=Object.entries((EMP||{}).cols||{}).filter(([,m])=>m.on!==false),pe=PEND.filter(x=>x.s==='pend'),hi=PEND.filter(x=>x.s!=='pend').slice(0,30);
+  return `<h4>⏳ Por autorizar (${pe.length})</h4>${pe.map(x=>fila(x,true)).join('')||'<p class="note">No tienes pedidos por autorizar.</p>'}
+  <h4>👥 Mis colaboradores</h4><p class="note">Ellos piden desde su celular con su propia liga. Tú decides si autorizas sus pedidos.</p>
+  ${cols.map(([t,m])=>`<div class="ecol"><b>${e(m.n)}</b><button type="button" class="sec" data-empliga="${t}">📤 Mandar liga</button><button type="button" class="sec" data-empquita="${t}">Quitar</button></div>`).join('')||'<p class="note">Todavía no tienes colaboradores.</p>'}
+  <div class="ecol"><input id="empNom" placeholder="Nombre (ej. Lupita)" maxlength="40"><button type="button" class="go" data-empnuevo>+ Agregar</button></div>
+  <h4>⚙️ Cómo quieres que funcione</h4>
+  <div class="opts eop"><button type="button" data-empset="aut" data-v="1" class="${(EMP||{}).aut!==false?'on':''}">✅ Yo autorizo sus pedidos</button><button type="button" data-empset="aut" data-v="0" class="${(EMP||{}).aut===false?'on':''}">🚀 Llegan directo a la tienda</button></div>
+  <div class="opts eop"><button type="button" data-empset="ver" data-v="suyos" class="${(EMP||{}).ver!=='todos'?'on':''}">Cada quien ve solo los suyos</button><button type="button" data-empset="ver" data-v="todos" class="${(EMP||{}).ver==='todos'?'on':''}">Todos ven todos los pedidos</button></div>
+  <h4>🧾 Últimos movimientos</h4>${hi.map(x=>fila(x,false)).join('')||'<p class="note">Sin movimientos todavía.</p>'}`}
+function pinta(){const w=document.getElementById('empW');if(w&&!w.hidden)w.querySelector('.embody').innerHTML=html()}
+function abre(){let w=document.getElementById('empW');if(!w){w=document.createElement('div');w.id='empW';w.setAttribute('role','dialog');document.body.appendChild(w)}
+  w.innerHTML=`<div class="embox"><div class="emhd"><b>🏢 ${col()?'Pedidos de la empresa':'Mi empresa'}</b><button type="button" data-empx aria-label="Cerrar">✕</button></div><div class="embody"></div></div>`;w.hidden=false;document.documentElement.style.overflow='hidden';pinta();vigila()}
+const cierra=()=>{const w=document.getElementById('empW');if(w){w.hidden=true;document.documentElement.style.overflow=''}};
+const guarda=async upd=>{const c=cod(),E=EMP||{};const n={n:String((window.ARBA_NEG||{}).n||'').slice(0,60),aut:E.aut!==false,ver:E.ver==='todos'?'todos':'suyos',cols:{...(E.cols||{})},u:Date.now()};upd(n);await FB().docSet('empresas',c,n)};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-empabre],[data-empx],[data-empaut],[data-emprech],[data-empliga],[data-empquita],[data-empnuevo],[data-empset]');if(!b)return;ev.preventDefault();
+  try{
+  if('empabre' in b.dataset){abre();return}
+  if('empx' in b.dataset){cierra();return}
+  if(col())return;
+  if(b.dataset.empset){const k=b.dataset.empset,v=b.dataset.v;await guarda(n=>{if(k==='aut')n.aut=v==='1';else n.ver=v});T().toast('Listo, guardado');return}
+  if('empnuevo' in b.dataset){const nm=(document.getElementById('empNom').value||'').trim().slice(0,40);if(!nm){T().toast('Escribe el nombre de tu colaborador');return}
+    const t=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+    await guarda(n=>{if(Object.keys(n.cols).length>=30)throw new Error('max');n.cols[t]={n:nm,on:true,f:Date.now()}});liga(t,nm);return}
+  if(b.dataset.empliga){const m=((EMP||{}).cols||{})[b.dataset.empliga];liga(b.dataset.empliga,m?m.n:'');return}
+  if(b.dataset.empquita){const m=((EMP||{}).cols||{})[b.dataset.empquita];if(!confirm('¿Quitarle el acceso a '+(m?m.n:'este colaborador')+'? Ya no podrá pedir a nombre de tu empresa.'))return;
+    await guarda(n=>{if(n.cols[b.dataset.empquita])n.cols[b.dataset.empquita]={...n.cols[b.dataset.empquita],on:false}});T().toast('Acceso quitado');return}
+  if(b.dataset.emprech){if(!confirm('¿Rechazar este pedido?'))return;await FB().docMerge('empresas/'+cod()+'/pend',b.dataset.emprech,{s:'rech'});T().toast('Pedido rechazado');return}
+  if(b.dataset.empaut){const x=PEND.find(y=>y.id===b.dataset.empaut);if(!x)return;
+    /* Se pasa a tu carrito con la nota "Pedido por"; lo revisas y lo mandas como cualquier pedido */
+    T().setCart(x.c||{});AUTID=x.id;const $=T().$;try{$('#nota').value=('👤 Pedido por: '+x.n+(x.no?' · '+x.no:'')).slice(0,300)}catch(er){}
+    cierra();T().openDrawer();T().toast('Revisa el pedido de '+x.n+' y dale Enviar para autorizarlo');return}
+  }catch(er){console.warn(er);T().toast(er&&er.message==='max'?'Máximo 30 colaboradores':'No se pudo guardar. Revisa tu internet.')}});
+function liga(t,nm){const u=T().TIENDA_URL.replace(/[#?].*$/,'')+'?c='+encodeURIComponent(cod())+'&col='+t;
+  const msg='Hola '+nm+', te agregué como colaborador de '+((window.ARBA_NEG||{}).n||'nuestra empresa')+' en la app de Distribuidora ARBA. Entra con esta liga para hacer pedidos:\n'+u;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+const st=document.createElement('style');st.textContent=`#empW{position:fixed;inset:0;z-index:10001;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px}
+#empW .embox{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--card,#14213d);border:1px solid var(--line,#ffffff22);border-radius:18px;padding:12px}
+#empW .emhd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px}#empW .emhd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
+#empW h4{margin:14px 0 6px}#empW .emit{display:grid;gap:3px;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ffffff22);margin-bottom:8px}#empW .emit.pend{border-color:#f4b400;background:#f4b40014}#empW .emit.rech{opacity:.6}
+#empW .emit span{font-size:13px;opacity:.85}#empW .emit small{font-size:12.5px;opacity:.8;line-height:1.4}#empW .ebt,#empW .ecol{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#empW .ecol b{flex:1}#empW .ecol input{flex:1;min-width:140px}
+#empW .eop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#empW .eop button{font-size:13px;padding:8px}
+#negBar [data-empabre]{position:relative}#empN{position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;padding:0 4px}`;document.head.appendChild(st);
 })();
 </script>
 </body>
