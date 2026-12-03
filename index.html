@@ -4067,6 +4067,11 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  /* Botones del Menú que abren una ventana encima (Producto nuevo, Ocultos, Ajustes): al cerrarla con atrás, vuelve el Menú */
  var menuVolver=0;
  document.addEventListener('click',function(e){var x=e.target.closest('#duMenu [data-du]');if(x&&/^(nuevo|ocultos|aj)$/.test(x.dataset.du))menuVolver=Date.now()},true);
+ /* Notion se abre afuera (otra app): al regresar a la app, vuelve a salir el Menú */
+ var notionVolver=0;
+ document.addEventListener('click',function(e){if(e.target.closest('#duMenu a[href*="notion"]'))notionVolver=Date.now()},true);
+ document.addEventListener('visibilitychange',function(){if(document.hidden||!notionVolver)return;var t=Date.now()-notionVolver;notionVolver=0;if(t>30*60000)return;
+  setTimeout(function(){var m=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m&&m.hidden&&mb)mb.click()},300)});
  window.addEventListener('popstate',function(e){var st=e.state||{},mm=document.getElementById('duMenu'),menuEstaba=!!(mm&&!mm.hidden);
   if(menuVolver&&!menuEstaba&&Date.now()-menuVolver>450){menuVolver=0;setTimeout(function(){var m2=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m2&&m2.hidden&&mb)mb.click();atrasVer()},150);return}
   setTimeout(function(){
