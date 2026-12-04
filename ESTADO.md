@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **299**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **300**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -195,3 +195,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v297 (3 dic):** foto del azúcar en sobres Combate (a89, `img/azucar-combate.webp`). Sigue en borrador.
 - **v298 (3 dic):** foto del azúcar Zulka 1 kg (a90, `img/azucar-zulka.webp`, bolsa y paca de 10). Sigue en borrador. La foto dice "azúcar morena" y la descripción dice "estándar": falta que Arturo confirme cuál es.
 - **v299 (3 dic): 🗓️ Calendario en el Máster** (Menú → Clientes y ventas → Calendario, sección `calAdm`; solo Máster, la app de clientes no cambia). Arriba: programados de los próximos 7 días, su venta, sin confirmar y próximo cierre. Mes por mes (2 atrás, 11 adelante): verde abierto, rojo cierre, gris domingo, borde amarillo hoy, número verde = pedidos confirmados y amarillo = alguno sin confirmar, iconos de fechas especiales (Navidad, Año Nuevo, Reyes, 10 de mayo, etc.). Al tocar un día: si está abierto o cerrado, pedidos de ese día con venta, "🏭 Para producir ese día" (suma por producto), Abrir pedido, Confirmar (lleva a Programados), ➕ Programar pedido ese día (abre el formulario con la fecha) y 🔒 Poner cierre (abre Comunicado con tipo cierre y fechas; no publica solo). Usa los programados de `prgVer` (desde hoy) expuestos con `window.ARBA_PRGL` y el evento `arba-prg`. Falta que Arturo lo pruebe en su celular.
+- **v300 (3 dic): 🛍️ Abrir tienda en el Cotizador.** Botón "🛍️ Abrir tienda y escoger productos" arriba del buscador (que ahora dice "O búscalo por nombre"). Abre la tienda a pantalla completa (`#cotTi`) con buscador, categorías y fotos; tocar un producto lo agrega (si tiene opciones, sale una hojita para escoger la opción con precio y costo). Cada producto muestra cuántos llevas en un globito verde; "✅ Listo · N productos" regresa a la cotización. El atrás del celular cierra primero la hojita y luego la tienda (en CAPAS). Solo Máster.

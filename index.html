@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='299'</script>
+<script>window.ARBA_APPV='300'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4880,6 +4880,7 @@ const $=s=>document.querySelector(s),on=s=>{const e=$(s);return !!(e&&e.classLis
 function veil(){const v=$('#veil'),p=$('#panel');if(!v)return;const usa=['#modal','#drawer','#estado'].some(on)||(p&&p.classList.contains('on'));if(!usa)v.classList.remove('on')}
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
+  {a:()=>!!$('#cotTi'),c:()=>{window.ARBA_COTTI_CIERRA&&window.ARBA_COTTI_CIERRA()}},
   {a:()=>!!$('#qrRepa'),c:()=>$('#qrRepa').remove()},
   /* Ventanas que abre el Menú del Máster y otras: Ajustes, Producto nuevo/editar, Mi empresa, Comunicados */
   {a:()=>!!$('#ajW'),c:()=>clk('#ajW [data-x]')||$('#ajW').remove()},
@@ -6795,7 +6796,8 @@ function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if
    <label>Cliente<input id="cotCl" list="cotClL" value="${e(ED.cl||'')}" placeholder="Nombre del cliente" maxlength="60"></label><datalist id="cotClL">${CS.map(x=>`<option value="${e(x.n)}">`).join('')}</datalist>
    ${ED.cod?'<p class="note" style="margin:2px 0 6px">⭐ Cliente de negocio: uso sus precios especiales.</p>':''}
    <label>WhatsApp del cliente (opcional)<input id="cotTel" inputmode="tel" value="${e(ED.tel||'')}" placeholder="10 dígitos" maxlength="14"></label>
-   <label style="margin-top:8px">🔎 Agregar producto de la tienda<input id="cotQ" placeholder="Ej. vaso 12, tenedor, azúcar…" autocomplete="off"></label><div id="cotBus"></div>
+   <button type="button" class="go" data-cotti style="width:100%;margin:8px 0 4px">🛍️ Abrir tienda y escoger productos</button>
+   <label style="margin-top:8px">🔎 O búscalo por nombre<input id="cotQ" placeholder="Ej. vaso 12, tenedor, azúcar…" autocomplete="off"></label><div id="cotBus"></div>
    <button type="button" class="sec" data-cotlibre style="margin:4px 0 10px">+ Producto que no está en la tienda</button>
    ${filas||'<p class="note">Agrega productos arriba.</p>'}
    <div class="cottot"><div><span>🔒 Tu costo</span><b>${pes(t.c)}</b></div><div><span>Le cobras al cliente</span><b>${pes(t.v)}</b></div>
@@ -6839,10 +6841,43 @@ async function guardar(silencio){leeCampos();if(!ED.it.length){T().toast('Agrega
   const limpio=JSON.parse(JSON.stringify(ED));DOC.L=[limpio,...DOC.L.filter(q=>q.id!==ED.id)];
   try{await guardaDoc();if(!silencio)T().toast('💾 Guardada como borrador');pinta();return true}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.');return false}}
 
+/* 🛍️ Abrir tienda dentro del Cotizador (v300): la tienda con fotos y categorías; tocas un producto y se agrega a la cotización */
+const TI={cat:'Todos',q:'',n:0};
+const tiSrc=im=>/^data:|^https?:/.test(im)?im:'img/'+(/\.(webp|jpe?g|png)$/i.test(im)?im:im+'.webp');
+function tiCats(){const s=[];(T().P||[]).forEach(p=>{if(p.cat&&!s.includes(p.cat))s.push(p.cat)});return ['Todos',...s]}
+function tiLista(){const q=nm(TI.q),W=q.split(/\s+/).filter(w=>w&&!['de','del','la','el','para','con'].includes(w));
+  return (T().P||[]).filter(p=>p&&p.id&&p.n&&(TI.cat==='Todos'||p.cat===TI.cat)&&(!W.length||W.every(w=>nm(p.n+' '+(p.u||'')+' '+(p.v||[]).map(o=>o.n).join(' ')+' '+(p.cat||'')).includes(w))))}
+function tiCuenta(k){return ED?(ED.it.filter(x=>x.k===k||String(x.k).split(':')[0]===k).reduce((a,x)=>a+(+x.c||0),0)):0}
+function tiPinta(){const w=document.getElementById('cotTi');if(!w)return;
+  w.querySelector('.ctcats').innerHTML=tiCats().map(c=>`<button type="button" data-ctcat="${e(c)}" class="${c===TI.cat?'on':''}">${e(c)}</button>`).join('');
+  const L=tiLista();w.querySelector('.ctg').innerHTML=L.length?L.map(p=>{const pr=p.v&&p.v.length?null:precioDe(p.id,1);const vs=p.v&&p.v.length?p.v.map((o,i)=>precioDe(p.id+':'+i,1)).filter(x=>x!=null):[];
+    const pt=pr!=null?pes(pr):vs.length?'Desde '+pes(Math.min(...vs)):'Sin precio',n=tiCuenta(p.id);
+    return `<button type="button" class="ctp" data-ctp="${e(p.id)}">${n?`<em>${n}</em>`:''}<span class="ctf">${p.img?`<img src="${e(tiSrc(p.img))}" alt="" loading="lazy">`:'<i>📦</i>'}</span><b>${e(p.n)}</b>${p.u?`<small>${e(p.u)}</small>`:''}<strong>${e(pt)}</strong>${p.v&&p.v.length?`<small class="ctop">${p.v.length} opciones</small>`:''}</button>`}).join(''):'<p class="note" style="grid-column:1/-1">No hay productos aquí.</p>';
+  const t=ED?ED.it.length:0;w.querySelector('[data-ctx]').textContent=t?'✅ Listo · '+t+(t===1?' producto':' productos'):'✅ Listo'}
+function tiOpc(id){const p=(T().P||[]).find(x=>x.id===id);const w=document.getElementById('cotTi');if(!p||!w)return;
+  let h=w.querySelector('.ctopc');if(h)h.remove();h=document.createElement('div');h.className='ctopc';
+  h.innerHTML=`<div class="ctob"><div class="ctoh"><b>${e(p.n)}</b><button type="button" data-ctoc aria-label="Cerrar">✕</button></div><p class="note">¿Cuál opción agrego?</p>`+p.v.map((o,i)=>{const k=p.id+':'+i,pr=precioDe(k,1),co=costoDe(k),n=tiCuenta(k)&&ED.it.filter(x=>x.k===k).reduce((a,x)=>a+(+x.c||0),0);
+    return `<button type="button" class="cotop" data-ctadd="${e(k)}"><span>${e(o.n)}${n?` · <i style="font-style:normal;color:#7ee2a8">ya llevas ${n}</i>`:''}</span><small>${pr!=null?pes(pr):'sin precio'} · 🔒 ${co!=null?'costo '+pes(co):'sin costo'}</small></button>`}).join('')+'</div>';
+  w.appendChild(h)}
+function tiAgrega(k){leeCampos();const l=nuevaLinea(k);if(!l){T().toast('No se pudo agregar');return}const ya=ED.it.find(x=>x.k===l.k);if(ya)ya.c=(+ya.c||0)+1;else ED.it.push(l);
+  const it=T().item(k);T().toast('➕ '+(it&&it.name?it.name:'Agregado')+(ya?' · llevas '+ya.c:''));pintaEd();tiPinta()}
+function tiAbre(){if(!ED)return;leeCampos();let w=document.getElementById('cotTi');if(w)w.remove();w=document.createElement('div');w.id='cotTi';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML=`<div class="cth"><b>🛍️ Tienda</b><button type="button" class="go" data-ctx>✅ Listo</button></div><input class="ctq" placeholder="🔎 Buscar en la tienda" autocomplete="off" value="${e(TI.q)}"><div class="ctcats"></div><div class="ctg"></div>`;
+  document.body.appendChild(w);document.documentElement.style.overflow='hidden';tiPinta()}
+function tiCierra(){const w=document.getElementById('cotTi');if(w)w.remove();document.documentElement.style.overflow='';pintaEd()}
+document.addEventListener('click',ev=>{const w=document.getElementById('cotTi');if(!w||!w.contains(ev.target))return;const b=ev.target.closest('button');if(!b)return;
+  if('ctx' in b.dataset){tiCierra();return}
+  if(b.dataset.ctcat){TI.cat=b.dataset.ctcat;tiPinta();w.querySelector('.ctg').scrollTop=0;return}
+  if('ctoc' in b.dataset){const h=w.querySelector('.ctopc');if(h)h.remove();return}
+  if(b.dataset.ctadd){tiAgrega(b.dataset.ctadd);const h=w.querySelector('.ctopc');if(h)h.remove();return}
+  if(b.dataset.ctp){const p=(T().P||[]).find(x=>x.id===b.dataset.ctp);if(!p)return;if(p.v&&p.v.length)tiOpc(p.id);else tiAgrega(p.id)}});
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('ctq')&&ev.target.closest('#cotTi')){TI.q=ev.target.value;tiPinta()}});
+window.ARBA_COTTI_CIERRA=()=>{const w=document.getElementById('cotTi');if(!w)return false;const h=w.querySelector('.ctopc');if(h){h.remove();return true}tiCierra();return true};
 document.addEventListener('click',async ev=>{const c=document.getElementById('cotAdm');if(!c||!c.contains(ev.target))return;const b=ev.target.closest('button,[data-cotopen]');if(!b)return;
   if('cotnew' in b.dataset){ED={it:[],s:'b'};pintaEd();setTimeout(()=>{const q=c.querySelector('#cotCl');if(q)q.focus()},50);return}
   if(b.dataset.cotopen){const q=DOC.L.find(x=>x.id===b.dataset.cotopen);if(q){ED=JSON.parse(JSON.stringify(q));pintaEd();c.querySelector('#cotEd').scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(!ED)return;
+  if('cotti' in b.dataset){tiAbre();return}
   if(b.dataset.cotadd){leeCampos();const l=nuevaLinea(b.dataset.cotadd);if(l){const ya=ED.it.find(x=>x.k===l.k);if(ya)ya.c=(+ya.c||0)+1;else ED.it.push(l)}c.querySelector('#cotQ').value='';pintaEd();return}
   if('cotlibre' in b.dataset){leeCampos();ED.it.push({k:'',d:'',u:'Pieza',c:1,co:null,pr:null,m:0});pintaEd();const ins=c.querySelectorAll('[data-cotf="d"]');if(ins.length)ins[ins.length-1].focus();return}
   if(b.dataset.cotdel!=null){leeCampos();ED.it.splice(+b.dataset.cotdel,1);pintaEd();return}
@@ -6923,6 +6958,18 @@ const st=document.createElement('style');st.textContent=`
 #cotAdm .cotg{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:6px;margin-top:6px}#cotAdm .cotg label{font-size:11px;margin:0}
 #cotAdm .cotgn{font-size:12px;margin-top:6px;opacity:.9}#cotAdm .cotln.mal .cotgn{color:#ff8a80}
 #cotAdm .cottot{background:#0b1525;border-radius:12px;padding:10px 12px;margin:10px 0}#cotAdm .cottot div{display:flex;justify-content:space-between;margin:2px 0}#cotAdm .cottot .tt{font-size:16px;color:#7ee2a8;border-top:1px solid #ffffff22;padding-top:6px;margin-top:6px}#cotAdm .cottot small{display:block;color:#f2c46d;font-size:11px}
+#cotTi{position:fixed;inset:0;z-index:9500;background:#07101d;color:#eef;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+#cotTi .cth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#cotTi .cth b{font-size:18px}#cotTi .cth button{padding:8px 14px;border-radius:12px}
+#cotTi .ctq{width:100%;padding:11px 12px;border-radius:12px;border:1px solid #ffffff22;background:#0b1525;color:inherit;font-size:16px}
+#cotTi .ctcats{display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex:none}#cotTi .ctcats button{flex:none;border:1px solid #ffffff22;background:#0b1525;color:inherit;border-radius:20px;padding:7px 12px;font-size:13px;white-space:nowrap}#cotTi .ctcats button.on{background:#f4b400;color:#000;border-color:#f4b400;font-weight:700}
+#cotTi .ctg{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding-bottom:20px}
+#cotTi .ctp{position:relative;display:flex;flex-direction:column;text-align:left;background:#0e1a2d;border:1px solid #ffffff1a;border-radius:14px;padding:8px;color:inherit}
+#cotTi .ctf{display:block;aspect-ratio:1;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:6px}#cotTi .ctf img{width:100%;height:100%;object-fit:contain}#cotTi .ctf i{display:flex;align-items:center;justify-content:center;height:100%;font-size:34px;font-style:normal}
+#cotTi .ctp b{font-size:13px;line-height:1.25}#cotTi .ctp small{font-size:11px;opacity:.7;margin-top:2px}#cotTi .ctp strong{color:#f4b400;font-size:13px;margin-top:4px}#cotTi .ctp .ctop{color:#9cc3ff;opacity:1}
+#cotTi .ctp em{position:absolute;top:4px;right:4px;z-index:1;font-style:normal;background:#2e7d5b;color:#fff;border-radius:12px;min-width:22px;padding:2px 6px;font-size:12px;text-align:center;font-weight:700}
+#cotTi .ctopc{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:9600}#cotTi .ctob{background:#0e1a2d;width:100%;max-height:75vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)}
+#cotTi .ctoh{display:flex;justify-content:space-between;align-items:center}#cotTi .ctoh button{background:none;border:0;color:inherit;font-size:18px}
+#cotTi .cotop{display:block;width:100%;text-align:left;background:#0b1525;border:1px solid #ffffff1a;color:inherit;border-radius:10px;padding:10px;margin:0 0 6px}#cotTi .cotop small{display:block;opacity:.7;font-size:11px}
 #cotAdm .cotadj,#cotAdm .cotbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#cotAdm .cotbt button{flex:1 1 45%}`;
 document.head.appendChild(st);
 })();
