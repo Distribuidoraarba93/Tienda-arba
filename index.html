@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='315'</script>
+<script>window.ARBA_APPV='316'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -514,6 +514,7 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 .rfz-c{margin:0;font-size:17px;opacity:.85}.rfz-n{margin:6px 0;font-size:24px;font-weight:700}.rfz-d{margin:6px 0;font-size:20px}
 .rbig{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:20px 14px;border:0;border-radius:16px;font:800 24px Poppins,system-ui;text-align:center;text-decoration:none;color:#fff!important;cursor:pointer}
 .rmapb{background:#1a73e8}.rtel{background:#2e7d32}.rcam{background:#e08a00}.rok{background:#1f9d4c}
+#rObl{position:fixed;inset:0;z-index:9000;background:#0b1525;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}#rObl .rob{max-width:420px;text-align:center}#rObl h2{margin:8px 0;font-size:26px}#rObl p{font-size:17px;line-height:1.45;opacity:.9}#rObl ol{text-align:left;font-size:17px;line-height:1.6;padding-left:22px}#rObl button{width:100%;font-size:19px;padding:16px;border-radius:14px;margin-top:12px}
 .rcom{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f4b40018;border:1px solid #f4b40066}.rcom p{margin:4px 0;white-space:pre-wrap}.rcom .rcr{color:#7ed957;font-weight:700}.rcom>button{margin-top:6px;width:100%}.rcf textarea{width:100%;min-height:70px;margin:6px 0;border-radius:10px;padding:8px;font:inherit}.rcq{display:flex;flex-direction:column;gap:5px;margin-top:6px}.rcq button{text-align:left;border:1px solid #ffffff33;background:#ffffff10;color:inherit;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
 .rfz-i{margin:12px 0;padding:12px;border-radius:12px;background:#ffffff14}.rfz-i pre{white-space:pre-wrap;font:600 20px system-ui;margin:6px 0}.rfz-i p{margin:6px 0}
 .rfz-nav{display:flex;gap:10px}.rfz-nav button{flex:1;padding:16px;border-radius:14px;border:1px solid #ffffff55;background:none;color:#fff;font:700 19px system-ui}.rfz-nav button:disabled{opacity:.3}
@@ -2749,7 +2750,8 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   function pinta(){const L=document.getElementById('rLst');if(!ruta){L.innerHTML='<p class="note">Este código de entregas no existe. Pídele la liga a Distribuidora ARBA.</p>';return}
     {const M=(ruta.m||[]).slice(-3).reverse(),mb=document.getElementById('rMsg');if(mb)mb.innerHTML=M.length?'<div class="rmsg"><b>📢 Avisos del dueño</b>'+M.map(x=>`<div><span>${new Date(x.f).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>${esc(x.t)}</div>`).join('')+'</div>':'';
      const pb=document.getElementById('rPush'),F=FB();if(pb){if(F&&F.pushListo&&F.pushListo()&&localStorage.getItem('arba-push-repa')){pb.innerHTML='';if(!pinta.pr){pinta.pr=1;F.pushActivar({rol:'repa',r:RC},Promise.resolve('granted')).catch(()=>{})}}
-       else if(!pb.innerHTML)pb.innerHTML='<div class="pushc"><b>🔔 Que te lleguen tus pedidos y avisos con la app cerrada</b><button type="button" class="go" data-rpush>🔔 Activar notificaciones</button></div>'}}
+       else{if(!pb.innerHTML)pb.innerHTML='<div class="pushc"><b>🔔 Que te lleguen tus pedidos y avisos con la app cerrada</b><button type="button" class="go" data-rpush>🔔 Activar notificaciones</button></div>';rObliga()}}
+     if(F&&F.pushListo&&F.pushListo()&&localStorage.getItem('arba-push-repa')){const o=document.getElementById('rObl');if(o)o.remove()}}
     document.getElementById('rNom').textContent='';
     {const h=document.getElementById('rHola'),nm=nomLimpio(ruta.n);if(h){h.hidden=!nm;h.innerHTML=nm?'👋 Hola, <b>'+esc(nm)+'</b><small>Aquí están tus pedidos</small>':''}if(nm)document.title='ARBA · '+nm}
     const facil=esFacil();document.body.classList.toggle('rfacil',facil);{const fb=document.getElementById('rFacB');if(fb)fb.textContent=facil?'📋 Normal':'🔠 Fácil'}
@@ -2770,6 +2772,19 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
        ${s!=='camino'?`<button type="button" class="rbig rcam" data-rs="camino" data-id="${id}">🚚 Ya voy en camino</button>`:''}<button type="button" class="rbig rok" data-rs="entregado" data-id="${id}">✅ Ya lo entregué</button>
        ${pend.length>1?`<div class="rfz-nav"><button type="button" data-rfi="-1"${fi?'':' disabled'}>◀ Anterior</button><button type="button" data-rfi="1"${fi<pend.length-1?'':' disabled'}>Siguiente ▶</button></div>`:''}</div>`;return}
     marcaVistos(pend);L.innerHTML=miCorte(ids)+`<p class="note"><b>${pend.length}</b> pendientes · <b>${hech.length}</b> entregados</p>${pend.map(card).join('')||'<p class="note">🎉 No tienes pedidos pendientes.</p>'}${hech.length?'<h4 style="margin:16px 0 6px">✅ Entregados</h4>'+hech.slice(-15).map(card).join(''):''}`}
+  /* v316: los avisos son obligatorios para el repartidor: hasta que los active no ve sus pedidos.
+     El navegador exige que la persona dé el permiso una vez; aquí no hay botón de "ahora no".
+     Solo si falla algo técnico (no por negarse) sale "Entrar sin avisos por ahora". */
+  function rObliga(re){if(rObliga.sin)return;const w=document.getElementById('repaW');if(!w)return;let o=document.getElementById('rObl');if(o&&!re)return;if(o)o.remove();
+    const ios=/iPhone|iPad/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,sin=!('Notification' in window)||!navigator.serviceWorker,neg=!sin&&Notification.permission==='denied';
+    o=document.createElement('div');o.id='rObl';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+    o.innerHTML='<div class="rob"><div style="font-size:54px">🔔</div><h2>Activa tus avisos</h2><p>Para trabajar como repartidor necesitas los avisos prendidos: así te llegan tus entregas y los mensajes aunque tengas la app cerrada.</p>'
+      +(sin&&ios&&!app?'<ol><li>Toca <b>Compartir ⬆️</b> abajo en Safari.</li><li>Escoge <b>Agregar a inicio</b>.</li><li>Abre la app desde el ícono nuevo de tu pantalla.</li></ol>':
+        sin?'<p><b>Este navegador no permite avisos.</b> Abre tu liga en <b>Chrome</b>.</p>':
+        neg?(ios?'<ol><li>Abre <b>Ajustes</b> del iPhone → <b>Notificaciones</b>.</li><li>Busca <b>ARBA</b> y prende <b>Permitir notificaciones</b>.</li><li>Regresa aquí y toca el botón.</li></ol>':'<ol><li>Toca el <b>candado 🔒</b> o los <b>tres puntos ⋮</b> → <b>Configuración del sitio</b>.</li><li>En <b>Notificaciones</b> escoge <b>Permitir</b>.</li><li>Regresa aquí y toca el botón.</li></ol>')+'<button type="button" class="go" data-robls>✅ Ya los activé</button>':
+        '<button type="button" class="go" data-rpush>🔔 Activar avisos</button><p class="note">Cuando el celular pregunte, toca <b>Permitir</b>.</p>')
+      +'<button type="button" class="sec" id="rOblX" data-roblx hidden>Entrar sin avisos por ahora</button></div>';
+    w.appendChild(o);if(sin||neg)setTimeout(()=>{const x=document.getElementById('rOblX');if(x)x.hidden=false},60000)}
   /* 💬 Comentario del cliente y respuesta del repartidor (v303) */
   const RSP={},RAB={};
   function comBox(id,x){if(!x.no)return '';const r=RSP[id]||'',ab=RAB[id];
@@ -2814,7 +2829,9 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     if('rshare' in b.dataset){compartir();return}
     if('rfac' in b.dataset){try{localStorage.setItem(FKEY,esFacil()?'0':'1')}catch(er){}fi=0;w.querySelectorAll('[data-rtab]').forEach(x=>x.classList.toggle('on',x.dataset.rtab==='e'));document.getElementById('rLst').hidden=false;document.getElementById('rPre').hidden=true;document.getElementById('rSol').hidden=true;pinta();window.scrollTo({top:0});return}
     if(b.dataset.rfi){fi+= +b.dataset.rfi;pinta();window.scrollTo({top:0});return}
-    if('rpush' in b.dataset){window.ARBA_PUSH({rol:'repa',r:RC},b).then(ok=>{if(ok)document.getElementById('rPush').innerHTML=''});return}
+    if('rpush' in b.dataset){window.ARBA_PUSH({rol:'repa',r:RC},b).then(ok=>{if(ok){document.getElementById('rPush').innerHTML='';const o=document.getElementById('rObl');if(o)o.remove()}else if(b.closest('#rObl')){if('Notification' in window&&Notification.permission==='denied')rObliga(true);else if('Notification' in window&&Notification.permission==='granted'){const x=document.getElementById('rOblX');if(x)x.hidden=false}}});return}
+    if('robls' in b.dataset){location.reload();return}
+    if('roblx' in b.dataset){const o=document.getElementById('rObl');if(o)o.remove();rObliga.sin=1;T().toast('Entraste sin avisos. Avísale a Arturo para que lo revisen.');return}
     if('ocupo' in b.dataset){forma(b.dataset.ocupo,b.dataset.pn,'ocupo');return}
     if('seacaba' in b.dataset){forma(b.dataset.seacaba,b.dataset.pn,'aviso');return}
     if('rfx' in b.dataset){document.getElementById('rForm').hidden=true;return}

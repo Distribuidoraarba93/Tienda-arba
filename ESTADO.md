@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **315**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **316**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -212,3 +212,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v313 (4 dic):** Entregas: los programados de otro día dicen "📅 Programado" (no "Por salir"); se quitó la lista repetida "Arturo/David/Lorenzo 0 pendientes"; nuevo cuadro desplegable "✅ Entregados hoy" con hora, quién lo llevó, productos, total y dirección. "Entregados hoy" ahora cuenta por la hora en que se marcó (`f`), no por la hora en que se hizo el pedido.
 - **v314 (4 dic): Entregas con panel por repartidor y colores** (Arturo). Cada repartidor es un panel que se abre al tocar su nombre (recuerda cuál dejaste abierto); en el nombre salen globitos: 🔴 no lo ha visto, 🟡 ya lo vio o va en camino, 🟢 entregados hoy, 📅 programados. Adentro: lo que lleva hoy, sus pedidos de hoy (rojos primero) con borde y letras de color, sus entregados de hoy en verde y sus programados. Arriba la leyenda de colores. Rojo = sin `vi` y no en camino; amarillo = `vi` o camino; verde = entregado.
 - **v315 (4 dic):** Entregas: el nombre de cada repartidor en su panel va más grande (22px) y los globitos de colores también.
+- **v316 (4 dic): avisos obligatorios para repartidores** (Arturo). En la app de reparto, si no tiene avisos activos (`pushListo` + `arba-push-repa`), sale una pantalla completa "🔔 Activa tus avisos" (`#rObl`) que tapa sus pedidos hasta que los active. Sin botón de "ahora no". Explica pasos: iPhone sin instalar → Agregar a inicio; bloqueados → cómo prenderlos (iPhone Ajustes / Android candado) y "✅ Ya los activé" (recarga). Escape "Entrar sin avisos por ahora" solo si falla algo técnico (permiso dado pero no se registró) o después de 1 minuto cuando el celular no los soporta o están bloqueados, para que nunca quede trabado.
