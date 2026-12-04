@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='331'</script>
+<script>window.ARBA_APPV='332'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3392,7 +3392,8 @@ let altando=false;
    La marca de "ya hecho" se pone hasta el final, así no se vuelven a crear los que borres después. */
 async function altas(){if(altando)return;altando=true;const F=FB();
   try{let X=null;try{X=window.ARBA_PRODLEE?await window.ARBA_PRODLEE('lotes.json'):null}catch(er){console.warn('lotes',er)}
-    const ALTAS2=[...((X&&X.ALTAS)||[]),...ALTAS],PUPD2=[...((X&&X.PUPD)||[]),...PUPD],COSUPD2=[...((X&&X.COSUPD)||[]),...COSUPD];
+    let X2=null;try{X2=window.ARBA_PRODLEE?await window.ARBA_PRODLEE('lotes2.json'):null}catch(er){console.warn('lotes2',er)}
+    const ALTAS2=[...((X&&X.ALTAS)||[]),...((X2&&X2.ALTAS)||[]),...ALTAS],PUPD2=[...((X&&X.PUPD)||[]),...((X2&&X2.PUPD)||[]),...PUPD],COSUPD2=[...((X&&X.COSUPD)||[]),...((X2&&X2.COSUPD)||[]),...COSUPD];
     for(const [lote,ns] of ALTAS2){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
       for(const it of ns){const n=Array.isArray(it)?it[0]:it,pr=Array.isArray(it)?it[1]:{},nt=Array.isArray(it)&&it[2]||'';if(CS.some(c=>nm(c.n)===nm(n)))continue;

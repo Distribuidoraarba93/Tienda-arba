@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 10:00 am · versión de la app **331**
+Actualizado: 4 dic 2026, 11:10 am · versión de la app **332**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -232,4 +232,6 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v329 (4 dic): costos también en cotizaciones ya guardadas.** `pintaEd()` llena con el costo del Inventario cada renglón sin costo, cada vez que se pinta. Si el dueño borra el costo a propósito (`_sinCo`), no se vuelve a llenar.
 - **v330 (4 dic): el costo de la cotización ya no se guarda solo.** Con v328 un "1" escrito por error se guardó como costo. Ahora, 4 s después de dejar de escribir, siempre pregunta "¿Guardar X pesos como tu costo…?" (o "Antes / Ahora" si ya tenía). Un costo mal guardado se corrige en Inventario → ✏️ → "Costo tuyo".
 - **v331 (4 dic): 🗑️ Papelera en el Máster** (Menú → Mi cuenta → 🗑️ Papelera). `negBorrar` guarda antes una copia en `dueno/pap_<fecha>_<x>` (`{pap:true,f,col,id,t,d:JSON}`, las fechas van como `{__ts}`) para catalogo, clientes, creditos, listas, patrocinios, rutas y solicitudes. Los cambios de código de rutas y créditos no van a la papelera (`negBorrar(col,id,1)`). Las cotizaciones borradas van como `col:'_cotiz'` y se regresan con `ARBA_COTREGRESA`; su liga al cliente y su 📎 adjunto no se recuperan. "↩️ Regresar" vuelve a escribir el documento (pregunta si ya existe otro igual); "Borrar para siempre" lo quita. Se limpia sola a los 30 días al abrirla. No necesita reglas nuevas (`dueno` ya es solo del admin). En la Bitácora sale como "🗑️ Se fue a / Salió de la papelera". Además, quitar un producto de una cotización (✕) ahora pide confirmación.
+- **v332 (4 dic): costos de tortillas especiales.** Batida 1,180 pesos ÷ 71.3 kg de masa = 16.55 pesos/kg. Gramos (Arturo): quesicarne 35 g, burro grande 76 g, taco grande 20 g. Costos guardados en el lote cifrado `2026-12-04t` de `produccion/lotes2.json` (nuevo; `altas()` ahora lee `lotes.json` y `lotes2.json`): t9 quesibirrias 5.79 por paquete de 10, t8 burro jumbo 1.26 por pieza, t12 taco grande 6.62 por paquete de 20 (solo masa con merma; sin bolsa ni gas si no van dentro de los 1,180). El script de cifrado está en `/home/claude/scripts/cifra.py` (se recrea: ECDH P-256 + HKDF-SHA256 salt=e, info 'ARBA-produccion' + AES-GCM). Para lotes nuevos sin el JSON en claro: crear `lotes3.json` o reescribir `lotes2.json` completo (su contenido en claro está arriba).
+- **Pendiente (4 dic):** costos de Charola botanera transparente dp9 (sería 1,876.76 = precio 2,158.27 ÷ 1.15, de la lista de mayoreo del 22 nov) y Charola térmica 9D x3 (precio 575.5 es más viejo, costo no seguro; con 15% serían ~500.43). Esperando que Arturo confirme.
 - **Pendiente:** el dueño pidió que antes de guardar salga un resumen (precio, cantidad) para confirmar. Falta saber en qué pantallas.
