@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='344'</script>
+<script>window.ARBA_APPV='345'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6648,6 +6648,7 @@ const st=document.createElement('style');st.textContent=`
 #ocW .ocBar{max-width:820px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px}
 #ocW .ocBar button{flex:1 1 140px;padding:12px 10px;border-radius:12px;border:0;font:700 14px Poppins,system-ui;cursor:pointer;background:#ffffff1a;color:#fff}
 #ocW .ocBar .ocPdf{background:#f4c20d;color:#0b1525}#ocW .ocBar .ocCp{background:#2e8b2e}
+/* v345: marca de agua con el logo en orden de compra, cotización y notas */.ocHoja{position:relative;isolation:isolate}.ocHoja::before{content:'';position:absolute;left:0;right:0;top:150px;height:620px;background:url(img/logo.webp?v=2) center top/58% auto no-repeat;opacity:.07;pointer-events:none;z-index:-1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #ocW .ocHoja{max-width:820px;margin:0 auto;background:#fff;color:#1b2433;border-radius:10px;padding:26px 26px 30px;font:13px/1.4 Poppins,system-ui,Arial,sans-serif}
 .ocHoja .ocHd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:3px solid #3f9b2f;padding-bottom:14px}
 .ocHoja .ocLg{display:flex;gap:12px;align-items:center}.ocHoja .ocLg img{width:96px;height:96px;border-radius:50%;object-fit:cover}
@@ -7393,6 +7394,7 @@ async function dibujaCot(q,info){const cuts=[];
   const wrap=(t,mw)=>{const L=[];String(t||'').split('\n').forEach(par=>{let c='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=c?c+' '+w:w;if(!c||x.measureText(tt).width<=mw)c=tt;else{L.push(c);c=w}});L.push(c)});return L};
   const t=tots(q.it),fe=q.fe||q.f||Date.now();let y=P;
   const lg=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/logo.webp?v=2'});
+  if(lg){x.save();x.globalAlpha=.07;const ww=W*.6,hh=ww*lg.height/lg.width;for(let yy=330;yy<H0;yy+=1540)x.drawImage(lg,(W-ww)/2,yy,ww,hh);x.restore()}
   if(lg){const h=140,w=h*lg.width/lg.height;x.drawImage(lg,P,y,w,h)}
   f('800',44);col('#0f1f3d');tx('DISTRIBUIDORA ARBA',P+165,y+70);
   f('400',21);col('#6b7685');tx('Desechables, abarrotes y tortillas Los 2 Carnales',P+165,y+104);

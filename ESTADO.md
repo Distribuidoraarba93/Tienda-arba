@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 4:40 pm · versión de la app **344**
+Actualizado: 4 dic 2026, 4:40 pm · versión de la app **345**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 345 (4 dic): marca de agua** con el logo (7% de opacidad) en todas las hojas `.ocHoja` (orden de compra, cotización, notas; con `isolation` y `::before` z-index -1) y en la imagen/PDF de la cotización (`dibujaCot`, un logo cada ~1540 px). **Logo cortado:** el archivo `img/logo.webp` (y los íconos) ya viene cortado arriba y a la derecha; falta que Arturo mande el logo original completo para reemplazarlo (cambiarle el nombre al archivo por la caché).
 
 - **Versión 344 (4 dic):** (1) Cotizador: cada renglón se ve en una sola línea (nombre, cantidad × precio, importe; avisa "sin costo" o "ganas poco"); se toca para editar y "✅ Listo" lo cierra (`ABI`). El que se agrega con el buscador se abre solo. (2) El Máster recuerda la sección (`arba-donde` en localStorage, 30 min): si el celular cierra o recarga la app al ir a WhatsApp, al volver abre la misma sección y no el panel. (3) 💵 Corte del día: por repartidor, "🔎 Para revisar (solo tú)": lo que se llevó del pizarrón (archivo de Producción del día, con precios; si no hay, lo de Captura rápida sin precios), pedidos de la app entregados, "Debería cobrar", su corte (`cortes`: cobró, gastos, te entrega) y ✅ Cuadra / 🔴 Faltan / 🟡 Sobran. Usa `ARBA_PRODDIA`, `ARBA_CAPDIA`, `ARBA_CAPN`. Pendiente: que Arturo lo pruebe. **Logo:** Arturo dice que "sigue igual"; preguntarle qué quiere cambiar. **Liga de cotización:** en iPhone una liga siempre abre el navegador, no la app instalada (no se puede cambiar); en Android tampoco es seguro.
 
