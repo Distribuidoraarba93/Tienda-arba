@@ -4,7 +4,7 @@
    · Al cliente: cada cambio de estatus de su pedido.
    · Al repartidor: entrega nueva asignada y avisos que le manda el dueño.
    · A los clientes que aceptaron avisos: comunicados del dueño y el recordatorio diario de las 5 pm. */
-const {onDocumentCreated, onDocumentUpdated} = require('firebase-functions/v2/firestore');
+const {onDocumentCreated, onDocumentUpdated, onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {setGlobalOptions} = require('firebase-functions/v2');
 const {initializeApp} = require('firebase-admin/app');
@@ -88,6 +88,36 @@ exports.pedidoEstatus = onDocumentUpdated('pedidos/{id}', async e => {
   await enviar(await tokens({rol: 'cliente', p: e.params.id}), {
     title: t + ' · ' + num(b.p), body: m + (b.t && !['entregado', 'cancelado', 'pagado'].includes(b.s) ? (b.s === 'camino' && /^\d+\s*min|hora/i.test(b.t) ? ' Llega en aprox. ' + b.t + '.' : ' Tiempo: ' + b.t) : ''),
     url: TIENDA + '#estatus?p=' + encodeURIComponent(b.p || ''), tag: 'arba-' + b.p,
+  });
+});
+
+// 3b) Cotización para el repartidor (v319): al crearla le llega a él; cuando la confirma o rechaza, te llega a ti
+const pesos = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' pesos';
+exports.cotRepaNueva = onDocumentCreated('cotrepa/{id}', async e => {
+  const d = e.data && e.data.data(); if (!d || !d.r) return;
+  await enviar(await tokens({rol: 'repa', r: d.r}), {
+    title: '🧾 Tu cotización está lista' + (d.cl ? ' · ' + d.cl : ''), body: 'Total ' + pesos(d.t) + '. Revísala y confírmala en tu app.',
+    url: TIENDA + '?r=' + d.r, tag: 'cotr-' + e.params.id,
+  });
+});
+exports.cotRepaCambio = onDocumentUpdated('cotrepa/{id}', async e => {
+  const a = e.data.before.data() || {}, b = e.data.after.data() || {};
+  if (a.s === b.s || !['confirmada', 'rechazada'].includes(b.s)) return;
+  await alDueno('rep', {
+    title: (b.s === 'confirmada' ? '🧾 Orden de compra de ' : '❌ No aceptó la cotización: ') + (b.n || 'Repartidor') + (b.cl ? ' · ' + b.cl : ''),
+    body: 'Total ' + pesos(b.t) + (b.rn ? ' · ' + b.rn : ''), url: TIENDA + '?dueno=1#panel-arba', tag: 'cotr-' + e.params.id,
+  });
+});
+
+// 3c) Corte del día del repartidor (v319): cuando lo manda, te llega a ti
+exports.corteMandado = onDocumentWritten('cortes/{id}', async e => {
+  const a = (e.data.before && e.data.before.data()) || {}, b = (e.data.after && e.data.after.data()) || null;
+  if (!b || b.s !== 'enviado' || a.s === 'enviado') return;
+  const g = (b.g || []).reduce((x, y) => x + (+y.m || 0), 0);
+  await alDueno('rep', {
+    title: '💵 Corte de ' + (b.n || 'repartidor') + (b.ru ? ' · ' + b.ru : ''),
+    body: 'Efectivo ' + pesos(b.efe) + ' · Depósitos ' + pesos(b.dep) + ' · Gastos ' + pesos(g) + ' · Entrega ' + pesos((+b.efe || 0) - g),
+    url: TIENDA + '?dueno=1#panel-arba', tag: 'corte-' + e.params.id,
   });
 });
 
