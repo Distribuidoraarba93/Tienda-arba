@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='298'</script>
+<script>window.ARBA_APPV='299'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3710,7 +3710,7 @@ function porEstado(id,s){if(!IK)return;const q=DESC.includes(s)?true:(s==='cance
   FB().invPedido(id,q,IK,DESDE).then(n=>{if(n)T().toast(q?'📦 Inventario descontado':'📦 Inventario regresado')},er=>{delete hecho[key];console.warn('inv',er)})}
 function envuelve(){const F=FB();if(!F||F._invW||!F.cambiar)return;const o=F.cambiar;F.cambiar=function(id,d){return o.call(F,id,d).then(r=>{if(d&&d.s){delete hecho[id+'|true'];delete hecho[id+'|false'];porEstado(id,d.s)}return r})};F._invW=1}
 /* Pedidos programados */
-let PRG=null;const PST={};
+let PRG=null;const PST={};window.ARBA_PRGL=()=>({L:PRG,S:PST});
 const hoyY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const diasA=v=>{const [y,m,d]=v.split('-').map(Number);const h=new Date();h.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-h)/864e5)};
 const pgB=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'})};
@@ -3768,7 +3768,7 @@ async function iniciar(){const F=FB();un.forEach(f=>{try{f()}catch(e){}});un=[];
       (rows||[]).forEach(r=>{const c=r.c&&r.c.toMillis?r.c.toMillis():0;
       if(DESC.includes(r.s)&&!r.iv&&c>=DESDE)porEstado(r.id,r.s);else if(r.s==='cancelado'&&r.iv)porEstado(r.id,'cancelado');
       if(r.rt&&!r.rf&&!hecho['rt'+r.id]){hecho['rt'+r.id]=1;F.docGet('ligas',r.rt).then(l=>{if(l&&l.u&&l.r)return F.docMerge('pedidos_priv',r.id,{rf:l.r})}).catch(()=>{})}})}));
-  un.push(F.prgVer(hoyY(),async L=>{if(L)await prgEst(L);PRG=L;prgPinta()}));
+  un.push(F.prgVer(hoyY(),async L=>{if(L)await prgEst(L);PRG=L;prgPinta();try{window.dispatchEvent(new Event('arba-prg'))}catch(er){}}));
   un.push(F.solVer(L=>{SOLS=L;if(L){const nuevos=L.filter(x=>x.s==='pendiente'&&visto&&!visto.has(x.id));if(nuevos.length){T().toast('🙋 '+(nuevos[0].n||'Un repartidor')+': '+(nuevos[0].t==='aviso'?'se está acabando ':'ocupa ')+nuevos[0].pn);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}visto=new Set(L.map(x=>x.id))}solPinta()}))}
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,200));
 })();
@@ -4117,7 +4117,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<div id="duMenu" hidden><div class="dmw">'
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
-   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="cre">💳<span>Créditos</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button></div>'
+   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="cre">💳<span>Créditos</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="cal">🗓️<span>Calendario</span></button></div>'
    +'<h5>Productos y promoción</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
    +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
    +'</div></div>';
@@ -4137,7 +4137,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  /* ← Regresar: cada sección que abres queda en el historial; "←" (o el botón atrás del celular) te regresa a la que estabas */
@@ -6924,6 +6924,88 @@ const st=document.createElement('style');st.textContent=`
 #cotAdm .cotgn{font-size:12px;margin-top:6px;opacity:.9}#cotAdm .cotln.mal .cotgn{color:#ff8a80}
 #cotAdm .cottot{background:#0b1525;border-radius:12px;padding:10px 12px;margin:10px 0}#cotAdm .cottot div{display:flex;justify-content:space-between;margin:2px 0}#cotAdm .cottot .tt{font-size:16px;color:#7ee2a8;border-top:1px solid #ffffff22;padding-top:6px;margin-top:6px}#cotAdm .cottot small{display:block;color:#f2c46d;font-size:11px}
 #cotAdm .cotadj,#cotAdm .cotbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#cotAdm .cotbt button{flex:1 1 45%}`;
+document.head.appendChild(st);
+})();
+</script>
+<script>
+/* 📅 Calendario del Máster (v299): días abiertos/cerrados, pedidos programados por día, lo que hay que producir y botones rápidos. Solo en el Máster. */
+(function(){
+const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB;
+const ok=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const deY=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const largo=v=>{const s=deY(v).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
+const cierres=()=>(window.ARBA_CIERRES?window.ARBA_CIERRES():[]);
+const cierreDe=v=>cierres().find(c=>v>=c.desde&&v<=(c.hasta||c.desde));
+const ESP={'12-24':'🎄 Nochebuena','12-25':'🎄 Navidad','12-31':'🎆 Fin de año','01-01':'🎆 Año Nuevo','01-06':'👑 Día de Reyes','02-14':'💘 San Valentín','05-10':'💐 Día de las Madres','09-16':'🇲🇽 Independencia','11-02':'💀 Día de Muertos','12-12':'🌹 Virgen de Guadalupe'};
+let mes=0,sel=null;
+const datos=()=>{const g=window.ARBA_PRGL?window.ARBA_PRGL():null;if(!g||!g.L)return null;return g.L.filter(x=>x&&x.pg&&!['cancelado','entregado'].includes(g.S[x.id]))};
+const porDia=()=>{const m={};(datos()||[]).forEach(x=>{(m[x.pg]=m[x.pg]||[]).push(x)});return m};
+const num=s=>{const n=parseFloat(String(s||'').replace(/[^\d.]/g,''));return isNaN(n)?0:n};
+const nomDe=k=>{const [id,vi]=k.split(':');const p=(T().P||[]).find(q=>q.id===id);return p?p.n+(vi!=null&&p.v&&p.v[+vi]?' ('+p.v[+vi].n+')':''):k};
+const lineas=i=>(i||'').split(',').filter(Boolean).map(x=>{const [k,c]=x.split('*');return {k,c:+c||0}});
+function caja(){let c=document.getElementById('calAdm');if(c)return c;const pv=document.getElementById('pPriv');if(!pv)return null;
+  c=document.createElement('div');c.id='calAdm';
+  c.innerHTML='<h4 style="margin:18px 0 6px">📅 Mi calendario</h4><p class="note">Tus días abiertos y cerrados, y los pedidos programados de cada día. Toca un día para ver sus pedidos y lo que hay que producir.</p><div id="calRes" class="mcres"></div><div id="calBox"></div><div id="calDia"></div>';
+  pv.appendChild(c);return c}
+function resumen(){const m=porDia(),h=ymd(new Date());let s7=0,sc=0,tot=0;const lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()+7);const l7=ymd(lim);
+  Object.entries(m).forEach(([d,L])=>{if(d>=h&&d<l7){s7+=L.length;L.forEach(x=>tot+=num(x.T))}L.forEach(x=>{if(!x.pc)sc++})});
+  const pc=cierres().filter(c=>(c.hasta||c.desde)>=h).sort((a,b)=>a.desde<b.desde?-1:1)[0];
+  return '<div><small>Programados próximos 7 días</small><b>'+s7+'</b></div><div><small>Venta de esos días</small><b>'+esc(T().fmt(Math.round(tot*100)/100))+'</b></div>'
+   +'<div'+(sc?' class="mal"':'')+'><small>Sin confirmar</small><b>'+sc+'</b></div><div><small>Próximo cierre</small><b style="font-size:13px">'+(pc?'🔒 '+esc(deY(pc.desde).toLocaleDateString('es-MX',{day:'numeric',month:'short'}))+(pc.hasta&&pc.hasta!==pc.desde?' al '+esc(deY(pc.hasta).toLocaleDateString('es-MX',{day:'numeric',month:'short'})):''):'Ninguno')+'</b></div>'}
+function cal(){const h=new Date();h.setHours(0,0,0,0);const hs=ymd(h),base=new Date(h.getFullYear(),h.getMonth()+mes,1),m=porDia();
+  const nm=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'});const pri=(base.getDay()+6)%7,dias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  let g='';for(let i=0;i<pri;i++)g+='<span></span>';
+  for(let d=1;d<=dias;d++){const x=new Date(base.getFullYear(),base.getMonth(),d),v=ymd(x),c=cierreDe(v),dom=x.getDay()===0,pas=v<hs,L=m[v]||[],sc=L.some(p=>!p.pc),es=ESP[v.slice(5)];
+    g+='<button type="button" data-mcd="'+v+'" class="mcd'+(pas?' pas':c?' cer':dom?' dom':' ok')+(v===hs?' hoy':'')+(v===sel?' sel':'')+'">'+d+(es?'<s>'+es.split(' ')[0]+'</s>':'')+(L.length?'<em class="'+(sc?'pen':'')+'">'+L.length+'</em>':'')+'</button>'}
+  return '<div class="mchd"><button type="button" data-mcm="-1"'+(mes<=-2?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'</b><button type="button" data-mcm="1"'+(mes>=11?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
+   +(mes!==0?'<button type="button" class="sec" data-mchoy style="width:100%;margin:0 0 8px">Ir a hoy</button>':'')
+   +'<div class="mcg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
+   +'<div class="mcley"><span><i class="ok"></i>Abierto</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo</span><span><em>2</em>Pedidos confirmados</span><span><em class="pen">2</em>Sin confirmar</span></div>'}
+function dia(){const box=document.getElementById('calDia');if(!box)return;if(!sel){box.innerHTML='';return}
+  const v=sel,hs=ymd(new Date()),c=cierreDe(v),dom=deY(v).getDay()===0,L=(porDia()[v]||[]).slice().sort((a,b)=>String(a.pf||'').localeCompare(String(b.pf||''))),es=ESP[v.slice(5)];
+  const est=c?'🔒 Cerrado'+(c.t?': '+esc(c.t):''):dom?'⚪ Domingo: sin reparto':'🟢 Abierto · reparto de 6 am a 3 pm';
+  let tot=0;const prod={};L.forEach(x=>{tot+=num(x.T);lineas(x.i).forEach(l=>{prod[l.k]=(prod[l.k]||0)+l.c})});
+  const pk=Object.keys(prod).sort((a,b)=>nomDe(a).localeCompare(nomDe(b)));
+  let s='<div class="mcdia"><div class="mcdh"><b>'+esc(largo(v))+'</b><button type="button" class="mcx" data-mccl aria-label="Cerrar">✕</button></div><p class="'+(c?'mal':'')+'" style="margin:2px 0 6px">'+est+(es?'<br>'+es:'')+'</p>';
+  if(datos()===null)s+='<p class="note">Cargando tus pedidos programados…</p>';
+  else if(!L.length)s+='<p class="note">'+(v<hs?'Este día ya pasó.':'No hay pedidos programados para este día.')+'</p>';
+  else{s+='<div class="mcres"><div><small>Pedidos</small><b>'+L.length+'</b></div><div><small>Venta</small><b>'+esc(T().fmt(Math.round(tot*100)/100))+'</b></div></div>';
+    if(pk.length)s+='<details class="mcpro" open><summary>🏭 Para producir ese día</summary>'+pk.map(k=>'<div><span>'+esc(nomDe(k))+'</span><b>'+prod[k]+'</b></div>').join('')+'</details>';
+    s+=L.map(x=>'<div class="mcp'+(x.pc?' okc':'')+'"><div class="mcpt"><b>'+esc(T().pedN(x.p||''))+' · '+esc(x.n||'')+'</b><em>'+(x.pc?'✅ Confirmado':'⏳ Sin confirmar')+'</em></div><small>🕒 '+esc(x.pf||'')+' · '+esc(x.e||'')+(x.d?' · '+esc(x.d):'')+'</small><small>🛒 '+esc(lineas(x.i).map(l=>l.c+' × '+nomDe(l.k)).join(' · ')||'—')+'</small>'+(x.no?'<small>📝 '+esc(x.no)+'</small>':'')+'<small>💰 '+esc(x.T||'')+'</small><div class="mcb"><button type="button" class="sec" data-mcab="'+esc(x.id)+'">Abrir</button>'+(x.pc?'':'<button type="button" class="go" data-mcprg>✅ Confirmar en Programados</button>')+'</div></div>').join('')}
+  if(v>hs){s+='<div class="mcb" style="margin-top:8px"><button type="button" class="sec" data-mcnew>➕ Programar pedido este día</button>'+(c?'':'<button type="button" class="sec" data-mccie>🔒 Poner cierre este día</button>')+'</div>'}
+  box.innerHTML=s+'</div>'}
+function pinta(){const c=document.getElementById('calAdm');if(!c||!ok())return;const r=c.querySelector('#calRes'),b=c.querySelector('#calBox');if(r)r.innerHTML=resumen();if(b)b.innerHTML=cal();dia()}
+const irA=(du,fn)=>{const b=document.querySelector('#duBar [data-du="'+du+'"]');if(!b)return;b.click();setTimeout(fn,700)};
+document.addEventListener('click',e=>{const c=document.getElementById('calAdm');if(!c||!c.contains(e.target))return;
+  const m=e.target.closest('[data-mcm]');if(m&&!m.disabled){mes=Math.max(-2,Math.min(11,mes+(+m.dataset.mcm)));pinta();return}
+  if(e.target.closest('[data-mchoy]')){mes=0;pinta();return}
+  const d=e.target.closest('[data-mcd]');if(d){sel=d.dataset.mcd===sel?null:d.dataset.mcd;pinta();if(sel){const x=document.getElementById('calDia');if(x)setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}return}
+  if(e.target.closest('[data-mccl]')){sel=null;pinta();return}
+  const ab=e.target.closest('[data-mcab]');if(ab){const x=(datos()||[]).find(r=>r.id===ab.dataset.mcab);if(!x)return;location.hash='#panel-arba?'+new URLSearchParams(Object.fromEntries(Object.entries({p:x.p,n:x.n,t:x.tel,g:x.g,T:x.T,a:x.a,e:x.e,i:x.i,k:x.k}).filter(([k,v])=>v))).toString();const bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0;return}
+  if(e.target.closest('[data-mcprg]')){irA('prg',()=>{});return}
+  const v=sel;
+  if(e.target.closest('[data-mcnew]')){irA('prg',()=>{const dd=document.getElementById('mpD');if(!dd)return;dd.open=true;setTimeout(()=>{const f=document.getElementById('mpD8');if(f)f.value=v;dd.scrollIntoView({behavior:'smooth',block:'start'})},60)});return}
+  if(e.target.closest('[data-mccie]')){irA('av',()=>{const a=document.getElementById('avAdm');if(!a)return;const t=a.querySelector('[data-avt="cierre"]');if(t)t.click();const de=a.querySelector('#avDe'),ha=a.querySelector('#avHa');if(de)de.value=v;if(ha)ha.value=v;const tx=a.querySelector('#avTxt');if(tx)tx.focus();T().toast('Escribe el mensaje y toca Publicar. Nada se publica hasta que tú lo toques.')});return}});
+window.addEventListener('arba-prg',pinta);
+document.addEventListener('click',e=>{if(e.target.closest('[data-du="cal"]')){caja();mes=0;pinta()}},true);
+window.addEventListener('arba-auth',()=>setTimeout(()=>{if(ok()){caja();pinta()}},300));
+const st=document.createElement('style');st.textContent=`
+#calAdm .mcres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}#calAdm .mcres div{background:#0b1525;border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px}#calAdm .mcres small{display:block;opacity:.7;font-size:11px}#calAdm .mcres b{font-size:15px}#calAdm .mcres .mal b{color:#f4b400}
+#calAdm .mchd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#calAdm .mchd button{border:1px solid #ffffff22;background:transparent;color:inherit;border-radius:10px;padding:6px 14px;font-size:15px}#calAdm .mchd button:disabled{opacity:.3}
+#calAdm .mcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#calAdm .mcg i{font-style:normal;font-size:12px;opacity:.6;padding:2px 0}
+#calAdm .mcd{position:relative;border:0;color:inherit;padding:10px 0 12px;border-radius:10px;font-weight:700;font-size:14px;min-height:44px}
+#calAdm .mcd.ok{background:#2e9b5f33}#calAdm .mcd.cer{background:#e53935;color:#fff}#calAdm .mcd.dom{background:#ffffff14;opacity:.7}#calAdm .mcd.pas{background:transparent;opacity:.3}
+#calAdm .mcd.hoy{outline:2px solid #f4b400}#calAdm .mcd.sel{outline:2px solid #fff}
+#calAdm .mcd em,#calAdm .mcley em{position:absolute;right:2px;top:2px;font-style:normal;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:8px;background:#2e7d5b;color:#fff}#calAdm .mcd em.pen,#calAdm .mcley em.pen{background:#f4b400;color:#000}
+#calAdm .mcd s{position:absolute;left:0;right:0;bottom:0;text-decoration:none;font-size:10px}
+#calAdm .mcley{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:10px}#calAdm .mcley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}#calAdm .mcley i.ok{background:#2e9b5f88}#calAdm .mcley i.cer{background:#e53935}#calAdm .mcley i.dom{background:#ffffff33}#calAdm .mcley em{position:static;display:inline-block;margin-right:4px}
+#calAdm .mcdia{background:#0e1a2d;border:1px solid #ffffff22;border-radius:14px;padding:12px;margin-top:12px}#calAdm .mcdh{display:flex;justify-content:space-between;align-items:center}#calAdm .mcx{background:none;border:0;color:inherit;font-size:16px}#calAdm .mal{color:#ff8a80}
+#calAdm .mcpro{background:#0b1525;border-radius:12px;padding:8px 10px;margin:0 0 10px}#calAdm .mcpro summary{font-weight:700;cursor:pointer}#calAdm .mcpro div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #ffffff12;font-size:13px}
+#calAdm .mcp{background:#0b1525;border:1px solid #d9a23a;border-radius:12px;padding:9px 10px;margin:0 0 8px}#calAdm .mcp.okc{border-color:#2e7d5b}#calAdm .mcp small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+#calAdm .mcpt{display:flex;justify-content:space-between;gap:6px}#calAdm .mcpt em{font-style:normal;font-size:12px;white-space:nowrap}
+#calAdm .mcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#calAdm .mcb button{flex:1 1 45%}`;
 document.head.appendChild(st);
 })();
 </script>
