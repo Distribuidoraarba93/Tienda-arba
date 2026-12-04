@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='333'</script>
+<script>window.ARBA_APPV='334'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -870,6 +870,11 @@ body:has(#verBar) .drawer{top:34px;height:calc(100% - 34px)}
 /* v333 (solo Máster): carrito y ventanas abiertas quedan encima de la barra 👑 Máster (antes la barra tapaba el título y la ✕), y en el celular el carrito ocupa todo el ancho */
 body:has(#duBar) .drawer.on{z-index:62}body:has(#duBar) .modal.on{z-index:63}
 @media (max-width:480px){body:has(#duBar) .drawer{left:0;width:auto}}
+/* v334: barra Máster con Entregas, Producción y Cotizar a la mano; en celular cada botón lleva el ícono arriba */
+#duBar>*>em{font-style:normal;margin-right:4px}
+#duMenu .dmas{margin-top:12px}#duMenu .dmas>summary{cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;border:1px dashed #ffffff33;text-align:center;font:700 13.5px Poppins,system-ui;color:#c9d3e3}#duMenu .dmas>summary::-webkit-details-marker{display:none}#duMenu .dmas[open]>summary{margin-bottom:8px}html.claro #duMenu .dmas>summary{color:#1b2433;border-color:#0b152533}
+.dvia{display:flex;gap:8px;margin:0 0 10px}.dvia>button{flex:1;margin:0!important;width:auto}
+@media (max-width:560px){#duBar{gap:3px;padding:6px 5px}#duBar>a:not([hidden]),#duBar>button:not([hidden]),#duBar>b{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:5px 2px;border-radius:12px;font:600 9.5px/1.1 Poppins,system-ui;letter-spacing:-.2px}#duBar>b{font-weight:800}#duBar>*>em{margin:0;font-size:18px;line-height:1}#duBar>*>.dun{position:absolute;top:1px;right:1px;margin:0;font-size:9.5px;padding:0 4px}}
 html.vprev body{padding-top:34px}html.vprev header,html.vprev #repaW .rh{top:34px!important}
 </style>
 <script>try{var A=JSON.parse(localStorage.getItem('arba-aj')||'{}');var c=document.documentElement.classList;if(A.l)c.add('l-'+A.l);if(A.f)c.add('f-'+A.f);if(A.v==='lista')c.add('v-lista');if(A.t==='claro'||(A.t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))c.add('claro')}catch(e){}</script>
@@ -3853,7 +3858,7 @@ if(FB())arranca();window.addEventListener('arba-fb',arranca);
 /* Link de costos: #costos=s1:1=337.49,a2=40 · se guarda en este celular y se borra de la dirección */
 {const m=/[#&]costos=([^&]+)/.exec(location.hash);if(m){try{sessionStorage.setItem('arba-costos-link',decodeURIComponent(m[1]))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}}
 const pv=document.getElementById('pPriv');if(!pv)return;
-const inv=document.createElement('div');inv.id='invAdm';inv.innerHTML=`<h4 style="margin:18px 0 6px">📦 Inventario</h4>
+const inv=document.createElement('div');inv.id='invAdm';inv.innerHTML=`<h4 style="margin:18px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px">📦 Inventario <button type="button" class="sec" data-du="ocultos" style="width:auto;margin:0;padding:6px 12px;font-size:13px">🙈 Ocultos</button></h4>
 <p class="note">Pon cuántas piezas tienes. Se descuenta solo cuando <b>aceptas</b> un pedido (y regresa si lo cancelas). Lo que dejes <b>vacío</b> no se controla, por ejemplo lo que haces al momento. Al llegar a 0, tus clientes lo ven como <b>Agotado</b>.</p>
 <div class="invtop"><div id="invRes"></div><input id="invQ" class="invq" placeholder="🔎 Busca un producto" autocomplete="off"></div><div id="invL"><p class="note">Cargando…</p></div>`;
 const avd=document.createElement('div');avd.id='avAdm';avd.innerHTML=`<h4 style="margin:18px 0 6px">📢 Comunicado para tus clientes</h4><p class="note">Sale arriba de la tienda para todos. Úsalo para días de cierre, cambios de horario o promociones. Si es <b>cierre</b>, el calendario de pedidos programados no deja elegir esos días.</p>
@@ -4428,13 +4433,15 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  var m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-panel.json?v=2';
  var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#0b1220';
  function barra(){if(document.getElementById('duBar'))return;var b=document.createElement('div');b.id='duBar';
-  b.innerHTML='<button type="button" id="duAtras" hidden aria-label="Regresar">←</button><b data-master role="button" style="cursor:pointer">👑 Máster ▾</b><a href="#panel-arba" data-dped>📋 Pedidos<i id="pedN" class="dun" hidden></i></a><button type="button" data-du="inv">📦 Inventario<i id="invN" class="dun" hidden></i></button><button type="button" id="duMenuB" aria-expanded="false">☰ Menú<i id="menuN" class="dun" hidden></i></button>'
+  b.innerHTML='<button type="button" id="duAtras" hidden aria-label="Regresar">←</button><b data-master role="button" style="cursor:pointer"><em>👑</em>Máster ▾</b><a href="#panel-arba" data-dped><em>📋</em>Pedidos<i id="pedN" class="dun" hidden></i></a><button type="button" data-du="ent"><em>🚚</em>Entregas</button><button type="button" data-du="prod"><em>📝</em>Producción</button><button type="button" data-du="cot"><em>🧮</em>Cotizar</button><button type="button" data-du="inv"><em>📦</em>Inventario<i id="invN" class="dun" hidden></i></button><button type="button" id="duMenuB" aria-expanded="false"><em>☰</em>Menú<i id="menuN" class="dun" hidden></i></button>'
+   /* v334: estos se abren desde otras pantallas (Clientes, notificaciones), ya no salen sueltos en el Menú */
+   +'<button type="button" data-du="neg" hidden></button><button type="button" data-du="cre" hidden></button><button type="button" data-du="cal" hidden></button>'
    +'<div id="duMenu" hidden><div class="dmw">'
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
-   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
-   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="cre">💳<span>Créditos</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="cal">🗓️<span>Calendario</span></button></div>'
-   +'<h5>Productos y promoción</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
-   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
+   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
+   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
+   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
+   +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
    +'</div></div>';
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
@@ -4452,7 +4459,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':k==='pap'?'papAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':k==='pap'?'papAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='prg'&&window.ARBA_SOLO){var ca=document.getElementById('calAdm');if(ca)ca.classList.remove('dsolo-x');try{window.dispatchEvent(new Event('arba-prg'))}catch(er){}}if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  /* ← Regresar: cada sección que abres queda en el historial; "←" (o el botón atrás del celular) te regresa a la que estabas */
@@ -4864,7 +4871,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L=null,un=null,qq='',fo='todos',RT=[],unR=null;
 function caja(){let c=document.getElementById('cliAdm');if(c)return c;const pv=document.getElementById('pPriv');if(!pv)return null;
-  c=document.createElement('div');c.id='cliAdm';c.innerHTML=`<h4 style="margin:18px 0 6px">👥 Clientes registrados</h4><p class="note">Los que dejaron su nombre y WhatsApp al abrir la app. Aquí ves quién SÍ quiere ofertas y quién no: respeta lo que eligió cada uno.</p><div id="cliTop"></div><div id="cliL"><p class="note">Cargando…</p></div>`;pv.appendChild(c);return c}
+  c=document.createElement('div');c.id='cliAdm';c.innerHTML=`<h4 style="margin:18px 0 6px">👥 Clientes registrados</h4><div class="dvia"><button type="button" class="sec" data-via="neg">🏪 Precios por negocio</button><button type="button" class="sec" data-via="cre">💳 Créditos</button></div><p class="note">Los que dejaron su nombre y WhatsApp al abrir la app. Aquí ves quién SÍ quiere ofertas y quién no: respeta lo que eligió cada uno.</p><div id="cliTop"></div><div id="cliL"><p class="note">Cargando…</p></div>`;pv.appendChild(c);return c}
 function pinta(){const box=document.getElementById('cliL'),top=document.getElementById('cliTop');if(!box)return;
   if(L===null){box.innerHTML='<p class="note">No se pudieron cargar. ¿Ya publicaste las reglas nuevas de Firebase?</p>';top.innerHTML='';return}
   const hoy=new Date();hoy.setHours(0,0,0,0);const sem=Date.now()-7*864e5;
@@ -7412,5 +7419,7 @@ const st=document.createElement('style');st.textContent=`
 document.head.appendChild(st);
 })();
 </script>
+<script>/* v334: botones dentro de otras pantallas que abren una sección del Máster (Precios por negocio y Créditos, dentro de Clientes) */
+document.addEventListener('click',function(e){var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
 </body>
 </html>
