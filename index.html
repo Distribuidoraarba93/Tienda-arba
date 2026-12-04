@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='338'</script>
+<script>window.ARBA_APPV='339'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4048,7 +4048,7 @@ function prgPinta(){const L=prg.querySelector('#prgL');if(!PRG){L.innerHTML='<p 
   const b=document.querySelector('#duBar [data-du="prg"]');if(b)b.classList.toggle('parpa-az',pend.some(x=>diasA(x.pg)<=2));
   if(!V.length){L.innerHTML='<p class="note">No hay pedidos programados por ahora.</p>';return}
   L.innerHTML=V.map(x=>{const n=diasA(x.pg),cu=n<=0?'Hoy':n===1?'Mañana':'Faltan '+n+' días';
-    return `<div class="prgc${x.pc?' ok':''}${n<=1&&!x.pc?' hoy':''}"><div class="pd"><b>📅 ${esc(pgB(x.pg))}</b><em>${x.pc?'✅ Confirmado':cu}</em></div>
+    return `<div class="prgc${x.pc?' ok':''}${n<=1&&!x.pc?' hoy':''}" data-pgid="${esc(x.id)}"><div class="pd"><b>📅 ${esc(pgB(x.pg))}</b><em>${x.pc?'✅ Confirmado':cu}</em></div>
     <div><b>${esc(T().pedN(x.p||''))}</b> · ${esc(x.n||'')} · ${esc(x.T||'')}</div><small>🕒 ${esc(x.pf||'')} · ${esc(x.e||'')}${x.d?' · '+esc(x.d):''}</small><small>🛒 ${esc(resumen(x.i))}</small>${x.no?`<small>📝 ${esc(x.no)}</small>`:''}
     <div class="rb">${x.pc?`<button type="button" class="sec" data-pgw="${esc(x.id)}">💬 Escribirle</button>`:`<button type="button" class="go" data-pgok="${esc(x.id)}">✅ Confirmar con el cliente</button>`}<button type="button" class="sec" data-pgab="${esc(x.id)}">Abrir</button></div></div>`}).join('')}
 prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[data-pgw],[data-pgab]');if(!b)return;const x=(PRG||[]).find(r=>r.id===(b.dataset.pgok||b.dataset.pgw||b.dataset.pgab));if(!x)return;
@@ -4058,6 +4058,29 @@ prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[da
   const msg='Hola '+(x.n||'')+' 👋 Te confirmamos tu pedido '+fol+' de Distribuidora ARBA para el '+pgB(x.pg)+', de '+(x.pf||'')+'.\n🛒 '+resumen(x.i)+'\nTotal: '+(x.T||'')+'\n¿Sigue todo igual? Contéstanos y lo preparamos 🙌';
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
   b.disabled=true;try{await FB().docMerge('pedidos_priv',x.id,{pc:Date.now()});FB().docMerge('pedidos',x.id,{pc:x.pg}).catch(()=>{});T().toast('📅 Pedido confirmado ✅')}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo marcar. Revisa tu internet.')}});
+/* v339: dejar presionado un pedido programado abre un menú: Abrir, Escribirle, Confirmar, Borrar */
+{let tm=null,sx=0,sy=0,traga=false;
+ const menu=x=>{let w=document.getElementById('pgMenu');if(!w){w=document.createElement('div');w.id='pgMenu';document.body.appendChild(w)}
+  w.innerHTML=`<div class="pgmw"><h3><span>${esc(T().pedN(x.p||''))} · ${esc(x.n||'')}</span><button type="button" data-pgmx aria-label="Cerrar">×</button></h3><p>📅 ${esc(pgB(x.pg))} · ${esc(x.T||'')}</p>
+   <button type="button" class="pgmo" data-pgm="ab">📋<span>Abrir pedido</span></button>
+   ${x.tel?'<button type="button" class="pgmo" data-pgm="w">💬<span>Escribirle por WhatsApp</span></button>':''}
+   ${x.pc?'':'<button type="button" class="pgmo" data-pgm="ok">✅<span>Confirmar con el cliente</span></button>'}
+   <button type="button" class="pgmo rojo" data-pgm="del">🗑️<span>Borrar pedido</span><small>Se cancela y deja de contar para producción. Al cliente no le llega aviso.</small></button></div>`;
+  w.dataset.id=x.id;w.hidden=false};
+ const cierra=()=>{const w=document.getElementById('pgMenu');if(w)w.hidden=true};
+ const abre=el=>{const x=(PRG||[]).find(r=>r.id===el.dataset.pgid);if(!x)return;traga=true;setTimeout(()=>{traga=false},700);try{navigator.vibrate&&navigator.vibrate(30)}catch(er){}menu(x)};
+ prg.addEventListener('touchstart',e=>{const c=e.target.closest('.prgc[data-pgid]');if(!c)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;clearTimeout(tm);tm=setTimeout(()=>abre(c),550)},{passive:true});
+ prg.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clearTimeout(tm)},{passive:true});
+ prg.addEventListener('touchend',()=>clearTimeout(tm));prg.addEventListener('touchcancel',()=>clearTimeout(tm));
+ prg.addEventListener('contextmenu',e=>{const c=e.target.closest('.prgc[data-pgid]');if(!c)return;e.preventDefault();abre(c)});
+ prg.addEventListener('click',e=>{if(traga&&e.target.closest('.prgc')){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',async e=>{const w=document.getElementById('pgMenu');if(!w||w.hidden||!w.contains(e.target))return;
+  if(e.target===w||e.target.closest('[data-pgmx]')){cierra();return}const b=e.target.closest('[data-pgm]');if(!b)return;const x=(PRG||[]).find(r=>r.id===w.dataset.id);if(!x){cierra();return}const k=b.dataset.pgm;
+  if(k!=='del'){cierra();const t=prg.querySelector('[data-'+(k==='ab'?'pgab':k==='w'?'pgw':'pgok')+'="'+x.id+'"]');if(t)t.click();else if(k==='w'){const tel='52'+String(x.tel||'').replace(/\D/g,'').slice(-10);window.open('https://wa.me/'+tel,'_blank')}return}
+  if(!confirm('¿Borrar el pedido '+T().pedN(x.p||'')+' de '+(x.n||'')+' para el '+pgB(x.pg)+'?\n\nSe cancela y ya no cuenta para la producción.'))return;
+  if(window.ARBA_HUELLA&&!await window.ARBA_HUELLA())return;
+  b.disabled=true;try{await FB().cambiar(x.id,{s:'cancelado'});PST[x.id]='cancelado';cierra();prgPinta();T().toast('🗑️ Pedido '+T().pedN(x.p||'')+' borrado')}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo borrar. Revisa tu internet.')}});
+ const st=document.createElement('style');st.textContent='#pgMenu{position:fixed;inset:0;z-index:9990;background:#000b;display:flex;align-items:flex-end;justify-content:center}#pgMenu[hidden]{display:none}#pgMenu .pgmw{background:#101b2e;color:#eef2f8;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-top:3px solid #f4b400;font-family:Poppins,system-ui,sans-serif}#pgMenu h3{margin:0 0 2px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}#pgMenu h3 button{border:0;background:none;color:#f4b400;font-size:28px;line-height:1}#pgMenu p{margin:0 0 12px;font-size:13.5px;opacity:.8}#pgMenu .pgmo{display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:10px;width:100%;text-align:left;border:1px solid #ffffff22;background:#152036;color:inherit;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:600 15px Poppins,system-ui;font-size:15px}#pgMenu .pgmo{font-size:22px}#pgMenu .pgmo span{font-size:15px}#pgMenu .pgmo small{grid-column:2;font:400 12px Poppins,system-ui;opacity:.75}#pgMenu .pgmo.rojo{border-color:#e5393566;background:#e539351a}#prgAdm .prgc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';document.head.appendChild(st)}
 /* Solicitudes */
 /* v324: abrir una solicitud "Ocupo": productos con foto, contestarle al repartidor y hacer la cotización */
 let SAB='';
