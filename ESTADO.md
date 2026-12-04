@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 4:25 pm · versión de la app **343**
+Actualizado: 4 dic 2026, 4:40 pm · versión de la app **344**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 344 (4 dic):** (1) Cotizador: cada renglón se ve en una sola línea (nombre, cantidad × precio, importe; avisa "sin costo" o "ganas poco"); se toca para editar y "✅ Listo" lo cierra (`ABI`). El que se agrega con el buscador se abre solo. (2) El Máster recuerda la sección (`arba-donde` en localStorage, 30 min): si el celular cierra o recarga la app al ir a WhatsApp, al volver abre la misma sección y no el panel. (3) 💵 Corte del día: por repartidor, "🔎 Para revisar (solo tú)": lo que se llevó del pizarrón (archivo de Producción del día, con precios; si no hay, lo de Captura rápida sin precios), pedidos de la app entregados, "Debería cobrar", su corte (`cortes`: cobró, gastos, te entrega) y ✅ Cuadra / 🔴 Faltan / 🟡 Sobran. Usa `ARBA_PRODDIA`, `ARBA_CAPDIA`, `ARBA_CAPN`. Pendiente: que Arturo lo pruebe. **Logo:** Arturo dice que "sigue igual"; preguntarle qué quiere cambiar. **Liga de cotización:** en iPhone una liga siempre abre el navegador, no la app instalada (no se puede cambiar); en Android tampoco es seguro.
 
 - **Versión 343 (4 dic): el cliente acepta la cotización desde la tienda.** Logo de la hoja ya no se recorta (`.ocLg img` con `object-fit:contain`). Al mandar la cotización ahora se publica también `i` ("clave*cant*precio") y `x` (renglones que no están en la tienda) en `ordenes/COT…`. En la ventana de la cotización hay un botón nuevo "✅ Mandar para que la acepte": abre WhatsApp con la liga `#cot?i=…`. El cliente abre la liga y ve "✅ Acepto, hacer mi pedido" (si no está vencida: 3 días + 1 de gracia): su carrito se llena con esos productos y precios (`ARBA_PCOT`), se abre el formulario con la nota "✅ Aceptó la Cotización C-x" y lo manda como pedido normal (le llega a Arturo como cualquier pedido). Como el cliente no puede guardar `oc` (reglas), en el Máster `window.ARBA_OCDE(x)` saca los precios de la cotización por el folio de la nota: lo usan la nota de venta, Ventas y Editar productos. Sin cambios en reglas de Firebase. Las cotizaciones mandadas antes de la 343 no tienen el botón; hay que volver a mandarlas.
 - **Versión 342 (4 dic): imagen de cotización en varias hojas.** WhatsApp aplastaba la imagen larga y se veía borrosa. `hojasCot(q)` corta el dibujo en hojas de 1080 px de ancho y máximo ~1540 de alto (entre renglones), con pie "Cotización C-x · Hoja i de n"; se comparten todas juntas (o se descargan una por una si no se puede compartir).

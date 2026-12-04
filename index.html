@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='343'</script>
+<script>window.ARBA_APPV='344'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4995,6 +4995,8 @@ async function dia(f){if(DAT[f])return DAT[f];const o=await trae(f+'.json');if(!
 /* Para otros módulos del Máster: abre un archivo cifrado de produccion/ (ej. lotes.json) con tu llave */
 window.ARBA_PRODLEE=async u=>{if(!ok())return null;if(!KEY){const d=await F().docGet('dueno','prod');if(!d||!d.priv)return null;KEY=await crypto.subtle.importKey('jwk',d.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits'])}
   const o=await trae(u);return o?await abre(o):null};
+/* v344: para el Corte del día: la producción (pizarrón) de una fecha, o null si no hay */
+window.ARBA_PRODDIA=async f=>{if(!ok())return null;if(!DIAS){if(!cargando)await carga();else await new Promise(r=>setTimeout(r,2500))}if(!DIAS||DIAS.indexOf(f)<0)return null;try{return await dia(f)}catch(e){return null}};
 async function precios(){if(PREC)return PREC;const o=await trae('precios.json');PREC=o?await abre(o):[];return PREC}
 async function crear(btn){if(!ok())return;if(!confirm('¿Crear tu llave de Producción? Solo se hace una vez.'))return;
   btn.disabled=true;btn.textContent='Creando…';
@@ -5112,8 +5114,34 @@ function pintaCorte(){const R=A()?A().rut():[],F=filas(),hoy=dia||ymd(new Date()
     return `<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>🚚 ${esc(r.n)}</b><small class="note">${ent.length} entregado${ent.length===1?'':'s'}${pend.length?' · '+pend.length+' pendiente'+(pend.length===1?'':'s'):''}</small></div>
       <div style="background:#f4b40022;border:1px solid #f4b400;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:700">💵 Te debe entregar en efectivo: ${pe(efe)}</div>
       ${Object.keys(TIPO).filter(k=>S[k]).map(k=>`<div class="vrow" style="display:flex;justify-content:space-between;padding:4px 0"><span>${TIPO[k]} · ${S[k].n}</span><b>${k==='nota'?'no cobra · '+pe(S[k].m):pe(S[k].m)}</b></div>`).join('')||'<p class="note">Sin entregas este día.</p>'}
+      ${revisa(r,hoy,Object.keys(S).reduce((a,k)=>a+S[k].m,0))}
       ${ent.length?`<details style="margin-top:6px"><summary class="note">Ver pedidos</summary>${ent.map(x=>`<div class="vrow" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(T().pedN(x.row.p||''))} · ${esc(x.row.cn?String(x.row.cn).split(' · ')[0]:x.row.n||'')}<br><small class="note">${TIPO[tipoDe(x.e.co,x.e.g||x.row.g)]}</small></span><b>${pe(x.e.co&&x.e.co.m?num(x.e.co.m):num(x.e.T||x.row.T))}</b></div>`).join('')}</details>`:''}</div>`}).join('');
   return `<label>Día<input type="date" id="corteDia" value="${hoy}" max="${ymd(new Date())}"></label>${out}<p class="note">El corte sale de lo que pusiste en 💰 Cobro de cada pedido. Si no pusiste nada, se toma lo que eligió el cliente.</p>`}
+/* v344: lo que se llevó cada repartidor (pizarrón + captura) contra el corte que te mandó. Solo lo ves tú. */
+const PZ={};const mismo=(a,b)=>String(a||'').trim().split(/\s+/)[0].toLowerCase()===String(b||'').trim().split(/\s+/)[0].toLowerCase();
+function cargaPZ(d){if(PZ[d])return;PZ[d]={c:1};
+  const p1=window.ARBA_PRODDIA?window.ARBA_PRODDIA(d).catch(()=>null):Promise.resolve(null);
+  const p2=window.ARBA_CAPDIA?window.ARBA_CAPDIA(d).catch(()=>[]):Promise.resolve([]);
+  const p3=new Promise(res=>{const F=FB();if(!F||!F.cortesDia)return res([]);let listo=false,u=null;const fin=L=>{if(listo)return;listo=true;try{u&&u()}catch(e){}res(L||[])};u=F.cortesDia(d,fin);if(listo)try{u()}catch(e){}setTimeout(()=>fin([]),8000)});
+  Promise.all([p1,p2,p3]).then(([pr,ca,co])=>{PZ[d]={pr,ca:ca||[],co:co||[]};pinta()},()=>{PZ[d]={pr:null,ca:[],co:[]};pinta()})}
+function revisa(r,hoy,appTot){const Z=PZ[hoy];if(!Z){cargaPZ(hoy);return '<p class="note">🔎 Cargando lo que se llevó…</p>'}if(Z.c)return '<p class="note">🔎 Cargando lo que se llevó…</p>';
+  const pr=((Z.pr&&Z.pr.filas)||[]).filter(x=>mismo(x[0],r.n)),ca=(Z.ca||[]).filter(x=>mismo(x.r,r.n)),co=(Z.co||[]).find(x=>x.r===r.id||mismo(x.n,r.n));
+  const pz=pr.reduce((a,x)=>a+(+x[3]||0)*(+x[4]||0),0),esp=pz+appTot;
+  const P={};pr.forEach(x=>{P[x[2]]=(P[x[2]]||0)+(+x[3]||0)});
+  const C={};ca.forEach(c=>String(c.i||'').split(',').filter(Boolean).forEach(y=>{const[k,n]=y.split('*');const nm=window.ARBA_CAPN?window.ARBA_CAPN(k):k;C[nm]=(C[nm]||0)+(+n||0)}));
+  const fila=(a,b,st)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0${st?';'+st:''}"><span>${a}</span><b style="white-space:nowrap">${b}</b></div>`;
+  let h='<div style="border-top:2px dashed var(--line);margin-top:8px;padding-top:6px"><b>🔎 Para revisar (solo tú)</b>';
+  if(pr.length){h+=fila('📝 Se llevó del pizarrón',pe(pz))+`<details><summary class="note">Ver lo que se llevó (${pr.length} renglones)</summary>${Object.keys(P).map(k=>fila(esc(k),P[k])).join('')}<div style="margin-top:4px">${pr.map(x=>`<small class="note" style="display:block">${esc(x[1])} · ${esc(x[2])} · ${+x[3]} × ${pe(x[4])}</small>`).join('')}</div></details>`}
+  else if(Object.keys(C).length)h+='<p class="note" style="margin:4px 0">📝 Capturado del pizarrón (sin precios todavía):</p>'+Object.keys(C).map(k=>fila(esc(k),C[k])).join('');
+  else h+='<p class="note" style="margin:4px 0">No hay pizarrón cargado para este día. Mándame la foto o usa ➕ Captura rápida en Producción.</p>';
+  if(appTot)h+=fila('📱 Pedidos de la app entregados',pe(appTot));
+  if(pr.length||appTot)h+=fila('Debería cobrar en total',pe(esp),'border-top:1px solid var(--line);margin-top:4px;padding-top:5px');
+  if(!co)h+='<p class="note" style="margin:6px 0 0">⏳ Todavía no te manda su corte.</p>';
+  else{const gs=(co.g||[]).reduce((a,x)=>a+num(x.m),0),cob=num(co.efe)+num(co.dep)+num(co.nts)+num(co.fia),dif=esp-cob;
+    h+=fila('🧾 Su corte: cobró (efectivo, depósitos, notas y fiados)',pe(cob))+(gs?fila('⛽ Sus gastos',pe(gs)):'')+fila('💵 Te entrega en efectivo',pe(num(co.efe)-gs));
+    if(pr.length||appTot)h+=`<div style="border-radius:10px;padding:7px 10px;margin-top:6px;font-weight:800;${Math.abs(dif)<1?'background:#2e7d3233;border:1px solid #2e7d32">✅ Cuadra con lo que se llevó':dif>0?'background:#c6282833;border:1px solid #c62828">🔴 Faltan '+pe(dif):'background:#f4b40033;border:1px solid #f4b400">🟡 Sobran '+pe(-dif)}</div>`;
+    h+=`<small class="note">${co.s==='revisado'?'✅ Revisado':co.s==='enviado'?'📤 Mandado':'📝 Sin mandar'}${co.dv?' · Devoluciones: '+esc(co.dv):''}${co.sb?' · Sobró: '+esc(co.sb):''}</small>`}
+  return h+'</div>'}
 function pintaNotas(){const L=Object.entries(NOTAS).filter(([k,v])=>v&&v.n).map(([id,v])=>({id,...v}));
   const deb=L.filter(x=>!x.pag),pag=L.filter(x=>x.pag).sort((a,b)=>b.pag-a.pag).slice(0,10);
   if(!L.length)return '<p class="note">No tienes notas. Cuando en un pedido pongas 💰 Cobro → 📝 Nota (crédito), aparece aquí lo que te deben.</p>';
@@ -5132,8 +5160,8 @@ window.ARBA_NOTA=async(r,t,m)=>{const F=FB();if(!F||!r)return;const id=r.id;
 document.addEventListener('click',async e=>{const v=e.target.closest('[data-cortev]');if(v){vista=v.dataset.cortev;pinta();return}
   const p=e.target.closest('[data-notapag]');if(p){const id=p.dataset.notapag,x=NOTAS[id];if(!x||!confirm('¿'+x.n+' ya te pagó '+pe(x.m)+'?'))return;p.disabled=true;
     try{await FB().docMerge('dueno','notas',{L:{[id]:{pag:Date.now()}}});T().toast('✅ Nota marcada como pagada')}catch(er){p.disabled=false;T().toast('No se pudo. Revisa tu internet.')}return}
-  if(e.target.closest('#duBar [data-du="corte"]')){caja();pinta()}});
-document.addEventListener('change',e=>{if(e.target.id==='corteDia'){dia=e.target.value;pinta()}});
+  if(e.target.closest('#duBar [data-du="corte"]')){Object.keys(PZ).forEach(k=>delete PZ[k]);caja();pinta()}});
+document.addEventListener('change',e=>{if(e.target.id==='corteDia'){dia=e.target.value;delete PZ[dia];pinta()}});
 function iniciar(){if(unN){unN();unN=null}if(!ok()||!FB().docVer)return;caja();unN=FB().docVer('dueno','notas',d=>{NOTAS=(d&&d.L)||{};pinta()});pinta()}
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,400));setInterval(()=>{if(document.getElementById('corteAdm')&&!document.hidden)pinta()},60000);
 if(document.readyState!=='loading')caja();else document.addEventListener('DOMContentLoaded',caja);
@@ -5194,6 +5222,7 @@ const CK=[['t1:0','Tienda de 10'],['t1:1','Tienda de 6'],['t6','Burrito (B)'],['
 const CKn=k=>(CK.find(x=>x[0]===k)||[k,G[k]?G[k][0]:k])[1];
 const FB=()=>window.ARBA_FB,adm=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
 async function cargaCap(d,forzar){if(!adm())return;if(CAP[d]&&!forzar)return;try{const x=await FB().docGet('dueno','cap-'+d);CAP[d]=(x&&x.rows)||[];capErr=''}catch(e){CAP[d]=CAP[d]||[];capErr='No pude leer lo capturado (revisa tu internet).'}pintaTodo()}
+window.ARBA_CAPDIA=async d=>{await cargaCap(d);return CAP[d]||[]};window.ARBA_CAPN=k=>CKn(k);
 async function guardaCap(d){try{await FB().docSet('dueno','cap-'+d,{rows:CAP[d]||[],f:Date.now()});capErr='';return true}catch(e){capErr='No se guardó (revisa tu internet e intenta otra vez).';return false}}
 const btn='border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit;cursor:pointer';
 function lista(){const d=dia(),C=CAP[d]||[];
@@ -7194,15 +7223,19 @@ function pinta(){const c=caja();if(!c||!listo)return;
     <span>Venta ${pes(t.v)} · <i class="${t.g<=0?'mal':''}">Ganancia ${pes(t.g)} (${t.pct}%)</i></span></div>`}).join(''):'<p class="note">Todavía no tienes cotizaciones.</p>';
   pintaEd()}
 
+let ABI=-1;
 function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if(!ED){d.hidden=true;d.innerHTML='';return}d.hidden=false;/* v329: cada vez que se pinta, los renglones sin costo toman el del Inventario (también en cotizaciones guardadas) */try{ED.it.forEach(l=>{if(l.k&&l.co==null&&!l._sinCo){const x=costoDe(l.k);if(x!=null)l.co=x}})}catch(e){}
   const t=tots(ED.it);
   const filas=ED.it.map((l,i)=>{const g=l.pr!=null&&l.co!=null?r2((l.pr-l.co)*(+l.c||0)):null,mal=l.pr!=null&&l.co!=null&&l.pr<=l.co,poca=!mal&&l.pr!=null&&l.co!=null&&l.pr<l.co*1.08;
-    return `<div class="cotln ${mal?'mal':poca?'poca':''}">
+    /* v344: renglón cerrado = una sola línea (nombre, cantidad × precio, importe); se toca para editar */
+    if(l.k&&ABI!==i&&l.pr!=null){const imp=r2((+l.c||0)*l.pr);
+      return `<button type="button" class="cotsum ${mal?'mal':poca?'poca':''}" data-cotab="${i}"><span class="sn"><b>${e(l.d)}</b><small>${e(l.u)}${l.co==null?' · <i class="sc">sin costo</i>':''}${mal?' · <i class="sc">⚠️ al costo o abajo</i>':poca?' · <i class="sc">⚠️ ganas poco</i>':''}</small></span><span class="sq">${e(l.c)} × ${pes(l.pr).replace(' pesos','')}</span><b class="si">${pes(imp).replace(' pesos','')}</b></button>`}
+    return `<div class="cotln abierto ${mal?'mal':poca?'poca':''}">
      <div class="cotn">${l.k?`<b>${e(l.d)}</b><small>${e(l.u)}</small>`:`<input data-cotf="d" data-i="${i}" value="${e(l.d)}" placeholder="¿Qué es? (ej. Azúcar 2 kg)" maxlength="80">`}<button type="button" class="cotx" data-cotdel="${i}" aria-label="Quitar">✕</button></div>
      <div class="cotg"><label>Cantidad<input inputmode="decimal" data-cotf="c" data-i="${i}" value="${l.c}"></label>
       <label>🔒 Tu costo c/u<input inputmode="decimal" data-cotf="co" data-i="${i}" value="${l.co==null?'':l.co}" placeholder="¿cuánto te cuesta?"></label>
       <label>Precio al cliente c/u<input inputmode="decimal" data-cotf="pr" data-i="${i}" value="${l.pr==null?'':l.pr}" placeholder="precio"></label></div>
-     <div class="cotgn">${g==null?(l.co==null?'Sin costo: no puedo calcular tu ganancia':'Falta el precio'):(mal?'⚠️ Lo estás dando al costo o abajo · ':poca?'⚠️ Ganas muy poco · ':'')+'Ganancia: <b>'+pes(g)+'</b>'}</div></div>`}).join('');
+     <div class="cotgn">${g==null?(l.co==null?'Sin costo: no puedo calcular tu ganancia':'Falta el precio'):(mal?'⚠️ Lo estás dando al costo o abajo · ':poca?'⚠️ Ganas muy poco · ':'')+'Ganancia: <b>'+pes(g)+'</b>'}${l.k&&l.pr!=null?` <button type="button" class="cotok" data-cotab="${i}">✅ Listo</button>`:''}</div></div>`}).join('');
   d.innerHTML=`<div class="cotbox"><div class="cothd"><b>${ED.n?e(folioTxt(ED.n)):'Nueva cotización'}</b>${ED.s==='env'?'<span>📤 Enviada</span>':'<span>📝 Borrador</span>'}</div>
    <label>Cliente<input id="cotCl" list="cotClL" value="${e(ED.cl||'')}" placeholder="Nombre del cliente" maxlength="60"></label><datalist id="cotClL">${CS.map(x=>`<option value="${e(x.n)}">`).join('')}${((DOC&&DOC.ct)||[]).filter(x=>!CS.some(y=>nm(y.n)===nm(x.n))).map(x=>`<option value="${e(x.n)}">`).join('')}</datalist>
    ${ED.cod?'<p class="note" style="margin:2px 0 6px">⭐ Cliente de negocio: uso sus precios especiales.</p>':''}
@@ -7289,12 +7322,13 @@ document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classLi
 window.ARBA_COTTI_CIERRA=()=>{const w=document.getElementById('cotTi');if(!w)return false;const h=w.querySelector('.ctopc');if(h){h.remove();return true}tiCierra();return true};
 document.addEventListener('click',async ev=>{const c=document.getElementById('cotAdm');if(!c||!c.contains(ev.target))return;const b=ev.target.closest('button,[data-cotopen]');if(!b)return;
   if('cotnew' in b.dataset){ED={it:[],s:'b'};pintaEd();setTimeout(()=>{const q=c.querySelector('#cotCl');if(q)q.focus()},50);return}
-  if(b.dataset.cotopen){const q=DOC.L.find(x=>x.id===b.dataset.cotopen);if(q){ED=JSON.parse(JSON.stringify(q));pintaEd();c.querySelector('#cotEd').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(b.dataset.cotopen){const q=DOC.L.find(x=>x.id===b.dataset.cotopen);if(q){ED=JSON.parse(JSON.stringify(q));ABI=-1;pintaEd();c.querySelector('#cotEd').scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(!ED)return;
+  if(b.dataset.cotab!=null){leeCampos();const i=+b.dataset.cotab;ABI=ABI===i?-1:i;pintaEd();if(ABI===i){const r=c.querySelector('.cotln.abierto');if(r)r.scrollIntoView({block:'nearest'})}return}
   if('cotti' in b.dataset){tiAbre();return}
-  if(b.dataset.cotadd){leeCampos();const l=nuevaLinea(b.dataset.cotadd);if(l){const ya=ED.it.find(x=>x.k===l.k);if(ya)ya.c=(+ya.c||0)+1;else ED.it.push(l)}c.querySelector('#cotQ').value='';pintaEd();return}
+  if(b.dataset.cotadd){leeCampos();const l=nuevaLinea(b.dataset.cotadd);if(l){const ya=ED.it.find(x=>x.k===l.k);if(ya){ya.c=(+ya.c||0)+1;ABI=ED.it.indexOf(ya)}else{ED.it.push(l);ABI=ED.it.length-1}}c.querySelector('#cotQ').value='';pintaEd();return}
   if('cotlibre' in b.dataset){leeCampos();ED.it.push({k:'',d:'',u:'Pieza',c:1,co:null,pr:null,m:0});pintaEd();const ins=c.querySelectorAll('[data-cotf="d"]');if(ins.length)ins[ins.length-1].focus();return}
-  if(b.dataset.cotdel!=null){const lq=ED.it[+b.dataset.cotdel];if(lq&&!confirm('¿Quitar "'+(lq.d||'este producto')+'" de la cotización?'))return;leeCampos();ED.it.splice(+b.dataset.cotdel,1);pintaEd();return}
+  if(b.dataset.cotdel!=null){const lq=ED.it[+b.dataset.cotdel];if(lq&&!confirm('¿Quitar "'+(lq.d||'este producto')+'" de la cotización?'))return;leeCampos();ED.it.splice(+b.dataset.cotdel,1);ABI=-1;pintaEd();return}
   if('cotcerrar' in b.dataset){ED=null;pintaEd();return}
   if('cotrepa' in b.dataset){leeCampos();const A=window.ARBA_ASIG,R=A?A.rut():[];if(!R.length){T().toast('Agrega repartidores en Entregas');return}
     if(!ED.it.length){T().toast('Agrega productos primero');return}if(ED.it.some(l=>l.pr==null)){T().toast('Ponle precio a todos los productos antes de mandarla');return}
@@ -7476,7 +7510,7 @@ const st=document.createElement('style');st.textContent=`
 #cotAdm .cotn{display:flex;gap:8px;align-items:flex-start}#cotAdm .cotn b{flex:1}#cotAdm .cotn small{display:block;opacity:.7;font-size:11px}#cotAdm .cotn input{flex:1}
 #cotAdm .cotx{background:none;border:0;color:#ff8a80;font-size:16px;padding:0 4px;flex:none}
 #cotAdm .cotg{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:6px;margin-top:6px}#cotAdm .cotg label{font-size:11px;margin:0}
-#cotAdm .cotgn{font-size:12px;margin-top:6px;opacity:.9}#cotAdm .cotln.mal .cotgn{color:#ff8a80}
+#cotAdm .cotgn{font-size:12px;margin-top:6px;opacity:.9}#cotAdm .cotsum{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#0b1525;border:1px solid #ffffff1a;border-radius:10px;padding:7px 10px;margin:0 0 5px;color:inherit;font:inherit;cursor:pointer}#cotAdm .cotsum .sn{flex:1;min-width:0}#cotAdm .cotsum .sn b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cotAdm .cotsum .sn small{display:block;font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cotAdm .cotsum .sc{font-style:normal;color:#ffb74d}#cotAdm .cotsum .sq{font-size:12px;opacity:.8;white-space:nowrap}#cotAdm .cotsum .si{white-space:nowrap;min-width:64px;text-align:right}#cotAdm .cotsum.mal{border-color:#e05a4f}#cotAdm .cotsum.poca{border-color:#d9a23a}#cotAdm .cotln.abierto{border-color:#f4b400}#cotAdm .cotok{float:right;border:1px solid #2e7d32;background:#2e7d32;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700}#cotAdm .cotln.mal .cotgn{color:#ff8a80}
 #cotAdm .cottot{background:#0b1525;border-radius:12px;padding:10px 12px;margin:10px 0}#cotAdm .cottot div{display:flex;justify-content:space-between;margin:2px 0}#cotAdm .cottot .tt{font-size:16px;color:#7ee2a8;border-top:1px solid #ffffff22;padding-top:6px;margin-top:6px}#cotAdm .cottot small{display:block;color:#f2c46d;font-size:11px}
 #cotTi{position:fixed;inset:0;z-index:9500;background:#07101d;color:#eef;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
 #cotTi .cth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#cotTi .cth b{font-size:18px}#cotTi .cth button{padding:8px 14px;border-radius:12px}
@@ -7629,6 +7663,25 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
   catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.');b.disabled=false;b.textContent='💾 Guardar cambios'}});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-pedit]');if(!b)return;const p=(document.getElementById('pPed')||{}).value||'',k=window.ARBA_PK||'';if(!p||!k){T().toast('Abre un pedido primero');return}window.ARBA_EDPED(p+'_'+k)});
  const st=document.createElement('style');st.textContent='#edPed{position:fixed;inset:0;z-index:9991;background:#000b;display:flex;align-items:flex-end;justify-content:center}#edPed[hidden]{display:none}#edPed .epw{background:#101b2e;color:#eef2f8;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));border-top:3px solid #f4b400;font-family:Poppins,system-ui,sans-serif}#edPed h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}#edPed h3 button{border:0;background:none;color:#f4b400;font-size:28px;line-height:1}#edPed .eph,#edPed .epl{display:grid;grid-template-columns:1fr 58px 86px 34px;gap:6px;align-items:center}#edPed .eph{font-size:12px;opacity:.7;margin:8px 0 4px}#edPed .epl{padding:6px 0;border-bottom:1px solid #ffffff1a;font-size:14px}#edPed .epl input{width:100%;padding:8px 6px;text-align:center;border-radius:10px;border:1px solid #ffffff2b;background:#0b1525;color:#fff;font:600 15px Poppins,system-ui}#edPed .epl button{border:0;background:#e539351f;color:#ff8a80;border-radius:10px;height:36px;font-size:16px}#edPed .epq{display:block;margin-top:12px;font-weight:700;font-size:14px}#edPed .epq input{width:100%;margin-top:6px;padding:10px;border-radius:12px;border:1px solid #ffffff2b;background:#0b1525;color:#fff;font:15px Poppins,system-ui}#edPed #epR{display:grid;gap:6px;margin-top:6px}#edPed #epR button{text-align:left;padding:8px 10px;font-size:14px}#edPed .eptt{font-size:18px;margin:14px 0 8px;text-align:right}#edPed .eptt b{color:#f4b400}';document.head.appendChild(st)})();
+</script>
+<script>
+/* v344: el Máster recuerda en qué sección estabas. Si el celular cierra la app al ir a WhatsApp u otra app (o se actualiza), al volver antes de 30 min abre la misma sección y no el panel principal. */
+(function(){var K='arba-donde',NO={lock:1,tienda:1,nuevo:1,aj:1,ocultos:1};
+ function guarda(du){try{localStorage.setItem(K,JSON.stringify({du:du,t:Date.now()}))}catch(e){}}
+ function borra(){try{localStorage.removeItem(K)}catch(e){}}
+ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('#duBar [data-du],#duBar [data-dped]');
+  if(b){if(b.hasAttribute('data-dped'))guarda('');else if(!NO[b.dataset.du])guarda(b.dataset.du);else if(b.dataset.du==='lock'||b.dataset.du==='tienda')borra();return}
+  if(t.closest('#duVolver'))borra()},true);
+ /* sigue contando mientras la uses: al ocultarse la app se guarda la hora */
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)return;try{var d=JSON.parse(localStorage.getItem(K)||'null');if(d&&document.body.classList.contains('dueno')&&location.hash.indexOf('#panel-arba')===0){d.t=Date.now();localStorage.setItem(K,JSON.stringify(d))}}catch(e){}});
+ var hecho=false;
+ function intenta(){if(hecho)return;var F=window.ARBA_FB;if(!F||!F.admin||!F.admin()||!window.ARBA_ABREPANEL)return;hecho=true;
+  var d=null;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  if(!d||Date.now()-d.t>30*60000)return;
+  if(/[?&](nt|ri|repa|c|col|saludo)=/.test(location.search))return;var h=location.hash;if(h&&h!=='#panel-arba')return;
+  window.ARBA_ABREPANEL(d.du||'')}
+ window.addEventListener('arba-auth',function(){setTimeout(intenta,700)});setTimeout(intenta,3000);
+})();
 </script>
 </body>
 </html>
