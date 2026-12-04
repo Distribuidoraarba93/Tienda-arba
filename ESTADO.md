@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **311**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **312**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -207,3 +207,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v309 (4 dic):** ya no hace zoom con dos toques (Arturo): `touch-action:manipulation` en html/body y `maximum-scale=1` en el viewport (tampoco se agranda sola al tocar un campo en iPhone). Con dos dedos todavía se puede agrandar en iPhone.
 - **v310 (4 dic): Menú del Máster no abría en el iPhone** (desde la tienda; el botón no hacía nada visible). Probable causa: `#duMenu` (fijo) vive dentro de `#duBar`, que se puede deslizar (`overflow-x:auto`) y en iPhone lo recorta. Ahora, al abrir el Menú, la barra pasa a `overflow-x:visible` (y vuelve al cerrarlo). No se pudo probar en iPhone desde aquí: falta que Arturo confirme. Si sigue, sacar `#duMenu` al `body` (ojo: muchos selectores `#duBar [data-du=…]` y el click de la barra dependen de que esté adentro).
 - **v311 (4 dic):** estatus del pedido: "Ya nos llegó tu pedido." (sin "por WhatsApp") y "Te avisamos aquí en tu celular…" si tiene avisos (si no, sigue por WhatsApp). En el Máster el estatus sale en pantalla completa en celular (antes se asomaba cortado "ARBA MÁSTER · PANEL DEL NEGOCIO").
+- **v312 (4 dic): repartidor desde el estatus y Entregas por repartidor.** En el Máster, la pantalla de estatus de un pedido a domicilio (recibido, aceptado, pagado o en camino) trae "🚚 Repartidor" para escogerlo ahí (`pedRepSel` → `ARBA_ASIG.asignar`; si estaba recibido, queda aceptado). Menú → Entregas ahora agrupa por repartidor: cuántos para hoy, en camino y programados; "📦 Lo que lleva hoy" (suma por producto y total en pesos, sin los programados de otro día); cada pedido con estatus, si el repartidor ya lo vio, productos, total, cómo cobra, dirección, comentario y respuesta, más Ubicación y cambiar repartidor. Al final "⚠️ Sin repartidor". Ya no salen los de "Paso a recoger".
