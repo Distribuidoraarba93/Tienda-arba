@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='341'</script>
+<script>window.ARBA_APPV='342'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7399,17 +7399,25 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-oc
     else{const u=URL.createObjectURL(pdf),a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);T().toast('📄 PDF guardado')}}
   catch(er){console.warn('pdf',er);T().toast('No se pudo hacer el PDF');const t1=document.title;document.title=w.dataset.tit;window.print();setTimeout(()=>{document.title=t1},1500)}
   b.disabled=false;b.textContent=t0},true);
-async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;try{const bl=await dibujaCot(ENV.q);if(bl){ENV.img=bl;return bl}}catch(er){console.warn('dibujaCot',er)}const el=document.getElementById('ocHoja');if(!el)return null;
+/* v342: WhatsApp aplasta las imágenes muy largas (se ven borrosas). Se manda en varias hojas de 1080 px de ancho y máximo ~1540 de alto, cortando entre renglones */
+async function hojasCot(q){const info={};await dibujaCot(q,info);const cv=info.cv;if(!cv)return [];const W=cv.width,H=cv.height,MX=1480,PIE=60,L=[];let y0=0;
+  while(y0<H-4){let y1=Math.min(H,y0+MX);if(y1<H){const c=(info.cuts||[]).filter(c=>c>y0+300&&c<=y1);if(c.length)y1=c[c.length-1]}L.push([y0,y1]);y0=y1}
+  const n=L.length,out=[];for(let i=0;i<n;i++){const [a,b]=L[i],pc=document.createElement('canvas');pc.width=W;pc.height=(b-a)+(n>1?PIE:0);const g=pc.getContext('2d');
+    g.fillStyle='#ffffff';g.fillRect(0,0,W,pc.height);g.drawImage(cv,0,a,W,b-a,0,0,W,b-a);
+    if(n>1){g.font='600 22px Poppins, system-ui, sans-serif';g.fillStyle='#6b7685';g.textAlign='center';g.fillText('Cotización '+folioTxt(q.n)+' · Hoja '+(i+1)+' de '+n+(i<n-1?' · sigue →':''),W/2,pc.height-22)}
+    out.push(await new Promise(r=>pc.toBlob(r,'image/png')))}
+  return out}
+async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;try{const L=await hojasCot(ENV.q);if(L.length){ENV.imgs=L;ENV.img=L[0];return L[0]}}catch(er){console.warn('hojasCot',er)}const el=document.getElementById('ocHoja');if(!el)return null;
   const h=await cargaH2c();const cv=await h(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
   ENV.img=await new Promise(r=>cv.toBlob(r,'image/png'));return ENV.img}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cotshare]');if(!b||!ENV)return;
   const q=ENV.q,nom='Cotizacion_'+folioTxt(q.n)+'_ARBA.png';
   const tx='Hola'+(q.cl?' '+q.cl.split(' ')[0]:'')+', te mando tu cotización '+folioTxt(q.n)+' de Distribuidora ARBA. Total: '+num(ENV.t)+' pesos.';
   if(!ENV.img){T().toast('Preparando la imagen…');try{await haceImg()}catch(er){}}
-  if(ENV.img){const f=new File([ENV.img],nom,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:tx});return}catch(er){if(er&&er.name==='AbortError')return}}
-    const u=URL.createObjectURL(ENV.img),a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-    T().toast('🖼️ Imagen guardada. Adjúntala en WhatsApp')}
+  if(ENV.img){const BL=ENV.imgs&&ENV.imgs.length?ENV.imgs:[ENV.img],FS=BL.map((b,i)=>new File([b],BL.length>1?nom.replace('.png','_hoja'+(i+1)+'.png'):nom,{type:'image/png'}));
+    if(navigator.canShare&&navigator.canShare({files:FS})){try{await navigator.share({files:FS,text:tx});return}catch(er){if(er&&er.name==='AbortError')return}}
+    FS.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)},i*400));
+    T().toast(FS.length>1?'🖼️ '+FS.length+' imágenes guardadas. Adjúntalas en WhatsApp':'🖼️ Imagen guardada. Adjúntala en WhatsApp')}
   const tel=q.tel&&q.tel.length===10?'52'+q.tel:'';
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(tx+(ENV.img?'':'\nAquí la puedes ver: '+ENV.liga)),'_blank')});
 document.addEventListener('input',ev=>{const c=document.getElementById('cotAdm');if(!c||!c.contains(ev.target)||!ED)return;const x=ev.target;

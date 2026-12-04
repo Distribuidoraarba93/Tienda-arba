@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 4:00 pm · versión de la app **341**
+Actualizado: 4 dic 2026, 4:10 pm · versión de la app **342**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -66,6 +66,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
+- **Versión 342 (4 dic): imagen de cotización en varias hojas.** WhatsApp aplastaba la imagen larga y se veía borrosa. `hojasCot(q)` corta el dibujo en hojas de 1080 px de ancho y máximo ~1540 de alto (entre renglones), con pie "Cotización C-x · Hoja i de n"; se comparten todas juntas (o se descargan una por una si no se puede compartir).
 - **Versión 341 (4 dic): PDF de cotización y editar pedidos.** (1) "🖨️ PDF / Imprimir" en la cotización del Máster no hacía nada en la app de iPhone (`window.print` no funciona ahí). Ahora `pdfCot(q)` arma un PDF propio desde el dibujo de la cotización (hojas carta, corta entre renglones) y abre el menú de compartir (WhatsApp, Imprimir, Archivos). Si falla, intenta imprimir como antes. Solo aplica a cotizaciones del Máster (`VQ`); otras hojas (orden de compra, nota) siguen con imprimir normal. (2) ✏️ Editar productos de un pedido (`window.ARBA_EDPED(id)`): botón en el panel del pedido y en el menú de dejar presionado de Programados. Cambia cantidades y precios, quita o agrega productos; guarda en `pedidos_priv` `i`, `T`, `oc` y pone "✏️ Editado fecha" en la nota. Si ya había descontado inventario (`iv`), regresa lo anterior y descuenta lo nuevo (`window.ARBA_INVPED`). Pendiente: la hoja que ve el cliente en su liga de orden no se vuelve a publicar sola al editar; probar con Arturo.
 - **Versión 340 (4 dic): imagen de la cotización para WhatsApp.** Con html2canvas en iPhone las palabras salían pegadas, textos encimados y columnas cortadas. Ahora `dibujaCot(q)` la dibuja directo en un canvas de 1080 px (logo, datos, tabla con renglones que se acomodan en varias líneas, total, comentarios y pie con el 614 107 7999). Si fallara, usa html2canvas como antes. La hoja en pantalla y el PDF no cambiaron.
 - **Versión 339 (4 dic): dejar presionado un pedido programado.** En Programados, al dejar el dedo ~½ segundo sobre una tarjeta (o clic derecho en compu) sale un menú abajo: 📋 Abrir, 💬 Escribirle, ✅ Confirmar (si falta) y 🗑️ Borrar. Borrar pide confirmación y huella y pone el pedido como `cancelado` (igual que Cancelar pedido; al cliente no le llega aviso). Pendiente: Arturo quiere el mismo menú en otras pantallas ("o cualquier cosa"); preguntarle cuáles y qué opciones (ej. cambiar día).
