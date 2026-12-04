@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='314'</script>
+<script>window.ARBA_APPV='315'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -524,7 +524,8 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 #repaW .rb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#repaW .rb button{padding:12px;border-radius:12px;font-weight:700}
 #entAdm .entc{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff15}
 .erep{border:1px solid #ffffff1f;border-radius:14px;padding:10px;margin:0 0 12px;background:#ffffff06}.erep.sin{border-color:#ffb74d88}
-.erep>summary{list-style:none;cursor:pointer;margin:0}.erep>summary::-webkit-details-marker{display:none}.erep>summary b::after{content:' ▸';opacity:.6}.erep[open]>summary b::after{content:' ▾'}.erep[open]>summary{margin-bottom:8px}
+.erep>summary{list-style:none;cursor:pointer;margin:0}
+/* v315: nombre del repartidor más grande para ubicarlo rápido */.erep[data-erep]>summary{padding:6px 2px;align-items:center}.erep[data-erep]>summary b{font-size:22px}.erep[data-erep]>summary .ecnt i{font-size:15px;padding:4px 11px}.erep>summary::-webkit-details-marker{display:none}.erep>summary b::after{content:' ▸';opacity:.6}.erep[open]>summary b::after{content:' ▾'}.erep[open]>summary{margin-bottom:8px}
 .erep.hr{border-color:#ff5252aa}.erep.ha{border-color:#f4b400aa}.erep.hv{border-color:#7ed957aa}
 .ecnt{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ecnt i{font-style:normal;font-weight:800;font-size:13px;border-radius:12px;padding:2px 9px}.ecnt i.r{background:#ff5252;color:#fff}.ecnt i.a{background:#f4b400;color:#111}.ecnt i.v{background:#2e9b5f;color:#fff}.ecnt i.n{background:#ffffff18}
 .eley{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:2px 0 10px}.eley .r{color:#ff6b6b}.eley .a{color:#f4b400}.eley .v{color:#7ed957}
