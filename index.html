@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='301'</script>
+<script>window.ARBA_APPV='302'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1137,7 +1137,7 @@ header .bar{position:relative}
     <div id="progBox" class="progbox" hidden>
       <label>Elige el día<input id="pgD" type="date"></label>
       <a href="#" data-coms="cal" style="display:inline-block;font-size:13px;font-weight:700;color:#f4b400;text-decoration:none;margin:2px 0 6px">📅 Ver calendario (días que cerramos)</a>
-      <div class="seg seg3" role="group" aria-label="Horario" id="pfSeg"><button type="button" class="on" data-pf="6 a 9 am">6 a 9 am</button><button type="button" data-pf="9 a 12 pm">9 a 12 pm</button><button type="button" data-pf="12 a 3 pm">12 a 3 pm</button></div>
+      <div id="pfSeg" hidden><button type="button" class="on" data-pf="6 am a 3 pm">6 am a 3 pm</button></div><p class="note" style="margin:4px 2px 6px">🚚 Te lo llevamos entre <b>6 am y 3 pm</b>, que es cuando andan nuestras rutas.</p>
       <p class="note" id="pgTxt">📅 Te escribimos antes de prepararlo para confirmar tu pedido. Entregamos de lunes a sábado.</p>
     </div>
     <label>Tu nombre<input id="nom" required autocomplete="name"></label>
@@ -1668,7 +1668,7 @@ $('#q').addEventListener('input',e=>{q=e.target.value.trim();renderGrid()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){if(history.state&&history.state.arbaCat)history.back();else irInicio()}});
 $('#next').onclick=()=>{pideFolio();misLlena();if(window._progPend){window._progPend=false;setTimeout(()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click();if(window.ARBA_PGPON)window.ARBA_PGPON()},30)}if(cerradoEl(ymd(new Date())))toast('🔴 Hoy estamos cerrados. Recibimos tu pedido y te lo atendemos al volver 🙏');const a=cTot>=500;$('#antBox').hidden=!a;$('#acepto').required=a;$('#antAmt').textContent=fmt(Math.round(cTot*0.35*100)/100);$('#foot').hidden=true;$('#items').hidden=true;$('#form').hidden=false;$('#form').scrollTop=0};
 /* Pedido programado: el cliente elige día y horario */
-let cuando='ya',franja='6 a 9 am';
+let cuando='ya',franja='6 am a 3 pm';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pgBonito=v=>{if(!v)return '';const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})};
 function pgLimites(){const h=new Date(),mi=new Date(h);mi.setDate(h.getDate()+(h.getHours()>=20?2:1));if(mi.getDay()===0)mi.setDate(mi.getDate()+1);const ma=new Date(h);ma.setDate(h.getDate()+90);const i=$('#pgD');i.min=ymd(mi);i.max=ymd(ma);if(!i.value||i.value<i.min)i.value=i.min;while(cerradoEl(i.value)){const [y,m,d]=i.value.split('-').map(Number);const x=new Date(y,m-1,d+1);if(x.getDay()===0)x.setDate(x.getDate()+1);i.value=ymd(x)}pgPinta()}
@@ -1722,10 +1722,10 @@ function pgCal(sel,fr){const h=new Date();h.setHours(0,0,0,0);const mi=pgMin(),m
   return '<div class="calhd"><button type="button" data-pgm="-1"'+(pgMes<=0?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+nm.charAt(0).toUpperCase()+nm.slice(1)+'</b><button type="button" data-pgm="1"'+(pgMes>=3?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
    +'<div class="calg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
    +'<div class="calley"><span><i class="ok"></i>Puedes escoger</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo sin reparto</span></div>'
-   +'<b style="display:block;margin:12px 2px 6px">🕒 Horario</b><div class="seg seg3" role="group">'+['6 a 9 am','9 a 12 pm','12 a 3 pm'].map(f=>'<button type="button" data-pgfr="'+f+'"'+(f===fr?' class="on"':'')+'>'+f+'</button>').join('')+'</div>'
+   +'<p class="note" style="margin:12px 2px 0">🚚 Te lo llevamos entre <b>6 am y 3 pm</b>, que es cuando andan nuestras rutas.</p>'
    +'<p class="note" style="margin:10px 2px">'+(sel?'📅 Para el <b>'+pgBonito(sel)+'</b>, de '+fr+'.':'Toca el día que quieres tu pedido. Entregamos de lunes a sábado.')+'</p>'
    +'<button type="button" class="go" data-pgok style="width:100%"'+(sel?'':' disabled')+'>Listo, ahora escojo mis productos 🛒</button>'}
-function pgAbre(){let sel=pgElegido?pgElegido.d:null,fr=pgElegido?pgElegido.f:'6 a 9 am';if(sel&&(sel<pgMin()||cerradoEl(sel)))sel=null;pgMes=0;
+function pgAbre(){let sel=pgElegido?pgElegido.d:null,fr='6 am a 3 pm';if(sel&&(sel<pgMin()||cerradoEl(sel)))sel=null;pgMes=0;
   if(sel){const h=new Date(),[y,m]=sel.split('-').map(Number);pgMes=Math.max(0,(y-h.getFullYear())*12+(m-1-h.getMonth()))}
   let w=document.getElementById('pgW');if(w)w.remove();w=document.createElement('div');w.id='pgW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML='<div class="cmbox"><div class="cmhd"><b>📅 ¿Para qué día?</b><button type="button" data-pgx aria-label="Cerrar">✕</button></div><div class="pgb"></div></div>';document.body.appendChild(w);
@@ -3655,7 +3655,7 @@ const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style
 <details id="mpD" class="mpd"><summary>➕ Programar un pedido yo (cliente que no usa la app)</summary>
  <div class="mpf"><label>Cliente<input id="mpN" maxlength="80" placeholder="Nombre (ej. Doña Lupe)"></label>
  <label>WhatsApp (opcional)<input id="mpT" inputmode="tel" maxlength="15" placeholder="614 123 4567"></label>
- <div class="mp2"><label>Día<input id="mpD8" type="date"></label><label>Horario<select id="mpF"><option>6 a 9 am</option><option>9 a 12 pm</option><option>12 a 3 pm</option></select></label></div>
+ <div class="mp2"><label>Día<input id="mpD8" type="date"></label><label>Horario<select id="mpF"><option>6 am a 3 pm</option></select></label></div>
  <div class="mp2"><label>Entrega<select id="mpE"><option>Entrega a domicilio</option><option>Paso a recoger</option></select></label><label>Dirección (opcional)<input id="mpDir" maxlength="200"></label></div>
  <label>¿Qué pidió?<input id="mpQ" placeholder="🔎 Busca: tortilla, montado, frijol…" autocomplete="off"></label><div id="mpR"></div><div id="mpC"></div>
  <label>Nota (opcional)<input id="mpNo" maxlength="200" placeholder="Ej. lo recoge su hijo"></label>
