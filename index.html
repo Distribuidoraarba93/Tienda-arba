@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='290'</script>
+<script>window.ARBA_APPV='291'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4861,6 +4861,8 @@ const CAPAS=[
   {a:()=>!!$('#qrRepa'),c:()=>$('#qrRepa').remove()},
   /* Ventanas que abre el Menú del Máster y otras: Ajustes, Producto nuevo/editar, Mi empresa, Comunicados */
   {a:()=>!!$('#ajW'),c:()=>clk('#ajW [data-x]')||$('#ajW').remove()},
+  /* 🔔 Notificaciones (clientes, Máster y reparto) */
+  {a:()=>!!$('#notPan'),c:()=>clk('#notPan [data-npx]')||$('#notPan').remove()},
   {a:()=>vis('#edProd'),c:()=>clk('#edProd [data-edx]')},
   {a:()=>vis('#empW'),c:()=>clk('#empW [data-empx]')},
   {a:()=>!!$('#comW'),c:()=>clk('#comW [data-cmx]')||$('#comW').remove()},
@@ -4875,6 +4877,8 @@ const CAPAS=[
   {a:()=>on('#drawer'),c:()=>{$('#drawer').classList.remove('on');veil()}},
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
   {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
+  /* App de reparto: desde Precios u otra pestaña, atrás regresa a Entregas (no se sale de la app) */
+  {a:()=>{const t=document.querySelector('#repaW [data-rtab].on');return !!(t&&t.dataset.rtab!=='e')},c:()=>clk('#repaW [data-rtab="e"]')},
   {a:()=>document.body.classList.contains('rtienda'),c:()=>{clk('#rVolver')||document.body.classList.remove('rtienda')}}
 ];
 const abierta=()=>CAPAS.find(k=>{try{return k.a()}catch(e){return false}});

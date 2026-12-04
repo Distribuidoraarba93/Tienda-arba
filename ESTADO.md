@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **290**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **291**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -125,6 +125,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 289 (3 dic):** en Créditos, "Escoge el cliente" ya no usa la lista de Android (se veía enorme y simple): abre una hoja propia con buscador, inicial en círculo, nombre y código en renglones compactos. Solo salen los que no están a crédito.
 - **Versión 290 (3 dic):** en Clientes registrados todos salían "⏳ Avisos sin contestar" aunque sus celulares sí reciben avisos (los activaron antes de registrarse, y `av` del registro solo se guardaba al aceptar). `avSync()` revisa al abrir la app lo que de verdad tiene el celular (`arba-avisos` + permiso) y corrige `av` en su registro.
 - **Producción 3 dic (jueves) cargada** (pizarrón del miércoles en la noche): 3 batidas × 1,180. David 2,958 pesos (Ruta 80 de 10 [40 s/e + 40 c/e] y 20 de 6, Frida 20 paq a 20, Gera 3 a 26, Come Rico 80 montado jumbo a 6 = 8 paq de 10 de 150 g); Lorenzo 3,712 pesos (Ruta 72 de 10 y 30 de 6, Aguayo 50 de 6 + 10 integral de 6 + 20 buñuelo chico a 9, Salo 8 y Eli 7 de burrito a 23, Toño 20 montado chico a 4.50 (110 g), Carboneras 8 burrito + 3 integral a 23, Manuel Fritanga 30 montado jumbo chica a 6 (140 g), El Viejón 6 paq de 20 tacos a 30). Venta 6,670. Precios que dio Arturo el 3 dic: Frida 20 el paquete (más chico); Come Rico montado jumbo 6 la pieza; integral Aguayo 9; burrito Salo/Eli/Carboneras 23; Toño montado chico 4.50; Manuel 6 la pieza. Arturo confirmó (3 dic, 6:26 pm) que está perfecto: David 80 de 10 en total, Viejón 30 el paquete de 20 tacos, y la tercera columna (Manuel, Viejón) va con Lorenzo. El pizarrón del 2 dic nunca se cargó. Cifrado con `/home/claude/scripts/cifra.py` (ECDH P-256 + HKDF 'ARBA-produccion' + AES-GCM, igual que `abre()`).
+- **Versión 291 (3 dic): atrás en la app de reparto y en la 🔔.** El buzón de notificaciones (#notPan) no se cerraba con el atrás de Android en ninguna de las 3 apps: ya está en CAPAS. En reparto, desde Precios u otra pestaña, atrás regresa a Entregas. Probado en modo reparto: 🔔, Precios, Ajustes y Tienda se cierran con atrás sin salirse.
+- **Regla de Arturo (3 dic):** cada cambio va solo a la app que le corresponde (Máster, clientes o reparto); no pasar cambios del Máster a las otras. La de clientes se deja como está, salvo productos.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo
