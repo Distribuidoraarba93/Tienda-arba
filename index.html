@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='295'</script>
+<script>window.ARBA_APPV='296'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6822,13 +6822,13 @@ function hojaCli(q){const t=tots(q.it);
   return `<div class="ocHd"><div class="ocLg"><img src="img/logo.webp?v=2" alt=""><div><b>DISTRIBUIDORA ARBA</b><small>Desechables, abarrotes y tortillas Los 2 Carnales</small></div></div>
    <div class="ocEm"><b>Distribuidora ARBA</b><br>Chihuahua, Chihuahua, México<br>WhatsApp 614 107 7999</div></div>
   <div class="ocTit"><div><small>COTIZACIÓN</small><h2>Cotización ${e(folioTxt(q.n))}</h2></div><span class="ocEs">${e(fch(q.fe||q.f))}</span></div>
-  <div class="ocG"><div><label>Cliente</label>${e(q.cl||'—')}</div><div><label>Fecha</label>${e(fch(q.fe||q.f))}</div></div>
+  <div class="ocG"><div><label>Cliente</label>${e(q.cl||'—')}</div><div><label>Fecha</label>${e(fch(q.fe||q.f||Date.now()))}</div><div class="w"><label>Vigencia</label>Válida por 3 días, hasta el ${e(fch((q.fe||q.f||Date.now())+3*864e5))}</div></div>
   <h3>Productos <small style="font-weight:500;color:#6b7685">· ${q.it.length} producto(s)</small></h3>
   <table><thead><tr><th>Descripción</th><th class="c">Cant.</th><th class="n">Precio unitario</th><th class="n">Importe</th></tr></thead><tbody>
   ${q.it.map(l=>`<tr><td>${e(l.d||'Producto')}<span class="ocU">${e(l.u||'')}</span></td><td class="c">${e(l.c)}</td><td class="n">${l.pr==null?'Por cotizar':num(l.pr)}</td><td class="n"><b>${l.pr==null?'—':num(l.pr*(+l.c||0))}</b></td></tr>`).join('')}</tbody></table>
   <div class="ocTot"><div class="tt"><span>Total</span><span>${num(t.v)} pesos</span></div></div>
   ${q.no?`<h3>Comentarios</h3><div class="ocCom">${e(q.no)}</div>`:''}
-  <div class="ocPie">Precios en pesos mexicanos (MXN), con IVA incluido en los productos que lo llevan. Precios sujetos a cambio sin previo aviso y a disponibilidad.<br>Para hacer tu pedido escríbenos por WhatsApp al 614 107 7999.</div>`}
+  <div class="ocPie">Precios en pesos mexicanos (MXN), con IVA incluido en los productos que lo llevan. Cotización válida por 3 días; después los precios pueden cambiar. Sujeta a disponibilidad.<br>Para hacer tu pedido escríbenos por WhatsApp al 614 107 7999.</div>`}
 function visor(html,tit,extra){let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
   w.innerHTML=`<div class="ocBar">${extra||''}<button type="button" class="ocPdf" data-ocprc>🖨️ PDF / Imprimir</button><button type="button" data-ocxc>✕ Cerrar</button></div><div class="ocHoja" id="ocHoja">${html}</div>`;
   w.hidden=false;w.dataset.tit=tit||'Cotizacion_ARBA';document.documentElement.style.overflow='hidden';w.scrollTop=0}
