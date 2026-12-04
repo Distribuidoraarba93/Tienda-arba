@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='323'</script>
+<script>window.ARBA_APPV='324'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -514,6 +514,10 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 .rfz-c{margin:0;font-size:17px;opacity:.85}.rfz-n{margin:6px 0;font-size:24px;font-weight:700}.rfz-d{margin:6px 0;font-size:20px}
 .rbig{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:20px 14px;border:0;border-radius:16px;font:800 24px Poppins,system-ui;text-align:center;text-decoration:none;color:#fff!important;cursor:pointer}
 .rmapb{background:#1a73e8}.rtel{background:#2e7d32}.rcam{background:#e08a00}.rok{background:#1f9d4c}
+.rrsp{margin:-4px 0 8px;padding:6px 10px;border-radius:10px;background:#7ed95718;color:#b9f3a0;font-size:14px}
+.solb{display:flex;flex-direction:column;gap:6px}.solrsp{margin:4px 0 0;font-size:13px;color:#7ed957}.soldet{width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#ffffff08}.soldet p{margin:4px 0}
+.solits{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}.solit{display:flex;flex-direction:column;gap:4px;background:#0b1525;border-radius:10px;padding:6px;font-size:13px}.solit img,.solit i{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-style:normal}
+.solq{display:flex;flex-direction:column;gap:5px;margin:6px 0}.solq button{text-align:left;border:1px solid #ffffff33;background:#ffffff10;color:inherit;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}.soldet textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border-radius:10px;font:inherit}.soldet .solb{flex-direction:row}.soldet .solb button{flex:1}
 .rtn{display:inline-block;margin-left:4px;background:#ff5252;color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
 .rcot{border-top:1px solid #ffffff18;padding:8px 0}.rcot small{display:block;opacity:.8}.rcot.enviada small{color:#ffd54f;opacity:1}.rcot.confirmada small{color:#7ed957;opacity:1}
 .rcor *{box-sizing:border-box}.rcor label{display:block;margin:8px 0 2px;font-size:14px}.rcor input,.rcor textarea{width:100%;padding:10px;border-radius:10px;font:inherit;font-size:16px}.rg2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
@@ -2530,6 +2534,7 @@ window.ARBA_FB={ADMIN,
   solNueva(d){return fs.addDoc(fs.collection(db,'solicitudes'),{...d,s:'pendiente',f:fs.serverTimestamp()}).then(r=>r.id)},
   notisVer(cb){return fs.onSnapshot(fs.query(fs.collection(db,'dueno_notis'),fs.orderBy('f','desc'),fs.limit(400)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   solVer(cb){return fs.onSnapshot(fs.query(fs.collection(db,'solicitudes'),fs.orderBy('f','desc'),fs.limit(100)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
+  solResp(id,t){return fs.updateDoc(fs.doc(db,'solicitudes',id),{rsp:String(t).trim().slice(0,300),rspf:fs.serverTimestamp(),s:'listo'})},
   solListo(id,s){return fs.updateDoc(fs.doc(db,'solicitudes',id),{s})},
   negVer(col,cb){return fs.onSnapshot(fs.collection(db,col),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   negGuardar(col,id,d){return fs.setDoc(fs.doc(db,col,id),d)},
@@ -2833,8 +2838,8 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   const SOLST={pendiente:'⏳ Pendiente',listo:'✅ Listo'};
   async function solPinta(){const box=document.getElementById('rSol'),L=misSol();
     box.innerHTML=cotHtml()+`<div class="rc"><b>🙋 ¿Ocupas algo?</b><p class="note" style="margin:6px 0">Búscalo en <b>🔎 Precios</b> y toca <b>“Ocupo esto”</b>. Si no está en la lista, pídelo aquí:</p><button type="button" class="go" style="width:100%;padding:12px;border-radius:12px" data-ocupo="" data-pn="">✍️ Pedir otra cosa</button></div><h4 style="margin:14px 0 6px">Mis solicitudes</h4><div id="rSolL">${L.length?'<p class="note">Cargando…</p>':'<p class="note">Todavía no has pedido nada.</p>'}</div>`;
-    if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente')}}));
-    const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>`).join('')}
+    if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente'),rsp:d&&d.rsp||''}}));
+    const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>${x.rsp?`<div class="rrsp">📨 Arturo: ${esc(x.rsp)}</div>`:''}`).join('')}
   /* v317: desde la tienda del repartidor, lo que escoge se manda como "Ocupo" (no es pedido). Se junta en pocas solicitudes para no llenarte de avisos */
   window.ARBA_REPA_OCUPO=async(lineas,para,nota,nP)=>{const nPr=nP||lineas.length;const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
     const grupos=[];let cur=[];const cabe=L=>(pre+L.join(' · ')).length<=300;lineas.forEach(l=>{if(cur.length&&!cabe([...cur,l])){grupos.push(cur);cur=[]}cur.push(l.slice(0,280))});if(cur.length)grupos.push(cur);
@@ -4005,13 +4010,34 @@ prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[da
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
   b.disabled=true;try{await FB().docMerge('pedidos_priv',x.id,{pc:Date.now()});FB().docMerge('pedidos',x.id,{pc:x.pg}).catch(()=>{});T().toast('📅 Pedido confirmado ✅')}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo marcar. Revisa tu internet.')}});
 /* Solicitudes */
+/* v324: abrir una solicitud "Ocupo": productos con foto, contestarle al repartidor y hacer la cotización */
+let SAB='';
+const solIdx=()=>{const m={};(T().P||[]).forEach(p=>{if(p.v&&p.v.length)p.v.forEach((o,i)=>{const it=T().item(p.id+':'+i);if(it&&it.name)m[it.name]=p.id+':'+i});const it=T().item(p.id);if(it&&it.name)m[it.name]=p.id});return m};
+const solImg=k=>{const it=T().item(k);if(!it||!it.p)return '';const [id,vi]=String(k).split(':');const im=(vi!=null&&it.p.v&&it.p.v[+vi]&&it.p.v[+vi].img)||it.p.img;if(!im)return '';return /^data:|^https?:/.test(im)?im:'img/'+(/\.(webp|jpe?g|png)$/i.test(im)?im:im+'.webp')};
+function solParse(x){const nota=String(x.nota||''),M=solIdx(),its=[];let total='';
+  nota.split(' · ').forEach(seg=>{const t=/Total aprox\.\s*(.+)$/.exec(seg);if(t){total=t[1];return}const m=/(\d+)\s×\s(.+)$/.exec(seg);if(!m)return;const nm=m[2].trim();its.push({c:+m[1],n:nm,k:M[nm]||''})});
+  const pa=/^Para (.+?) · \d+ producto/.exec(x.pn||'');return {para:pa?pa[1]:'',its,total}}
+function solDet(x){const d=solParse(x);
+  return `<div class="soldet">${d.para?`<p><b>👤 Para:</b> ${esc(d.para)}</p>`:''}
+    <div class="solits">${d.its.map(l=>`<div class="solit">${solImg(l.k)?`<img src="${esc(solImg(l.k))}" alt="" loading="lazy">`:'<i>📦</i>'}<span><b>${l.c} ×</b> ${esc(l.n)}</span></div>`).join('')||'<p class="note">No pude leer los productos.</p>'}</div>
+    ${d.total?`<p><b>💰 Total aprox.:</b> ${esc(d.total)}</p>`:''}<p class="note" style="margin:2px 0 8px">Mensaje completo: “${esc(x.nota||'')}”</p>
+    <div class="solq">${['✅ Aquí están, pasa por ellos','🚚 Mañana te los llevo','⏳ Llegan en unos días, te aviso','❌ No hay, te ofrezco otra cosa'].map(t=>`<button type="button" data-sq="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <textarea id="solTx" maxlength="300" rows="2" placeholder="Escríbele al repartidor…"></textarea>
+    <div class="solb"><button type="button" class="go" data-sresp="${x.id}">📨 Contestarle</button><button type="button" class="sec" data-scot="${x.id}">🧮 Hacer cotización</button></div></div>`}
 function solPinta(){const L=sol.querySelector('#solL');if(!SOLS){L.innerHTML='<p class="note">No se pudieron cargar. ¿Ya publicaste las reglas nuevas de Firebase?</p>';return}
   const p=SOLS.filter(x=>x.s==='pendiente'),h=SOLS.filter(x=>x.s!=='pendiente').slice(0,15);badge('solN',p.length);
   const fe=x=>x.f&&x.f.toDate?x.f.toDate().toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
   const card=x=>`<div class="solc ${x.t==='aviso'?'av':''} ${x.s}"><div><b>${x.t==='aviso'?'⚠️ Se está acabando':'🙋 Ocupa'}: ${esc(x.pn)}${x.q?' · '+x.q+' pzas':''}</b>${x.k&&x.t==='aviso'&&qDe(x.k)!=null?`<span>Tu inventario dice: ${qDe(x.k)}</span>`:''}<span>🚚 ${esc(x.n||x.r)} · ${fe(x)}</span>${x.nota?`<i>“${esc(x.nota)}”</i>`:''}</div>
-    ${x.s==='pendiente'?`<button type="button" class="go" data-sok="${x.id}">✅ Listo</button>`:`<button type="button" class="sec" data-sdel="${x.id}">Borrar</button>`}</div>`;
+    <div class="solb">${x.t==='ocupo'?`<button type="button" class="go" data-sab="${x.id}">👁️ Abrir</button>`:''}${x.s==='pendiente'?`<button type="button" class="${x.t==='ocupo'?'sec':'go'}" data-sok="${x.id}">✅ Listo</button>`:`<button type="button" class="sec" data-sdel="${x.id}">Borrar</button>`}</div></div>${x.rsp?`<div class="solrsp">📨 Le contestaste: ${esc(x.rsp)}</div>`:''}${SAB===x.id?solDet(x):''}`;
   L.innerHTML=(p.length?p.map(card).join(''):'<p class="note">🎉 No hay solicitudes pendientes.</p>')+(h.length?'<p class="note" style="margin:10px 0 4px"><b>Ya atendidas</b></p>'+h.map(card).join(''):'')}
-sol.addEventListener('click',async e=>{const b=e.target.closest('[data-sok],[data-sdel]');if(!b)return;b.disabled=true;
+sol.addEventListener('click',async e=>{const ab=e.target.closest('[data-sab]');if(ab){SAB=SAB===ab.dataset.sab?'':ab.dataset.sab;solPinta();return}
+  const q=e.target.closest('[data-sq]');if(q){const t=sol.querySelector('#solTx');if(t){t.value=q.dataset.sq;t.focus()}return}
+  const rs=e.target.closest('[data-sresp]');if(rs){const t=(sol.querySelector('#solTx')||{}).value||'';if(!t.trim()){T().toast('Escribe tu respuesta');return}rs.disabled=true;
+    try{await FB().solResp(rs.dataset.sresp,t);T().toast('📨 Le llegó tu respuesta');SAB=''}catch(er){console.warn(er);rs.disabled=false;T().toast('No se pudo. Revisa tu internet.')}return}
+  const ct=e.target.closest('[data-scot]');if(ct){const x=(SOLS||[]).find(y=>y.id===ct.dataset.scot);if(!x)return;const d=solParse(x),its=d.its.filter(l=>l.k);
+    if(!window.ARBA_COTNUEVA){T().toast('No se pudo abrir el Cotizador');return}if(d.its.length>its.length)T().toast('⚠️ '+(d.its.length-its.length)+' producto(s) no los encontré; agrégalos a mano');
+    window.ARBA_COTNUEVA({cl:d.para,it:its.map(l=>({k:l.k,c:l.c})),r:x.r,no:'Pedido de '+(x.n||'repartidor')+' (Ocupo)'});return}
+  const b=e.target.closest('[data-sok],[data-sdel]');if(!b)return;b.disabled=true;
   try{if(b.dataset.sok){await FB().solListo(b.dataset.sok,'listo');T().toast('Marcada como lista ✅')}else await FB().negBorrar('solicitudes',b.dataset.sdel)}catch(er){console.warn(er);T().toast('No se pudo. Revisa tu internet.');b.disabled=false}});
 function pushDueno(){let c=document.getElementById('pushAdm');const F=FB();
   if(F.pushListo&&F.pushListo()&&localStorage.getItem('arba-push-dueno')){if(c)c.remove();F.pushActivar({rol:'dueno',n:navigator.userAgent.includes('iPhone')?'iPhone':'Android'},Promise.resolve('granted')).catch(()=>{});return}
@@ -7158,7 +7184,8 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
   if('cotcerrar' in b.dataset){ED=null;pintaEd();return}
   if('cotrepa' in b.dataset){leeCampos();const A=window.ARBA_ASIG,R=A?A.rut():[];if(!R.length){T().toast('Agrega repartidores en Entregas');return}
     if(!ED.it.length){T().toast('Agrega productos primero');return}if(ED.it.some(l=>l.pr==null)){T().toast('Ponle precio a todos los productos antes de mandarla');return}
-    const op=R.map((r,i)=>(i+1)+') '+r.n).join('\n'),k=prompt('¿A qué repartidor se la mandas?\n'+op+'\n\nEscribe el número:');if(k==null)return;const ru=R[(parseInt(k)||0)-1];if(!ru){T().toast('Número no válido');return}
+    let ru=ED.rr?R.find(r=>r.id===ED.rr):null;if(ru&&!confirm('¿Mandársela a '+ru.n+'?'))ru=null;
+    if(!ru){const op=R.map((r,i)=>(i+1)+') '+r.n).join('\n'),k=prompt('¿A qué repartidor se la mandas?\n'+op+'\n\nEscribe el número:');if(k==null)return;ru=R[(parseInt(k)||0)-1];if(!ru){T().toast('Número no válido');return}}
     b.disabled=true;try{if(!await guardar(true)){b.disabled=false;return}const t=tots(ED.it),id='CR'+rid(14);
       await FB().cotRepaMandar(id,{r:ru.id,n:String(ru.n||'').slice(0,40),cl:ED.cl||'',t:t.v,h:hojaCli(ED),fo:folioTxt(ED.n),q:ED.id||''},ru.id);
       T().toast('🚚 Se la mandaste a '+ru.n+'. Te avisa cuando la confirme.')}catch(er){console.warn(er);T().toast('No se pudo mandar. ¿Ya subiste las reglas nuevas?')}b.disabled=false;return}
@@ -7184,6 +7211,11 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
     visor(hojaCli(ED),'Cotizacion_'+folioTxt(ED.n)+'_ARBA','<button type="button" class="ocPdf" data-cotshare style="background:#25d366;color:#fff">📲 Mandar imagen por WhatsApp</button>');
     haceImg().catch(er=>console.warn('img',er));
     T().toast('✅ Lista. Toca "Mandar imagen por WhatsApp"');b.disabled=false;pinta();return}});
+/* v324: abrir el Cotizador ya llenado desde una solicitud "Ocupo" del repartidor */
+window.ARBA_COTNUEVA=o=>{const b=document.querySelector('#duBar [data-du="cot"]');if(b)b.click();
+  setTimeout(()=>{if(!caja())return;ED={it:[],s:'b',cl:String(o.cl||'').slice(0,60),no:String(o.no||'').slice(0,300),rr:o.r||''};
+    (o.it||[]).forEach(x=>{const l=nuevaLinea(x.k);if(l){l.c=+x.c||1;ED.it.push(l)}});pintaEd();const d=caja().querySelector('#cotEd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});
+    T().toast('🧮 Revísala y toca "🚚 Mandar a repartidor"')},700)};
 /* Imagen de la cotización (igual a como la ve el cliente) para mandarla por WhatsApp sin textos largos */
 let ENV=null,h2c=null;
 const cargaH2c=()=>h2c||(h2c=new Promise((okk,no)=>{if(window.html2canvas)return okk(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';

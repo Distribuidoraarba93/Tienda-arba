@@ -91,6 +91,13 @@ exports.pedidoEstatus = onDocumentUpdated('pedidos/{id}', async e => {
   });
 });
 
+// 3a) Le contestas una solicitud "Ocupo" al repartidor (v324) → le llega a él
+exports.solRespuesta = onDocumentUpdated('solicitudes/{id}', async e => {
+  const a = e.data.before.data() || {}, b = e.data.after.data() || {};
+  if (!b.rsp || a.rsp === b.rsp || !b.r) return;
+  await enviar(await tokens({rol: 'repa', r: b.r}), {title: '📨 Arturo te contestó · ' + (b.pn || 'tu solicitud'), body: b.rsp, url: TIENDA + '?r=' + b.r, tag: 'solr-' + e.params.id});
+});
+
 // 3b) Cotización para el repartidor (v319): al crearla le llega a él; cuando la confirma o rechaza, te llega a ti
 const pesos = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' pesos';
 exports.cotRepaNueva = onDocumentCreated('cotrepa/{id}', async e => {
