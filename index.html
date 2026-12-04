@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='336'</script>
+<script>window.ARBA_APPV='337'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1518,9 +1518,10 @@ try{cart=JSON.parse(localStorage.getItem('arba-cart')||'{}')}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem('arba-cart',JSON.stringify(cart))}catch(e){}};
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 // una clave del carrito es "id" o "id:opción"
-const item=k=>{const [id,vi]=k.split(':'),p=P.find(x=>x.id===id);if(!p)return null;const o=p.v&&vi!=null?p.v[+vi]:null;if(p.v&&!o)return null;return {p,vi:o?+vi:null,name:p.n+(o?' '+o.n:''),unit:p.u,pr:o?o.pr:p.pr}};
+/* v337: window.ARBA_PCOT = precios de una cotización confirmada (solo Máster, mientras se arma ese pedido) */
+const item=k=>{const [id,vi]=k.split(':'),p=P.find(x=>x.id===id);if(!p)return null;const o=p.v&&vi!=null?p.v[+vi]:null;if(p.v&&!o)return null;const PC=window.ARBA_PCOT;return {k,p,vi:o?+vi:null,name:p.n+(o?' '+o.n:''),unit:p.u,pr:PC&&PC[k]!=null?+PC[k]:(o?o.pr:p.pr)}};
 const myOf=(p,vi)=>vi!=null&&p.v?p.v[vi].my:p.my;
-const upI=(it,c)=>{const m=myOf(it.p,it.vi);return m&&c>=m[0]?m[1]:it.pr};
+const upI=(it,c)=>{const PC=window.ARBA_PCOT;if(PC&&it.k&&PC[it.k]!=null)return +PC[it.k];const m=myOf(it.p,it.vi);return m&&c>=m[0]?m[1]:it.pr};
 window.ARBA_AGO=window.ARBA_AGO||new Set();
 const agot=k=>{const S=window.ARBA_AGO;if(!S||!S.size||!k)return false;if(S.has(k))return true;const [id,vi]=String(k).split(':');if(vi==null){const p=P.find(x=>x.id===id);if(p&&p.v&&p.v.length)return p.v.every((_,i)=>S.has(id+':'+i))}return false};
 const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas'+(p.paso>1?', luego de '+p.paso+' en '+p.paso:'')+'</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
@@ -1702,7 +1703,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.inc)add(t.dataset.inc,1);
   else if(t.dataset.dec)add(t.dataset.dec,-1);
   else if(t.dataset.rm){delete cart[t.dataset.rm];save();renderCart();toast('Producto quitado')}
-  else if('clear' in t.dataset){cart={};save();renderCart();toast('Carrito vacío')}
+  else if('clear' in t.dataset){window.ARBA_PCOT=null;cart={};save();renderCart();toast('Carrito vacío')}
   else if('close' in t.dataset)closeAll();
   else if(t.dataset.e)ponEntrega(t.dataset.e);
   else if(t.dataset.pay){pago=t.dataset.pay;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));$('#tarBox').hidden=pago!=='Tarjeta'}
@@ -1913,6 +1914,7 @@ $('#form').addEventListener('submit',e=>{
   const eT=entrega==='Paso a recoger'?'r':entrega?'d':'';estGuarda(ped,'recibido',eT,'',0,kk);if(co){try{const A=estTodos();if(A[co]){A[co].rp=ped;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}corrSet('')}if(pg){try{const A=estTodos();if(A[ped]){A[ped].pg=pg;A[ped].pf=franja;localStorage.setItem('arba-pedidos',JSON.stringify(A))}}catch(e){}}
   const lug=entrega==='Entrega a domicilio'?dir:entrega==='Punto medio'?'Punto medio: '+pmv:'';
   obAgrega(ped+'_'+kk,{p:ped,s:'recibido',e:eT},{p:ped,n:nom.slice(0,80),tel:tel.slice(0,15),g:(pago==='Tarjeta'?'Tarjeta ('+tar+')':pago).slice(0,60),T:fmt(Math.round(tot*100)/100),a:tot>=500?fmt(Math.round(tot*0.35*100)/100):'',e:entrega.slice(0,40),i:ks.map(k=>k+'*'+cart[k]).join(',').slice(0,1500),k:kk,...($('#vend').value.trim()?{v:$('#vend').value.trim().slice(0,40)}:{}),...(window.ARBA_NEG?{cn:(window.ARBA_NEG.n+' · '+window.ARBA_NEG.c).slice(0,80)}:{}),...(lug?{d:lug.slice(0,200)}:{}),...(notaF?{no:notaF.slice(0,300)}:{}),...(fa?{fa:fa.slice(0,400)}:{}),...(pg?{pg,pf:franja}:{}),...refDe()},sinRed);
+  {const PC=window.ARBA_PCOT;if(PC&&document.getElementById('duBar')){const oc={};ks.forEach(k=>{if(PC[k]!=null)oc[k]=+PC[k]});const pid=ped+'_'+kk;let n=0;const tr=()=>{if(++n>60)return;if(obTodos().some(x=>x.id===pid))return setTimeout(tr,3000);const F=window.ARBA_FB;if(F&&F.docMerge)F.docMerge('pedidos_priv',pid,{oc}).catch(er=>{console.warn('oc',er);setTimeout(tr,3000)})};if(Object.keys(oc).length)setTimeout(tr,1500)}window.ARBA_PCOT=null}
   if(!sinRed)toast('Enviando tu pedido…');
   try{window.ARBA_COLHECHO&&window.ARBA_COLHECHO(ped,Object.fromEntries(ks.map(k=>[k,cart[k]])),Math.round(tot*100)/100)}catch(er){}
   cart={};save();renderCart();$('#foot').hidden=true;/* v305: en la pantalla de "Recibimos tu pedido" no sale el Total 0 */$('#items').hidden=false;$('#form').hidden=true;{const y=document.querySelector('[data-cu="ya"]');if(y)y.click()}
@@ -2716,7 +2718,7 @@ async function pinta(){const F=FB(),box=sec.querySelector('#venRes'),{fmt,item,u
   const tot=ok.reduce((s,x)=>s+num(x.T),0);
   let gan=0,conC=0,sinC=0;const prod={};
   ok.forEach(x=>(x.i||'').split(',').filter(Boolean).forEach(s=>{const [k,q]=s.split('*'),n=+q||1,it=item(k);if(!it)return;
-    const pr=upI(it,n)||0,c=costoDe(k);const nm=it.name;prod[nm]=(prod[nm]||0)+n;if(c!=null){gan+=(pr-c)*n;conC++}else sinC++}));
+    const pr=(x.oc&&x.oc[k]!=null?+x.oc[k]:upI(it,n))||0,c=costoDe(k);const nm=it.name;prod[nm]=(prod[nm]||0)+n;if(c!=null){gan+=(pr-c)*n;conC++}else sinC++}));
   const vend={};ok.forEach(x=>{if(x.v){vend[x.v]=vend[x.v]||{n:0,t:0};vend[x.v].n++;vend[x.v].t+=num(x.T)}});
   const rep={};ok.forEach(x=>{if(x.rf){rep[x.rf]=rep[x.rf]||{n:0,t:0};rep[x.rf].n++;rep[x.rf].t+=num(x.T)}});const cR=AJ.comR!=null?AJ.comR:AJ.com,RN=window.ARBA_RN||{};
   const neg={};ok.forEach(x=>{if(x.cn){const k=x.cn.split(' · ')[0];neg[k]=(neg[k]||0)+num(x.T)}});
@@ -7251,15 +7253,13 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
       T().toast('🚚 Se la mandaste a '+ru.n+'. Te avisa cuando la confirme.')}catch(er){console.warn(er);T().toast('No se pudo mandar. ¿Ya subiste las reglas nuevas?')}b.disabled=false;return}
   if('cotped' in b.dataset){leeCampos();if(!ED.it.length){T().toast('Agrega productos primero');return}
      const va=ED.it.filter(l=>l.k&&T().item(l.k)&&(+l.c||0)>0),fuera=ED.it.filter(l=>!va.includes(l));
-     const dif=va.filter(l=>{const p=precioDe(l.k,+l.c||1);return l.pr!=null&&p!=null&&Math.abs(p-l.pr)>0.009});
      if(!va.length){T().toast('Ningún producto de esta cotización está en la tienda');return}
-     let av='Se va a armar el pedido de '+(ED.cl||'este cliente')+' en el carrito. Ahí escoges entrega, dirección y si es programado, y lo mandas como siempre.';
+     let av='Se va a armar el pedido de '+(ED.cl||'este cliente')+' en el carrito con los MISMOS precios de la cotización. Ahí escoges entrega, dirección y si es programado, y lo mandas como siempre.';
      if(fuera.length)av+='\n\n⚠️ Estos no están en la tienda y NO pasan (agrégalos en la nota): '+fuera.map(l=>l.d||'sin nombre').join(', ');
-     if(dif.length)av+='\n\n⚠️ En el pedido van con el precio de la tienda, no el de la cotización: '+dif.map(l=>l.d+' ('+pes(l.pr)+' → '+pes(precioDe(l.k,+l.c||1))+')').join(', ');
      if(!confirm(av+'\n\n¿Seguimos?'))return;
      if(!await guardar(true))return;
      const C={};va.forEach(l=>{C[l.k]=(C[l.k]||0)+(+l.c||0)});const fo=folioTxt(ED.n),cl=ED.cl||'',tel=ED.tel||'';
-     T().setCart(C);const cp=document.querySelector('#panel [data-closep]');if(cp&&document.getElementById('panel').classList.contains('on'))cp.click();
+     const PCm={};va.forEach(l=>{if(l.pr!=null)PCm[l.k]=+l.pr});window.ARBA_PCOT=PCm;T().setCart(C);const cp=document.querySelector('#panel [data-closep]');if(cp&&document.getElementById('panel').classList.contains('on'))cp.click();
      setTimeout(()=>{T().openDrawer();setTimeout(()=>{const q=x=>document.querySelector(x);const nx=q('#next');if(nx)nx.click();
        setTimeout(()=>{if(q('#nom'))q('#nom').value=cl;if(q('#tel'))q('#tel').value=tel;if(q('#dir'))q('#dir').value='';
          const nt=q('#nota');if(nt){const t='Cotización '+fo+(fuera.length?' · Falta: '+fuera.map(l=>(+l.c||1)+' '+(l.d||'')).join(', '):'');if(!nt.value.includes(fo))nt.value=(nt.value?nt.value+' · ':'')+t}
@@ -7451,7 +7451,7 @@ document.head.appendChild(st);
 <script>/* v334: botones dentro de otras pantallas que abren una sección del Máster (Precios por negocio y Créditos, dentro de Clientes) */
 document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')){var T=window.ARBA_T,c={};try{c=JSON.parse(localStorage.getItem('arba-cart')||'{}')}catch(er){}var it=Object.keys(c).filter(function(k){return c[k]>0&&T&&T.item(k)}).map(function(k){return {k:k,c:c[k]}});
   if(!it.length){T&&T.toast('Tu carrito está vacío');return}if(!window.ARBA_COTNUEVA){T&&T.toast('No se pudo abrir el Cotizador');return}
-  var x=document.querySelector('#drawer [data-close]');if(x)x.click();T.setCart({});window.ARBA_COTNUEVA({cl:'',it:it,no:''});return}
+  var x=document.querySelector('#drawer [data-close]');if(x)x.click();window.ARBA_PCOT=null;T.setCart({});window.ARBA_COTNUEVA({cl:'',it:it,no:''});return}
   var m=e.target.closest('.bnav [data-mst]');if(m){var t2=document.querySelector('#duMenu [data-du="'+m.dataset.mst+'"]');if(t2)t2.click();return}var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
 </body>
 </html>
