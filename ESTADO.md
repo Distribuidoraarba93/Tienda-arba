@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 11:10 am · versión de la app **332**
+Actualizado: 4 dic 2026, 2:20 pm · versión de la app **333**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 333 (4 dic): carrito tapado en el Máster.** La barra 👑 Máster (z-index 61) tapaba el título y la ✕ del carrito (z 50), y en el celular quedaba una franja de la página a la izquierda. Arreglo solo con la barra Máster (`body:has(#duBar)`): carrito abierto z 62, ventanas `.modal` abiertas z 63, y en pantallas de 480 px o menos el carrito ocupa todo el ancho (`left:0`). La tienda de clientes no cambia. Pendiente: que Arturo lo pruebe; si queda bien, aplicar la misma regla en la tienda de clientes y en reparto (que todos los paneles empiecen debajo de su barra de arriba y siempre muestren su ✕).
 
 ### Para lanzar
 1. ~~Datos bancarios para transferencias~~: listos (1 dic), guardados en su cuenta y cerrados con huella.
