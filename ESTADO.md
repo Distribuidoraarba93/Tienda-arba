@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **297**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **298**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -193,3 +193,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v281 (3 dic):** La Lechera a87: paquete de 8 latas de 375 g. Solo falta foto del cacahuate garapiñado (b24).
 - **v282 (3 dic):** foto del cacahuate garapiñado (b24). Los 11 nuevos de las facturas del 3 dic ya tienen foto; siguen en borrador hasta que Arturo los publique.
 - **v297 (3 dic):** foto del azúcar en sobres Combate (a89, `img/azucar-combate.webp`). Sigue en borrador.
+- **v298 (3 dic):** foto del azúcar Zulka 1 kg (a90, `img/azucar-zulka.webp`, bolsa y paca de 10). Sigue en borrador. La foto dice "azúcar morena" y la descripción dice "estándar": falta que Arturo confirme cuál es.

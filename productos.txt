@@ -1881,7 +1881,7 @@ id: a90
 sat: 50161509
 borrador: sí
 presentación: Bolsa de 1 kg
-dibujo: bolsa
+foto: azucar-zulka
 descripción: Azúcar estándar Zulka en bolsa de 1 kg. Por bolsa o en paca de 10 bolsas.
 opción: Bolsa de 1 kg | 28.36 pesos
 opción: Paca de 10 bolsas de 1 kg | 283.59 pesos
