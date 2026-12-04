@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **308**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **309**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -204,3 +204,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v306 (4 dic):** carrito: con la barra amarilla de Vista de cliente (`#verBar`), el carrito empieza debajo (antes tapaba "Tu pedido" y la ✕). La ✕ del carrito ahora es un círculo con borde amarillo. "Lleva 5 y paga … cada uno" va en su propio renglón (antes salía "unoQuitar").
 - **v307 (4 dic): datos de factura guardados.** Al mandar un pedido con factura, los datos (RFC, razón social, CP, régimen, uso, correo) se guardan en el celular del cliente (`localStorage arba-fact`, hasta 5 RFC; no se suben a ningún lado). La próxima vez, al marcar "Necesito factura", sale "🧾 ¿A nombre de quién?" con sus nombres guardados (ya llenos y los campos ocultos), "➕ Otro nombre" (campos vacíos), "✏️ Cambiar datos" y "🗑️ Olvidar este".
 - **v308 (4 dic): arreglo "Este pedido no se pudo mostrar: Can't find variable: pedCobro".** En Pedidos, las tarjetas con repartidor llamaban a `pedCobro(r,cur)`, que no existía (por eso los programados #786-#788 salían con error). Ahora existe: muestra, si ya se escogió en Entregas, cómo cobra el repartidor (efectivo, tarjeta, transferencia, nota…). No agrega botones nuevos.
+- **v309 (4 dic):** ya no hace zoom con dos toques (Arturo): `touch-action:manipulation` en html/body y `maximum-scale=1` en el viewport (tampoco se agranda sola al tocar un campo en iPhone). Con dos dedos todavía se puede agrandar en iPhone.
