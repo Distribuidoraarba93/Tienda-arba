@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='325'</script>
+<script>window.ARBA_APPV='326'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -303,7 +303,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;user-select
 @media(min-width:761px){body.hascbar #toast{bottom:96px}}
 @media(min-width:761px){body.hascbar .ab-btn{bottom:92px}}
 .vuela{position:fixed;z-index:90;pointer-events:none;border-radius:14px;object-fit:contain;background:#fff;transition:transform .6s cubic-bezier(.5,-.2,.6,1),opacity .6s;box-shadow:0 8px 20px #0008}
-.brinca{animation:brinca .45s ease}
+.brinca{animation:brinca .45s ease}#grid .plus.okadd{background:#2fb35a!important;background-image:none!important;color:#fff!important;animation:brinca .45s ease}
 @keyframes brinca{0%,100%{scale:1}35%{scale:1.18}65%{scale:.94}}
 .box .tx{padding-bottom:0}
 .box .buy{position:sticky;bottom:0;z-index:4;display:flex;gap:10px;align-items:center;margin:8px -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid #ffffff1a;box-shadow:0 -10px 20px #0005}
@@ -1616,6 +1616,7 @@ function vuela(src){try{if(!src)return;const r=src.getBoundingClientRect();if(!r
     requestAnimationFrame(()=>{const dx=t.left+Math.min(t.width,60)/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);c.style.transform=`translate(${dx}px,${dy}px) scale(.12)`;c.style.opacity='.4'});
     setTimeout(()=>{c.remove();tg.classList.remove('brinca');void tg.offsetWidth;tg.classList.add('brinca')},650)},30)}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#cbar'))openDrawer()});
+/* v326: el + se pone verde con ✓ un momento para que se note que sí se agregó */document.addEventListener('click',e=>{const b=e.target.closest('#grid .plus[data-add]');if(!b||b.disabled)return;setTimeout(()=>{b.classList.remove('okadd');void b.offsetWidth;b.classList.add('okadd');b.textContent='✓';clearTimeout(b._ok);b._ok=setTimeout(()=>{b.classList.remove('okadd');b.textContent='+'},900)},0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||b.closest('#items .row,.qty'))return;const w=b.closest('.p,.rel-c,.ab-p');if(w)vuela(w.querySelector('img.foto')||w.querySelector('.rel-im img,.th img,.img svg,svg'))},true);
 function renderCart(){
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&item(k));
@@ -1646,7 +1647,7 @@ function minPinta(){const b=$('#minBox');if(!b)return;const f=faltaMin();if(entr
   b.hidden=false;b.innerHTML=`<b>🚚 El envío a domicilio es desde ${fmt(MIN_DOM)}. Te faltan ${fmt(f)}.</b><span>Agrega algo más:</span>${sug.map(p=>`<div class="msug"><span>${p.n} · ${fmt(p.pr)}</span><button type="button" data-add="${p.id}">+ Agregar</button></div>`).join('')}<span>O cámbiale a:</span><div class="seg"><button type="button" data-e="Paso a recoger">🏠 Paso a recoger</button><button type="button" data-e="Punto medio">📍 Punto medio</button></div>`}
 let FOLIO=null;
 function pideFolio(){if(FOLIO)return;const F=window.ARBA_FB;if(!F||!F.folio)return;const t0=FOLIO=Promise.race([F.folio(),new Promise((_,r)=>setTimeout(()=>r('tarde'),6000))]).then(n=>{FOLIO=n;return n},e=>{console.warn('folio',e);if(FOLIO===t0)FOLIO=null;return null})}
-function toast(t){if(/^Agregad/.test(t)&&!document.getElementById('cbar').hidden)return;const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
+function toast(t){const cbv=document.getElementById('cbar');/* v326: en la tienda del repartidor la barra verde no se ve, así que sí sale el aviso */if(/^Agregad/.test(t)&&!cbv.hidden&&cbv.getClientRects().length)return;if(/^Agregad/.test(t)&&document.body.classList.contains('rtienda'))t='🙋 Agregado a lo que ocupas ✅';const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
 function add(k,n=1){if(n>0&&agot(k)){toast('😔 Ese producto está agotado por ahora');return}const it=item(k),mn=(it&&it.p.min)||1,ps=(it&&it.p.paso)||1;if(ps>1&&Math.abs(n)===1)n*=ps;/* de 5 en 5, etc. */if(!cart[k]&&n>0){cart[k]=Math.max(n,mn);if(mn>1)toast('Compra mínima: '+mn+' piezas 👍')}else cart[k]=(cart[k]||0)+n;if(cart[k]<mn)delete cart[k];save();renderCart();if(n>0)barra()}
 function openDrawer(){closeModal();$('#drawer').classList.add('on');$('#veil').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
