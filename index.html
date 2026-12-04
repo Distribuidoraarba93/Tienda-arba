@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='294'</script>
+<script>window.ARBA_APPV='295'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6829,8 +6829,8 @@ function hojaCli(q){const t=tots(q.it);
   <div class="ocTot"><div class="tt"><span>Total</span><span>${num(t.v)} pesos</span></div></div>
   ${q.no?`<h3>Comentarios</h3><div class="ocCom">${e(q.no)}</div>`:''}
   <div class="ocPie">Precios en pesos mexicanos (MXN), con IVA incluido en los productos que lo llevan. Precios sujetos a cambio sin previo aviso y a disponibilidad.<br>Para hacer tu pedido escríbenos por WhatsApp al 614 107 7999.</div>`}
-function visor(html,tit){let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
-  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocprc>🖨️ Guardar / Imprimir</button><button type="button" data-ocxc>✕ Cerrar</button></div><div class="ocHoja" id="ocHoja">${html}</div>`;
+function visor(html,tit,extra){let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
+  w.innerHTML=`<div class="ocBar">${extra||''}<button type="button" class="ocPdf" data-ocprc>🖨️ PDF / Imprimir</button><button type="button" data-ocxc>✕ Cerrar</button></div><div class="ocHoja" id="ocHoja">${html}</div>`;
   w.hidden=false;w.dataset.tit=tit||'Cotizacion_ARBA';document.documentElement.style.overflow='hidden';w.scrollTop=0}
 
 async function guardar(silencio){leeCampos();if(!ED.it.length){T().toast('Agrega al menos un producto');return false}
@@ -6865,12 +6865,27 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
     if(!await guardar(true)){b.disabled=false;return}
     const id='COT'+ED.id+'_'+ED.k;
     try{await FB().docSet('ordenes',id,{p:folioTxt(ED.n),f:Date.now(),t:t.v,h:hojaCli(ED)})}catch(er){console.warn(er);T().toast('No se pudo publicar. Revisa tu internet.');b.disabled=false;return}
-    const liga=T().TIENDA_URL+'#cot?i='+id;
-    const tx='Hola'+(ED.cl?' '+ED.cl.split(' ')[0]:'')+', te comparto tu cotización '+folioTxt(ED.n)+' de Distribuidora ARBA:\n'
-      +ED.it.map(l=>'• '+l.c+' '+(l.d||'')+': '+num(l.pr*(+l.c||0))+' pesos').join('\n')+'\n*Total: '+num(t.v)+' pesos*\n\nAquí la puedes ver completa:\n'+liga;
-    const tel=ED.tel&&ED.tel.length===10?'52'+ED.tel:'';
-    window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(tx),'_blank');
-    T().toast('📤 Lista. Se abrió WhatsApp con la cotización');b.disabled=false;pinta();return}});
+    ENV={q:JSON.parse(JSON.stringify(ED)),liga:T().TIENDA_URL+'#cot?i='+id,t:t.v,img:null};
+    visor(hojaCli(ED),'Cotizacion_'+folioTxt(ED.n)+'_ARBA','<button type="button" class="ocPdf" data-cotshare style="background:#25d366;color:#fff">📲 Mandar imagen por WhatsApp</button>');
+    haceImg().catch(er=>console.warn('img',er));
+    T().toast('✅ Lista. Toca "Mandar imagen por WhatsApp"');b.disabled=false;pinta();return}});
+/* Imagen de la cotización (igual a como la ve el cliente) para mandarla por WhatsApp sin textos largos */
+let ENV=null,h2c=null;
+const cargaH2c=()=>h2c||(h2c=new Promise((okk,no)=>{if(window.html2canvas)return okk(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  sc.onload=()=>okk(window.html2canvas);sc.onerror=()=>{h2c=null;no(new Error('no html2canvas'))};document.head.appendChild(sc)}));
+async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;const el=document.getElementById('ocHoja');if(!el)return null;
+  const h=await cargaH2c();const cv=await h(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+  ENV.img=await new Promise(r=>cv.toBlob(r,'image/png'));return ENV.img}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cotshare]');if(!b||!ENV)return;
+  const q=ENV.q,nom='Cotizacion_'+folioTxt(q.n)+'_ARBA.png';
+  const tx='Hola'+(q.cl?' '+q.cl.split(' ')[0]:'')+', te mando tu cotización '+folioTxt(q.n)+' de Distribuidora ARBA. Total: '+num(ENV.t)+' pesos.';
+  if(!ENV.img){T().toast('Preparando la imagen…');try{await haceImg()}catch(er){}}
+  if(ENV.img){const f=new File([ENV.img],nom,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:tx});return}catch(er){if(er&&er.name==='AbortError')return}}
+    const u=URL.createObjectURL(ENV.img),a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    T().toast('🖼️ Imagen guardada. Adjúntala en WhatsApp')}
+  const tel=q.tel&&q.tel.length===10?'52'+q.tel:'';
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(tx+(ENV.img?'':'\nAquí la puedes ver: '+ENV.liga)),'_blank')});
 document.addEventListener('input',ev=>{const c=document.getElementById('cotAdm');if(!c||!c.contains(ev.target)||!ED)return;const x=ev.target;
   if(x.id==='cotQ'){busca(x.value);return}
   if(x.id==='cotCl'){const cx=CS.find(z=>nm(z.n)===nm(x.value));const nuevo=cx?cx.id:'';if(nuevo!==(ED.cod||'')){leeCampos();ED.it.forEach(l=>{if(l.k&&!l.m){const p=precioDe(l.k,+l.c||1);if(p!=null)l.pr=p}});pintaEd();const q=c.querySelector('#cotCl');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}return}
