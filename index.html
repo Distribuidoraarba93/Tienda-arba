@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='328'</script>
+<script>window.ARBA_APPV='329'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7084,7 +7084,7 @@ function pinta(){const c=caja();if(!c||!listo)return;
     <span>Venta ${pes(t.v)} · <i class="${t.g<=0?'mal':''}">Ganancia ${pes(t.g)} (${t.pct}%)</i></span></div>`}).join(''):'<p class="note">Todavía no tienes cotizaciones.</p>';
   pintaEd()}
 
-function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if(!ED){d.hidden=true;d.innerHTML='';return}d.hidden=false;
+function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if(!ED){d.hidden=true;d.innerHTML='';return}d.hidden=false;/* v329: cada vez que se pinta, los renglones sin costo toman el del Inventario (también en cotizaciones guardadas) */try{ED.it.forEach(l=>{if(l.k&&l.co==null&&!l._sinCo){const x=costoDe(l.k);if(x!=null)l.co=x}})}catch(e){}
   const t=tots(ED.it);
   const filas=ED.it.map((l,i)=>{const g=l.pr!=null&&l.co!=null?r2((l.pr-l.co)*(+l.c||0)):null,mal=l.pr!=null&&l.co!=null&&l.pr<=l.co,poca=!mal&&l.pr!=null&&l.co!=null&&l.pr<l.co*1.08;
     return `<div class="cotln ${mal?'mal':poca?'poca':''}">
@@ -7242,7 +7242,7 @@ document.addEventListener('input',ev=>{const c=document.getElementById('cotAdm')
   if(f==='d'){l.d=x.value.slice(0,80);return}
   const v=n2(x.value);
   if(f==='c'){l.c=v==null?0:v;if(l.k&&!l.m){const p=precioDe(l.k,l.c||1);if(p!=null)l.pr=p}}
-  if(f==='co'){l.co=v;if(!l.m&&(!l.k||precioDe(l.k,1)==null))l.pr=sugerido(v)}
+  if(f==='co'){l.co=v;l._sinCo=v==null;if(!l.m&&(!l.k||precioDe(l.k,1)==null))l.pr=sugerido(v)}
   /* v328: el costo que escribes se guarda en el Inventario (si no tenía, solo; si ya tenía otro, te pregunta) */
   if(f==='co'&&l.k){clearTimeout(l._ct);l._ct=setTimeout(async()=>{const c=l.co;if(c==null||!(c>0)||l._pre===c)return;const ant=costoDe(l.k);if(ant!=null&&Math.abs(ant-c)<0.005)return;l._pre=c;
     if(ant!=null&&!confirm('¿Cambiar el costo de "'+(l.d||'este producto')+'" en tu Inventario?\nAntes: '+ant+' pesos\nAhora: '+c+' pesos'))return;
