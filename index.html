@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='319'</script>
+<script>window.ARBA_APPV='320'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -498,7 +498,7 @@ body.edon{overflow:hidden}
 #venAdm .vrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff12;font-size:14px}
 
 body.repa:not(.rtienda)>header,body.repa:not(.rtienda)>section,body.repa:not(.rtienda)>.hist,body.repa:not(.rtienda)>nav,body.repa:not(.rtienda)>.trust,body.repa:not(.rtienda)>main,body.repa:not(.rtienda)>footer,body.repa:not(.rtienda)>.bnav,body.repa>.cbar,body.repa #abBtn,body.repa #ab,body.repa #negBar,body.repa #temaStrip{display:none!important}
-body.repa.rtienda{background:var(--bg)}#ocBox{display:none}body.repa.rtienda #ocBox{display:block;margin-top:10px}body.repa.rtienda #ocBox label{display:block;margin:6px 0}body.repa.rtienda #ocBox button{width:100%;margin-top:8px}body.repa.rtienda #qnote,body.repa.rtienda #next,body.repa.rtienda #ivaBox,body.repa.rtienda #corrAv,body.repa.rtienda #items .rel{display:none!important}body.rtienda #repaW{display:none!important}#rVolver{display:none}body.rtienda #rVolver{display:flex;white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:2px solid #f4b400;background:#0b1220;color:#fff;font:800 15px Poppins,system-ui;box-shadow:0 6px 20px #0008;cursor:pointer}
+body.repa.rtienda{background:var(--bg)}/* v320: el botón 🚚 Mis pedidos se esconde mientras ves un producto o tu lista (ya no tapa "Ocupo esto"); y en la tienda del repartidor no sale "Clientes también llevan" */body.rtienda:has(.modal.on) #rVolver,body.rtienda:has(.drawer.on) #rVolver{display:none!important}body.repa.rtienda .rel{display:none!important}#ocBox{display:none}body.repa.rtienda #ocBox{display:block;margin-top:10px}body.repa.rtienda #ocBox label{display:block;margin:6px 0}body.repa.rtienda #ocBox button{width:100%;margin-top:8px}body.repa.rtienda #qnote,body.repa.rtienda #next,body.repa.rtienda #ivaBox,body.repa.rtienda #corrAv,body.repa.rtienda #items .rel{display:none!important}body.rtienda #repaW{display:none!important}#rVolver{display:none}body.rtienda #rVolver{display:flex;white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:2px solid #f4b400;background:#0b1220;color:#fff;font:800 15px Poppins,system-ui;box-shadow:0 6px 20px #0008;cursor:pointer}
 body.repa{background:#0b1220}#repaW{max-width:600px;margin:0 auto;padding:0 14px 40px;color:#eef2f8}
 #repaW .rh{position:sticky;top:0;background:#0b1220;display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:2px solid #f4b400;z-index:5}#repaW .rh b{color:#f4b400;font:800 18px Poppins,system-ui}#repaW .rh span{flex:1;font-weight:600}
 .reprow{padding:14px;margin:10px 0;border:1px solid #ffffff22;border-radius:16px;background:#ffffff08}
