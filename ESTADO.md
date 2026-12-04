@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 3:45 pm · versión de la app **340**
+Actualizado: 4 dic 2026, 4:00 pm · versión de la app **341**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -66,6 +66,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
+- **Versión 341 (4 dic): PDF de cotización y editar pedidos.** (1) "🖨️ PDF / Imprimir" en la cotización del Máster no hacía nada en la app de iPhone (`window.print` no funciona ahí). Ahora `pdfCot(q)` arma un PDF propio desde el dibujo de la cotización (hojas carta, corta entre renglones) y abre el menú de compartir (WhatsApp, Imprimir, Archivos). Si falla, intenta imprimir como antes. Solo aplica a cotizaciones del Máster (`VQ`); otras hojas (orden de compra, nota) siguen con imprimir normal. (2) ✏️ Editar productos de un pedido (`window.ARBA_EDPED(id)`): botón en el panel del pedido y en el menú de dejar presionado de Programados. Cambia cantidades y precios, quita o agrega productos; guarda en `pedidos_priv` `i`, `T`, `oc` y pone "✏️ Editado fecha" en la nota. Si ya había descontado inventario (`iv`), regresa lo anterior y descuenta lo nuevo (`window.ARBA_INVPED`). Pendiente: la hoja que ve el cliente en su liga de orden no se vuelve a publicar sola al editar; probar con Arturo.
 - **Versión 340 (4 dic): imagen de la cotización para WhatsApp.** Con html2canvas en iPhone las palabras salían pegadas, textos encimados y columnas cortadas. Ahora `dibujaCot(q)` la dibuja directo en un canvas de 1080 px (logo, datos, tabla con renglones que se acomodan en varias líneas, total, comentarios y pie con el 614 107 7999). Si fallara, usa html2canvas como antes. La hoja en pantalla y el PDF no cambiaron.
 - **Versión 339 (4 dic): dejar presionado un pedido programado.** En Programados, al dejar el dedo ~½ segundo sobre una tarjeta (o clic derecho en compu) sale un menú abajo: 📋 Abrir, 💬 Escribirle, ✅ Confirmar (si falta) y 🗑️ Borrar. Borrar pide confirmación y huella y pone el pedido como `cancelado` (igual que Cancelar pedido; al cliente no le llega aviso). Pendiente: Arturo quiere el mismo menú en otras pantallas ("o cualquier cosa"); preguntarle cuáles y qué opciones (ej. cambiar día).
 - **Versión 338 (4 dic): "Programar un pedido yo" (en Programados) cobraba mal.** Caso: Nova #793, Arturo escribió 250 paquetes y quedó 1 paquete a 25 pesos (la cantidad escrita en la búsqueda se ignoraba y por eso tampoco aplicaba mayoreo). Ahora: la cantidad escrita en la búsqueda ("250 tortillas", "6 de burrito, 20 tacos") se usa al tocar ➕; cada renglón muestra su precio c/u y el total se actualiza al escribir la cantidad; el campo Cliente sugiere los clientes de negocio y, si el nombre coincide, usa su lista de Precios por negocio (igual que el Cotizador) y guarda `cn` en la orden y los precios usados en `oc`. Pendiente: Arturo debe rehacer el #793 de Nova; confirmar que Nova esté dado de alta en Precios por negocio con su precio (17 el de 10).
