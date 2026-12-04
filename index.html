@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='321'</script>
+<script>window.ARBA_APPV='322'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3875,8 +3875,11 @@ avd.addEventListener('click',async e=>{const t=e.target.closest('[data-avt]');if
   const d=of?{off:true,f:Date.now()}:{t:txt.slice(0,220),tipo:avTipo,desde:de||'',hasta:ha||(avTipo==='cierre'?de:'')||'',f:Date.now()};
   (pb||of).disabled=true;try{await FB().docSet('estado','aviso',d);if(pb)await FB().docSet('pstats','av-'+d.f,{v:0,c:0}).catch(()=>{});
     /* Se guarda en la lista de comunicados; si es cierre, también en los días de cierre (aunque después publiques otro) */
-    if(pb)await comsW(o=>{o.L.unshift({t:d.t,tipo:d.tipo,desde:d.desde,hasta:d.hasta,f:d.f});if(d.tipo==='cierre'&&d.desde){const h=d.hasta||d.desde;o.C=o.C.filter(x=>!(x.desde===d.desde&&(x.hasta||x.desde)===h));o.C.push({t:d.t,desde:d.desde,hasta:h,f:d.f})}return o}).catch(er=>{console.warn(er);T().toast('⚠️ Se publicó, pero no se guardó en la lista. Vuelve a publicarlo.')});
-    let np='';if(pb&&avd.querySelector('#avPush').checked){const TT={cierre:'🔒 Aviso de cierre',promo:'🎉 Promoción',aviso:'📢 Aviso'};
+    /* v322: si es una corrección del mismo comunicado (mismo tipo y fechas, o del mismo tipo en las últimas 6 horas), reemplaza al anterior en la lista y no vuelve a mandar notificación salvo que tú digas */
+    let corr=false;
+    if(pb)await comsW(o=>{const iv=o.L.findIndex(x=>x&&x.tipo===d.tipo&&((d.desde&&x.desde===d.desde&&(x.hasta||x.desde)===(d.hasta||d.desde))||(d.f-(+x.f||0)<6*3600e3)));if(iv>=0){corr=true;o.L.splice(iv,1)}o.L.unshift({t:d.t,tipo:d.tipo,desde:d.desde,hasta:d.hasta,f:d.f});if(d.tipo==='cierre'&&d.desde){const h=d.hasta||d.desde;o.C=o.C.filter(x=>!(x.desde===d.desde&&(x.hasta||x.desde)===h));o.C.push({t:d.t,desde:d.desde,hasta:h,f:d.f})}return o}).catch(er=>{console.warn(er);T().toast('⚠️ Se publicó, pero no se guardó en la lista. Vuelve a publicarlo.')});
+    let np='';if(pb&&corr&&avd.querySelector('#avPush').checked&&!confirm('Este comunicado corrige el anterior: ya lo reemplacé en la lista.\n\n¿Les mando la notificación OTRA VEZ a todos?\n\nAceptar = sí, mandarla · Cancelar = solo corregirlo sin avisar'))np=' (corregido sin volver a avisar)';
+    else if(pb&&avd.querySelector('#avPush').checked){const TT={cierre:'🔒 Aviso de cierre',promo:'🎉 Promoción',aviso:'📢 Aviso'};
       np=await FB().docSet('difusion',String(d.f),{t:(TT[avTipo]||'📢 Aviso')+' · Distribuidora ARBA',b:d.t,f:d.f}).then(()=>' y notificación enviada 📲',()=>' (la notificación no salió)')}
     T().toast(of?'Comunicado quitado':'📢 Comunicado publicado'+np)}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}(pb||of).disabled=false});
 const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style="margin:18px 0 6px">📅 Pedidos programados</h4><p class="note">Pedidos que tus clientes apartaron para otro día. Te llega un aviso al recibirlo y otro <b>un día antes a las 5 pm</b>. Confírmalo con el cliente antes de prepararlo.</p>
