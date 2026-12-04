@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 10:00 am · versión de la app **327**
+Actualizado: 4 dic 2026, 10:00 am · versión de la app **328**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -228,3 +228,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v325 (4 dic): ya se puede bajar en la app de reparto.** Después de usar "🙋 Ocupo esto" (Cancelar o Enviar), la ventanita `.rfb` se quedaba dentro de `#rForm` escondido y el bloqueo de pantalla ("Que la pantalla de atrás NO se mueva") la contaba como abierta, así que la página no bajaba. Ahora `vis()` ignora lo que no se ve en pantalla (`getClientRects`) y al cerrar se vacía `#rForm`.
 - **v326 (4 dic): se nota al tocar +.** En la tienda del repartidor no salía el aviso de "Agregado" porque `toast()` lo callaba cuando la barra verde `#cbar` no estaba `hidden`, aunque ahí está escondida por CSS. Ahora revisa si se ve de verdad, y en `rtienda` dice "🙋 Agregado a lo que ocupas ✅". Además, para todos, el + del catálogo se pone verde con ✓ casi 1 segundo (`.okadd`).
 - **v327 (4 dic): costos en la cotización de "Ocupo".** Al abrir "🧮 Hacer cotización" desde una solicitud, los costos salían vacíos si todavía no cargaban de Firebase. Ahora, cuando llegan (`arba-cost`), se llenan solos los renglones sin costo. Si aun así sale vacío, ese producto no tiene costo guardado.
+- **v328 (4 dic): el costo de la cotización se guarda en el Inventario.** Al escribir "🔒 Tu costo c/u" de un producto del catálogo, 2.5 s después de dejar de escribir se guarda en `costos` (`docMerge`, `{c}` o `{v:{vi}}`). Si no tenía costo, se guarda solo; si tenía otro, pregunta con "Antes / Ahora". Los productos nuevos y los costos cambiados en Inventario ya salen solos en el Cotizador (lee `ARBA_COST` en vivo).
