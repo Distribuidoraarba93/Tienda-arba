@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='300'</script>
+<script>window.ARBA_APPV='301'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1666,7 +1666,7 @@ $('#openCart').onclick=openDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();renderGrid()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){if(history.state&&history.state.arbaCat)history.back();else irInicio()}});
-$('#next').onclick=()=>{pideFolio();misLlena();if(window._progPend){window._progPend=false;setTimeout(()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()},30)}if(cerradoEl(ymd(new Date())))toast('🔴 Hoy estamos cerrados. Recibimos tu pedido y te lo atendemos al volver 🙏');const a=cTot>=500;$('#antBox').hidden=!a;$('#acepto').required=a;$('#antAmt').textContent=fmt(Math.round(cTot*0.35*100)/100);$('#foot').hidden=true;$('#items').hidden=true;$('#form').hidden=false;$('#form').scrollTop=0};
+$('#next').onclick=()=>{pideFolio();misLlena();if(window._progPend){window._progPend=false;setTimeout(()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click();if(window.ARBA_PGPON)window.ARBA_PGPON()},30)}if(cerradoEl(ymd(new Date())))toast('🔴 Hoy estamos cerrados. Recibimos tu pedido y te lo atendemos al volver 🙏');const a=cTot>=500;$('#antBox').hidden=!a;$('#acepto').required=a;$('#antAmt').textContent=fmt(Math.round(cTot*0.35*100)/100);$('#foot').hidden=true;$('#items').hidden=true;$('#form').hidden=false;$('#form').scrollTop=0};
 /* Pedido programado: el cliente elige día y horario */
 let cuando='ya',franja='6 a 9 am';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1710,7 +1710,47 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-avx]')){const a
 document.addEventListener('click',e=>{if(e.target.closest('[data-hduen]')&&window.ARBA_ABREPANEL){window.ARBA_ABREPANEL('prg');return}});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-hprog]'))return;
   if(Object.keys(cart).some(k=>cart[k]>0)){openDrawer();setTimeout(()=>{$('#next').click();const b=document.querySelector('[data-cu="prog"]');if(b)b.click()},250)}
-  else{window._progPend=true;toast('📅 Arma tu pedido y al continuar te sale el calendario para elegir el día');document.getElementById('catHome').scrollIntoView({behavior:'smooth',block:'start'})}});
+  else pgAbre()});
+/* v301: "Programar" con el carrito vacío: primero escoge el día (calendario) y el horario, luego arma su pedido; al continuar ya va con ese día */
+let pgElegido=null,pgMes=0;
+const pgMin=()=>{const h=new Date(),mi=new Date(h);mi.setHours(0,0,0,0);mi.setDate(mi.getDate()+(h.getHours()>=20?2:1));if(mi.getDay()===0)mi.setDate(mi.getDate()+1);return ymd(mi)};
+const pgMax=()=>{const h=new Date();h.setDate(h.getDate()+90);return ymd(h)};
+function pgCal(sel,fr){const h=new Date();h.setHours(0,0,0,0);const mi=pgMin(),ma=pgMax(),base=new Date(h.getFullYear(),h.getMonth()+pgMes,1);
+  const nm=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'}),pri=(base.getDay()+6)%7,dias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();let g='';for(let i=0;i<pri;i++)g+='<span></span>';
+  for(let d=1;d<=dias;d++){const x=new Date(base.getFullYear(),base.getMonth(),d),v=ymd(x),cer=cerradoEl(v),dom=x.getDay()===0,no=v<mi||v>ma;
+    const cl=no?'pas':cer?'cer':dom?'dom':'ok';g+='<button type="button" class="cd '+cl+(v===sel?' sel':'')+(x.getTime()===h.getTime()?' hoy':'')+'"'+(no||cer||dom?' disabled':' data-pgdia="'+v+'"')+'>'+d+'</button>'}
+  return '<div class="calhd"><button type="button" data-pgm="-1"'+(pgMes<=0?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+nm.charAt(0).toUpperCase()+nm.slice(1)+'</b><button type="button" data-pgm="1"'+(pgMes>=3?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
+   +'<div class="calg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
+   +'<div class="calley"><span><i class="ok"></i>Puedes escoger</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo sin reparto</span></div>'
+   +'<b style="display:block;margin:12px 2px 6px">🕒 Horario</b><div class="seg seg3" role="group">'+['6 a 9 am','9 a 12 pm','12 a 3 pm'].map(f=>'<button type="button" data-pgfr="'+f+'"'+(f===fr?' class="on"':'')+'>'+f+'</button>').join('')+'</div>'
+   +'<p class="note" style="margin:10px 2px">'+(sel?'📅 Para el <b>'+pgBonito(sel)+'</b>, de '+fr+'.':'Toca el día que quieres tu pedido. Entregamos de lunes a sábado.')+'</p>'
+   +'<button type="button" class="go" data-pgok style="width:100%"'+(sel?'':' disabled')+'>Listo, ahora escojo mis productos 🛒</button>'}
+function pgAbre(){let sel=pgElegido?pgElegido.d:null,fr=pgElegido?pgElegido.f:'6 a 9 am';if(sel&&(sel<pgMin()||cerradoEl(sel)))sel=null;pgMes=0;
+  if(sel){const h=new Date(),[y,m]=sel.split('-').map(Number);pgMes=Math.max(0,(y-h.getFullYear())*12+(m-1-h.getMonth()))}
+  let w=document.getElementById('pgW');if(w)w.remove();w=document.createElement('div');w.id='pgW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML='<div class="cmbox"><div class="cmhd"><b>📅 ¿Para qué día?</b><button type="button" data-pgx aria-label="Cerrar">✕</button></div><div class="pgb"></div></div>';document.body.appendChild(w);
+  const pinta=()=>{w.querySelector('.pgb').innerHTML=pgCal(sel,fr)};pinta();
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-pgx]')){w.remove();return}
+    const m=e.target.closest('[data-pgm]');if(m&&!m.disabled){pgMes=Math.max(0,Math.min(3,pgMes+(+m.dataset.pgm)));pinta();return}
+    const d=e.target.closest('[data-pgdia]');if(d){sel=d.dataset.pgdia;pinta();return}
+    const f=e.target.closest('[data-pgfr]');if(f){fr=f.dataset.pgfr;pinta();return}
+    if(e.target.closest('[data-pgok]')&&sel){pgElegido={d:sel,f:fr};window._progPend=true;w.remove();pgChip();toast('📅 Listo: '+pgBonito(sel)+'. Ahora escoge tus productos 🛒');const c=document.getElementById('pgChip')||document.getElementById('catHome');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}})}
+function pgChip(){let c=document.getElementById('pgChip');if(!pgElegido){if(c)c.remove();return}
+  if(!c){c=document.createElement('div');c.id='pgChip';const h=document.getElementById('catHome');if(!h)return;h.parentNode.insertBefore(c,h)}
+  c.innerHTML='<span>📅 Tu pedido para el <b>'+pgBonito(pgElegido.d)+'</b>, de '+pgElegido.f+'</span><button type="button" data-pgcam>Cambiar</button><button type="button" data-pgquita aria-label="Quitar">✕</button>'}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pgcam]')){pgAbre();return}if(e.target.closest('[data-pgquita]')){pgElegido=null;window._progPend=false;pgChip()}});
+/* Al continuar con el pedido: se pone el día y horario que escogió */
+window.ARBA_PGPON=()=>{if(!pgElegido)return;const i=$('#pgD');if(!i)return;if(pgElegido.d>=i.min&&!cerradoEl(pgElegido.d))i.value=pgElegido.d;const f=document.querySelector('[data-pf="'+pgElegido.f+'"]');if(f)f.click();pgPinta()};
+const pgSt=document.createElement('style');pgSt.textContent=`#pgW{position:fixed;inset:0;z-index:10001;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px}
+#pgW .cmbox{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--card,#14213d);color:inherit;border:1px solid var(--line,#ffffff22);border-radius:18px;padding:12px}
+#pgW .cmhd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}#pgW .cmhd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
+#pgW .calhd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#pgW .calhd button{border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;border-radius:10px;padding:6px 12px;font-size:15px}#pgW .calhd button:disabled{opacity:.3}
+#pgW .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#pgW .calg i{font-style:normal;font-size:12px;opacity:.6;padding:2px 0}
+#pgW .cd{border:0;color:inherit;padding:10px 0;border-radius:10px;font-weight:700;font-size:15px;font-family:inherit}#pgW .cd.ok{background:#2e9b5f55}#pgW .cd.cer{background:#e53935;color:#fff}#pgW .cd.dom{background:#ffffff14;opacity:.6}#pgW .cd.pas{background:transparent;opacity:.25}#pgW .cd.hoy{outline:2px solid #f4b400}#pgW .cd.sel{background:#f4b400;color:#111}
+#pgW .calley{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:10px}#pgW .calley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}#pgW .calley i.ok{background:#2e9b5f88}#pgW .calley i.cer{background:#e53935}#pgW .calley i.dom{background:#ffffff33}
+#pgW [data-pgok]:disabled{opacity:.45}
+#pgChip{scroll-margin-top:calc(var(--hh,150px) + var(--duh,0px) + 12px);display:flex;align-items:center;gap:8px;margin:10px 12px;padding:10px 12px;border-radius:14px;background:#f4b40022;border:1px solid #f4b400;font-size:14px}#pgChip span{flex:1;line-height:1.3}#pgChip button{border:0;border-radius:10px;padding:7px 10px;font-weight:700;background:#f4b400;color:#111;font-family:inherit}#pgChip [data-pgquita]{background:transparent;color:inherit;font-size:16px;padding:4px 6px}`;
+document.head.appendChild(pgSt);
 document.addEventListener('click',e=>{if(e.target.closest('[data-ctprog]')){$('#next').click();setTimeout(()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()},50);return}
   if(e.target.closest('[data-ctseg]')){const x=document.querySelector('#drawer [data-close]');if(x)x.click()}});
 $('#back').onclick=()=>{$('#foot').hidden=false;$('#items').hidden=false;$('#form').hidden=true};
@@ -4880,6 +4920,7 @@ const $=s=>document.querySelector(s),on=s=>{const e=$(s);return !!(e&&e.classLis
 function veil(){const v=$('#veil'),p=$('#panel');if(!v)return;const usa=['#modal','#drawer','#estado'].some(on)||(p&&p.classList.contains('on'));if(!usa)v.classList.remove('on')}
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
+  {a:()=>!!$('#pgW'),c:()=>$('#pgW').remove()},
   {a:()=>!!$('#cotTi'),c:()=>{window.ARBA_COTTI_CIERRA&&window.ARBA_COTTI_CIERRA()}},
   {a:()=>!!$('#qrRepa'),c:()=>$('#qrRepa').remove()},
   /* Ventanas que abre el Menú del Máster y otras: Ajustes, Producto nuevo/editar, Mi empresa, Comunicados */
