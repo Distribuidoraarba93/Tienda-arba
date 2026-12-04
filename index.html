@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='306'</script>
+<script>window.ARBA_APPV='307'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1765,6 +1765,28 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-ctprog]')){$('#
   if(e.target.closest('[data-ctseg]')){const x=document.querySelector('#drawer [data-close]');if(x)x.click()}});
 $('#back').onclick=()=>{$('#foot').hidden=false;$('#items').hidden=false;$('#form').hidden=true};
 $('#fac').addEventListener('change',e=>{$('#facBox').hidden=!e.target.checked;ivaPinta();['rfc','rs','cp','reg','uso','mail'].forEach(id=>$('#'+id).required=e.target.checked)});
+/* v307: datos de factura guardados en el celular del cliente (hasta 5 nombres). La próxima vez solo escoge a quién facturar, o "Otro nombre" */
+const FCAMP=['rfc','rs','cp','reg','uso','mail'];
+const factLee=()=>{try{const a=JSON.parse(localStorage.getItem('arba-fact')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.rfc):[]}catch(e){return []}};
+const factEsc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let factSel=-1;
+function factGuarda(){if(!$('#fac').checked)return;const x={};FCAMP.forEach(k=>x[k]=($('#'+k).value||'').trim());x.rfc=x.rfc.toUpperCase();if(!x.rfc)return;
+  const L=[x,...factLee().filter(y=>y.rfc!==x.rfc)].slice(0,5);try{localStorage.setItem('arba-fact',JSON.stringify(L))}catch(e){}}
+function factCampos(ver){FCAMP.forEach(k=>{const l=$('#'+k).closest('label');if(l)l.hidden=!ver})}
+function factPon(x){FCAMP.forEach(k=>{const el=$('#'+k);if(!el)return;if(el.tagName==='SELECT'){const o=[...el.options].find(op=>op.value===x[k]);el.value=o?x[k]:''}else el.value=x[k]||''})}
+function factPinta(){let b=$('#facGuard');const L=factLee();if(!L.length){if(b)b.remove();factCampos(true);return}
+  if(!b){b=document.createElement('div');b.id='facGuard';const iv=$('#ivaFac');(iv||$('#facBox').firstChild)?(iv?iv.after(b):$('#facBox').prepend(b)):$('#facBox').prepend(b)}
+  const x=L[factSel];
+  b.innerHTML='<span class="lbl" style="display:block;margin:4px 0 6px">🧾 ¿A nombre de quién?</span>'+L.map((y,i)=>'<button type="button" class="fgb'+(i===factSel?' on':'')+'" data-fsel="'+i+'"><b>'+factEsc(y.rs||y.rfc)+'</b><small>'+factEsc(y.rfc)+'</small></button>').join('')
+   +'<button type="button" class="fgb'+(factSel===-1?' on':'')+'" data-fsel="-1"><b>➕ Otro nombre</b><small>Facturar a otro RFC</small></button>'
+   +(x?'<div class="fgres">✅ Usamos tus datos guardados: RFC '+factEsc(x.rfc)+' · CP '+factEsc(x.cp)+' · '+factEsc(x.mail)+'<div><button type="button" data-fed>✏️ Cambiar datos</button><button type="button" data-fdel>🗑️ Olvidar este</button></div></div>':'');
+  factCampos(factSel===-1)}
+function factIni(){const L=factLee();if(!L.length){factPinta();return}if(factSel<0||factSel>=L.length)factSel=0;factPon(L[factSel]);factPinta()}
+$('#fac').addEventListener('change',e=>{if(e.target.checked)factIni()});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-fsel]');if(s){factSel=+s.dataset.fsel;if(factSel>=0)factPon(factLee()[factSel]);else{factPon({});setTimeout(()=>$('#rfc').focus(),50)}factPinta();return}
+  if(e.target.closest('[data-fed]')){factCampos(true);return}
+  if(e.target.closest('[data-fdel]')){const L=factLee();if(!L[factSel]||!confirm('¿Olvidar los datos de '+(L[factSel].rs||L[factSel].rfc)+' en este celular?'))return;L.splice(factSel,1);try{localStorage.setItem('arba-fact',JSON.stringify(L))}catch(er){}factSel=L.length?0:-1;if(factSel>=0)factPon(L[0]);else factPon({});factPinta()}});
+{const st=document.createElement('style');st.textContent='#facGuard{margin:0 0 10px}#facGuard .fgb{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ffffff22);background:#ffffff08;color:inherit;font:inherit}#facGuard .fgb b{display:block;font-size:14px}#facGuard .fgb small{opacity:.7;font-size:12px}#facGuard .fgb.on{border-color:#f4b400;background:#f4b40018;box-shadow:0 0 0 1px #f4b400}#facGuard .fgres{font-size:13px;line-height:1.4;margin-top:4px;padding:8px 10px;border-radius:10px;background:#7ed95714}#facGuard .fgres div{display:flex;gap:8px;margin-top:6px}#facGuard .fgres button{border:1px solid var(--line,#ffffff33);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}';document.head.appendChild(st)}
 const digits=s=>s.replace(/\D/g,'').slice(-10);
 const panelLink=o=>location.origin+location.pathname+'#panel-arba?'+Object.keys(o).filter(k=>o[k]).map(k=>k+'='+encodeURIComponent(o[k])).join('&');
 /* Campana para que el cliente active los avisos de su pedido */
@@ -1815,7 +1837,7 @@ $('#form').addEventListener('submit',e=>{
   const ped=typeof FOLIO==='number'?'ARBA-'+FOLIO:`ARBA-${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;FOLIO=null;
   const co=CORRIGE&&(estTodos()[CORRIGE]||{}).s==='recibido'?CORRIGE:'';
   const tel=digits($('#tel').value),nom=$('#nom').value.trim(),dir=$('#dir').value.trim(),pmv=$('#pm').value.trim(),nota=$('#nota').value.trim();
-  misGuarda(nom,$('#tel').value.trim(),entrega==='Entrega a domicilio'?dir:'',entrega==='Punto medio'?pmv:'');
+  factGuarda();misGuarda(nom,$('#tel').value.trim(),entrega==='Entrega a domicilio'?dir:'',entrega==='Punto medio'?pmv:'');
   const fa=$('#fac').checked?`RFC ${$('#rfc').value.trim().toUpperCase()} · ${$('#rs').value.trim()} · CP ${$('#cp').value.trim()} · ${$('#reg').value} · ${$('#uso').value} · ${$('#mail').value.trim()}`:'';
   const ent=entrega==='Paso a recoger'?'🏠 Paso a recoger':entrega==='Punto medio'?'📍 Punto medio: '+pmv:'🚚 Domicilio: '+dir;
   const lines=ks.map(k=>{const it=item(k),c=cart[k];if(it.pr==null)quote=true;else tot+=upI(it,c)*c;return `• ${c} x ${it.name}`});
