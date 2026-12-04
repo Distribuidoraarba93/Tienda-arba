@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='329'</script>
+<script>window.ARBA_APPV='330'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7245,8 +7245,8 @@ document.addEventListener('input',ev=>{const c=document.getElementById('cotAdm')
   if(f==='co'){l.co=v;l._sinCo=v==null;if(!l.m&&(!l.k||precioDe(l.k,1)==null))l.pr=sugerido(v)}
   /* v328: el costo que escribes se guarda en el Inventario (si no tenía, solo; si ya tenía otro, te pregunta) */
   if(f==='co'&&l.k){clearTimeout(l._ct);l._ct=setTimeout(async()=>{const c=l.co;if(c==null||!(c>0)||l._pre===c)return;const ant=costoDe(l.k);if(ant!=null&&Math.abs(ant-c)<0.005)return;l._pre=c;
-    if(ant!=null&&!confirm('¿Cambiar el costo de "'+(l.d||'este producto')+'" en tu Inventario?\nAntes: '+ant+' pesos\nAhora: '+c+' pesos'))return;
-    const [id,vi]=l.k.split(':');try{await window.ARBA_FB.docMerge('costos',id,vi==null?{c}:{v:{[vi]:c}});T().toast('💾 Costo guardado en tu Inventario')}catch(er){l._pre=null;T().toast('No se pudo guardar el costo. Revisa tu internet.')}},2500)}
+    /* v330: siempre pregunta antes de guardar (antes se guardaba solo y un 1 tocado por error se quedaba) */if(!confirm(ant!=null?'¿Cambiar el costo de "'+(l.d||'este producto')+'" en tu Inventario?\nAntes: '+ant+' pesos\nAhora: '+c+' pesos':'¿Guardar '+c+' pesos como tu costo de "'+(l.d||'este producto')+'" en el Inventario?'))return;
+    const [id,vi]=l.k.split(':');try{await window.ARBA_FB.docMerge('costos',id,vi==null?{c}:{v:{[vi]:c}});T().toast('💾 Costo guardado en tu Inventario')}catch(er){l._pre=null;T().toast('No se pudo guardar el costo. Revisa tu internet.')}},4000)}
   if(f==='pr'){l.pr=v;l.m=1}
   clearTimeout(window.__cotT);window.__cotT=setTimeout(()=>{const id=x.dataset.i,ff=x.dataset.cotf,pos=x.selectionStart;leeCampos();pintaEd();
     const y=c.querySelector(`[data-cotf="${ff}"][data-i="${id}"]`);if(y){y.focus();try{y.setSelectionRange(pos,pos)}catch(er){}}},700)});

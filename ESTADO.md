@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 10:00 am · versión de la app **329**
+Actualizado: 4 dic 2026, 10:00 am · versión de la app **330**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -230,3 +230,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v327 (4 dic): costos en la cotización de "Ocupo".** Al abrir "🧮 Hacer cotización" desde una solicitud, los costos salían vacíos si todavía no cargaban de Firebase. Ahora, cuando llegan (`arba-cost`), se llenan solos los renglones sin costo. Si aun así sale vacío, ese producto no tiene costo guardado.
 - **v328 (4 dic): el costo de la cotización se guarda en el Inventario.** Al escribir "🔒 Tu costo c/u" de un producto del catálogo, 2.5 s después de dejar de escribir se guarda en `costos` (`docMerge`, `{c}` o `{v:{vi}}`). Si no tenía costo, se guarda solo; si tenía otro, pregunta con "Antes / Ahora". Los productos nuevos y los costos cambiados en Inventario ya salen solos en el Cotizador (lee `ARBA_COST` en vivo).
 - **v329 (4 dic): costos también en cotizaciones ya guardadas.** `pintaEd()` llena con el costo del Inventario cada renglón sin costo, cada vez que se pinta. Si el dueño borra el costo a propósito (`_sinCo`), no se vuelve a llenar.
+- **v330 (4 dic): el costo de la cotización ya no se guarda solo.** Con v328 un "1" escrito por error se guardó como costo. Ahora, 4 s después de dejar de escribir, siempre pregunta "¿Guardar X pesos como tu costo…?" (o "Antes / Ahora" si ya tenía). Un costo mal guardado se corrige en Inventario → ✏️ → "Costo tuyo".
