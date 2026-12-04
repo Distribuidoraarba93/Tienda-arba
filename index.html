@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='326'</script>
+<script>window.ARBA_APPV='327'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7213,6 +7213,7 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
     haceImg().catch(er=>console.warn('img',er));
     T().toast('✅ Lista. Toca "Mandar imagen por WhatsApp"');b.disabled=false;pinta();return}});
 /* v324: abrir el Cotizador ya llenado desde una solicitud "Ocupo" del repartidor */
+/* v327: si los costos llegan después de abrir la cotización, se llenan solos los que estaban vacíos */window.addEventListener('arba-cost',()=>{try{if(!ED||!ED.it||!ED.it.length)return;leeCampos();let n=0;ED.it.forEach(l=>{if(l.k&&l.co==null){const c=costoDe(l.k);if(c!=null){l.co=c;n++}}});if(n)pintaEd()}catch(e){}});
 window.ARBA_COTNUEVA=o=>{const b=document.querySelector('#duBar [data-du="cot"]');if(b)b.click();
   setTimeout(()=>{if(!caja())return;ED={it:[],s:'b',cl:String(o.cl||'').slice(0,60),no:String(o.no||'').slice(0,300),rr:o.r||''};
     (o.it||[]).forEach(x=>{const l=nuevaLinea(x.k);if(l){l.c=+x.c||1;ED.it.push(l)}});pintaEd();const d=caja().querySelector('#cotEd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});
