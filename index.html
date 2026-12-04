@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='291'</script>
+<script>window.ARBA_APPV='292'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3080,14 +3080,16 @@ function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||
   unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();try{pintaCr()}catch(er){}if(x)altas()}),
     F.negVer('creditos',x=>{CRS=x||[];try{pintaCr();pintaC()}catch(er){}}))}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
-const ALTAS=[['2026-11-29',['Juan Fritanga','Manuel Fritanga','Raúl','Maravilla','Contreras','Mayra','Unidad','Norteñito','Eli Productora Superior','Palenque','Carboneras']],['2026-11-29b',[['Aguayo',{'t1:0':20,'t1:1':9,'t7:1':9,'t3:0':9,'t13':9},'Sin devoluciones']]],['2026-11-29e',['El Viejón']],['2026-11-29f',[['Nova',{'t1:0':17}],'Ángel','Salo','Luján']]];
-const COSUPD=[['2026-12-03c',{a86:{c:59.67,p:'City Club'}}],['2026-12-03b',{a24:{c:209,p:'City Club'}}],['2026-12-03a',{a80:{v:{0:75.01,1:300.02},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a81:{c:35,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a82:{v:{0:82.5,1:330},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a83:{v:{0:37.5,1:150},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a84:{v:{0:130,1:325,2:1300},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a85:{v:{0:18.75,1:75},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},b24:{v:{0:21.25,1:85},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a79:{v:{0:140,1:560},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a86:{c:179,p:'City Club'},a87:{c:229,p:'City Club'},a88:{c:158.99,p:'City Club'},h6:{c:449,p:'City Club'}}],['2026-11-30l',{a1:{c:399,p:'City Club'},a12:{c:300,p:'City Club'},a40:{c:90,p:'City Club'},d8:{c:462,p:'City Club'},x27:{c:99,p:'City Club'}}],['2026-11-30k',{b23:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b16:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b17:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b18:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b19:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b20:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b21:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b22:{p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'}}],['2026-11-30j',{b23:{c:74.5,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b16:{c:83.3,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b17:{c:86.19,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b18:{c:119.4,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b19:{c:60.5,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b20:{c:41.2,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b21:{c:43.7,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'},b22:{c:43.7,p:'Dulcería Abastos · Lucha Obrera 256 · tel. 614 484 8574 / 614 410 4022'}}],['2026-11-30i',{a15:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a71:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a72:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},x24:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},dp31:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a73:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a74:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a75:{p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'}}],['2026-11-30h',{a73:{c:511.34,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a74:{c:59.66,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a75:{c:201.84,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a76:{c:65,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a77:{c:35,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a78:{v:{0:135,1:67.5},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a79:{v:{0:150,1:600},p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'},a58:{c:575,p:'Jesús Manuel Armendáriz · Central de Abastos, bodega 9'}}],['2026-11-30g',{a15:{c:193.17,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a71:{c:116.45,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},a72:{c:64.38,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},x24:{c:52.51,p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'},dp31:{v:{1:315.08},p:'Abarrotes Institucionales · tel. 614 424 0025 ext. 115 y 117'}}]];
-const PUPD=[['2026-11-29c','Aguayo',{'t3:0':9}],['2026-11-29d','Aguayo',{'t13':9}],['2026-12-01a','Nova',{'t6':17,'t3:0':15}],['2026-12-01b','Mayra',{'t8':3.5,'t5:0':6}],['2026-12-01c','Nova',{'t1:0':null}],['2026-12-01d','Ángel',{'t5:2':7}]];
+/* Lotes de altas, precios especiales y costos/proveedores: van CIFRADOS en produccion/lotes.json (solo tu Máster los abre con tu llave).
+   ⚠️ NUNCA poner aquí en claro costos, proveedores ni precios de clientes: este archivo lo puede ver cualquiera. Aquí solo van vacíos. */
+const ALTAS=[],COSUPD=[],PUPD=[];
 let altando=false;
 /* Se puede reanudar: si se corta a medias (la app se actualizó o se cerró), al abrir otra vez termina los que falten.
    La marca de "ya hecho" se pone hasta el final, así no se vuelven a crear los que borres después. */
 async function altas(){if(altando)return;altando=true;const F=FB();
-  try{for(const [lote,ns] of ALTAS){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
+  try{let X=null;try{X=window.ARBA_PRODLEE?await window.ARBA_PRODLEE('lotes.json'):null}catch(er){console.warn('lotes',er)}
+    const ALTAS2=[...((X&&X.ALTAS)||[]),...ALTAS],PUPD2=[...((X&&X.PUPD)||[]),...PUPD],COSUPD2=[...((X&&X.COSUPD)||[]),...COSUPD];
+    for(const [lote,ns] of ALTAS2){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
       for(const it of ns){const n=Array.isArray(it)?it[0]:it,pr=Array.isArray(it)?it[1]:{},nt=Array.isArray(it)&&it[2]||'';if(CS.some(c=>nm(c.n)===nm(n)))continue;
         const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);
@@ -3097,13 +3099,13 @@ async function altas(){if(altando)return;altando=true;const F=FB();
       await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns.map(it=>Array.isArray(it)?it[0]:it)});
       if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}
     /* Precios que se agregan a la lista de un cliente que ya existe (se mezclan con los que ya tenga) */
-    for(const [lote,n,pr] of PUPD){const flag='pupd-'+lote;if(await F.docGet('dueno',flag))continue;
+    for(const [lote,n,pr] of PUPD2){const flag='pupd-'+lote;if(await F.docGet('dueno',flag))continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
       const c=CS.find(x=>nm(x.n)===nm(n)),l=c&&LS.find(x=>x.id===c.l);if(!l)continue;
       const np={...(l.p||{}),...pr};for(const k in np)if(np[k]==null)delete np[k];/* null = quitar ese precio especial */
       await F.negGuardar('listas',l.id,{n:l.n,d:l.d||0,p:np});await F.docSet('dueno',flag,{f:Date.now()})}
     /* Costos y proveedor de facturas (privado): se mezclan con lo que ya tenga cada producto */
-    for(const [lote,M] of COSUPD){const flag='cos-'+lote;if(await F.docGet('dueno',flag))continue;
+    for(const [lote,M] of COSUPD2){const flag='cos-'+lote;if(await F.docGet('dueno',flag))continue;
       for(const [id,d] of Object.entries(M))await F.docMerge('costos',id,d);await F.docSet('dueno',flag,{f:Date.now()})}}
   catch(e){console.warn('altas',e)}finally{altando=false}}
 window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',iniciar);if(FB())iniciar();
@@ -4596,6 +4598,9 @@ async function carga(){if(cargando||!ok())return;cargando=true;edo='cargando';pi
   catch(e){console.warn('prod',e);edo='error'}
   finally{cargando=false;pinta()}}
 async function dia(f){if(DAT[f])return DAT[f];const o=await trae(f+'.json');if(!o)throw 'sin archivo '+f;DAT[f]=await abre(o);return DAT[f]}
+/* Para otros módulos del Máster: abre un archivo cifrado de produccion/ (ej. lotes.json) con tu llave */
+window.ARBA_PRODLEE=async u=>{if(!ok())return null;if(!KEY){const d=await F().docGet('dueno','prod');if(!d||!d.priv)return null;KEY=await crypto.subtle.importKey('jwk',d.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits'])}
+  const o=await trae(u);return o?await abre(o):null};
 async function precios(){if(PREC)return PREC;const o=await trae('precios.json');PREC=o?await abre(o):[];return PREC}
 async function crear(btn){if(!ok())return;if(!confirm('¿Crear tu llave de Producción? Solo se hace una vez.'))return;
   btn.disabled=true;btn.textContent='Creando…';
