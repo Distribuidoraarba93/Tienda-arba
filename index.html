@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='293'</script>
+<script>window.ARBA_APPV='294'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3059,9 +3059,9 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.nlDel){if(CS.some(c=>c.l===b.dataset.nlDel)){T().toast('Esa lista tiene clientes. Cámbialos de lista primero.');return}
     if(confirm('¿Borrar esta lista?')&&await window.ARBA_HUELLA()){await F.negBorrar('listas',b.dataset.nlDel);$$('#negEd').hidden=true}}
   else if('ncAdd' in b.dataset){const n=$$('#ncNom').value.trim();let l=$$('#ncLis').value;const nt=($$('#ncNt').value||'').trim().slice(0,120);if(!n){T().toast('Escribe el nombre del cliente');return}
-    const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);let nueva=null;
+    const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(10);let nueva=null;
     if(!l||l==='__propia'){nueva={id:'L'+rid(12),n:'Precios de '+n.slice(0,50),d:0,p:{}};await F.negGuardar('listas',nueva.id,{n:nueva.n,d:0,p:{}});l=nueva.id}
-    await F.negGuardar('clientes',code,{n:n.slice(0,60),l,...(nt?{nt}:{})});$$('#ncNom').value='';$$('#ncNt').value='';
+    await F.negGuardar('clientes',code,{n:n.slice(0,60),l,lg:1,...(nt?{nt}:{})});$$('#ncNom').value='';$$('#ncNt').value='';
     if(nueva){T().toast('Cliente agregado. Ahora pon sus precios 👇');editor(nueva)}else T().toast('Cliente agregado: '+code)}
   else if(b.dataset.ncNt){const c=CS.find(x=>x.id===b.dataset.ncNt);const v=prompt('Condiciones que verá '+c.n+' (ej. Sin devoluciones). Déjalo vacío para quitarlas:',c.nt||'');if(v==null)return;
     const {id,...d}=c;await F.negGuardar('clientes',c.id,{...d,nt:v.trim().slice(0,120)});T().toast('Condiciones guardadas ✅')}
@@ -3077,8 +3077,25 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.')&&await window.ARBA_HUELLA())await F.negBorrar('clientes',b.dataset.ncDel)}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya publicaste las reglas nuevas de Firebase?')}});
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
-  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();try{pintaCr()}catch(er){}if(x)altas()}),
+  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();try{pintaCr()}catch(er){}if(x){altas();setTimeout(alarga,2500)}}),
     F.negVer('creditos',x=>{CRS=x||[];try{pintaCr();pintaC()}catch(er){}}))}
+/* v294: códigos de cliente LARGOS (nombre + 10 letras al azar) para que nadie los adivine.
+   Los clientes que ya existían con código corto se cambian una sola vez (tú confirmas). Se copian su crédito y su empresa.
+   Las ligas viejas dejan de servir: se manda la nueva con 📤 Liga. Los clientes nuevos ya nacen con código largo. */
+let alargando=false,alargaNo=false;const ALARGADOS=new Set();
+async function alarga(){if(alargando||alargaNo)return;const F=FB();if(!F||!F.admin||!F.admin())return;
+  const cortos=CS.filter(c=>!c.lg&&!ALARGADOS.has(c.id));
+  if(!cortos.length)return;alargando=true;
+  try{if(!confirm('🔐 Seguridad: voy a cambiar el código de tus '+cortos.length+' clientes de negocio por uno más largo para que nadie lo pueda adivinar.\n\nSus ligas viejas dejan de servir: a cada uno le mandas su liga nueva con 📤 Liga en Precios negocio.\n\n¿Lo hago ya?')){alargaNo=true;return}
+    let k=0,mal=0;
+    for(const c of cortos){const viejo=c.id;const nuevo=(String(c.n||'').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(10);
+      try{if(ALARGADOS.has(viejo))continue;ALARGADOS.add(viejo);if(!await F.docGet('clientes',viejo))continue;const {id,...d}=c;await F.negGuardar('clientes',nuevo,{...d,lg:1,ant:viejo});
+        const cr=await F.docGet('creditos',viejo).catch(()=>null);if(cr){await F.negGuardar('creditos',nuevo,cr);await F.negBorrar('creditos',viejo).catch(()=>{})}
+        const em=await F.docGet('empresas',viejo).catch(()=>null);if(em)await F.docSet('empresas',nuevo,em).catch(()=>{});
+        await F.negBorrar('clientes',viejo);k++}
+      catch(er){console.warn('alarga',viejo,er);ALARGADOS.delete(viejo);mal++}}
+    T().toast('🔐 Listo: '+k+' códigos nuevos'+(mal?' ('+mal+' no se pudieron, se reintenta luego)':'')+'. Manda las ligas nuevas con 📤 Liga.')}
+  finally{alargando=false}}
 /* Alta de una sola vez de clientes que pidió el dueño (cada uno con su lista propia, sin precios especiales: ven los precios normales) */
 /* Lotes de altas, precios especiales y costos/proveedores: van CIFRADOS en produccion/lotes.json (solo tu Máster los abre con tu llave).
    ⚠️ NUNCA poner aquí en claro costos, proveedores ni precios de clientes: este archivo lo puede ver cualquiera. Aquí solo van vacíos. */
@@ -3092,10 +3109,10 @@ async function altas(){if(altando)return;altando=true;const F=FB();
     for(const [lote,ns] of ALTAS2){const flag='alta2-'+lote;const ya=await F.docGet('dueno',flag);if(ya&&ya.fin)continue;
       const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();let k=0;
       for(const it of ns){const n=Array.isArray(it)?it[0]:it,pr=Array.isArray(it)?it[1]:{},nt=Array.isArray(it)&&it[2]||'';if(CS.some(c=>nm(c.n)===nm(n)))continue;
-        const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(4);
+        const code=(n.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(10);
         let lid=(LS.find(l=>nm(l.n)===nm('Precios de '+n))||{}).id;
         if(!lid){lid='L'+rid(12);await F.negGuardar('listas',lid,{n:'Precios de '+n,d:0,p:pr})}
-        await F.negGuardar('clientes',code,{n,l:lid,...(nt?{nt}:{})});CS.push({id:code,n,l:lid});k++}
+        await F.negGuardar('clientes',code,{n,l:lid,lg:1,...(nt?{nt}:{})});CS.push({id:code,n,l:lid,lg:1});k++}
       await F.docSet('dueno',flag,{fin:1,f:Date.now(),n:ns.map(it=>Array.isArray(it)?it[0]:it)});
       if(k)T().toast('Di de alta '+k+' clientes de negocio ✅')}
     /* Precios que se agregan a la lista de un cliente que ya existe (se mezclan con los que ya tenga) */
