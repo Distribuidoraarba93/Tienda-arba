@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='320'</script>
+<script>window.ARBA_APPV='321'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1788,8 +1788,8 @@ window.ARBA_RTXT=()=>{const rt=document.body.classList.contains('rtienda');const
 document.addEventListener('click',async e=>{const b=e.target.closest('#ocEnv');if(!b)return;const ks=Object.keys(cart).filter(k=>cart[k]>0);if(!ks.length){toast('Escoge primero lo que ocupas');return}
   if(!window.ARBA_REPA_OCUPO){toast('Abre tu app de repartidor para mandarlo');return}
   const L=ks.map(k=>{const it=window.ARBA_T.item(k);return cart[k]+' × '+(it&&it.name?it.name:k)});b.disabled=true;b.textContent='Mandando…';
-  L.push('Total aprox. '+$('#total').textContent);
-  try{await window.ARBA_REPA_OCUPO(L,($('#ocPara').value||'').trim().slice(0,40),($('#ocNota').value||'').trim().slice(0,120));cart={};save();renderCart();$('#ocPara').value='';$('#ocNota').value='';
+  const nP=L.length;L.push('Total aprox. '+$('#total').textContent);
+  try{await window.ARBA_REPA_OCUPO(L,($('#ocPara').value||'').trim().slice(0,40),($('#ocNota').value||'').trim().slice(0,120),nP);cart={};save();renderCart();$('#ocPara').value='';$('#ocNota').value='';
     const x=document.querySelector('#drawer [data-close]');if(x)x.click();toast('🙋 Listo, le llegó a Arturo. Lo ves en 🙋 Ocupo de tu app')}
   catch(er){console.warn(er);toast('No se pudo mandar. Revisa tu internet.')}finally{b.disabled=false;b.textContent='🙋 Mandar a Arturo'}});
 /* v304: botón ✅ Listo al terminar el pedido: cierra el carrito y regresa a la tienda */
@@ -2834,10 +2834,10 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente')}}));
     const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>`).join('')}
   /* v317: desde la tienda del repartidor, lo que escoge se manda como "Ocupo" (no es pedido). Se junta en pocas solicitudes para no llenarte de avisos */
-  window.ARBA_REPA_OCUPO=async(lineas,para,nota)=>{const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
+  window.ARBA_REPA_OCUPO=async(lineas,para,nota,nP)=>{const nPr=nP||lineas.length;const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
     const grupos=[];let cur=[];const cabe=L=>(pre+L.join(' · ')).length<=300;lineas.forEach(l=>{if(cur.length&&!cabe([...cur,l])){grupos.push(cur);cur=[]}cur.push(l.slice(0,280))});if(cur.length)grupos.push(cur);
     const nom=(ruta&&ruta.n||'').slice(0,40),L=misSol();
-    for(let i=0;i<grupos.length;i++){const g=grupos[i],pn=(para?'Para '+para:'Varios')+' · '+lineas.length+(lineas.length===1?' producto':' productos')+(grupos.length>1?' ('+(i+1)+'/'+grupos.length+')':'');
+    for(let i=0;i<grupos.length;i++){const g=grupos[i],pn=(para?'Para '+para:'Varios')+' · '+nPr+(nPr===1?' producto':' productos')+(grupos.length>1?' ('+(i+1)+'/'+grupos.length+')':'');
       const id=await F.solNueva({r:RC,n:nom,t:'ocupo',k:'',pn:pn.slice(0,120),q:0,nota:(pre+g.join(' · ')).slice(0,300)});L.push({id,t:'ocupo',pn:pn.slice(0,120),q:0,f:Date.now()})}
     try{localStorage.setItem(SKEY,JSON.stringify(L.slice(-40)))}catch(er){}if(!document.getElementById('rSol').hidden)solPinta()};
   /* ===== v319: cotizaciones de Arturo (en 🙋 Ocupo) y corte del día (💵 Corte) ===== */

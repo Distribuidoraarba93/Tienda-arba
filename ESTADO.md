@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **320**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **321**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -221,3 +221,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - **Cotizar → 🚚 Mandar a repartidor** (escoges el número del repartidor): crea `cotrepa/CR…` (hoja limpia, total, cliente) y agrega el id a `rutas/{RUTA}.cq`. Al repartidor le llega aviso; en su pestaña 🙋 Ocupo (con globito rojo) la ve, 👁️ Ver, ✅ Confirmar orden o ❌ No (con motivo). Te llega "🧾 Orden de compra de David". En Máster → Entregas → 🧾 Cotizaciones a repartidores ves el estatus.
   - Servidor: `cotRepaNueva`, `cotRepaCambio`, `corteMandado` (usa `onDocumentWritten`). Reglas: `cotrepa` (el repartidor solo cambia s a confirmada/rechazada una vez) y `cortes` (función `corteOk`, id = ruta_fecha, no se cambia ya revisado). **FALTA subir desde Cloud Shell: `--only functions,firestore:rules`.** Sin eso no funcionan.
 - **v320 (4 dic):** tienda del repartidor: el botón flotante "🚚 Mis pedidos" (`#rVolver`) se esconde mientras hay un producto abierto o la lista de Ocupo (tapaba "Ocupo esto"); se quitó "Clientes también llevan" (`.rel`) en su tienda.
+- **v321 (4 dic):** Ocupo del repartidor: contaba el renglón del total como producto ("3 productos" con 2). Ya cuenta solo productos.
