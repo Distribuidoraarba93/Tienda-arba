@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **296**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **297**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -192,3 +192,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v280 (3 dic):** alcohol sólido h6: paquete de 24 latas de 200 g, foto con la marca de la tienda tapada. Falta foto de cacahuate garapiñado (b24) y gramos de La Lechera.
 - **v281 (3 dic):** La Lechera a87: paquete de 8 latas de 375 g. Solo falta foto del cacahuate garapiñado (b24).
 - **v282 (3 dic):** foto del cacahuate garapiñado (b24). Los 11 nuevos de las facturas del 3 dic ya tienen foto; siguen en borrador hasta que Arturo los publique.
+- **v297 (3 dic):** foto del azúcar en sobres Combate (a89, `img/azucar-combate.webp`). Sigue en borrador.

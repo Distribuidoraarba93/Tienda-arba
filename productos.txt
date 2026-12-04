@@ -1873,7 +1873,7 @@ sat: 50161509
 borrador: sí
 precio: 431.26 pesos
 presentación: Caja con 1,000 sobres de 5 g
-dibujo: caja
+foto: azucar-combate
 descripción: Azúcar estándar en sobres individuales de 5 g, caja con 1,000 piezas. Para cafeterías, restaurantes, oficinas y eventos.
 
 Azúcar estándar Zulka 1 kg
