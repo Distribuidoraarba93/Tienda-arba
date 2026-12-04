@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='307'</script>
+<script>window.ARBA_APPV='308'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2137,6 +2137,10 @@ function pedVisto(r){const A=window.ARBA_ASIG;if(!A||!['aceptado','pagado','cami
 function pedRepSel(r){const A=window.ARBA_ASIG;if(!A||r.e==='Paso a recoger'||!['aceptado','pagado','camino'].includes(r.s))return '';const R=A.rut(),cur=A.de(r.id);
   if(!R.length)return '<div class="pcm">🚚 Agrega repartidores en ☰ Menú → Entregas</div>';
   return `<label class="pcm" style="display:flex;align-items:center;gap:8px;font-weight:700">🚚 Repartidor<select data-prep="${esc(r.id)}" style="flex:1">${cur?'':'<option value="">— Elige repartidor —</option>'}${R.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.n)}</option>`).join('')}${cur?'<option value="">— Quitar repartidor —</option>':''}</select></label>`+pedCobro(r,cur)}
+/* v308: pedCobro faltaba (los pedidos con repartidor salían "no se pudo mostrar"). Solo enseña cómo va a cobrar el repartidor, si ya se escogió en Entregas */
+function pedCobro(r,cur){try{if(!cur||!window.ARBA_ASIG)return '';const ru=(window.ARBA_ASIG.rut()||[]).find(x=>x.id===cur),c=ru&&ru.e&&ru.e[r.id]&&ru.e[r.id].co;if(!c||!c.t)return '';
+  const N={efectivo:'💵 Cobra en efectivo',tarjeta:'💳 Cobra con tarjeta',transfer:'🏦 Ya pagó por transferencia',recibir:'🤝 Paga al recibir',deposito:'🏦 Cobra depósito',nota:'📝 Va como nota (crédito)'};
+  return `<div class="pcm">${esc(N[c.t]||c.t)}${c.m?' · '+esc(c.m):''}</div>`}catch(e){return ''}}
 document.addEventListener('change',e=>{const s=e.target.closest('[data-prep]');if(!s||!window.ARBA_ASIG)return;window.ARBA_ASIG.asignar(s.dataset.prep,s.value)});
 /* Contra pedidos falsos: ¿el WhatsApp del pedido es de un cliente registrado? */
 function regBadge(r){const R=window.ARBA_REGS;if(!R)return '';const t=String(r.tel||'').replace(/\D/g,'').slice(-10);if(t.length<10)return '';const x=R[t];
