@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='309'</script>
+<script>window.ARBA_APPV='310'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4213,7 +4213,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
   (function(){var m=b.querySelector('#duMenu'),mb=b.querySelector('#duMenuB'),n=b.querySelector('#menuN');
-   var abre=function(si){m.hidden=!si;mb.setAttribute('aria-expanded',si?'true':'false');mb.classList.toggle('duon',si);document.documentElement.style.overflow=si?'hidden':''};
+   var abre=function(si){/* v310: en iPhone el Menú no se veía cuando la barra se podía deslizar (la barra lo recortaba); con el Menú abierto la barra deja de recortar */if(si)b.scrollLeft=0;b.style.overflowX=si?'visible':'';m.hidden=!si;mb.setAttribute('aria-expanded',si?'true':'false');mb.classList.toggle('duon',si);document.documentElement.style.overflow=si?'hidden':''};
    mb.addEventListener('click',function(e){e.stopPropagation();abre(m.hidden)});
    m.addEventListener('click',function(e){if(e.target===m){abre(false);return}if(e.target.closest('button,a'))setTimeout(function(){abre(false)},0)});
    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)abre(false)});
