@@ -162,13 +162,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Terracota: Arturo confirmó el 1 dic que se queda **publicado**.
 - Revisión del 1 dic, 6:50 pm: v246 en línea, `sw.js` e `index.html` con la misma versión, los 39 `<script>` pasan `node --check` y Terracota está publicado (sin `borr`). Sin cambios en la app.
 
-### Producción del pizarrón para el miércoles 2 dic (sin cargar todavía)
-- Arturo dijo que todavía faltaban pedidos; **no se ha cargado a Producción**. Cuando mande la foto final, se carga con fecha 2026-12-02.
-- Al 1 de diciembre a las 5:41 pm: **331.5 kg de masa → 4¾ batidas** (5,605 pesos), equivalen a unos 518 paquetes de 10. Con 4¾ sobran como 7 kg, unos 11 paquetes de 10.
-  - David: 60 de 10, 15 de 6, Dosto (30 paquetes de 20 tacos de 14 g) y 3 de Gera.
-  - Lorenzo: 72 de 10, 30 de 6, Nova (260 de 10 y 25 de buñuelo chico), Salo (9 de burrito), Luján (15 paquetes de 20 burritos), Juan (20 de 110) y Mayra (50 de 150 y 50 de 90).
-  - Tercera columna: Maravilla (10 paquetes de 20 tacos de 14 g y 1 paquete de 20 burritos).
-- Reglas de cálculo: 71.3 kg por batida; testal de 64 g (tienda, burrito); taco chico 14 g; buñuelo chico 30 g; Gera 77.8 g (bola de 2,800 g para 36 testales). A los especiales (montados, burro jumbo y tacos) se les suma merma por pedido: 500 g si pasa de 6 kg y 300 g si es de 6 kg o menos. Se trabaja por cuartos: se sube un cuarto si faltan de 10 a 22 paquetes de 10.
+### Producción del miércoles 2 dic: cargada el 3 dic (4¾ batidas). Precios confirmados por Arturo: Dosto/Maravilla paquete de 20 tacos 30; integral de 10 de ruta 22; buñuelo grande 28; Nova 17 el de 10 y buñuelo chico 15; Luján/Maravilla paquete de 20 burritos 46; Juan montado chico 4.50; Mayra montado jumbo 6 y burro jumbo 3.50; Aguayo de 10 a 20.
 
 ### Cuando pase
 14. Gas: el tanque de 800 pesos se cambió el 29 nov. Cuando se acabe, contar cuántas batidas duró.
