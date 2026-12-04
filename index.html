@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='334'</script>
+<script>window.ARBA_APPV='335'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -875,6 +875,11 @@ body:has(#duBar) .drawer.on{z-index:62}body:has(#duBar) .modal.on{z-index:63}
 #duMenu .dmas{margin-top:12px}#duMenu .dmas>summary{cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;border:1px dashed #ffffff33;text-align:center;font:700 13.5px Poppins,system-ui;color:#c9d3e3}#duMenu .dmas>summary::-webkit-details-marker{display:none}#duMenu .dmas[open]>summary{margin-bottom:8px}html.claro #duMenu .dmas>summary{color:#1b2433;border-color:#0b152533}
 .dvia{display:flex;gap:8px;margin:0 0 10px}.dvia>button{flex:1;margin:0!important;width:auto}
 @media (max-width:560px){#duBar{gap:3px;padding:6px 5px}#duBar>a:not([hidden]),#duBar>button:not([hidden]),#duBar>b{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:5px 2px;border-radius:12px;font:600 9.5px/1.1 Poppins,system-ui;letter-spacing:-.2px}#duBar>b{font-weight:800}#duBar>*>em{margin:0;font-size:18px;line-height:1}#duBar>*>.dun{position:absolute;top:1px;right:1px;margin:0;font-size:9.5px;padding:0 4px}}
+/* v335: barra de abajo en el Máster: Inicio, Categorías, Carrito + Clientes, Corte y Bloquear (Clips, Mi pedido y WhatsApp son para clientes) */
+.bnav .bmst{display:none!important}
+body:has(#duBar) .bnav [data-bn=clips],body:has(#duBar) .bnav [data-bn=pedido],body:has(#duBar) .bnav>a[href*="wa.me"]{display:none!important}
+body:has(#duBar) .bnav .bmst{display:grid!important}
+@media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
 html.vprev body{padding-top:34px}html.vprev header,html.vprev #repaW .rh{top:34px!important}
 </style>
 <script>try{var A=JSON.parse(localStorage.getItem('arba-aj')||'{}');var c=document.documentElement.classList;if(A.l)c.add('l-'+A.l);if(A.f)c.add('f-'+A.f);if(A.v==='lista')c.add('v-lista');if(A.t==='claro'||(A.t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))c.add('claro')}catch(e){}</script>
@@ -1224,6 +1229,9 @@ header .bar{position:relative}
   <button data-bn="carrito" id="bnCart"><span class="bi">🛒</span>Carrito<b id="bnCount">0</b></button>
   <button data-bn="pedido"><span class="bi">📍</span>Mi pedido</button>
   <a href="https://wa.me/526141077999" target="_blank" rel="noopener"><span class="bi">💬</span>WhatsApp</a>
+  <button type="button" class="bmst" data-mst="cli"><span class="bi">👥</span>Clientes</button>
+  <button type="button" class="bmst" data-mst="corte"><span class="bi">💵</span>Corte</button>
+  <button type="button" class="bmst" data-mst="lock"><span class="bi">🔒</span>Bloquear</button>
 </nav>
 <button class="cbar" id="cbar" hidden><span class="ci">🛒<b id="cbN">0</b></span><span class="ct"><small>Tu pedido</small><b id="cbT">0 pesos</b></span><span class="cg">Ver carrito →</span></button>
 <div class="toast" id="toast"></div>
@@ -7420,6 +7428,6 @@ document.head.appendChild(st);
 })();
 </script>
 <script>/* v334: botones dentro de otras pantallas que abren una sección del Máster (Precios por negocio y Créditos, dentro de Clientes) */
-document.addEventListener('click',function(e){var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
+document.addEventListener('click',function(e){var m=e.target.closest('.bnav [data-mst]');if(m){var t2=document.querySelector('#duMenu [data-du="'+m.dataset.mst+'"]');if(t2)t2.click();return}var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
 </body>
 </html>
