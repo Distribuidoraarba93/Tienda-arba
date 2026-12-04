@@ -75,6 +75,14 @@ exports.pedidoEstatus = onDocumentUpdated('pedidos/{id}', async e => {
       url: TIENDA + '#estatus?p=' + encodeURIComponent(b.p || ''), tag: 'arba-pc-' + b.p,
     });
   }
+  // Respuesta del repartidor al comentario del cliente → al cliente y a ti
+  if (b.rp && a.rp !== b.rp) {
+    await enviar(await tokens({rol: 'cliente', p: e.params.id}), {
+      title: '🚚 Respuesta del repartidor · ' + num(b.p), body: b.rp,
+      url: TIENDA + '#estatus?p=' + encodeURIComponent(b.p || ''), tag: 'arba-rp-' + b.p,
+    });
+    await alDueno('rep', {title: '💬 El repartidor contestó · ' + num(b.p), body: b.rp, url: TIENDA + '?dueno=1#panel-arba', tag: 'rp-' + b.p});
+  }
   if (a.s === b.s || !EST[b.s]) return;
   const [t, m] = EST[b.s];
   await enviar(await tokens({rol: 'cliente', p: e.params.id}), {
@@ -91,7 +99,7 @@ exports.rutaCambio = onDocumentUpdated('rutas/{code}', async e => {
   const nuevos = (b.ids || []).filter(id => !(a.ids || []).includes(id) && b.e && b.e[id]);
   for (const id of nuevos) {
     const x = b.e[id];
-    await enviar(lista, {title: '📦 Nueva entrega ' + num(x.p), body: [x.n, x.d, x.T].filter(Boolean).join(' · '), url, tag: 'ent-' + id});
+    await enviar(lista, {title: '📦 Nueva entrega ' + num(x.p), body: [x.n, x.d, x.T, x.no ? '💬 ' + x.no : ''].filter(Boolean).join(' · '), url, tag: 'ent-' + id});
   }
   const ma = (a.m || []).length ? a.m[a.m.length - 1].f : 0;
   const mb = (b.m || []).length ? b.m[b.m.length - 1] : null;

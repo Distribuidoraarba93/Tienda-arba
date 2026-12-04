@@ -36,6 +36,13 @@ service cloud.firestore {
         && request.resource.data.vi == request.time
         && request.resource.data.r is string && request.resource.data.r.size() < 40
         && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))
+        && id in get(/databases/$(database)/documents/rutas/$(request.resource.data.r)).data.ids)
+      // Respuesta del repartidor al comentario del cliente (v303): solo en pedidos que le asignaste
+      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rp', 'rpf', 'r'])
+        && request.resource.data.rp is string && request.resource.data.rp.size() > 0 && request.resource.data.rp.size() <= 200
+        && request.resource.data.rpf == request.time
+        && request.resource.data.r is string && request.resource.data.r.size() < 40
+        && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))
         && id in get(/databases/$(database)/documents/rutas/$(request.resource.data.r)).data.ids);
     }
 
