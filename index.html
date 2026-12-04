@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='310'</script>
+<script>window.ARBA_APPV='311'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -747,6 +747,8 @@ body.dlock #duVolver{display:block;position:fixed;top:calc(10px + env(safe-area-
 body.dlock #panel .box{padding-top:56px}
 /* En celular el panel del Máster sale en pantalla completa (sin la tienda moviéndose atrás) */
 @media(max-width:700px){#panel{padding:0!important;place-items:stretch!important}#panel .box{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#panel [data-closep]{top:calc(10px + env(safe-area-inset-top))!important}}
+/* v311: en el Máster, el estatus de un pedido también sale en pantalla completa (antes se asomaba cortado el título del panel) */
+@media(max-width:700px){body.dueno #estado{padding:0!important;place-items:stretch!important}body.dueno #estado .box{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;overflow:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 html.claro body.dcerr #duPanel{background:#ffffffee;color:#8a5a00;border-color:#d9a400}
 html.claro body.dcerr #duPanel.pend{background:#e53935;color:#fff}
 /* Aviso del inicio en la app de dueño */
@@ -2021,7 +2023,7 @@ setInterval(()=>document.querySelectorAll('[data-eta]').forEach(e=>{const d=+e.d
 const CREDH=()=>{try{return window.ARBA_CREDH?window.ARBA_CREDH():''}catch(e){return ''}};
 function estHtml(p){const o=estTodos()[p];if(!o)return '<h3>Estatus de tu pedido</h3><p>No encontramos ese pedido en este celular. Abre el link que te mandamos por WhatsApp.</p>';
   const rec=o.e==='r'||o.s==='listo';const n=EST_ORDEN[o.s]||1;
-  const pasos=[['recibido','Pedido recibido','Ya nos llegó tu pedido por WhatsApp.'],['aceptado','Pedido aceptado','Lo estamos preparando.'],['pagado','Pago recibido','Gracias, ya quedó tu pago.'],
+  const pasos=[['recibido','Pedido recibido','Ya nos llegó tu pedido.'],['aceptado','Pedido aceptado','Lo estamos preparando.'],['pagado','Pago recibido','Gracias, ya quedó tu pago.'],
     rec?['listo','Listo para recoger','Ya puedes pasar por él.']:['camino','Va en camino','Tu pedido ya va para allá. 🚚'],['entregado',rec?'Recogido':'Entregado','¡Gracias por tu compra!']];
   const fec=new Date(o.f||Date.now()).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   let h=CREDH()+`<h3>Tu pedido ${pedN(p)}</h3><p class="note" style="margin:0">Actualizado: ${fec}</p>`;
@@ -2033,7 +2035,7 @@ function estHtml(p){const o=estTodos()[p];if(!o)return '<h3>Estatus de tu pedido
   h+='<ol class="est">'+pasos.map(([k,t,d],i)=>{const lv=i+1,cls=lv<n||(lv===n&&k==='entregado')?'hecho':lv===n?'ahora':'';
     const extra=cls==='ahora'&&o.t?` <br>🕒 ${rec?'Listo en':'Llega en'}: ${o.t}`:'';
     return `<li class="${cls}"><span class="dot">${cls==='hecho'?'✓':lv}</span><div><b>${t}</b>${cls?`<small>${d}${extra}</small>`:''}</div></li>`}).join('')+'</ol>';
-  if(n===2&&!o.t)h+='<p class="note">Te avisamos por WhatsApp en cuanto cambie.</p>';
+  if(n===2&&!o.t)h+='<p class="note">'+(('Notification' in window)&&Notification.permission==='granted'?'Te avisamos aquí en tu celular en cuanto cambie.':'Te avisamos por WhatsApp en cuanto cambie.')+'</p>';
   const nb=n<5?campana():'';
   if(o.s==='recibido'&&corrU(p))h+=`<div class="corrbox"><button type="button" class="go" data-corrige="${esc(p)}">✏️ Corregir mi pedido</button><small>Puedes cambiarlo mientras todavía no lo aceptamos.</small></div>`;
   if(['aceptado','pagado','camino','listo','entregado'].includes(o.s))h+=`<p style="margin:12px 0 0"><button type="button" class="sec" style="padding:0 14px" data-verorden="${esc(p)}">🧾 Ver mi orden de compra</button></p>`;
