@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **304**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **305**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -200,3 +200,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v302 (4 dic): un solo horario de entrega, de 6 am a 3 pm** (lo que andan las rutas, Arturo). Se quitaron los horarios de 6 a 9, 9 a 12 y 12 a 3 en: ventana "¿Para qué día?", Programar del pedido (`#pfSeg` queda oculto con una sola opción, `franja='6 am a 3 pm'`) y "Programar un pedido yo" del Máster (`#mpF`). Los pedidos viejos conservan el horario que tenían.
 - **v303 (4 dic): 💬 comentarios del cliente y respuesta del repartidor.** El campo Notas ahora dice "💬 Comentarios para el repartidor" (ej. hora de preferencia). Al asignar repartidor, el comentario (`no`) va en su entrega (`rutas.e[id].no`) y en la notificación de "Nueva entrega". En la app de reparto sale el recuadro amarillo con el comentario y "✍️ Contestarle" (respuestas rápidas o escrita, máx. 200); se guarda en `pedidos/{id}` como `rp`/`rpf` (`F.repaResp`). El servidor (`pedidoEstatus`) le manda aviso al cliente "🚚 Respuesta del repartidor" y al Máster (buzón, filtro Repartidores). El cliente la ve en Mi pedido; Arturo en la lista de pedidos y en Entregas. Solo aplica a pedidos asignados desde la v303 (los asignados antes no llevan el comentario: volver a asignar). Reglas y servidor subidos desde Cloud Shell el 4 dic, 12:26 am (Deploy complete). Falta prueba con un pedido real con comentario.
 - **v304 (4 dic):** al terminar un pedido (pantalla "Recibimos tu pedido" y la de sin internet) hay un botón grande "✅ Listo" (`data-pedlisto`) que cierra el carrito igual que la ✕ y regresa arriba de la tienda.
+- **v305 (4 dic):** en "Recibimos tu pedido" ya no sale abajo "Total 0 pesos" (se oculta `#foot`); al cerrar con ✕ o ✅ Listo, el carrito vuelve a su forma normal.

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='304'</script>
+<script>window.ARBA_APPV='305'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1753,6 +1753,8 @@ const pgSt=document.createElement('style');pgSt.textContent=`#pgW{position:fixed
 #pgChip{scroll-margin-top:calc(var(--hh,150px) + var(--duh,0px) + 12px);display:flex;align-items:center;gap:8px;margin:10px 12px;padding:10px 12px;border-radius:14px;background:#f4b40022;border:1px solid #f4b400;font-size:14px}#pgChip span{flex:1;line-height:1.3}#pgChip button{border:0;border-radius:10px;padding:7px 10px;font-weight:700;background:#f4b400;color:#111;font-family:inherit}#pgChip [data-pgquita]{background:transparent;color:inherit;font-size:16px;padding:4px 6px}`;
 document.head.appendChild(pgSt);
 /* v304: botón ✅ Listo al terminar el pedido: cierra el carrito y regresa a la tienda */
+/* v305: al cerrar el carrito después de un pedido, la próxima vez vuelve a salir normal (con Total) */
+document.addEventListener('click',e=>{if(!e.target.closest('#drawer [data-close],[data-pedlisto]'))return;if(document.getElementById('pedOk')||document.getElementById('foot').hidden&&document.getElementById('form').hidden){setTimeout(()=>{if($('#form').hidden){$('#foot').hidden=false;renderCart()}},350)}},true);
 document.addEventListener('click',e=>{if(!e.target.closest('[data-pedlisto]'))return;const x=document.querySelector('#drawer [data-close]');if(x)x.click();window.scrollTo({top:0,behavior:'smooth'})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-ctprog]')){$('#next').click();setTimeout(()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()},50);return}
   if(e.target.closest('[data-ctseg]')){const x=document.querySelector('#drawer [data-close]');if(x)x.click()}});
@@ -1825,7 +1827,7 @@ $('#form').addEventListener('submit',e=>{
   obAgrega(ped+'_'+kk,{p:ped,s:'recibido',e:eT},{p:ped,n:nom.slice(0,80),tel:tel.slice(0,15),g:(pago==='Tarjeta'?'Tarjeta ('+tar+')':pago).slice(0,60),T:fmt(Math.round(tot*100)/100),a:tot>=500?fmt(Math.round(tot*0.35*100)/100):'',e:entrega.slice(0,40),i:ks.map(k=>k+'*'+cart[k]).join(',').slice(0,1500),k:kk,...($('#vend').value.trim()?{v:$('#vend').value.trim().slice(0,40)}:{}),...(window.ARBA_NEG?{cn:(window.ARBA_NEG.n+' · '+window.ARBA_NEG.c).slice(0,80)}:{}),...(lug?{d:lug.slice(0,200)}:{}),...(notaF?{no:notaF.slice(0,300)}:{}),...(fa?{fa:fa.slice(0,400)}:{}),...(pg?{pg,pf:franja}:{}),...refDe()},sinRed);
   if(!sinRed)toast('Enviando tu pedido…');
   try{window.ARBA_COLHECHO&&window.ARBA_COLHECHO(ped,Object.fromEntries(ks.map(k=>[k,cart[k]])),Math.round(tot*100)/100)}catch(er){}
-  cart={};save();renderCart();$('#foot').hidden=false;$('#items').hidden=false;$('#form').hidden=true;{const y=document.querySelector('[data-cu="ya"]');if(y)y.click()}
+  cart={};save();renderCart();$('#foot').hidden=true;/* v305: en la pantalla de "Recibimos tu pedido" no sale el Total 0 */$('#items').hidden=false;$('#form').hidden=true;{const y=document.querySelector('[data-cu="ya"]');if(y)y.click()}
   if(sinRed){$('#items').innerHTML=`<div class="empty sinred"><b>📶 Estás sin internet</b><br><span>Tu pedido quedó guardado en tu celular:</span> <b>${pedN(ped)}</b><br><span>Llega solo a la tienda en cuanto tengas señal. Si lo quieres mandar ya, elige cómo:</span>
 <a class="wa sb" href="whatsapp://send?phone=${WHATS}&text=${encodeURIComponent(msg)}">💬 Mandar por WhatsApp</a><small>Funciona si tu plan trae WhatsApp sin datos</small>
 <a class="sb sms" href="${smsLiga(msg)}">✉️ Mandar por mensaje de texto (SMS)</a><small>No usa datos, solo saldo o mensajes de tu plan</small>
