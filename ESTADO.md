@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **317**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **318**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -214,3 +214,5 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v315 (4 dic):** Entregas: el nombre de cada repartidor en su panel va más grande (22px) y los globitos de colores también.
 - **v316 (4 dic): avisos obligatorios para repartidores** (Arturo). En la app de reparto, si no tiene avisos activos (`pushListo` + `arba-push-repa`), sale una pantalla completa "🔔 Activa tus avisos" (`#rObl`) que tapa sus pedidos hasta que los active. Sin botón de "ahora no". Explica pasos: iPhone sin instalar → Agregar a inicio; bloqueados → cómo prenderlos (iPhone Ajustes / Android candado) y "✅ Ya los activé" (recarga). Escape "Entrar sin avisos por ahora" solo si falla algo técnico (permiso dado pero no se registró) o después de 1 minuto cuando el celular no los soporta o están bloqueados, para que nunca quede trabado.
 - **v317 (4 dic): tienda del repartidor = "Ocupo", no carrito** (Arturo). Cuando el repartidor abre 🛒 Tienda (`body.repa.rtienda`): el carrito se llama "🙋 Lo que ocupo", abajo dice "Ocupo", el botón del producto dice "🙋 Ocupo esto"; sin total, sin Continuar, sin "¿No te falta algo?". Abajo: "👤 ¿Para quién es?" (ej. Panchito), nota y "🙋 Mandar a Arturo" → `ARBA_REPA_OCUPO` crea solicitudes `ocupo` (pocas, juntando productos en la nota de hasta 300; `pn` = "Para Panchito · N productos", `q`=0). Usa las reglas que ya existen; no hay que subir nada. Le llega a Arturo como siempre (🙋 en su 🔔 y en Solicitudes) y el repartidor lo ve en su pestaña 🙋 Ocupo.
+- **v318 (4 dic):** en "Lo que ocupo" del repartidor sí se ve el Total (lo que le cobraría al cliente) y se manda en la solicitud ("Total aprox. …").
+- **PENDIENTE grande (pedido por Arturo, 4 dic 4:15 am, mensaje cortado):** 1) flujo Ocupo → Arturo hace cotización → repartidor la revisa y toca Confirmar → llega como orden de compra; 2) corte del día del repartidor en su app: ruta, lo que se llevó, notas, fiados, depósitos, efectivo, devoluciones, sobrantes; 3) gastos con descripción (gasolina, etc.). Necesita colecciones y reglas nuevas (Cloud Shell). Esperando que Arturo complete el mensaje.
