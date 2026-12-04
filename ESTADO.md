@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **305**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **306**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -201,3 +201,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v303 (4 dic): 💬 comentarios del cliente y respuesta del repartidor.** El campo Notas ahora dice "💬 Comentarios para el repartidor" (ej. hora de preferencia). Al asignar repartidor, el comentario (`no`) va en su entrega (`rutas.e[id].no`) y en la notificación de "Nueva entrega". En la app de reparto sale el recuadro amarillo con el comentario y "✍️ Contestarle" (respuestas rápidas o escrita, máx. 200); se guarda en `pedidos/{id}` como `rp`/`rpf` (`F.repaResp`). El servidor (`pedidoEstatus`) le manda aviso al cliente "🚚 Respuesta del repartidor" y al Máster (buzón, filtro Repartidores). El cliente la ve en Mi pedido; Arturo en la lista de pedidos y en Entregas. Solo aplica a pedidos asignados desde la v303 (los asignados antes no llevan el comentario: volver a asignar). Reglas y servidor subidos desde Cloud Shell el 4 dic, 12:26 am (Deploy complete). Falta prueba con un pedido real con comentario.
 - **v304 (4 dic):** al terminar un pedido (pantalla "Recibimos tu pedido" y la de sin internet) hay un botón grande "✅ Listo" (`data-pedlisto`) que cierra el carrito igual que la ✕ y regresa arriba de la tienda.
 - **v305 (4 dic):** en "Recibimos tu pedido" ya no sale abajo "Total 0 pesos" (se oculta `#foot`); al cerrar con ✕ o ✅ Listo, el carrito vuelve a su forma normal.
+- **v306 (4 dic):** carrito: con la barra amarilla de Vista de cliente (`#verBar`), el carrito empieza debajo (antes tapaba "Tu pedido" y la ✕). La ✕ del carrito ahora es un círculo con borde amarillo. "Lleva 5 y paga … cada uno" va en su propio renglón (antes salía "unoQuitar").
