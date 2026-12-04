@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='330'</script>
+<script>window.ARBA_APPV='331'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2539,7 +2539,18 @@ window.ARBA_FB={ADMIN,
   solListo(id,s){return fs.updateDoc(fs.doc(db,'solicitudes',id),{s})},
   negVer(col,cb){return fs.onSnapshot(fs.collection(db,col),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   negGuardar(col,id,d){return fs.setDoc(fs.doc(db,col,id),d)},
-  negBorrar(col,id){return fs.deleteDoc(fs.doc(db,col,id))},
+  /* v331: 🗑️ Papelera. Antes de borrar, se guarda una copia en dueno/pap_… (30 días) para poder regresarla */
+  async papGuardar(col,id,d,t){if(d==null){const x=await fs.getDoc(fs.doc(db,col,id));if(!x.exists())return;d=x.data()}
+    const ser=v=>v&&typeof v.toMillis==='function'?{__ts:v.toMillis()}:Array.isArray(v)?v.map(ser):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,ser(y)])):v;
+    const pid='pap_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    await fs.setDoc(fs.doc(db,'dueno',pid),{pap:true,f:Date.now(),col,id:String(id),t:String(t||d.n||d.pn||d.cl||id).slice(0,120),d:JSON.stringify(ser(d))})},
+  async papLista(){const q=await fs.getDocs(fs.query(fs.collection(db,'dueno'),fs.where('pap','==',true)));const L=q.docs.map(x=>({pid:x.id,...x.data()})).sort((a,b)=>b.f-a.f);
+    const viejo=Date.now()-30*864e5;for(const x of L.filter(x=>x.f<viejo))await fs.deleteDoc(fs.doc(db,'dueno',x.pid)).catch(()=>{});return L.filter(x=>x.f>=viejo)},
+  papDatos(x){const des=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===1&&typeof v.__ts==='number'?fs.Timestamp.fromMillis(v.__ts):Array.isArray(v)?v.map(des):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,des(y)])):v;return des(JSON.parse(x.d))},
+  async papRegresa(x){const d=this.papDatos(x);const r=fs.doc(db,x.col,x.id);if((await fs.getDoc(r)).exists()&&!confirm('Ya existe otro con el mismo código. ¿Reemplazarlo con el de la papelera?'))return false;await fs.setDoc(r,d);await fs.deleteDoc(fs.doc(db,'dueno',x.pid));return true},
+  papQuita(pid){return fs.deleteDoc(fs.doc(db,'dueno',pid))},
+  async negBorrar(col,id,sinPap){if(!sinPap&&['catalogo','clientes','creditos','listas','patrocinios','rutas','solicitudes'].includes(col)){try{await this.papGuardar(col,id)}catch(e){console.warn('papelera',e);if(!confirm('No se pudo guardar una copia en la 🗑️ Papelera. ¿Borrar de todos modos?'))throw e}}
+    return fs.deleteDoc(fs.doc(db,col,id))},
   /* Videos de patrocinios en Firebase Storage (solo el dueño sube; todos los ven) */
   async subeArchivo(ruta,file,prog){const st=await import(BASE+'firebase-storage.js');const r=st.ref(st.getStorage(app),ruta);
     await new Promise((ok,no)=>{const t=st.uploadBytesResumable(r,file,{contentType:file.type||'video/mp4',cacheControl:'public,max-age=31536000'});t.on('state_changed',x=>{if(prog&&x.totalBytes)prog(x.bytesTransferred/x.totalBytes)},no,ok)});
@@ -3023,7 +3034,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
      ov.addEventListener('click',async ev=>{if(ev.target===ov||ev.target.closest('[data-cx]')){ov.remove();return}if(ev.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(txt);T().toast('📋 Copiado, pégalo en WhatsApp')}catch(_){prompt('Copia este mensaje:',txt)}}});
      document.body.appendChild(ov)}
    else if(b.dataset.repQuita){const r=RUT.find(x=>x.id===b.dataset.repQuita);if(!confirm('¿Quitarle la app a '+r.n+' en el celular donde la tiene? Para que la vuelva a usar le mandas una liga nueva.')||!await window.ARBA_HUELLA())return;
-     const code='R'+(r.n.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6))+rnd(5);const {id,...d}=r;await F.docSet('rutas',code,d);await F.negBorrar('rutas',r.id);T().toast('🔒 Listo, '+r.n+' ya no puede entrar con ese celular')}
+     const code='R'+(r.n.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6))+rnd(5);const {id,...d}=r;await F.docSet('rutas',code,d);await F.negBorrar('rutas',r.id,1);T().toast('🔒 Listo, '+r.n+' ya no puede entrar con ese celular')}
    else if(b.dataset.repMsg){const r=RUT.find(x=>x.id===b.dataset.repMsg);const t=(prompt('Aviso para '+r.n+' (le llega como notificación):')||'').trim().slice(0,300);if(!t)return;
      await F.docMerge('rutas',r.id,{m:[...(r.m||[]).slice(-9),{t,f:Date.now()}]});T().toast('💬 Aviso enviado a '+r.n)}
    else if(b.dataset.repFac){const r=RUT.find(x=>x.id===b.dataset.repFac);await F.docMerge('rutas',r.id,{f:!r.f});T().toast('Modo fácil '+(r.f?'apagado':'prendido')+' para '+r.n)}
@@ -3366,7 +3377,7 @@ async function alarga(){if(alargando||alargaNo)return;const F=FB();if(!F||!F.adm
     let k=0,mal=0;
     for(const c of cortos){const viejo=c.id;const nuevo=(String(c.n||'').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10)||'NEG')+rid(10);
       try{if(ALARGADOS.has(viejo))continue;ALARGADOS.add(viejo);if(!await F.docGet('clientes',viejo))continue;const {id,...d}=c;await F.negGuardar('clientes',nuevo,{...d,lg:1,ant:viejo});
-        const cr=await F.docGet('creditos',viejo).catch(()=>null);if(cr){await F.negGuardar('creditos',nuevo,cr);await F.negBorrar('creditos',viejo).catch(()=>{})}
+        const cr=await F.docGet('creditos',viejo).catch(()=>null);if(cr){await F.negGuardar('creditos',nuevo,cr);await F.negBorrar('creditos',viejo,1).catch(()=>{})}
         const em=await F.docGet('empresas',viejo).catch(()=>null);if(em)await F.docSet('empresas',nuevo,em).catch(()=>{});
         await F.negBorrar('clientes',viejo);k++}
       catch(er){console.warn('alarga',viejo,er);ALARGADOS.delete(viejo);mal++}}
@@ -4419,7 +4430,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="ent">🚚<span>Entregas</span></button><button type="button" data-du="prod">📝<span>Producción</span></button><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
    +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes</span></button><button type="button" data-du="neg">🏪<span>Precios negocio</span></button><button type="button" data-du="cre">💳<span>Créditos</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button><button type="button" data-du="prg">📅<span>Programados</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="cal">🗓️<span>Calendario</span></button></div>'
    +'<h5>Productos y promoción</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="ocultos">🙈<span>Ocultos</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button></div>'
-   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
+   +'<h5>Mi cuenta</h5><div class="dmg"><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
    +'</div></div>';
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
@@ -4437,7 +4448,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':k==='pap'?'papAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  /* ← Regresar: cada sección que abres queda en el historial; "←" (o el botón atrás del celular) te regresa a la que estabas */
@@ -6891,7 +6902,7 @@ function titulo(x){const N=nombres(),cn=(x.cam||[]).find(c=>c.c==='n'),nm=(cn&&(
     case 'patrocinios':return '📣 Patrocinio '+(nm||'')+' · '+ac;
     case 'rutas':return '🚚 Repartidor '+(nm||'')+' · '+ac;
     case 'dueno_disp':return '📱 Celular '+(nm||'')+' · '+(x.ac==='borrado'?'quitado':x.ac==='alta'?'nuevo':'cambio');
-    case 'dueno':return {banco:'🔐 Datos bancarios cambiados',config:'🔐 Códigos de rescate cambiados',ajustes:'⚙️ Comisiones'}[x.id]||'🔐 '+x.id;
+    case 'dueno':if(/^pap_/.test(x.id))return x.ac==='alta'?'🗑️ Se fue a la papelera':'🗑️ Salió de la papelera';return {banco:'🔐 Datos bancarios cambiados',config:'🔐 Códigos de rescate cambiados',ajustes:'⚙️ Comisiones'}[x.id]||'🔐 '+x.id;
     case 'pedidos':return '📋 Pedido '+(x.n||'')+(x.ac==='borrado'?' · borrado':'');
     default:return x.col+' · '+ac}}
 function detalle(x){const N=nombres();
@@ -6910,6 +6921,28 @@ async function carga(mas){const F=FB();if(cargando||!F||!F.admin||!F.admin()||!F
   cargando=false}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){filtro=b.dataset.bf;pinta();return}if(e.target.id==='bitMas')carga(true)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-du="bit"]'))setTimeout(()=>carga(false),500)});
+})();
+</script>
+<script>
+/* 🗑️ Papelera del Máster (v331): lo que se borra se guarda 30 días en dueno/pap_… y se puede regresar */
+(()=>{const pv=document.getElementById('pPriv');if(!pv)return;
+const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB,esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QUE={_cotiz:'🧮 Cotización',catalogo:'🏷️ Producto',clientes:'👥 Cliente',creditos:'💳 Crédito',listas:'🏪 Lista de precios',patrocinios:'📣 Patrocinio',rutas:'🚚 Repartidor',solicitudes:'🙋 Solicitud'};
+const box=document.createElement('div');box.id='papAdm';box.innerHTML='<h4 style="margin:18px 0 6px">🗑️ Papelera</h4><p class="note">Lo que borras se queda aquí 30 días. Toca ↩️ Regresar para recuperarlo.</p><div id="papL"><p class="note">Toca 🗑️ Papelera en el menú para verla.</p></div>';
+pv.appendChild(box);let L=[];
+const ok=()=>{const F=FB();return F&&F.admin&&F.admin()&&F.papLista&&window.ARBA_LOCK&&window.ARBA_LOCK.ok()};
+function pinta(){const el=box.querySelector('#papL');
+  el.innerHTML=L.length?L.map(x=>{const d=new Date(x.f),dias=Math.max(0,30-Math.floor((Date.now()-x.f)/864e5));return `<div class="negrow" style="display:block"><div><b>${esc(QUE[x.col]||x.col)} · ${esc(x.t)}</b><span>Borrado el ${esc(d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}))} · se quita en ${dias} días</span></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="go" data-papr="${esc(x.pid)}" style="flex:1;padding:10px;border-radius:10px;border:0;font-weight:700">↩️ Regresar</button><button type="button" class="sec" data-papx="${esc(x.pid)}" style="padding:10px;border-radius:10px">Borrar para siempre</button></div></div>`}).join(''):'<p class="note">La papelera está vacía.</p>'}
+async function carga(){if(!ok())return;box.querySelector('#papL').innerHTML='<p class="note">Cargando…</p>';
+  try{L=await FB().papLista();pinta()}catch(e){console.warn('papelera',e);box.querySelector('#papL').innerHTML='<p class="note">No se pudo abrir la papelera. Revisa tu internet.</p>'}}
+box.addEventListener('click',async e=>{const r=e.target.closest('[data-papr]'),x=e.target.closest('[data-papx]');if(!r&&!x)return;
+  const it=L.find(y=>y.pid===(r||x).dataset[r?'papr':'papx']);if(!it)return;
+  if(x){if(!confirm('¿Borrar para siempre "'+it.t+'"? Ya no se podrá regresar.'))return;try{await FB().papQuita(it.pid);L=L.filter(y=>y!==it);pinta()}catch(er){T().toast('No se pudo borrar')}return}
+  if(!confirm('¿Regresar "'+it.t+'" a como estaba?'))return;r.disabled=true;
+  try{let hecho=true;if(it.col==='_cotiz'){if(!window.ARBA_COTREGRESA)throw new Error('cot');await window.ARBA_COTREGRESA(FB().papDatos(it));await FB().papQuita(it.pid)}else hecho=await FB().papRegresa(it);
+    if(hecho){L=L.filter(y=>y!==it);pinta();T().toast('↩️ Listo, ya se regresó')}else r.disabled=false}catch(er){console.warn(er);r.disabled=false;T().toast('No se pudo regresar. Revisa tu internet.')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-du="pap"]'))setTimeout(carga,500)});
 })();
 </script>
 <script>
@@ -7058,6 +7091,7 @@ async function carga(){if(!ok())return;const c=caja();if(!c)return;
   if(!unL)unL=FB().negVer('listas',x=>{LS=x||[]});
   pinta()}
 window.addEventListener('arba-auth',()=>setTimeout(carga,300));setTimeout(carga,2500);
+window.ARBA_COTREGRESA=async q=>{if(!DOC)DOC=await FB().docGet('dueno','cotiz')||{n:0,L:[]};DOC.L=DOC.L||[];if(!DOC.L.some(x=>x.id===q.id))DOC.L.push(q);await guardaDoc();pinta()};
 async function guardaDoc(){DOC.L=DOC.L.sort((a,b)=>b.f-a.f).slice(0,200);await FB().docSet('dueno','cotiz',JSON.parse(JSON.stringify(DOC)))}
 
 /* Costo y precio de un producto de la tienda (clave id o id:opción) */
@@ -7181,7 +7215,7 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
   if('cotti' in b.dataset){tiAbre();return}
   if(b.dataset.cotadd){leeCampos();const l=nuevaLinea(b.dataset.cotadd);if(l){const ya=ED.it.find(x=>x.k===l.k);if(ya)ya.c=(+ya.c||0)+1;else ED.it.push(l)}c.querySelector('#cotQ').value='';pintaEd();return}
   if('cotlibre' in b.dataset){leeCampos();ED.it.push({k:'',d:'',u:'Pieza',c:1,co:null,pr:null,m:0});pintaEd();const ins=c.querySelectorAll('[data-cotf="d"]');if(ins.length)ins[ins.length-1].focus();return}
-  if(b.dataset.cotdel!=null){leeCampos();ED.it.splice(+b.dataset.cotdel,1);pintaEd();return}
+  if(b.dataset.cotdel!=null){const lq=ED.it[+b.dataset.cotdel];if(lq&&!confirm('¿Quitar "'+(lq.d||'este producto')+'" de la cotización?'))return;leeCampos();ED.it.splice(+b.dataset.cotdel,1);pintaEd();return}
   if('cotcerrar' in b.dataset){ED=null;pintaEd();return}
   if('cotrepa' in b.dataset){leeCampos();const A=window.ARBA_ASIG,R=A?A.rut():[];if(!R.length){T().toast('Agrega repartidores en Entregas');return}
     if(!ED.it.length){T().toast('Agrega productos primero');return}if(ED.it.some(l=>l.pr==null)){T().toast('Ponle precio a todos los productos antes de mandarla');return}
@@ -7192,7 +7226,7 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
       T().toast('🚚 Se la mandaste a '+ru.n+'. Te avisa cuando la confirme.')}catch(er){console.warn(er);T().toast('No se pudo mandar. ¿Ya subiste las reglas nuevas?')}b.disabled=false;return}
   if('cotsave' in b.dataset){await guardar();return}
   if('cotborra' in b.dataset){if(!confirm('¿Borrar esta cotización? (Si ya se la mandaste, su liga deja de funcionar)'))return;
-    const q=DOC.L.find(x=>x.id===ED.id);DOC.L=DOC.L.filter(x=>x.id!==ED.id);
+    const q=DOC.L.find(x=>x.id===ED.id);if(q){try{await FB().papGuardar('_cotiz',q.id,JSON.parse(JSON.stringify(q)),'Cotización '+folioTxt(q.n)+' · '+(q.cl||'Sin cliente'))}catch(er){if(!confirm('No se pudo guardar una copia en la 🗑️ Papelera. ¿Borrar de todos modos?'))return}}DOC.L=DOC.L.filter(x=>x.id!==ED.id);
     try{await guardaDoc();if(q&&q.k)await FB().negBorrar('ordenes','COT'+q.id+'_'+q.k).catch(()=>{});if(q&&q.ad)await FB().negBorrar('dueno','cotA_'+q.id).catch(()=>{});ED=null;pinta();T().toast('Cotización borrada')}catch(er){T().toast('No se pudo borrar')}return}
   if('cotprev' in b.dataset){leeCampos();if(!ED.it.length){T().toast('Agrega al menos un producto');return}visor(hojaCli({...ED,n:ED.n||'(nueva)'}),'Cotizacion_ARBA');return}
   if('cotadj' in b.dataset){c.querySelector('#cotFile').click();return}

@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 10:00 am · versión de la app **330**
+Actualizado: 4 dic 2026, 10:00 am · versión de la app **331**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -231,3 +231,5 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v328 (4 dic): el costo de la cotización se guarda en el Inventario.** Al escribir "🔒 Tu costo c/u" de un producto del catálogo, 2.5 s después de dejar de escribir se guarda en `costos` (`docMerge`, `{c}` o `{v:{vi}}`). Si no tenía costo, se guarda solo; si tenía otro, pregunta con "Antes / Ahora". Los productos nuevos y los costos cambiados en Inventario ya salen solos en el Cotizador (lee `ARBA_COST` en vivo).
 - **v329 (4 dic): costos también en cotizaciones ya guardadas.** `pintaEd()` llena con el costo del Inventario cada renglón sin costo, cada vez que se pinta. Si el dueño borra el costo a propósito (`_sinCo`), no se vuelve a llenar.
 - **v330 (4 dic): el costo de la cotización ya no se guarda solo.** Con v328 un "1" escrito por error se guardó como costo. Ahora, 4 s después de dejar de escribir, siempre pregunta "¿Guardar X pesos como tu costo…?" (o "Antes / Ahora" si ya tenía). Un costo mal guardado se corrige en Inventario → ✏️ → "Costo tuyo".
+- **v331 (4 dic): 🗑️ Papelera en el Máster** (Menú → Mi cuenta → 🗑️ Papelera). `negBorrar` guarda antes una copia en `dueno/pap_<fecha>_<x>` (`{pap:true,f,col,id,t,d:JSON}`, las fechas van como `{__ts}`) para catalogo, clientes, creditos, listas, patrocinios, rutas y solicitudes. Los cambios de código de rutas y créditos no van a la papelera (`negBorrar(col,id,1)`). Las cotizaciones borradas van como `col:'_cotiz'` y se regresan con `ARBA_COTREGRESA`; su liga al cliente y su 📎 adjunto no se recuperan. "↩️ Regresar" vuelve a escribir el documento (pregunta si ya existe otro igual); "Borrar para siempre" lo quita. Se limpia sola a los 30 días al abrirla. No necesita reglas nuevas (`dueno` ya es solo del admin). En la Bitácora sale como "🗑️ Se fue a / Salió de la papelera". Además, quitar un producto de una cotización (✕) ahora pide confirmación.
+- **Pendiente:** el dueño pidió que antes de guardar salga un resumen (precio, cantidad) para confirmar. Falta saber en qué pantallas.
