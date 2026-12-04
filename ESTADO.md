@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 3:10 pm · versión de la app **339**
+Actualizado: 4 dic 2026, 3:45 pm · versión de la app **340**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -66,6 +66,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
+- **Versión 340 (4 dic): imagen de la cotización para WhatsApp.** Con html2canvas en iPhone las palabras salían pegadas, textos encimados y columnas cortadas. Ahora `dibujaCot(q)` la dibuja directo en un canvas de 1080 px (logo, datos, tabla con renglones que se acomodan en varias líneas, total, comentarios y pie con el 614 107 7999). Si fallara, usa html2canvas como antes. La hoja en pantalla y el PDF no cambiaron.
 - **Versión 339 (4 dic): dejar presionado un pedido programado.** En Programados, al dejar el dedo ~½ segundo sobre una tarjeta (o clic derecho en compu) sale un menú abajo: 📋 Abrir, 💬 Escribirle, ✅ Confirmar (si falta) y 🗑️ Borrar. Borrar pide confirmación y huella y pone el pedido como `cancelado` (igual que Cancelar pedido; al cliente no le llega aviso). Pendiente: Arturo quiere el mismo menú en otras pantallas ("o cualquier cosa"); preguntarle cuáles y qué opciones (ej. cambiar día).
 - **Versión 338 (4 dic): "Programar un pedido yo" (en Programados) cobraba mal.** Caso: Nova #793, Arturo escribió 250 paquetes y quedó 1 paquete a 25 pesos (la cantidad escrita en la búsqueda se ignoraba y por eso tampoco aplicaba mayoreo). Ahora: la cantidad escrita en la búsqueda ("250 tortillas", "6 de burrito, 20 tacos") se usa al tocar ➕; cada renglón muestra su precio c/u y el total se actualiza al escribir la cantidad; el campo Cliente sugiere los clientes de negocio y, si el nombre coincide, usa su lista de Precios por negocio (igual que el Cotizador) y guarda `cn` en la orden y los precios usados en `oc`. Pendiente: Arturo debe rehacer el #793 de Nova; confirmar que Nova esté dado de alta en Precios por negocio con su precio (17 el de 10).
 - **Versión 337 (4 dic): el pedido respeta los precios de la cotización (Arturo escogió esta opción).** Al tocar "Ya confirmó: pasar a pedido" se pone `window.ARBA_PCOT={clave:precio}`; `item()` y `upI()` usan esos precios en el carrito, el total y el mensaje. Al mandar el pedido se guardan en la orden como `oc` (`pedidos_priv`, el mismo campo de precios que usa la nota de venta), esperando a que la orden ya exista; luego `ARBA_PCOT` se borra. También se borra al vaciar el carrito o al pasar el carrito a cotización. Ventas usa `oc` si la orden lo trae. Ojo: si la app se cierra o recarga antes de mandar el pedido, el carrito vuelve a precios de tienda (hay que volver a tocar "pasar a pedido").

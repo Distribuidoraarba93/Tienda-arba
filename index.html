@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='339'</script>
+<script>window.ARBA_APPV='340'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7334,7 +7334,44 @@ window.ARBA_COTNUEVA=o=>{const b=document.querySelector('#duBar [data-du="cot"]'
 let ENV=null,h2c=null;
 const cargaH2c=()=>h2c||(h2c=new Promise((okk,no)=>{if(window.html2canvas)return okk(window.html2canvas);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
   sc.onload=()=>okk(window.html2canvas);sc.onerror=()=>{h2c=null;no(new Error('no html2canvas'))};document.head.appendChild(sc)}));
-async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;const el=document.getElementById('ocHoja');if(!el)return null;
+/* v340: imagen de la cotización dibujada directo (antes html2canvas en iPhone pegaba las palabras y encimaba textos) */
+async function dibujaCot(q){
+  try{await document.fonts.ready;await Promise.all(['400','500','700','800'].map(w=>document.fonts.load(w+' 24px Poppins').catch(()=>{})))}catch(er){}
+  const W=1080,P=52,F='Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',H0=12000;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H0;const x=cv.getContext('2d');
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,H0);x.textBaseline='alphabetic';
+  const f=(w,s)=>{x.font=w+' '+s+'px '+F};const col=c=>{x.fillStyle=c};
+  const tx=(t,X,Y,al)=>{x.textAlign=al||'left';x.fillText(String(t),X,Y);x.textAlign='left'};
+  const wrap=(t,mw)=>{const L=[];String(t||'').split('\n').forEach(par=>{let c='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=c?c+' '+w:w;if(!c||x.measureText(tt).width<=mw)c=tt;else{L.push(c);c=w}});L.push(c)});return L};
+  const t=tots(q.it),fe=q.fe||q.f||Date.now();let y=P;
+  const lg=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/logo.webp?v=2'});
+  if(lg){const h=140,w=h*lg.width/lg.height;x.drawImage(lg,P,y,w,h)}
+  f('800',44);col('#0f1f3d');tx('DISTRIBUIDORA ARBA',P+165,y+70);
+  f('400',21);col('#6b7685');tx('Desechables, abarrotes y tortillas Los 2 Carnales',P+165,y+104);
+  y+=170;f('700',23);col('#0f1f3d');tx('Distribuidora ARBA',P,y);y+=32;
+  f('400',22);col('#475569');tx('Chihuahua, Chihuahua, México',P,y);y+=30;tx('WhatsApp 614 107 7999',P,y);y+=26;
+  col('#3f9b2f');x.fillRect(P,y,W-2*P,5);y+=28;
+  col('#f1f4f8');x.fillRect(0,y,W,128);f('700',17);col('#6b7685');tx('COTIZACIÓN',P,y+40);
+  f('800',46);col('#0f1f3d');tx('Cotización '+folioTxt(q.n),P,y+98);f('700',26);col('#3f9b2f');tx(fch(fe),W-P,y+44,'right');y+=152;
+  const caja=(X,Y,w,h,lab,val)=>{x.strokeStyle='#e3e8ee';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,12);else x.rect(X,Y,w,h);x.stroke();
+    f('700',17);col('#6b7685');tx(lab,X+18,Y+32);f('500',24);col('#1b2433');tx(val,X+18,Y+66)};
+  const hw=(W-2*P-20)/2;caja(P,y,hw,86,'Cliente',q.cl||'—');caja(P+hw+20,y,hw,86,'Fecha',fch(fe));y+=104;
+  caja(P,y,W-2*P,86,'Vigencia','Válida por 3 días, hasta el '+fch(fe+3*864e5));y+=124;
+  f('800',28);col('#0f1f3d');tx('Productos',P,y);const pw=x.measureText('Productos ').width;f('500',20);col('#6b7685');tx('· '+q.it.length+' producto(s)',P+pw,y);y+=22;
+  const cC=640,cP=840,cI=W-P,dW=cC-P-60;
+  col('#0f1f3d');x.fillRect(P,y,W-2*P,56);f('700',19);col('#ffffff');tx('Descripción',P+14,y+36);tx('Cant.',cC,y+36,'center');tx('Precio unitario',cP,y+36,'right');tx('Importe',cI-14,y+36,'right');y+=56;
+  q.it.forEach(l=>{f('500',22);const D=wrap(l.d||'Producto',dW);const u=String(l.u||'');const h=Math.max(76,20+D.length*30+(u?26:0)+14);
+    col('#1b2433');D.forEach((s,i)=>tx(s,P+14,y+38+i*30));if(u){f('400',18);col('#7b8794');tx(u,P+14,y+38+D.length*30)}
+    f('500',22);col('#1b2433');tx(l.c,cC,y+38,'center');tx(l.pr==null?'Por cotizar':num(l.pr),cP,y+38,'right');f('700',22);tx(l.pr==null?'—':num(l.pr*(+l.c||0)),cI-14,y+38,'right');
+    y+=h;x.fillStyle='#e8ecf1';x.fillRect(P,y-1,W-2*P,2)});
+  y+=28;const bw=520,bx=W-P-bw;col('#f1f4f8');x.beginPath();if(x.roundRect)x.roundRect(bx,y,bw,92,14);else x.rect(bx,y,bw,92);x.fill();
+  f('800',30);col('#0f1f3d');tx('Total',bx+28,y+58);tx(num(t.v)+' pesos',W-P-28,y+58,'right');y+=130;
+  if(q.no){f('800',26);col('#0f1f3d');tx('Comentarios',P,y);y+=36;f('400',21);col('#334155');wrap(q.no,W-2*P).forEach(s=>{tx(s,P,y);y+=30});y+=20}
+  f('400',19);col('#6b7685');wrap('Precios en pesos mexicanos (MXN), con IVA incluido en los productos que lo llevan. Cotización válida por 3 días; después los precios pueden cambiar. Sujeta a disponibilidad.',W-2*P-40).forEach(s=>{tx(s,W/2,y,'center');y+=28});
+  f('700',20);col('#1f7a2e');tx('Para hacer tu pedido escríbenos por WhatsApp al 614 107 7999',W/2,y+4,'center');y+=P;
+  const out=document.createElement('canvas');out.width=W;out.height=Math.min(y,H0);out.getContext('2d').drawImage(cv,0,0);
+  return await new Promise(r=>out.toBlob(r,'image/png'))}
+async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;try{const bl=await dibujaCot(ENV.q);if(bl){ENV.img=bl;return bl}}catch(er){console.warn('dibujaCot',er)}const el=document.getElementById('ocHoja');if(!el)return null;
   const h=await cargaH2c();const cv=await h(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
   ENV.img=await new Promise(r=>cv.toBlob(r,'image/png'));return ENV.img}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-cotshare]');if(!b||!ENV)return;
