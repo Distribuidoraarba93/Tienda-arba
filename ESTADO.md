@@ -162,7 +162,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Terracota: Arturo confirmó el 1 dic que se queda **publicado**.
 - Revisión del 1 dic, 6:50 pm: v246 en línea, `sw.js` e `index.html` con la misma versión, los 39 `<script>` pasan `node --check` y Terracota está publicado (sin `borr`). Sin cambios en la app.
 
-### Producción del miércoles 2 dic: cargada el 3 dic (4¾ batidas). Precios confirmados por Arturo: Dosto/Maravilla paquete de 20 tacos 30; integral de 10 de ruta 22; buñuelo grande 28; Nova 17 el de 10 y buñuelo chico 15; Luján/Maravilla paquete de 20 burritos 46; Juan montado chico 4.50; Mayra montado jumbo 6 y burro jumbo 3.50; Aguayo de 10 a 20.
+### Producción del miércoles 2 dic: cargada el 3 dic (5¼ batidas, dato de Arturo). Precios confirmados por Arturo: Dosto/Maravilla paquete de 20 tacos 30; integral de 10 de ruta 22; buñuelo grande 28; Nova 17 el de 10 y buñuelo chico 15; Luján/Maravilla paquete de 20 burritos 46; Juan montado chico 4.50; Mayra montado jumbo 6 y burro jumbo 3.50; Aguayo de 10 a 20.
 
 ### Cuando pase
 14. Gas: el tanque de 800 pesos se cambió el 29 nov. Cuando se acabe, contar cuántas batidas duró.
