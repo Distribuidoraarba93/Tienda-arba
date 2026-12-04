@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **313**
+Actualizado: 3 dic 2026, 10:15 pm · versión de la app **314**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -210,3 +210,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v312 (4 dic): repartidor desde el estatus y Entregas por repartidor.** En el Máster, la pantalla de estatus de un pedido a domicilio (recibido, aceptado, pagado o en camino) trae "🚚 Repartidor" para escogerlo ahí (`pedRepSel` → `ARBA_ASIG.asignar`; si estaba recibido, queda aceptado). Menú → Entregas ahora agrupa por repartidor: cuántos para hoy, en camino y programados; "📦 Lo que lleva hoy" (suma por producto y total en pesos, sin los programados de otro día); cada pedido con estatus, si el repartidor ya lo vio, productos, total, cómo cobra, dirección, comentario y respuesta, más Ubicación y cambiar repartidor. Al final "⚠️ Sin repartidor". Ya no salen los de "Paso a recoger".
 - **Servidor (4 dic, después de v312):** las notificaciones de "Pedido entregado", "Pago recibido" y "Cancelado" ya no llevan "Tiempo: 30 min" (`pedidoEstatus`). Subido desde Cloud Shell el 4 dic, 3:30 am (Deploy complete).
 - **v313 (4 dic):** Entregas: los programados de otro día dicen "📅 Programado" (no "Por salir"); se quitó la lista repetida "Arturo/David/Lorenzo 0 pendientes"; nuevo cuadro desplegable "✅ Entregados hoy" con hora, quién lo llevó, productos, total y dirección. "Entregados hoy" ahora cuenta por la hora en que se marcó (`f`), no por la hora en que se hizo el pedido.
+- **v314 (4 dic): Entregas con panel por repartidor y colores** (Arturo). Cada repartidor es un panel que se abre al tocar su nombre (recuerda cuál dejaste abierto); en el nombre salen globitos: 🔴 no lo ha visto, 🟡 ya lo vio o va en camino, 🟢 entregados hoy, 📅 programados. Adentro: lo que lleva hoy, sus pedidos de hoy (rojos primero) con borde y letras de color, sus entregados de hoy en verde y sus programados. Arriba la leyenda de colores. Rojo = sin `vi` y no en camino; amarillo = `vi` o camino; verde = entregado.

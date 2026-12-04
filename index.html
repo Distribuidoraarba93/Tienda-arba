@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='313'</script>
+<script>window.ARBA_APPV='314'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -523,7 +523,15 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 #repaW .rt{display:flex;justify-content:space-between}#repaW .rc p{margin:6px 0}#repaW a{color:#7ed957;font-weight:700}#repaW pre{white-space:pre-wrap;font:14px Poppins,system-ui;background:#0b1220;border-radius:10px;padding:8px;margin:6px 0}
 #repaW .rb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#repaW .rb button{padding:12px;border-radius:12px;font-weight:700}
 #entAdm .entc{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff15}
-.erep{border:1px solid #ffffff1f;border-radius:14px;padding:10px;margin:0 0 12px;background:#ffffff06}.erep.sin{border-color:#ffb74d88}.erep.ok{border-color:#7ed95766}.erep.ok summary{list-style:none;cursor:pointer}.erep.ok summary::-webkit-details-marker{display:none}.erep.ok summary span::after{content:' ▾'}.erh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.erh b{font-size:16px}.erh span{font-size:12px;opacity:.8}
+.erep{border:1px solid #ffffff1f;border-radius:14px;padding:10px;margin:0 0 12px;background:#ffffff06}.erep.sin{border-color:#ffb74d88}
+.erep>summary{list-style:none;cursor:pointer;margin:0}.erep>summary::-webkit-details-marker{display:none}.erep>summary b::after{content:' ▸';opacity:.6}.erep[open]>summary b::after{content:' ▾'}.erep[open]>summary{margin-bottom:8px}
+.erep.hr{border-color:#ff5252aa}.erep.ha{border-color:#f4b400aa}.erep.hv{border-color:#7ed957aa}
+.ecnt{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ecnt i{font-style:normal;font-weight:800;font-size:13px;border-radius:12px;padding:2px 9px}.ecnt i.r{background:#ff5252;color:#fff}.ecnt i.a{background:#f4b400;color:#111}.ecnt i.v{background:#2e9b5f;color:#fff}.ecnt i.n{background:#ffffff18}
+.eley{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:2px 0 10px}.eley .r{color:#ff6b6b}.eley .a{color:#f4b400}.eley .v{color:#7ed957}
+.ept.c-r{border-left:4px solid #ff5252;padding-left:8px}.ept.c-r .eph b,.ept.c-r .est{color:#ff8a80}
+.ept.c-a{border-left:4px solid #f4b400;padding-left:8px}.ept.c-a .eph b,.ept.c-a .est{color:#ffd54f}
+.ept.c-v{border-left:4px solid #7ed957;padding-left:8px}.ept.c-v .eph b,.ept.c-v .eph em{color:#7ed957}
+.ept .est{font-weight:700;opacity:1!important}.erep.ok{border-color:#7ed95766}.erep.ok summary{list-style:none;cursor:pointer}.erep.ok summary::-webkit-details-marker{display:none}.erep.ok summary span::after{content:' ▾'}.erh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.erh b{font-size:16px}.erh span{font-size:12px;opacity:.8}
 .ecar{background:#7ed95712;border-radius:10px;padding:8px 10px;margin:0 0 8px}.ecar summary{font-weight:700;cursor:pointer}.ecl{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff10}
 .ept{border-top:1px solid #ffffff15;padding:8px 0}.ept small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}.eph{display:flex;justify-content:space-between;gap:6px}.eph em{font-style:normal;font-size:12px;white-space:nowrap}.eph em.cam{color:#7ed957}.epb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.epb select{flex:1;min-width:140px;padding:6px}#entAdm .entc>div{flex:1;font-size:14px}#entAdm .entc small{opacity:.75}#entAdm .entc select{width:140px;padding:6px}
 #entAdm .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#entAdm .vgrid div{background:#ffffff0d;border:1px solid #f4b40044;border-radius:12px;padding:10px}#entAdm .vgrid small{display:block;opacity:.7;font-size:12px}#entAdm .vgrid b{font:800 20px Poppins,system-ui;color:#f4b400}
@@ -2847,26 +2855,35 @@ function pinta(){const box=sec.querySelector('#entLst'),res=sec.querySelector('#
   const carga=L=>{const m={};L.forEach(r=>(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,c]=x.split('*');m[k]=(m[k]||0)+(+c||0)}));return Object.keys(m).sort((a,b)=>nomK(a).localeCompare(nomK(b))).map(k=>`<div class="ecl"><span>${esc(nomK(k))}</span><b>${m[k]}</b></div>`).join('')};
   const sel=r=>`<select data-asig="${r.id}"><option value="">— Sin repartidor —</option>${RUT.map(x=>`<option value="${x.id}" ${asignado(r.id)===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
   const COB={efectivo:'💵 Cobra en efectivo',tarjeta:'💳 Cobra con tarjeta',transfer:'🏦 Ya pagó, no cobrar',recibir:'🤝 Paga al recibir',deposito:'🏦 Cobra depósito',nota:'📝 Nota (crédito), no cobrar'};
+  /* v314: colores: rojo = no lo ha visto, amarillo = ya lo vio o va en camino, verde = entregado */
+  const colr=r=>r.s==='entregado'?'v':(r.s==='camino'||(r.vi&&r.vi.toMillis))?'a':'r';
+  const ENT_AB=window.__entAb||(window.__entAb=new Set());
+  const tarjE=r=>`<div class="ept c-v"><div class="eph"><b>${esc(T().pedN(r.p))} · ${esc(r.n||'')}</b><em>✅ ${esc(fe(r).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}))}</em></div><small>🛒 ${esc(itemsTxt(r.i).replace(/\n/g,' · '))}</small><small>💰 ${esc(r.T||'')}</small></div>`;
   const tarj=(r,ra)=>{const x=ra&&ra.e&&ra.e[r.id]||{},vi=r.vi&&r.vi.toMillis?1:0,co=x.co;
     const est=r.s==='camino'?'🚚 En camino':futuro(r)?'📅 Programado':r.s==='pagado'?'💰 Pagado · por salir':r.s==='recibido'?'🆕 Nuevo':'⏳ Por salir';
-    return `<div class="ept"><div class="eph"><b>${esc(T().pedN(r.p))} · ${esc(r.n||'')}</b><em class="${r.s==='camino'?'cam':''}">${est}</em></div>
-    ${futuro(r)?`<small>📅 Programado para el ${esc(fB(r.pg))}</small>`:''}${ra&&!vi&&r.s!=='camino'?`<small style="color:#ffb74d">👀 ${esc(ra.n)} aún no lo ve</small>`:''}
+    return `<div class="ept c-${ra?colr(r):'n'}"><div class="eph"><b>${esc(T().pedN(r.p))} · ${esc(r.n||'')}</b><em class="${r.s==='camino'?'cam':''}">${est}</em></div>
+    ${futuro(r)?`<small>📅 Programado para el ${esc(fB(r.pg))}</small>`:''}${ra?(colr(r)==='r'?`<small class="est">🔴 ${esc(ra.n)} aún no lo ve</small>`:r.s==='camino'?`<small class="est">🟡 Va en camino</small>`:`<small class="est">🟡 ${esc(ra.n)} ya lo vio · falta entregar</small>`):''}
     <small>🛒 ${esc(itemsTxt(r.i).replace(/\n/g,' · '))}</small><small>💰 ${esc(r.T||'')}${co&&co.t?' · '+esc(COB[co.t]||co.t):''}</small>${r.d?`<small>📍 ${esc(r.d)}</small>`:''}
     ${r.no?`<small>💬 ${esc(r.no)}</small>`:''}${r.rp?`<small style="color:#7ed957">🚚 Contestó: ${esc(r.rp)}</small>`:''}
     <div class="epb">${ra?`<button type="button" class="sec" data-ubi="${r.id}">${x.u?'✅ Ubicación':'📍 Mandar ubicación'}</button>`:''}${sel(r)}</div></div>`};
   const sin=act.filter(r=>!asignado(r.id));
   box.innerHTML=!act.length?'<p class="note">🎉 No hay pedidos a domicilio pendientes.</p>':
-    RUT.map(ra=>{const m=act.filter(x=>asignado(x.id)===ra.id);if(!m.length)return '';const hoyL=m.filter(r=>!futuro(r)),fut=m.filter(futuro),cam=m.filter(x=>x.s==='camino').length;
+    `<div class="eley"><span class="r">● No lo ha visto</span><span class="a">● Ya lo vio, falta entregar</span><span class="v">● Entregado</span></div>`+
+    RUT.map(ra=>{const m=act.filter(x=>asignado(x.id)===ra.id),hoyL=m.filter(r=>!futuro(r)),fut=m.filter(futuro),en=ent.filter(x=>asignado(x.id)===ra.id);
+      const nv=hoyL.filter(r=>colr(r)==='r').length,vi=hoyL.filter(r=>colr(r)==='a').length;
       const tot=hoyL.reduce((a,r)=>a+(parseFloat(String(r.T||'').replace(/[^\d.]/g,''))||0),0);
-      return `<div class="erep"><div class="erh"><b>🚚 ${esc(ra.n)}</b><span>${hoyL.length} para hoy${cam?' · '+cam+' en camino':''}${fut.length?' · '+fut.length+' programados':''}</span></div>
+      return `<details class="erep ${nv?'hr':vi?'ha':en.length?'hv':''}" data-erep="${ra.id}"${ENT_AB.has(ra.id)?' open':''}><summary class="erh"><b>🚚 ${esc(ra.n)}</b><span class="ecnt">${nv?`<i class="r">${nv}</i>`:''}${vi?`<i class="a">${vi}</i>`:''}${en.length?`<i class="v">${en.length}</i>`:''}${!nv&&!vi&&!en.length?'<i class="n">0 hoy</i>':''}${fut.length?`<i class="n">📅 ${fut.length}</i>`:''}</span></summary>
       ${hoyL.length?`<details class="ecar"><summary>📦 Lo que lleva hoy · ${esc(T().fmt(Math.round(tot*100)/100))}</summary>${carga(hoyL)}</details>`:''}
-      ${hoyL.map(r=>tarj(r,ra)).join('')}${fut.length?'<p class="note" style="margin:8px 0 4px"><b>📅 Programados</b></p>'+fut.sort((a,b)=>a.pg<b.pg?-1:1).map(r=>tarj(r,ra)).join(''):''}</div>`}).join('')
+      ${hoyL.length?hoyL.sort((a,b)=>({r:0,a:1}[colr(a)]-{r:0,a:1}[colr(b)])).map(r=>tarj(r,ra)).join(''):'<p class="note" style="margin:6px 0">Sin entregas pendientes para hoy.</p>'}
+      ${en.length?'<p class="note" style="margin:10px 0 4px"><b>✅ Entregados hoy</b></p>'+en.map(r=>tarjE(r)).join(''):''}
+      ${fut.length?'<p class="note" style="margin:10px 0 4px"><b>📅 Programados para otro día</b></p>'+fut.sort((a,b)=>a.pg<b.pg?-1:1).map(r=>tarj(r,ra)).join(''):''}</details>`}).join('')
     +(sin.length?`<div class="erep sin"><div class="erh"><b>⚠️ Sin repartidor</b><span>${sin.length}</span></div>${sin.map(r=>tarj(r,null)).join('')}</div>`:'');
   /* v313: entregados de hoy, con quién lo llevó y a qué hora */
   if(ent.length)box.innerHTML+=`<details class="erep ok"><summary class="erh"><b>✅ Entregados hoy</b><span>${ent.length}</span></summary>${ent.slice().sort((a,b)=>fe(b)-fe(a)).map(r=>{const ra=RUT.find(x=>x.id===asignado(r.id));return `<div class="ept"><div class="eph"><b>${esc(T().pedN(r.p))} · ${esc(r.n||'')}</b><em class="cam">✅ ${esc(fe(r).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}))}</em></div>${ra?`<small>🚚 Lo llevó ${esc(ra.n)}</small>`:''}<small>🛒 ${esc(itemsTxt(r.i).replace(/\n/g,' · '))}</small><small>💰 ${esc(r.T||'')}</small>${r.d?`<small>📍 ${esc(r.d)}</small>`:''}</div>`}).join('')}</details>`;
   const RP=window.ARBA_REPUSH;if(!RP&&!window.ARBA_REPUSHP&&FB()&&FB().repasPush){window.ARBA_REPUSHP=1;FB().repasPush().then(o=>{window.ARBA_REPUSH=o;pinta()}).catch(()=>{window.ARBA_REPUSHP=0})}
   sec.querySelector('#repLst').innerHTML=RUT.length?RUT.map(r=>`<div class="reprow"><div class="reph"><b>🚚 ${esc(r.n)}${RP?` <small style="font-weight:700;color:${RP[r.id]?'#7ed957':'#ff8a80'}">${RP[r.id]?'🔔 Avisos sí':'🔕 Avisos no'}</small>`:''}</b><label class="repfac"><span>Modo fácil</span><button type="button" class="sw${r.f?' on':''}" data-rep-fac="${r.id}" aria-label="Modo fácil ${r.f?'prendido':'apagado'}"><i></i></button></label></div>
   <div class="repbtns"><button type="button" class="go" data-rep-wa="${r.id}">📤 Mandar app</button><button type="button" class="sec" data-rep-msg="${r.id}">💬 Aviso</button><button type="button" class="sec" data-rep-quita="${r.id}">🔒 Quitar celular</button><button type="button" class="sec repdel" data-rep-del="${r.id}">🗑️ Borrar</button></div></div>`).join(''):'<p class="note">Agrega a tus repartidores para asignarles pedidos.</p>'}
+sec.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.erep)return;const S=window.__entAb||(window.__entAb=new Set());d.open?S.add(d.dataset.erep):S.delete(d.dataset.erep)},true);
 sec.addEventListener('change',e=>{const s=e.target.closest('[data-asig]');if(!s)return;asignar(s.dataset.asig,s.value)});
 async function asignar(id,nv){const F=FB(),old=asignado(id),r=PED.find(x=>x.id===id);if(!r){T().toast('Espera un segundo, cargando pedidos…');return}
   const uAnt=(()=>{const o=RUT.find(x=>x.id===old);return o&&o.e&&o.e[id]&&o.e[id].u||''})(),coAnt=(()=>{const o=RUT.find(x=>x.id===old);return o&&o.e&&o.e[id]&&o.e[id].co||null})();
