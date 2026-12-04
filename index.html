@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='335'</script>
+<script>window.ARBA_APPV='336'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -880,6 +880,8 @@ body:has(#duBar) .drawer.on{z-index:62}body:has(#duBar) .modal.on{z-index:63}
 body:has(#duBar) .bnav [data-bn=clips],body:has(#duBar) .bnav [data-bn=pedido],body:has(#duBar) .bnav>a[href*="wa.me"]{display:none!important}
 body:has(#duBar) .bnav .bmst{display:grid!important}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
+/* v336: en el carrito del Máster sale "Pasar a cotización" (para clientes no sale) */
+#aCot{display:none}body:has(#duBar) #aCot:not([hidden]){display:block;margin-top:8px}body:has(#duBar) #foot:has(#next:disabled) #aCot{display:none}
 html.vprev body{padding-top:34px}html.vprev header,html.vprev #repaW .rh{top:34px!important}
 </style>
 <script>try{var A=JSON.parse(localStorage.getItem('arba-aj')||'{}');var c=document.documentElement.classList;if(A.l)c.add('l-'+A.l);if(A.f)c.add('f-'+A.f);if(A.v==='lista')c.add('v-lista');if(A.t==='claro'||(A.t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))c.add('claro')}catch(e){}</script>
@@ -1175,6 +1177,7 @@ header .bar{position:relative}
     <div class="tot"><span>Total</span><span id="total">0 pesos</span></div>
     <p class="note" id="qnote"></p>
     <button class="go" id="next">Continuar con el pedido</button>
+    <button type="button" class="go" id="aCot" data-acot style="background:#1f6feb">🧮 Pasar a cotización</button>
     <button class="sec" id="clear" data-clear>Vaciar carrito</button>
     <div id="ocBox"><label>👤 ¿Para quién es? <b style="color:#ff8a80">*</b><input id="ocPara" maxlength="40" placeholder="Ej. Panchito o Cliente nuevo"></label><label>📝 Nota (opcional)<textarea id="ocNota" maxlength="120" rows="2" placeholder="Ej. para mañana temprano"></textarea></label><button type="button" class="go" id="ocEnv">🙋 Mandar a Arturo</button><p class="note">El total es lo que le cobrarías al cliente. No es un pedido ni tienes que pagarlo: le llega a Arturo para que te lo prepare.</p></div>
   </div>
@@ -1730,11 +1733,11 @@ $('#pgD').addEventListener('change',e=>{const v=e.target.value;if(v&&cerradoEl(v
 window.ARBA_PROG=()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()};
 /* Datos del cliente guardados en su celular: nombre, WhatsApp y direcciones (sin contraseñas) */
 const misLee=()=>{try{return JSON.parse(localStorage.getItem('arba-mis')||'null')||{}}catch(e){return {}}};
-function misLlena(){const m=misLee();if(m.n&&!$('#nom').value)$('#nom').value=m.n;if(m.tel&&!$('#tel').value)$('#tel').value=m.tel;
+function misLlena(){if(document.getElementById('duBar')){const g0=$('#dirsG');if(g0){g0.hidden=true;g0.innerHTML=''}return}const m=misLee();if(m.n&&!$('#nom').value)$('#nom').value=m.n;if(m.tel&&!$('#tel').value)$('#tel').value=m.tel;
   const D=(m.dirs||[]).filter(Boolean);if(D.length&&!$('#dir').value)$('#dir').value=D[0];if(m.pm&&!$('#pm').value)$('#pm').value=m.pm;
   const g=$('#dirsG');if(D.length){g.hidden=false;g.innerHTML='<span class="lbl">📍 Tus direcciones guardadas</span>'+D.map((d,i)=>`<button type="button" class="dirb${$('#dir').value===d?' on':''}" data-dirg="${i}"><b>${i?'📍':'🏠'}</b><span>${esc(d)}</span></button>`).join('')+'<button type="button" class="dirnew" data-dirnew>➕ Otra dirección</button> <button type="button" class="dirnew" data-dirolv>Olvidar mis datos</button>'}else{g.hidden=true;g.innerHTML=''}
   if(m.n&&!misLlena.dijo){misLlena.dijo=1;toast('👋 ¡Hola de nuevo, '+m.n.split(' ')[0]+'! Ya pusimos tus datos')}}
-function misGuarda(n,tel,dir,pm){const m=misLee();m.n=n;m.tel=tel;if(dir){m.dirs=[dir,...(m.dirs||[]).filter(x=>x&&x!==dir)].slice(0,3)}if(pm)m.pm=pm;try{localStorage.setItem('arba-mis',JSON.stringify(m))}catch(e){}}
+function misGuarda(n,tel,dir,pm){if(document.getElementById('duBar'))return;const m=misLee();m.n=n;m.tel=tel;if(dir){m.dirs=[dir,...(m.dirs||[]).filter(x=>x&&x!==dir)].slice(0,3)}if(pm)m.pm=pm;try{localStorage.setItem('arba-mis',JSON.stringify(m))}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dirg]');if(b){const m=misLee();$('#dir').value=(m.dirs||[])[+b.dataset.dirg]||'';document.querySelectorAll('[data-dirg]').forEach(x=>x.classList.toggle('on',x===b));return}
   if(e.target.closest('[data-dirnew]')){$('#dir').value='';document.querySelectorAll('[data-dirg]').forEach(x=>x.classList.remove('on'));$('#dir').focus();return}
   if(e.target.closest('[data-dirolv]')){if(!confirm('¿Borrar tu nombre, WhatsApp y direcciones guardadas en este celular?'))return;try{localStorage.removeItem('arba-mis')}catch(er){}$('#nom').value='';$('#tel').value='';$('#dir').value='';$('#pm').value='';misLlena();toast('Listo, borramos tus datos de este celular')}});
@@ -7147,7 +7150,7 @@ function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if
       <label>Precio al cliente c/u<input inputmode="decimal" data-cotf="pr" data-i="${i}" value="${l.pr==null?'':l.pr}" placeholder="precio"></label></div>
      <div class="cotgn">${g==null?(l.co==null?'Sin costo: no puedo calcular tu ganancia':'Falta el precio'):(mal?'⚠️ Lo estás dando al costo o abajo · ':poca?'⚠️ Ganas muy poco · ':'')+'Ganancia: <b>'+pes(g)+'</b>'}</div></div>`}).join('');
   d.innerHTML=`<div class="cotbox"><div class="cothd"><b>${ED.n?e(folioTxt(ED.n)):'Nueva cotización'}</b>${ED.s==='env'?'<span>📤 Enviada</span>':'<span>📝 Borrador</span>'}</div>
-   <label>Cliente<input id="cotCl" list="cotClL" value="${e(ED.cl||'')}" placeholder="Nombre del cliente" maxlength="60"></label><datalist id="cotClL">${CS.map(x=>`<option value="${e(x.n)}">`).join('')}</datalist>
+   <label>Cliente<input id="cotCl" list="cotClL" value="${e(ED.cl||'')}" placeholder="Nombre del cliente" maxlength="60"></label><datalist id="cotClL">${CS.map(x=>`<option value="${e(x.n)}">`).join('')}${((DOC&&DOC.ct)||[]).filter(x=>!CS.some(y=>nm(y.n)===nm(x.n))).map(x=>`<option value="${e(x.n)}">`).join('')}</datalist>
    ${ED.cod?'<p class="note" style="margin:2px 0 6px">⭐ Cliente de negocio: uso sus precios especiales.</p>':''}
    <label>WhatsApp del cliente (opcional)<input id="cotTel" inputmode="tel" value="${e(ED.tel||'')}" placeholder="10 dígitos" maxlength="14"></label>
    <button type="button" class="go" data-cotti style="width:100%;margin:8px 0 4px">🛍️ Abrir tienda y escoger productos</button>
@@ -7160,7 +7163,7 @@ function pintaEd(){const c=caja(),d=c&&c.querySelector('#cotEd');if(!d)return;if
    <label>Nota para el cliente (opcional)<textarea id="cotNo" rows="2" maxlength="300" placeholder="Ej. Precios válidos esta semana">${e(ED.no||'')}</textarea></label>
    <div class="cotadj"><button type="button" class="sec" data-cotadj>📎 ${ED.ad?'Cambiar':'Subir'} foto o archivo</button>${ED.ad?'<button type="button" class="sec" data-cotadjv>👁️ Ver adjunto</button>':''}<input type="file" id="cotFile" accept="image/*,application/pdf" hidden></div>
    <p class="note" style="margin:2px 0 8px">El adjunto es solo para ti (ej. la factura o la foto de tu proveedor). El cliente no lo ve.</p>
-   <div class="cotbt"><button type="button" class="go" data-cotsend>📤 Mandar al cliente</button><button type="button" class="sec" data-cotrepa>🚚 Mandar a repartidor</button><button type="button" class="sec" data-cotprev>👁️ Ver como la ve el cliente</button>
+   <div class="cotbt"><button type="button" class="go" data-cotsend>📤 Mandar al cliente</button><button type="button" class="go" data-cotped style="background:#2e8b2e">✅ Ya confirmó: pasar a pedido</button><button type="button" class="sec" data-cotrepa>🚚 Mandar a repartidor</button><button type="button" class="sec" data-cotprev>👁️ Ver como la ve el cliente</button>
     <button type="button" class="sec" data-cotsave>💾 Guardar borrador</button><button type="button" class="sec" data-cotcerrar>Cerrar</button>${ED.id&&DOC.L.some(q=>q.id===ED.id)?'<button type="button" class="sec" data-cotborra style="color:#ff8a80">🗑️ Borrar</button>':''}</div></div>`}
 
 function busca(q){const b=caja().querySelector('#cotBus');if(!b)return;q=nm(q);if(q.length<2){b.innerHTML='';return}
@@ -7190,6 +7193,8 @@ function visor(html,tit,extra){let w=document.getElementById('ocW');if(!w){w=doc
   w.hidden=false;w.dataset.tit=tit||'Cotizacion_ARBA';document.documentElement.style.overflow='hidden';w.scrollTop=0}
 
 async function guardar(silencio){leeCampos();if(!ED.it.length){T().toast('Agrega al menos un producto');return false}
+  /* v336: cliente que no está en la lista: se guarda nombre y WhatsApp para la próxima (solo Máster, en dueno/cotiz) */
+  if(ED.cl&&!CS.some(x=>nm(x.n)===nm(ED.cl))){DOC.ct=(DOC.ct||[]).filter(x=>nm(x.n)!==nm(ED.cl));DOC.ct.unshift({n:ED.cl,t:ED.tel||''});DOC.ct=DOC.ct.slice(0,300)}
   if(!ED.n){let n=(+DOC.n||0)+1;while(String(n).includes('666'))n++;DOC.n=n;ED.n=n}
   if(!ED.id)ED.id=rid(10);ED.f=ED.f||Date.now();ED.u=Date.now();
   const limpio=JSON.parse(JSON.stringify(ED));DOC.L=[limpio,...DOC.L.filter(q=>q.id!==ED.id)];
@@ -7225,7 +7230,8 @@ document.addEventListener('click',ev=>{const w=document.getElementById('cotTi');
   if('ctoc' in b.dataset){const h=w.querySelector('.ctopc');if(h)h.remove();return}
   if(b.dataset.ctadd){tiAgrega(b.dataset.ctadd);const h=w.querySelector('.ctopc');if(h)h.remove();return}
   if(b.dataset.ctp){const p=(T().P||[]).find(x=>x.id===b.dataset.ctp);if(!p)return;if(p.v&&p.v.length)tiOpc(p.id);else tiAgrega(p.id)}});
-document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('ctq')&&ev.target.closest('#cotTi')){TI.q=ev.target.value;tiPinta()}});
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('ctq')&&ev.target.closest('#cotTi')){TI.q=ev.target.value;tiPinta()}
+  if(ev.target.id==='cotCl'&&DOC&&DOC.ct){const x=DOC.ct.find(y=>nm(y.n)===nm(ev.target.value));const tl=document.getElementById('cotTel');if(x&&x.t&&tl&&!tl.value)tl.value=x.t}});
 window.ARBA_COTTI_CIERRA=()=>{const w=document.getElementById('cotTi');if(!w)return false;const h=w.querySelector('.ctopc');if(h){h.remove();return true}tiCierra();return true};
 document.addEventListener('click',async ev=>{const c=document.getElementById('cotAdm');if(!c||!c.contains(ev.target))return;const b=ev.target.closest('button,[data-cotopen]');if(!b)return;
   if('cotnew' in b.dataset){ED={it:[],s:'b'};pintaEd();setTimeout(()=>{const q=c.querySelector('#cotCl');if(q)q.focus()},50);return}
@@ -7243,7 +7249,22 @@ document.addEventListener('click',async ev=>{const c=document.getElementById('co
     b.disabled=true;try{if(!await guardar(true)){b.disabled=false;return}const t=tots(ED.it),id='CR'+rid(14);
       await FB().cotRepaMandar(id,{r:ru.id,n:String(ru.n||'').slice(0,40),cl:ED.cl||'',t:t.v,h:hojaCli(ED),fo:folioTxt(ED.n),q:ED.id||''},ru.id);
       T().toast('🚚 Se la mandaste a '+ru.n+'. Te avisa cuando la confirme.')}catch(er){console.warn(er);T().toast('No se pudo mandar. ¿Ya subiste las reglas nuevas?')}b.disabled=false;return}
-  if('cotsave' in b.dataset){await guardar();return}
+  if('cotped' in b.dataset){leeCampos();if(!ED.it.length){T().toast('Agrega productos primero');return}
+     const va=ED.it.filter(l=>l.k&&T().item(l.k)&&(+l.c||0)>0),fuera=ED.it.filter(l=>!va.includes(l));
+     const dif=va.filter(l=>{const p=precioDe(l.k,+l.c||1);return l.pr!=null&&p!=null&&Math.abs(p-l.pr)>0.009});
+     if(!va.length){T().toast('Ningún producto de esta cotización está en la tienda');return}
+     let av='Se va a armar el pedido de '+(ED.cl||'este cliente')+' en el carrito. Ahí escoges entrega, dirección y si es programado, y lo mandas como siempre.';
+     if(fuera.length)av+='\n\n⚠️ Estos no están en la tienda y NO pasan (agrégalos en la nota): '+fuera.map(l=>l.d||'sin nombre').join(', ');
+     if(dif.length)av+='\n\n⚠️ En el pedido van con el precio de la tienda, no el de la cotización: '+dif.map(l=>l.d+' ('+pes(l.pr)+' → '+pes(precioDe(l.k,+l.c||1))+')').join(', ');
+     if(!confirm(av+'\n\n¿Seguimos?'))return;
+     if(!await guardar(true))return;
+     const C={};va.forEach(l=>{C[l.k]=(C[l.k]||0)+(+l.c||0)});const fo=folioTxt(ED.n),cl=ED.cl||'',tel=ED.tel||'';
+     T().setCart(C);const cp=document.querySelector('#panel [data-closep]');if(cp&&document.getElementById('panel').classList.contains('on'))cp.click();
+     setTimeout(()=>{T().openDrawer();setTimeout(()=>{const q=x=>document.querySelector(x);const nx=q('#next');if(nx)nx.click();
+       setTimeout(()=>{if(q('#nom'))q('#nom').value=cl;if(q('#tel'))q('#tel').value=tel;if(q('#dir'))q('#dir').value='';
+         const nt=q('#nota');if(nt){const t='Cotización '+fo+(fuera.length?' · Falta: '+fuera.map(l=>(+l.c||1)+' '+(l.d||'')).join(', '):'');if(!nt.value.includes(fo))nt.value=(nt.value?nt.value+' · ':'')+t}
+         T().toast('🛒 Revisa entrega y dirección, y manda el pedido')},120)},300)},400);return}
+   if('cotsave' in b.dataset){await guardar();return}
   if('cotborra' in b.dataset){if(!confirm('¿Borrar esta cotización? (Si ya se la mandaste, su liga deja de funcionar)'))return;
     const q=DOC.L.find(x=>x.id===ED.id);if(q){try{await FB().papGuardar('_cotiz',q.id,JSON.parse(JSON.stringify(q)),'Cotización '+folioTxt(q.n)+' · '+(q.cl||'Sin cliente'))}catch(er){if(!confirm('No se pudo guardar una copia en la 🗑️ Papelera. ¿Borrar de todos modos?'))return}}DOC.L=DOC.L.filter(x=>x.id!==ED.id);
     try{await guardaDoc();if(q&&q.k)await FB().negBorrar('ordenes','COT'+q.id+'_'+q.k).catch(()=>{});if(q&&q.ad)await FB().negBorrar('dueno','cotA_'+q.id).catch(()=>{});ED=null;pinta();T().toast('Cotización borrada')}catch(er){T().toast('No se pudo borrar')}return}
@@ -7428,6 +7449,9 @@ document.head.appendChild(st);
 })();
 </script>
 <script>/* v334: botones dentro de otras pantallas que abren una sección del Máster (Precios por negocio y Créditos, dentro de Clientes) */
-document.addEventListener('click',function(e){var m=e.target.closest('.bnav [data-mst]');if(m){var t2=document.querySelector('#duMenu [data-du="'+m.dataset.mst+'"]');if(t2)t2.click();return}var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
+document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')){var T=window.ARBA_T,c={};try{c=JSON.parse(localStorage.getItem('arba-cart')||'{}')}catch(er){}var it=Object.keys(c).filter(function(k){return c[k]>0&&T&&T.item(k)}).map(function(k){return {k:k,c:c[k]}});
+  if(!it.length){T&&T.toast('Tu carrito está vacío');return}if(!window.ARBA_COTNUEVA){T&&T.toast('No se pudo abrir el Cotizador');return}
+  var x=document.querySelector('#drawer [data-close]');if(x)x.click();T.setCart({});window.ARBA_COTNUEVA({cl:'',it:it,no:''});return}
+  var m=e.target.closest('.bnav [data-mst]');if(m){var t2=document.querySelector('#duMenu [data-du="'+m.dataset.mst+'"]');if(t2)t2.click();return}var v=e.target.closest('[data-via]');if(!v)return;var t=document.querySelector('#duBar>[data-du="'+v.dataset.via+'"]');if(t)t.click()});</script>
 </body>
 </html>
