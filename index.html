@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='324'</script>
+<script>window.ARBA_APPV='325'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2932,13 +2932,13 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     if('roblx' in b.dataset){const o=document.getElementById('rObl');if(o)o.remove();rObliga.sin=1;T().toast('Entraste sin avisos. Avísale a Arturo para que lo revisen.');return}
     if('ocupo' in b.dataset){forma(b.dataset.ocupo,b.dataset.pn,'ocupo');return}
     if('seacaba' in b.dataset){forma(b.dataset.seacaba,b.dataset.pn,'aviso');return}
-    if('rfx' in b.dataset){document.getElementById('rForm').hidden=true;return}
+    if('rfx' in b.dataset){const f=document.getElementById('rForm');f.hidden=true;f.innerHTML='';return}
     if('rfok' in b.dataset){const f=document.getElementById('rForm'),tipo=b.dataset.rft;const pn=(b.dataset.pn||(f.querySelector('#rfN')||{}).value||'').trim().slice(0,120);
       const q=tipo==='aviso'?0:Math.max(1,Math.min(10000,parseInt((f.querySelector('#rfQ')||{}).value)||1));const nota=(f.querySelector('#rfT').value||'').trim().slice(0,300);
       if(!pn){T().toast('Escribe qué ocupas');return}
       b.disabled=true;try{const id=await FB().solNueva({r:RC,n:(ruta&&ruta.n||'').slice(0,40),t:tipo,k:(b.dataset.rfok||'').slice(0,60),pn,q,nota});
         const L=misSol();L.push({id,t:tipo,pn,q,f:Date.now()});try{localStorage.setItem(SKEY,JSON.stringify(L.slice(-40)))}catch(er){}
-        f.hidden=true;T().toast(tipo==='aviso'?'Aviso enviado ✅ Gracias':'Solicitud enviada ✅ Te avisan cuando esté lista');if(!document.getElementById('rSol').hidden)solPinta()}
+        f.hidden=true;f.innerHTML='';T().toast(tipo==='aviso'?'Aviso enviado ✅ Gracias':'Solicitud enviada ✅ Te avisan cuando esté lista');if(!document.getElementById('rSol').hidden)solPinta()}
       catch(er){console.warn(er);T().toast('No se pudo enviar. Revisa tu internet.');b.disabled=false}return}
     if('rsal' in b.dataset){if(window.ARBA_VER){window.ARBA_VERSET('');return}try{localStorage.removeItem('arba-repa')}catch(er){}location.href=location.pathname;return}
     if(b.dataset.rs==='camino'&&!('rt' in b.dataset)){const cont=b.parentElement,ya=cont.nextElementSibling;if(ya&&ya.classList.contains('rtq')){ya.remove();return}
@@ -6851,7 +6851,7 @@ document.addEventListener('change',ev=>{const i=ev.target.closest('[data-ocpr]')
 <script>
 /* Que la pantalla de atrás NO se mueva cuando hay algo abierto encima (ventanas, menús, paneles) */
 (()=>{const SEL='#igW,#iverW,.veil.on,.modal.on,.calc.on,.clv.on,#drawer.on,#estado.on,.cstlk,#mstW,#ajW,#ocW,#edProd,#fz,#bw,#avp,#patVer,#repaW .rfb';
-  const vis=e=>{if(e.hidden)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'};
+  const vis=e=>{if(e.hidden)return false;/* v325: si algo de arriba está escondido (ej. la ventanita de Ocupo esto ya cerrada), no cuenta como abierto */if(!e.getClientRects().length)return false;const c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'};
   let lk=false,pend=false;const b=document.body;
   const set=()=>{pend=false;let a=false;try{a=[...document.querySelectorAll(SEL)].some(vis)}catch(e){}
     if(a===lk)return;lk=a;

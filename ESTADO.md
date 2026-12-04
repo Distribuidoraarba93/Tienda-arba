@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 10:15 pm · versión de la app **324**
+Actualizado: 4 dic 2026, 10:00 am · versión de la app **325**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -225,3 +225,4 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v322 (4 dic): corregir un comunicado no duplica avisos.** Al publicar, si es del mismo tipo y mismas fechas (o mismo tipo en las últimas 6 horas) que uno anterior, reemplaza al anterior en la lista de comunicados y pregunta si se manda la notificación otra vez (Cancelar = solo corregir sin avisar).
 - **v323 (4 dic):** Ocupo del repartidor: "¿Para quién es?" es obligatorio (mínimo 2 letras); si lo deja vacío no se manda y se marca en rojo.
 - **v324 (4 dic): abrir solicitudes "Ocupo" en el Máster.** En Solicitudes de repartidores, cada "Ocupa" tiene "👁️ Abrir": para quién, productos con foto (se buscan por nombre en el catálogo), total aprox. y el mensaje completo; respuestas rápidas (aquí están / mañana te los llevo / llegan en unos días / no hay) o escrita → "📨 Contestarle" (`solResp`: guarda `rsp`, marca listo). El repartidor ve "📨 Arturo: …" en su pestaña Ocupo y le llega aviso (`solRespuesta` en el servidor). "🧮 Hacer cotización" abre el Cotizador ya llenado (cliente, productos y cantidades; `ARBA_COTNUEVA`) y "🚚 Mandar a repartidor" ya propone al mismo repartidor. Servidor subido el 4 dic, 9:51 am (`solRespuesta` creada, Deploy complete).
+- **v325 (4 dic): ya se puede bajar en la app de reparto.** Después de usar "🙋 Ocupo esto" (Cancelar o Enviar), la ventanita `.rfb` se quedaba dentro de `#rForm` escondido y el bloqueo de pantalla ("Que la pantalla de atrás NO se mueva") la contaba como abierta, así que la página no bajaba. Ahora `vis()` ignora lo que no se ve en pantalla (`getClientRects`) y al cerrar se vacía `#rForm`.
