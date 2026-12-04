@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 3 dic 2026, 3:15 pm · versión de la app **289**
+Actualizado: 3 dic 2026, 3:15 pm · versión de la app **290**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -123,6 +123,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **Versión 287 (3 dic): aviso de programados a las 5 pm** (antes 8 am) del día anterior a la entrega, como pidió Arturo (`recordatorioProgramados` cron `0 17 * * *`). Servidor subido el 3 dic, 5:54 pm (Deploy complete).
 - **Versión 288 (3 dic):** Arturo reporta que en Pedidos la pestaña "📅 Programados" no abre (se queda en la otra). En la prueba local sí abre. Se agregó protección: si un pedido no se puede dibujar sale "⚠️ Este pedido no se pudo mostrar: (error)" en su lugar, y si la pestaña falla sale un aviso con el error. Arturo confirmó (3 dic, 6 pm) que la pestaña ya abre bien.
 - **Versión 289 (3 dic):** en Créditos, "Escoge el cliente" ya no usa la lista de Android (se veía enorme y simple): abre una hoja propia con buscador, inicial en círculo, nombre y código en renglones compactos. Solo salen los que no están a crédito.
+- **Versión 290 (3 dic):** en Clientes registrados todos salían "⏳ Avisos sin contestar" aunque sus celulares sí reciben avisos (los activaron antes de registrarse, y `av` del registro solo se guardaba al aceptar). `avSync()` revisa al abrir la app lo que de verdad tiene el celular (`arba-avisos` + permiso) y corrige `av` en su registro.
 - **Respaldo:** rama `respaldo-v257-2dic` en GitHub (copia de todo al 2 dic, 3:40 pm; las etiquetas de git no se dejan subir desde aquí).
 
 ### Datos que faltan de Arturo

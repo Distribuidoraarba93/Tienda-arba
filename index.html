@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='289'</script>
+<script>window.ARBA_APPV='290'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3432,6 +3432,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ajrec]');i
   F.avisosSet(true,avNombre()).then(()=>{window.ARBA_T.toast(on?'⏰ Listo, te recordamos a las 5 pm':'Listo, ya no te recordamos');abre()})
   .catch(()=>{try{localStorage.setItem('arba-rec',ant)}catch(er){}b.style.pointerEvents='';window.ARBA_T.toast('No se pudo. Revisa tu internet e intenta de nuevo.')})});
 function avNombre(){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');return r&&r.n?String(r.n).trim():''}catch(e){return ''}}
+/* Tu lista de Clientes decía "Avisos sin contestar" aunque el cliente sí los tenía (los activó antes de registrarse).
+   Al abrir la app se revisa lo que de verdad tiene este celular y se corrige en su registro. */
+function avSync(){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');if(!r||!r.tel||!r.ok||!window.ARBA_REGW)return;
+  const a=localStorage.getItem('arba-avisos'),perm=('Notification' in window)?Notification.permission:'';
+  const want=a==='1'&&perm==='granted'?'si':(a==='0'||perm==='denied')?'no':null;if(want&&r.av!==want)avReg(want)}catch(e){}}
+window.addEventListener('arba-fb',()=>setTimeout(avSync,4000));setTimeout(avSync,9000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ajav]');if(!b)return;e.preventDefault();const on=b.dataset.ajav==='1',F=window.ARBA_FB;
   if(!F||!F.avisosSet){window.ARBA_T.toast('Espera unos segundos y vuelve a intentar.');return}
   const pr=on?Notification.requestPermission():Promise.resolve(Notification.permission);b.disabled=true;
