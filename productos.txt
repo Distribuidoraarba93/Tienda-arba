@@ -1867,6 +1867,25 @@ presentación: Caja con 700 sobres de 1 g · 700 g
 dibujo: caja
 descripción: Endulzante Splenda en sobres individuales, caja con 700 piezas.
 
+Azúcar en sobres individuales Combate
+id: a89
+sat: 50161509
+borrador: sí
+precio: 431.26 pesos
+presentación: Caja con 1,000 sobres de 5 g
+dibujo: caja
+descripción: Azúcar estándar en sobres individuales de 5 g, caja con 1,000 piezas. Para cafeterías, restaurantes, oficinas y eventos.
+
+Azúcar estándar Zulka 1 kg
+id: a90
+sat: 50161509
+borrador: sí
+presentación: Bolsa de 1 kg
+dibujo: bolsa
+descripción: Azúcar estándar Zulka en bolsa de 1 kg. Por bolsa o en paca de 10 bolsas.
+opción: Bolsa de 1 kg | 28.36 pesos
+opción: Paca de 10 bolsas de 1 kg | 283.59 pesos
+
 Crema para café Coffee Mate en sobres
 id: a70
 sat: 50201714
