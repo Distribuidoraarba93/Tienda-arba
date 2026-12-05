@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='346'</script>
+<script>window.ARBA_APPV='347'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1484,7 +1484,7 @@ const ART = {
 const $ = s=>document.querySelector(s);
 /* Nunca 666: si un precio o total trae 666 (aunque sea en centavos), el último 6 se cambia por 7. Nunca baja, solo sube. */
 const sin666=x=>{if(typeof x!=='number'||!isFinite(x))return x;let c=Math.round(x*100);for(let i=0;i<9;i++){const ent=c%100===0,d=ent?String(c/100):String(c);const j=d.lastIndexOf('666');if(j<0)break;const nd=d.slice(0,j+2)+'7'+d.slice(j+3);c=ent?+nd*100:+nd}return c/100};
-const fmt = n=>{n=sin666(n);return n.toLocaleString('es-MX',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' pesos'};
+const fmt = n=>{n=sin666(n);return n.toLocaleString('es-MX',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+(n===1?' peso':' pesos')};
 const pedN=p=>{const m=/^ARBA-(\d+)$/.exec(p||'');return m?'#'+m[1]:(p||'')};
 const minPr=p=>p.v?Math.min(...p.v.map(x=>x.pr)):p.pr;
 /* Precio normal antes del precio de negocio (para tacharlo y que el cliente vea su descuento) */
@@ -1512,7 +1512,7 @@ function ivaCalc(){const ks=Object.keys(cart).filter(k=>cart[k]>0&&item(k));let 
 function ivaPinta(){const ver=true;let b=$('#ivaBox');if(!b){$('#foot .tot').insertAdjacentHTML('afterend','<p class="note sniva2" id="ivaBox"></p>');b=$('#ivaBox')}
   let f=$('#ivaFac');if(!f){$('#facBox').insertAdjacentHTML('afterbegin','<p class="note sniva2" id="ivaFac"></p>');f=$('#ivaFac')}
   if(!ver||!cTot){b.hidden=true;f.hidden=true;return}const x=ivaCalc();
-  const t=`🧾 Desglose: subtotal sin IVA ${fmt(x.base)} + IVA ${fmt(x.iva)} = total ${fmt(cTot)}${x.mix?' (los combos llevan productos con y sin IVA; su IVA va dentro del subtotal y se desglosa en la factura)':''}. Los alimentos llevan IVA 0%.`;
+  const t=`🧾 Desglose: subtotal sin IVA ${fmt(x.base)} + IVA ${fmt(x.iva)} = total ${fmt(cTot)}${x.mix?' (los combos llevan productos con y sin IVA; su IVA va dentro del subtotal y se desglosa en la factura)':''}.${Object.keys(cart).some(k=>{const it=item(k);return it&&ivaDe(it.p)===0})?' Los alimentos llevan IVA 0%.':''}`;
   b.textContent=t;f.textContent=t;b.hidden=false;f.hidden=false}
 let cTot=0, cat="Todos", q="", cart={}, entrega="Entrega a domicilio", pago="Efectivo", tar="Terminal al entregar";
 try{cart=JSON.parse(localStorage.getItem('arba-cart')||'{}')}catch(e){cart={}}
@@ -2096,7 +2096,7 @@ function estHtml(p){const o=estTodos()[p];if(!o)return '<h3>Estatus de tu pedido
   if(document.body.classList.contains('dueno')&&!window.ARBA_VER&&o.k&&!rec&&['recibido','aceptado','pagado','camino'].includes(o.s)){const sl=pedRepSel({id:p+'_'+o.k,e:'',s:o.s==='recibido'?'aceptado':o.s});if(sl)h+='<div class="progbox" style="margin:10px 0">'+sl+'<small style="display:block;opacity:.75;margin-top:4px">Lo ves en ☰ Menú → 🚚 Entregas.</small></div>'}
   if(o.rp)h+=`<div class="progbox" style="margin:10px 0;border-color:#7ed957"><b>🚚 Respuesta del repartidor</b><span>${esc(o.rp)}</span></div>`;
   h+='<ol class="est">'+pasos.map(([k,t,d],i)=>{const lv=i+1,cls=lv<n||(lv===n&&k==='entregado')?'hecho':lv===n?'ahora':'';
-    const extra=cls==='ahora'&&o.t?` <br>🕒 ${rec?'Listo en':'Llega en'}: ${o.t}`:'';
+    const extra=cls==='ahora'&&o.t?` <br>🕒 ${rec?'Listo en':'Llega en'}: ${esc(o.t)}`:'';
     return `<li class="${cls}"><span class="dot">${cls==='hecho'?'✓':lv}</span><div><b>${t}</b>${cls?`<small>${d}${extra}</small>`:''}</div></li>`}).join('')+'</ol>';
   if(n===2&&!o.t)h+='<p class="note">'+(('Notification' in window)&&Notification.permission==='granted'?'Te avisamos aquí en tu celular en cuanto cambie.':'Te avisamos por WhatsApp en cuanto cambie.')+'</p>';
   const nb=n<5?campana():'';
@@ -2182,7 +2182,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   return `<div class="pcd ${cl}${tarde?' tarde':''}"><div class="pct"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
   <div class="pcn">${esc(r.n||'')}${r.cn?' · <small>🏪 '+esc(r.cn)+'</small>':''}</div>${regBadge(r)}${pushBadge(r)}${corr}
   ${prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
-  <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
+  <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>${totChk(r)}
   ${r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:''}${r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:''}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}
   ${r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:''}${r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:''}
   <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>${pedRepSel(r)}${pedVisto(r)}
@@ -2209,6 +2209,12 @@ function pedCobro(r,cur){try{if(!cur||!window.ARBA_ASIG)return '';const ru=(wind
   return `<div class="pcm">${esc(N[c.t]||c.t)}${c.m?' · '+esc(c.m):''}</div>`}catch(e){return ''}}
 document.addEventListener('change',e=>{const s=e.target.closest('[data-prep]');if(!s||!window.ARBA_ASIG)return;window.ARBA_ASIG.asignar(s.dataset.prep,s.value)});
 /* Contra pedidos falsos: ¿el WhatsApp del pedido es de un cliente registrado? */
+/* (5 dic) El total del pedido lo calcula el celular del cliente: aquí se vuelve a sacar con los precios de la tienda y, si no cuadra, sale aviso rojo (solo Máster).
+   No revisa pedidos de clientes de negocio, con precios especiales (oc) o de cotización, porque esos llevan otros precios a propósito. */
+function totChk(r){try{if(!r||r.cn||r.oc||/cotizaci/i.test(r.no||'')||!r.i||['cancelado','entregado'].includes(r.s))return '';let t0=0;
+  for(const x of String(r.i).split(',').filter(Boolean)){const [k,q]=x.split('*'),c=+q||0,it=item(k);if(!it||it.pr==null||!c)return '';t0+=upI(it,c)*c}
+  t0=Math.round(t0*100)/100;const t=parseFloat(String(r.T||'').replace(/[^\d.]/g,''));if(!isFinite(t)||Math.abs(t-t0)<=1)return '';
+  return `<div class="pcm" style="color:#ff6b6b;font-weight:700">⚠️ Con los precios de hoy de la tienda serían ${esc(fmt(t0))}${t<t0?' (el pedido trae menos)':''}. Revisa el total antes de aceptar.</div>`}catch(e){return ''}}
 function regBadge(r){const R=window.ARBA_REGS;if(!R)return '';const t=String(r.tel||'').replace(/\D/g,'').slice(-10);if(t.length<10)return '';const x=R[t];
   if(x){const mismo=norm(String(x).trim())===norm(String(r.n||'').trim());return `<div class="pcm" style="color:#7ed957;font-weight:700">✅ Cliente registrado${mismo?'':' como '+esc(x)}</div>`}
   const tot=parseFloat(String(r.T||'').replace(/,/g,''))||0;
@@ -2980,7 +2986,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
       d.innerHTML='<p>¿En cuánto llegas más o menos?</p><div>'+['10 min','20 min','30 min','45 min','1 hora'].map(x=>`<button type="button" class="go" data-rs="camino" data-id="${id}" data-rt="${x}">${x}</button>`).join('')+`<button type="button" class="sec" data-rs="camino" data-id="${id}" data-rt="">No sé</button></div>`;
       cont.insertAdjacentElement('afterend',d);return}
     if(b.dataset.rs){if(b.dataset.rs==='entregado'&&!confirm('¿Confirmas que ya entregaste el pedido '+T().pedN(ruta.e[b.dataset.id].p)+'?'))return;
-      b.disabled=true;try{await FB().repaMarca(b.dataset.id,b.dataset.rs,RC,b.dataset.rt||'');T().toast(b.dataset.rs==='entregado'?'¡Entregado! ✅':b.dataset.rt?'En camino 🚚 Al cliente le avisamos que llegas en '+b.dataset.rt:'Marcado en camino 🚚')}catch(er){console.warn(er);T().toast('No se pudo marcar. Revisa tu internet.');b.disabled=false}}});
+      b.disabled=true;try{await FB().repaMarca(b.dataset.id,b.dataset.rs,RC,b.dataset.rt||'');T().toast(b.dataset.rs==='entregado'?'¡Entregado! ✅':b.dataset.rt?'En camino 🚚 Al cliente le avisamos que llegas en '+b.dataset.rt:'Marcado en camino 🚚')}catch(er){console.warn(er);T().toast(/permission/i.test(er&&er.code||'')?'Este pedido ya está cancelado o entregado. Si tienes duda, pregúntale a Arturo.':'No se pudo marcar. Revisa tu internet.');b.disabled=false}}});
   return}
 
 /* ---------- PANEL DEL DUEÑO: 🚚 Entregas ---------- */
@@ -4447,13 +4453,13 @@ function crea(){if($('#patAdm'))return $('#patAdm');const pv=$('#pPriv');if(!pv)
         vn.textContent='🎬 Video de '+Math.round(r.dur)+' segundos · '+(Math.round(f.size/104857.6)/10)+' MB. En la tienda se ve sin sonido y el cliente le puede subir el volumen.'+(r.dur>60?' Es algo largo: los anuncios de 15 a 30 segundos funcionan mejor.':'')}
       catch(er){console.warn(er);toast('Este video no se pudo abrir en tu celular. Prueba con otro (MP4).');e.target.value=''}return}
     foto=await chica(f);i.src=foto;i.hidden=false};
-  const h=hoy();d.querySelector('#paDe').value=h;const x=new Date();x.setDate(x.getDate()+30);d.querySelector('#paHa').value=x.toISOString().slice(0,10);
+  const h=hoy();d.querySelector('#paDe').value=h;const x=new Date();x.setDate(x.getDate()+30);d.querySelector('#paHa').value=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   return d}
 function chica(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const W=Math.min(1000,im.width),k=W/im.width,c=document.createElement('canvas');c.width=W;c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   let q=.8,u=c.toDataURL('image/webp',q);while(u.length>300000&&q>.35){q-=.1;u=c.toDataURL('image/webp',q)}if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/jpeg',.75);ok(u)};im.onerror=no;im.src=URL.createObjectURL(f)})}
 function limpia(){const d=$('#patAdm');if(!d)return;['#paN','#paT','#paD','#paB','#paU'].forEach(s=>d.querySelector(s).value='');{const bb=d.querySelector('#paBorr');if(bb)bb.checked=true}foto='';vid=null;EDIT=null;
   d.querySelector('#paPv').hidden=true;{const vv=d.querySelector('#paVv');vv.pause();vv.hidden=true;d.querySelector('#paVn').hidden=true}d.querySelector('#paF').value='';
-  const h=hoy();d.querySelector('#paDe').value=h;const x=new Date();x.setDate(x.getDate()+30);d.querySelector('#paHa').value=x.toISOString().slice(0,10);
+  const h=hoy();d.querySelector('#paDe').value=h;const x=new Date();x.setDate(x.getDate()+30);d.querySelector('#paHa').value=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   d.querySelector('.patnew summary').textContent='➕ Nuevo patrocinio';d.querySelector('[data-ppub]').textContent='📣 Publicar patrocinio';d.querySelector('[data-pcanc]').hidden=true;d.querySelector('.patnew').open=false}
 function editar(p){const d=$('#patAdm');if(!d||!p)return;limpia();EDIT=p;tipo='amigo';{const bb=document.getElementById('paBorr');if(bb)bb.checked=!!p.borr}d.querySelectorAll('[data-ptipo]').forEach(x=>x.classList.toggle('on',x.dataset.ptipo===tipo));
   const S=(q,v)=>{d.querySelector(q).value=v||''};S('#paN',p.n);S('#paT',p.t);S('#paD',p.d);S('#paB',p.b);S('#paU',p.url);S('#paDe',p.desde);S('#paHa',p.hasta);
@@ -4815,7 +4821,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-tcl]')){e.preve
 let bw=null,VID=null;
 const vidSrc=()=>EN?'clips/como-se-usa-en.mp4':'clips/como-se-usa.mp4';
 function hayVideo(){if(VID!==null)return Promise.resolve(VID);return fetch(vidSrc(),{method:'HEAD',cache:'no-store'}).then(r=>VID=r.ok&&/video/.test(r.headers.get('content-type')||''),()=>VID=false)}
-const PASOS=()=>[['🛍️',L('Escoge','Choose'),L('Toca los productos que quieres y dale Agregar.','Tap the products you want and press Add.')],['🛒',L('Revisa','Check'),L('Abre tu carrito y revisa cuántos llevas.','Open your cart and check how many you are taking.')],['💬',L('Manda por WhatsApp','Send on WhatsApp'),L('Pon tu nombre y dirección. Se abre WhatsApp con tu pedido listo: solo dale Enviar.','Add your name and address. WhatsApp opens with your order ready: just tap Send.')]];
+const PASOS=()=>[['🛍️',L('Escoge','Choose'),L('Toca los productos que quieres y dale Agregar.','Tap the products you want and press Add.')],['🛒',L('Revisa','Check'),L('Abre tu carrito y revisa cuántos llevas.','Open your cart and check how many you are taking.')],['📲',L('Manda tu pedido','Send your order'),L('Pon tu nombre y dirección y dale Enviar. Aquí mismo te avisamos cómo va tu pedido.','Add your name and address and tap Send. We will keep you posted right here.')]];
 function bPinta(paso,solo){if(!bw)return;const b=bw.querySelector('.bwb');
   if(paso===1){b.innerHTML=`<img class="bwlogo" src="img/logo.webp?v=2" alt=""><h2>${L('¡Bienvenido a Distribuidora ARBA!','Welcome to Distribuidora ARBA!')}</h2><p class="fsub">${L('Tortillería Los 2 Carnales, desechables y abarrotes. Así de fácil se pide:','Los 2 Carnales tortillas, disposables and groceries. Ordering is this easy:')}</p>
     ${VID?`<video class="bwv" src="${vidSrc()}" autoplay muted playsinline controls preload="auto"></video>`:''}

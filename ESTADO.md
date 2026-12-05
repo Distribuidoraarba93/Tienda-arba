@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 4 dic 2026, 4:40 pm · versión de la app **346**
+Actualizado: 5 dic 2026, 3:50 am · versión de la app **347**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -66,15 +66,15 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
-- **Revisión completa (5 dic, sin cambios en la app):** los 48 scripts compilan, no hay funciones llamadas que no existan, catálogo sin precios en 0, sin 666, sin $, solo el 614 107 7999, la tienda no trae costos ni proveedores, mayoreo y folios bien. Fallas encontradas, esperando que Arturo diga cuáles arreglar:
-  1. ESTADO.md y el repositorio son públicos (costos, proveedores, precios por cliente). Arreglo: repositorio privado + Firebase Hosting (ya planeado).
-  2. App Check sigue sin "Aplicar": se pueden meter pedidos falsos con un programa.
-  3. El total del pedido (`T`) lo calcula el celular del cliente y el Máster y el repartidor lo muestran tal cual. Propuesta: el Máster lo recalcula con el catálogo y marca ⚠️ si no cuadra.
-  4. Reglas: el repartidor puede marcar "entregado" un pedido cancelado o recién recibido (no se revisa el estatus anterior).
-  5. El tiempo (`t`) que escribe el repartidor se muestra al cliente sin `esc()` (estatus, línea ~2099).
-  6. Servidor: con más de 500 celulares con avisos, `sendEachForMulticast` falla (hay que mandarlos en grupos de 500).
-  7. Textos: la bienvenida dice "Manda por WhatsApp… se abre WhatsApp" (confirmar si sigue así); `fmt(1)` dice "1 pesos"; carrito solo con desechables dice "Los alimentos llevan IVA 0%"; patrocinio nuevo pone la fecha "hasta" con hora UTC (después de las 6 pm sale un día de más).
-  - No se pudo entrar al Máster ni a reparto con sesión desde aquí (sin conexión a Firebase): esos flujos se revisaron solo en el código.
+- **Versión 347 (5 dic): arreglos de la revisión completa** (Arturo aprobó arreglar todo, en orden):
+  - Máster: en cada pedido de 📋 Pedidos sale "⚠️ Con los precios de hoy de la tienda serían X" si el total que mandó el celular del cliente no cuadra (más de 1 peso de diferencia) con el catálogo (`totChk`). No revisa clientes de negocio (`cn`), precios especiales (`oc`), cotizaciones, cancelados ni entregados. Ojo: si cambias un precio después de que llegó el pedido, también sale el aviso.
+  - Reglas: el repartidor ya no puede marcar "en camino" o "entregado" un pedido cancelado o ya entregado; su app le dice "Este pedido ya está cancelado o entregado".
+  - Cliente: el tiempo que escribe el repartidor se muestra limpio (`esc`) en el estatus.
+  - Servidor: los avisos se mandan en grupos de 500 (límite de Firebase).
+  - Textos: bienvenida paso 3 "📲 Manda tu pedido… aquí mismo te avisamos" (ya no dice WhatsApp); "1 peso" en vez de "1 pesos"; "Los alimentos llevan IVA 0%" solo si el carrito trae alimentos; la fecha "hasta" de un patrocinio nuevo usa la hora de Chihuahua.
+  - **Falta subir reglas y servidor desde Cloud Shell** (comando de arriba).
+  - Segunda pasada: los 48 scripts compilan, 0 nombres sin definir, tienda/Máster/reparto abren sin errores, carrito, mayoreo y aviso probados.
+  - Siguen pendientes (los tiene que hacer Arturo): 1) repositorio privado + Firebase Hosting (este archivo y los costos se ven en internet); 2) App Check → Aplicar en Firestore.
 
 - **Claves SAT (lunes 7 dic):** 194 productos sin `sat:`. Plan: Arturo manda fotos de facturas que tenga (clave exacta del proveedor); para el resto, hacerle una lista con la clave sugerida para que la apruebe antes de guardarla.
 

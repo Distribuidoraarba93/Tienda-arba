@@ -28,10 +28,15 @@ async function tokens(campos) {
 async function enviar(lista, {title, body, url, tag}) {
   const vistos = new Set(); lista = lista.filter(x => !vistos.has(x.t) && vistos.add(x.t));
   if (!lista.length) { console.log('Sin celulares registrados para', title); return 0; }
-  const r = await getMessaging().sendEachForMulticast({
-    tokens: lista.map(x => x.t),
-    webpush: {headers: {Urgency: 'high', TTL: '86400'}, data: {title, body, url: url || TIENDA, tag: tag || ''}},
-  });
+  // (5 dic) Firebase acepta máximo 500 celulares por envío: se mandan en grupos de 500
+  const r = {successCount: 0, responses: []};
+  for (let i = 0; i < lista.length; i += 500) {
+    const x = await getMessaging().sendEachForMulticast({
+      tokens: lista.slice(i, i + 500).map(y => y.t),
+      webpush: {headers: {Urgency: 'high', TTL: '86400'}, data: {title, body, url: url || TIENDA, tag: tag || ''}},
+    });
+    r.successCount += x.successCount; r.responses.push(...x.responses);
+  }
   console.log('Aviso:', title, '· enviados', r.successCount, 'de', lista.length, r.responses.map((x, i) => x.success ? '' : lista[i].id + ' → ' + (x.error && x.error.code)).filter(Boolean).join(' | '));
   // Borra los celulares que ya no existen o quitaron el permiso
   await Promise.all(r.responses.map((x, i) => {
