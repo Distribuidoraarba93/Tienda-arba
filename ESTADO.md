@@ -71,7 +71,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - iPhone: Apple no deja que una liga de WhatsApp abra la app de inicio. En su lugar, **📬 Buzón del cliente** (BORRADOR): al mandar una cotización ("✅ Mandar para que la acepte") o al confirmar un pedido por WhatsApp, el Máster guarda el aviso en `buzon/{bz}` del cliente (si está registrado con ese WhatsApp). Al abrir la app le sale arriba "📄 Tienes una cotización" o "🚚 Tu pedido ya está confirmado" con "Abrir".
   - `bz` = número secreto fijo del celular, va en `registros/{tel}.bz` (lo pone `ARBA_REGW`; si las reglas aún no lo aceptan, guarda sin él). Los ya registrados lo reciben solos al abrir la app (una vez al día lo intenta, `arba-bzt`).
   - Borrador: `BZ_PUB=false` en el bloque "BUZÓN DEL CLIENTE" al final de `index.html`. Para probar: abrir la tienda con `?bzprueba=1` en un celular registrado como cliente. Para publicar: `BZ_PUB=true`.
-  - **Falta:** subir reglas desde Cloud Shell (campo `bz` en `registros` y colección `buzon`). Sin eso no se guarda nada, pero tampoco se rompe nada.
+  - Reglas subidas desde Cloud Shell el 5 dic, 12:50 pm (campo `bz` en `registros` y colección `buzon`). **Falta:** que Arturo lo pruebe con `?bzprueba=1` y diga si se publica.
   - Ojo: en iPhone, Safari y la app guardan datos aparte; el buzón llega al celular que tenga el registro más reciente.
 
 - **Versión 349 (5 dic): botón "Confirmar" y anticipo por cliente** (lo pidió Arturo):
