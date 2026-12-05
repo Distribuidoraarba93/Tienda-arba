@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 5 dic 2026, 11:00 am · versión de la app **348**
+Actualizado: 5 dic 2026, 11:30 am · versión de la app **349**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,12 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 349 (5 dic): botón "Confirmar" y anticipo por cliente** (lo pidió Arturo):
+  - Máster: después de Aceptado ya no sale "💵 Ya pagó" (se picaba por error y el repartidor creía que estaba pagado). Ahora sale "✅ Confirmar · va en camino" (o "· listo para recoger"). "Pagado" sigue en la lista de estatus por si lo quieres poner a mano; el pago se maneja en 💰 Cobro para el repartidor.
+  - Anticipo por cliente (Arturo escogió "yo decido por cliente"): en pedidos de 500 pesos o más sale "💳 Pedir anticipo 35%: X [No pedirle]" o "🤝 Sin anticipo (cliente de confianza) [Sí pedirle]". Se guarda por WhatsApp en `dueno/anticipos` {L:{tel:true|false}} y vale para sus siguientes pedidos. Si no lo has marcado: registrados antes del 6 dic 2026 = sin anticipo; nuevos o sin registro = con anticipo (`antDe`).
+  - Si el cliente va sin anticipo, el anticipo ya no sale en "Abrir", ni al repartidor (al asignarlo), ni en "Confirmar por WhatsApp". Si va con anticipo, "Confirmar por WhatsApp" ahora le dice cuánto mandar.
+  - Tienda: todos los textos dicen que el anticipo "puede pedirse" y que se avisa al aceptar (tienda, condiciones, términos ES/EN, asistente, modo fácil, `i18n-en.js`).
 
 - **Versión 348 (5 dic): pedido con fotos, cobro para el repartidor y reparto más claro** (lo pidió Arturo):
   - Máster, al "Abrir" un pedido que llegó por la app: arriba salen fotitos de lo que pidió con su cantidad (`#pFotos`, `pFotosPinta`), y se esconde lo de "pega el mensaje", "Contesta a tus clientes…", "Revisa que el WhatsApp…" y el cuadro de número de pedido (clase `pman`, se esconden con `#pPriv.pdapp`). Pedidos capturados a mano siguen igual.
