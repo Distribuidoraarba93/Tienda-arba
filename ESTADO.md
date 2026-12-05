@@ -66,6 +66,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
+- **Claves SAT (lunes 7 dic):** 194 productos sin `sat:`. Plan: Arturo manda fotos de facturas que tenga (clave exacta del proveedor); para el resto, hacerle una lista con la clave sugerida para que la apruebe antes de guardarla.
+
 - **Versión 346 (4 dic): costos cifrados desde cualquier chat.** Ya no hace falta descifrar nada: `python3 scripts/cifra_lote.py NOMBRE /home/claude/lote.json` cifra con la llave pública (`produccion/llave.txt`) y escribe `produccion/lotes/NOMBRE.json` + lo agrega a `produccion/lotes/indice.txt`. El JSON en claro va SOLO en /home/claude, nunca en el repo. Formato: `{"COSUPD":[["lote",{"id":{"c":costo}}]],"ALTAS":[...],"PUPD":[...]}` (opciones: `{"v":{"0":costo}}`). `altas()` los lee al abrir el Máster y cada lote se aplica una sola vez.
 
 - **Factura Abarrotes Institucionales CHID 156221 (4 dic):** Alujalsa grueso 45 cm 2 kg (x12) costo con IVA 352.35 → precio 405.20 (antes 441.50); precortado Mega Max 500 hojas (x13) costo 195.73 → 225.09 (antes 211.21). Arturo lo autorizó. Clave SAT 48102108 puesta en x12 y x13. Costos guardados en el lote cifrado `2026-12-04c` (v346).
