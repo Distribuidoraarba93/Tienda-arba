@@ -74,7 +74,7 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
   - Textos: bienvenida paso 3 "📲 Manda tu pedido… aquí mismo te avisamos" (ya no dice WhatsApp); "1 peso" en vez de "1 pesos"; "Los alimentos llevan IVA 0%" solo si el carrito trae alimentos; la fecha "hasta" de un patrocinio nuevo usa la hora de Chihuahua.
   - Reglas y servidor ya subidos desde Cloud Shell (5 dic, 9:47 am, "Deploy complete!").
   - Segunda pasada: los 48 scripts compilan, 0 nombres sin definir, tienda/Máster/reparto abren sin errores, carrito, mayoreo y aviso probados.
-  - Siguen pendientes (los tiene que hacer Arturo): 1) repositorio privado + Firebase Hosting (este archivo y los costos se ven en internet); 2) App Check → Aplicar en Firestore.
+  - Siguen pendientes (los tiene que hacer Arturo): 1) repositorio privado + Firebase Hosting (este archivo y los costos se ven en internet); 2) ~~App Check~~ ✅ aplicado en Cloud Firestore el 5 dic 9:55 am (99% verificadas, 0 de origen desconocido). Si algo falla: App Check → Cloud Firestore → "Anular la aplicación". Authentication sigue en Supervisión.
 
 - **Claves SAT (lunes 7 dic):** 194 productos sin `sat:`. Plan: Arturo manda fotos de facturas que tenga (clave exacta del proveedor); para el resto, hacerle una lista con la clave sugerida para que la apruebe antes de guardarla.
 
