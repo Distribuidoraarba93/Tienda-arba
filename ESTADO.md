@@ -66,6 +66,16 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 
 ## Pendientes
 
+- **Revisión completa (5 dic, sin cambios en la app):** los 48 scripts compilan, no hay funciones llamadas que no existan, catálogo sin precios en 0, sin 666, sin $, solo el 614 107 7999, la tienda no trae costos ni proveedores, mayoreo y folios bien. Fallas encontradas, esperando que Arturo diga cuáles arreglar:
+  1. ESTADO.md y el repositorio son públicos (costos, proveedores, precios por cliente). Arreglo: repositorio privado + Firebase Hosting (ya planeado).
+  2. App Check sigue sin "Aplicar": se pueden meter pedidos falsos con un programa.
+  3. El total del pedido (`T`) lo calcula el celular del cliente y el Máster y el repartidor lo muestran tal cual. Propuesta: el Máster lo recalcula con el catálogo y marca ⚠️ si no cuadra.
+  4. Reglas: el repartidor puede marcar "entregado" un pedido cancelado o recién recibido (no se revisa el estatus anterior).
+  5. El tiempo (`t`) que escribe el repartidor se muestra al cliente sin `esc()` (estatus, línea ~2099).
+  6. Servidor: con más de 500 celulares con avisos, `sendEachForMulticast` falla (hay que mandarlos en grupos de 500).
+  7. Textos: la bienvenida dice "Manda por WhatsApp… se abre WhatsApp" (confirmar si sigue así); `fmt(1)` dice "1 pesos"; carrito solo con desechables dice "Los alimentos llevan IVA 0%"; patrocinio nuevo pone la fecha "hasta" con hora UTC (después de las 6 pm sale un día de más).
+  - No se pudo entrar al Máster ni a reparto con sesión desde aquí (sin conexión a Firebase): esos flujos se revisaron solo en el código.
+
 - **Claves SAT (lunes 7 dic):** 194 productos sin `sat:`. Plan: Arturo manda fotos de facturas que tenga (clave exacta del proveedor); para el resto, hacerle una lista con la clave sugerida para que la apruebe antes de guardarla.
 
 - **Versión 346 (4 dic): costos cifrados desde cualquier chat.** Ya no hace falta descifrar nada: `python3 scripts/cifra_lote.py NOMBRE /home/claude/lote.json` cifra con la llave pública (`produccion/llave.txt`) y escribe `produccion/lotes/NOMBRE.json` + lo agrega a `produccion/lotes/indice.txt`. El JSON en claro va SOLO en /home/claude, nunca en el repo. Formato: `{"COSUPD":[["lote",{"id":{"c":costo}}]],"ALTAS":[...],"PUPD":[...]}` (opciones: `{"v":{"0":costo}}`). `altas()` los lee al abrir el Máster y cada lote se aplica una sola vez.
