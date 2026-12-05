@@ -785,12 +785,12 @@ opción: Camiseta chica poliseda biodegradable | 102.91 pesos
 opción: Camiseta mediana poliseda biodegradable | 102.91 pesos
 opción: Camiseta grande poliseda biodegradable | 102.91 pesos
 
-Aluminio grueso 45 cm
+Papel aluminio Alujalsa grueso 45 cm
 id: x12
 sat: 48102108
-foto: aluminio-rollo-45
+foto: aluminio-alujalsa-45
 precio: 405.2 pesos
-presentación: Pieza
+presentación: Rollo de 2 kg · 45 cm
 dibujo: rollo
 descripción: Rollo de papel aluminio grueso de 45 cm, resistente para cocina, asados y envolver comida.
 
