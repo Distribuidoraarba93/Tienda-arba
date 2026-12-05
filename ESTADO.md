@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 5 dic 2026, 11:30 am · versión de la app **349**
+Actualizado: 5 dic 2026, 12:45 pm · versión de la app **350**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,14 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 350 (5 dic): las ligas abren la app** (lo pidió Arturo):
+  - Android: `manifest.json` lleva `launch_handler` (`navigate-existing`), así la liga usa la app ya abierta. No obliga a reinstalar.
+  - iPhone: Apple no deja que una liga de WhatsApp abra la app de inicio. En su lugar, **📬 Buzón del cliente** (BORRADOR): al mandar una cotización ("✅ Mandar para que la acepte") o al confirmar un pedido por WhatsApp, el Máster guarda el aviso en `buzon/{bz}` del cliente (si está registrado con ese WhatsApp). Al abrir la app le sale arriba "📄 Tienes una cotización" o "🚚 Tu pedido ya está confirmado" con "Abrir".
+  - `bz` = número secreto fijo del celular, va en `registros/{tel}.bz` (lo pone `ARBA_REGW`; si las reglas aún no lo aceptan, guarda sin él). Los ya registrados lo reciben solos al abrir la app (una vez al día lo intenta, `arba-bzt`).
+  - Borrador: `BZ_PUB=false` en el bloque "BUZÓN DEL CLIENTE" al final de `index.html`. Para probar: abrir la tienda con `?bzprueba=1` en un celular registrado como cliente. Para publicar: `BZ_PUB=true`.
+  - **Falta:** subir reglas desde Cloud Shell (campo `bz` en `registros` y colección `buzon`). Sin eso no se guarda nada, pero tampoco se rompe nada.
+  - Ojo: en iPhone, Safari y la app guardan datos aparte; el buzón llega al celular que tenga el registro más reciente.
 
 - **Versión 349 (5 dic): botón "Confirmar" y anticipo por cliente** (lo pidió Arturo):
   - Máster: después de Aceptado ya no sale "💵 Ya pagó" (se picaba por error y el repartidor creía que estaba pagado). Ahora sale "✅ Confirmar · va en camino" (o "· listo para recoger"). "Pagado" sigue en la lista de estatus por si lo quieres poner a mano; el pago se maneja en 💰 Cobro para el repartidor.

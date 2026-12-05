@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='349'</script>
+<script>window.ARBA_APPV='350'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2285,6 +2285,7 @@ function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r
   const nom=String(r.n||'').trim().split(/\s+/)[0]||'';
   const m=['Hola'+(nom?' '+nom:'')+' 👋 Tu pedido '+pedN(r.p||'')+' ya está confirmado ✅','💰 Total: '+(r.T||'')+(r.g?' ('+r.g+')':''),...(r.a&&antDe(r)?['💳 Para empezar a prepararlo te pedimos un anticipo de '+r.a+' (35%) por transferencia o link de pago. El resto lo pagas al recibir.']:[]),'📍 Síguelo aquí: '+liga].join('\n');
   const a=document.createElement('a');a.href='https://wa.me/52'+tel+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  try{window.ARBA_BZPUSH&&window.ARBA_BZPUSH(tel,{t:'ped',u:liga,d:'Pedido '+pedN(r.p||'')+' confirmado'+(r.T?' · '+r.T:'')})}catch(er){}
   try{const F=window.ARBA_FB;if(F&&F.docMerge)F.docMerge('pedidos_priv',r.id,{wc:Date.now()}).then(()=>{r.wc=Date.now();pedPinta()},er=>console.warn('wc',er))}catch(er){}}
 setInterval(()=>{if(document.getElementById('pLista')&&document.getElementById('panel').classList.contains('on'))pedPinta()},60000);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -3802,8 +3803,11 @@ function notifRow(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=m
    r.k = llave actual (solo la sabe este celular). En cada cambio se manda kp = llave actual y k = llave nueva. */
 window.ARBA_REGW=(function(){let cola=Promise.resolve();const nk=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').slice(0,32)};
   return function(d,merge){cola=cola.then(async()=>{const F=window.ARBA_FB;if(!F||!F.docSet)throw new Error('sin-fb');let r=null;try{r=JSON.parse(localStorage.getItem('arba-reg')||'null')}catch(e){}if(!r||!r.tel)throw new Error('sin-reg');
-    const k=nk(),x={...d,k,...(r.k?{kp:r.k}:{})};await (merge&&F.docMerge?F.docMerge('registros',r.tel,x):F.docSet('registros',r.tel,x));
-    try{const r2=JSON.parse(localStorage.getItem('arba-reg')||'null')||r;r2.k=k;localStorage.setItem('arba-reg',JSON.stringify(r2))}catch(e){}});return cola}})();
+    /* v350: bz = buzón fijo de este celular (para avisarle de cotizaciones y pedidos confirmados al abrir la app). Si las reglas todavía no lo aceptan, se guarda sin él. */
+    if(!r.bz){const a=new Uint8Array(18);crypto.getRandomValues(a);r.bz=Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');try{const r1=JSON.parse(localStorage.getItem('arba-reg')||'null');if(r1&&!r1.bz){r1.bz=r.bz;localStorage.setItem('arba-reg',JSON.stringify(r1))}}catch(e){}}
+    const k=nk(),x={...d,k,...(r.k?{kp:r.k}:{})},W=y=>merge&&F.docMerge?F.docMerge('registros',r.tel,y):F.docSet('registros',r.tel,y);
+    let conBz=true;try{await W({...x,bz:r.bz})}catch(e){if(!/permission/i.test(String(e&&(e.code||e.message)||'')))throw e;conBz=false;await W(x)}
+    try{const r2=JSON.parse(localStorage.getItem('arba-reg')||'null')||r;r2.k=k;if(conBz)r2.bzs=1;localStorage.setItem('arba-reg',JSON.stringify(r2))}catch(e){}});return cola}})();
 function avReg(v){try{const r=JSON.parse(localStorage.getItem('arba-reg')||'null');if(!r||!r.tel)return;r.av=v;localStorage.setItem('arba-reg',JSON.stringify(r));if(r.ok)window.ARBA_REGW({n:r.n,tel:r.tel,i:r.i||'es',f:r.f,av:v},true).catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ajrec]');if(!b)return;e.preventDefault();const on=b.dataset.ajrec==='1',F=window.ARBA_FB;
   if(!F||!F.avisosSet){window.ARBA_T.toast('Espera unos segundos y vuelve a intentar.');return}
@@ -7509,7 +7513,8 @@ async function haceImg(){if(!ENV)return null;if(ENV.img)return ENV.img;try{const
 /* v343: liga para que el cliente abra la cotización en la tienda y la acepte con un botón (se vuelve pedido con estos precios) */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cotliga]');if(!b||!ENV)return;const q=ENV.q,tel=q.tel&&q.tel.length===10?'52'+q.tel:'';
   const tx='Hola'+(q.cl?' '+q.cl.split(' ')[0]:'')+' 👋 Te mando tu cotización '+folioTxt(q.n)+' de Distribuidora ARBA por '+num(ENV.t)+' pesos.\n\nÁbrela aquí y si está bien toca ✅ *Acepto, hacer mi pedido*:\n'+ENV.liga;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(tx),'_blank')});
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(tx),'_blank');
+  try{if(q.tel&&q.tel.length===10&&window.ARBA_BZPUSH)window.ARBA_BZPUSH(q.tel,{t:'cot',u:ENV.liga,d:'Cotización '+folioTxt(q.n)+' · '+num(ENV.t)+' pesos'})}catch(er){}});
 /* Precios de una cotización por folio (para editar un pedido que vino de ella) */
 window.ARBA_OCDE=x=>{if(x&&x.oc)return x.oc;const m=/Cotizaci[oó]n C-(\d+)/.exec((x&&x.no)||'');return m&&window.ARBA_COTPR?window.ARBA_COTPR(m[1]):null};
 window.ARBA_COTPR=n=>{const q=DOC&&DOC.L&&DOC.L.find(x=>String(x.n)===String(n));if(!q)return null;const m={};q.it.forEach(l=>{if(l.k&&l.pr!=null)m[l.k]=+l.pr});return m};
@@ -7735,5 +7740,60 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
  window.addEventListener('arba-auth',function(){setTimeout(intenta,700)});setTimeout(intenta,3000);
 })();
 </script>
+<script>
+/* ===== 📬 BUZÓN DEL CLIENTE (v350) =====
+   iPhone no deja que una liga de WhatsApp abra la app instalada. Por eso, cuando tú mandas una cotización o confirmas un pedido,
+   también se guarda en buzon/{bz} (bz = número secreto del celular del cliente, va en su registro). Al abrir la app le sale arriba
+   "Tienes una cotización / Tu pedido ya está confirmado" y lo abre ahí mismo.
+   BORRADOR: a los clientes todavía no les sale (BZ_PUB=false). Para probar: abrir la tienda con ?bzprueba=1 (se quita con ?bzprueba=0). */
+(function(){
+const BZ_PUB=false;
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const reg=()=>{try{return JSON.parse(g('arba-reg')||'null')}catch(e){return null}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hashDe=u=>{const i=String(u||'').indexOf('#');return i<0?'':String(u).slice(i)};
+const clave=u=>{const h=hashDe(u),m=/[?&](?:i|p)=([^&]+)/.exec(h);return m?h.slice(0,h.indexOf('?')+1)+m[1]:h};
+try{const q=new URLSearchParams(location.search).get('bzprueba');if(q==='1')s('arba-bzprueba','1');if(q==='0')localStorage.removeItem('arba-bzprueba')}catch(e){}
+const FBl=()=>new Promise(r=>{let n=0;const t=setInterval(()=>{if(window.ARBA_FB&&window.ARBA_FB.docGet||++n>40){clearInterval(t);r(window.ARBA_FB)}},500)});
+
+/* Máster: guarda el aviso en el buzón del cliente (si está registrado con ese WhatsApp) */
+window.ARBA_BZPUSH=async function(tel,it){tel=String(tel||'').replace(/\D/g,'').slice(-10);if(tel.length!==10||!it||!it.u)return;
+  try{const F=await FBl();if(!F)return;const rg=await F.docGet('registros',tel);if(!rg||!rg.bz||!/^[a-z0-9]{16,40}$/.test(rg.bz))return;
+    let L=[];try{const b=await F.docGet('buzon',rg.bz);L=(b&&Array.isArray(b.L))?b.L:[]}catch(e){}
+    const ahora=Date.now(),cl=clave(it.u);L=L.filter(x=>x&&x.u&&clave(x.u)!==cl&&ahora-(+x.f||0)<15*864e5);
+    L.unshift({t:it.t==='cot'?'cot':'ped',u:String(it.u).slice(0,300),d:String(it.d||'').slice(0,120),f:ahora});
+    await F.docSet('buzon',rg.bz,{L:L.slice(0,10),f:ahora})}catch(e){console.warn('buzón',e)}};
+
+/* Cliente: revisa su buzón al abrir */
+const vistos=()=>{try{return JSON.parse(g('arba-bzv')||'[]')}catch(e){return []}};
+const marca=u=>{const v=vistos(),c=clave(u);if(!v.includes(c)){v.unshift(c);s('arba-bzv',JSON.stringify(v.slice(0,60)))}};
+let PEND=[];
+function pinta(){let w=document.getElementById('bzAv');const it=PEND[0];
+  if(!it||document.body.classList.contains('dueno')||document.body.classList.contains('repa')){if(w)w.remove();return}
+  if(!w){w=document.createElement('div');w.id='bzAv';document.body.appendChild(w)}
+  const ic=it.t==='cot'?'📄':'🚚',tt=it.t==='cot'?'Tienes una cotización':'Tu pedido ya está confirmado';
+  w.innerHTML='<button type="button" class="bzgo" data-bzgo>'+ic+' <span><b>'+tt+'</b><small>'+esc(it.d)+(PEND.length>1?' · y '+(PEND.length-1)+' más':'')+'</small></span><i>Abrir ›</i></button><button type="button" class="bzx" data-bzx aria-label="Cerrar">✕</button>'}
+function revisa(){const r=reg();if(!r||!r.bz||!r.bzs)return;if(!BZ_PUB&&g('arba-bzprueba')!=='1')return;
+  FBl().then(F=>F&&F.docGet('buzon',r.bz)).then(b=>{if(!b||!Array.isArray(b.L))return;const v=vistos(),ah=clave(location.href),ahora=Date.now();
+    PEND=b.L.filter(x=>x&&x.u&&ahora-(+x.f||0)<10*864e5&&!v.includes(clave(x.u)));
+    PEND=PEND.filter(x=>{if(clave(x.u)===ah){marca(x.u);return false}return true});pinta()}).catch(()=>{})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-bzgo]'),x=e.target.closest('[data-bzx]');if(!a&&!x)return;const it=PEND.shift();if(!it)return;marca(it.u);pinta();
+  if(a){const h=hashDe(it.u);if(h){if(location.hash===h)window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h}}});
+window.addEventListener('hashchange',()=>{const c=clave(location.href);const i=PEND.findIndex(x=>clave(x.u)===c);if(i>=0){marca(PEND[i].u);PEND.splice(i,1);pinta()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisa()});
+setTimeout(revisa,2500);
+/* Clientes que ya estaban registrados: se les agrega su buzón una vez (si las reglas ya lo permiten) */
+setTimeout(()=>{const r=reg();if(!r||!r.tel||!r.ok||r.bzs||!window.ARBA_REGW)return;const hoy=new Date().toDateString();if(g('arba-bzt')===hoy)return;s('arba-bzt',hoy);
+  window.ARBA_REGW({n:r.n,tel:r.tel,i:r.i||'es',f:r.f},true).then(()=>setTimeout(revisa,1500)).catch(e=>console.warn('bz',e))},6000);
+})();
+</script>
+<style>
+#bzAv{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:120;display:flex;gap:6px;animation:bzIn .35s ease}
+#bzAv .bzgo{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:#0e1a2d;color:#fff;border:2px solid #f4b400;border-radius:16px;padding:10px 12px;font:600 22px Poppins,system-ui;box-shadow:0 8px 24px #000a;cursor:pointer}
+#bzAv .bzgo span{flex:1;min-width:0}#bzAv .bzgo b{display:block;font-size:15px}#bzAv .bzgo small{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bzAv .bzgo i{font-style:normal;font-size:13px;font-weight:800;color:#0b1220;background:#f4b400;border-radius:999px;padding:6px 10px;white-space:nowrap}
+#bzAv .bzx{width:40px;background:#0e1a2d;color:#fff;border:1px solid #ffffff33;border-radius:14px;font-size:16px;cursor:pointer}
+@keyframes bzIn{from{transform:translateY(-120%)}to{transform:none}}
+</style>
 </body>
 </html>
