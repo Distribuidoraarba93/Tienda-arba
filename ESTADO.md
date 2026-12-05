@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 5 dic 2026, 3:50 am · versión de la app **347**
+Actualizado: 5 dic 2026, 11:00 am · versión de la app **348**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -65,6 +65,13 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - Botanas, Dyplas y Reyma.
 
 ## Pendientes
+
+- **Versión 348 (5 dic): pedido con fotos, cobro para el repartidor y reparto más claro** (lo pidió Arturo):
+  - Máster, al "Abrir" un pedido que llegó por la app: arriba salen fotitos de lo que pidió con su cantidad (`#pFotos`, `pFotosPinta`), y se esconde lo de "pega el mensaje", "Contesta a tus clientes…", "Revisa que el WhatsApp…" y el cuadro de número de pedido (clase `pman`, se esconden con `#pPriv.pdapp`). Pedidos capturados a mano siguen igual.
+  - Máster, en cada pedido con repartidor: cuadrito "💰 Cobro para el repartidor" (debe todo / ya pagó una parte → pones cuánto y calcula lo que falta / ya pagó todo / tarjeta / nota) y "📝 Comentario para el repartidor". Se guarda en `rutas/{código}.e.{pedido}.co` como `t`, `m` (lo que cobra), `pa` (lo que ya pagó) y `nt` (comentario). No hubo que cambiar reglas.
+  - Reparto: ve "📝 Arturo dice: …" grande y "Ya pagó X pesos de Y"; su corte usa lo que de verdad cobra si pagó una parte.
+  - Reparto: botón grande "🛒 Ver tienda" (antes era un botoncito "Tienda"), siempre visible.
+  - Reparto: la confirmación de "Entregado", la de orden de compra y la del corte ya son un cuadro propio con botones grandes (antes salía "distribuidoraarba.com dice…" del navegador).
 
 - **Versión 347 (5 dic): arreglos de la revisión completa** (Arturo aprobó arreglar todo, en orden):
   - Máster: en cada pedido de 📋 Pedidos sale "⚠️ Con los precios de hoy de la tienda serían X" si el total que mandó el celular del cliente no cuadra (más de 1 peso de diferencia) con el catálogo (`totChk`). No revisa clientes de negocio (`cn`), precios especiales (`oc`), cotizaciones, cancelados ni entregados. Ojo: si cambias un precio después de que llegó el pedido, también sale el aviso.
