@@ -788,14 +788,14 @@ opción: Camiseta grande poliseda biodegradable | 102.91 pesos
 Aluminio grueso 45 cm
 id: x12
 foto: aluminio-rollo-45
-precio: 441.5 pesos
+precio: 405.2 pesos
 presentación: Pieza
 dibujo: rollo
 descripción: Rollo de papel aluminio grueso de 45 cm, resistente para cocina, asados y envolver comida.
 
 Papel aluminio precortado Mega Max
 id: x13
-precio: 211.21 pesos
+precio: 225.09 pesos
 presentación: Caja con 500 hojas · 30 x 27.3 cm
 foto: aluminio-precortado
 dibujo: papel
