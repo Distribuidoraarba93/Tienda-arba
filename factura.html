@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Factura · Distribuidora ARBA</title>
+<script src="qr.js"></script>
+<style>
+:root{--g:#0b6b35;--gd:#0a4a26;--gl:#7ed957;--au:#c9a227;--aul:#f3e7bf;--tx:#1d2a21;--mu:#5d6b61;--ln:#dfe6dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--tx);background:#eef2ec}
+.bar{max-width:820px;margin:16px auto;padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 10px #0001;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar b{color:var(--g)}
+.bar label,.bar button{font:600 15px Arial;padding:11px 16px;border-radius:10px;border:0;cursor:pointer}
+.bar label{background:var(--g);color:#fff}
+.bar button{background:#ffd43b;color:#222}
+.bar small{color:var(--mu);width:100%}
+#lock{max-width:520px;margin:60px auto;text-align:center;color:var(--mu)}
+/* ===== Hoja ===== */
+.hoja{width:216mm;min-height:279mm;margin:0 auto 30px;background:#fff;position:relative;overflow:hidden;box-shadow:0 4px 24px #0002;padding:0 0 14mm}
+.hoja:before{content:"";position:absolute;inset:auto -60mm -60mm auto;width:170mm;height:170mm;border-radius:50%;background:radial-gradient(circle,#0b6b3510,#0b6b3500 70%)}
+.marca{position:absolute;right:-28mm;top:70mm;width:150mm;opacity:.05;pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:6mm;padding:9mm 12mm 7mm;background:linear-gradient(120deg,var(--gd) 0%,var(--g) 62%,#138a46 100%);color:#fff}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:-3mm;height:3mm;background:linear-gradient(90deg,var(--au),#e9cf72,var(--au))}
+.logo{width:34mm;height:34mm;border-radius:50%;background:#fff;padding:1.5mm;flex:none;box-shadow:0 0 0 1.2mm #ffffff40}
+.logo img{width:100%;height:100%;object-fit:contain}
+.em h1{margin:0;font:800 21pt/1.05 Georgia,serif;letter-spacing:.5px}
+.em h1 span{color:#e9cf72}
+.em .sub{font:600 9pt Arial;opacity:.9;margin-top:1.2mm}
+.em .dat{font:8pt/1.45 Arial;opacity:.92;margin-top:2mm}
+.folio{margin-left:auto;text-align:right;flex:none}
+.folio .t{display:inline-block;background:var(--au);color:#2b2205;font:800 10pt Arial;letter-spacing:2px;padding:1.6mm 4mm;border-radius:20mm}
+.folio .n{font:800 20pt Georgia,serif;margin-top:2mm}
+.folio .f{font:8pt/1.5 Arial;opacity:.92}
+.sec{padding:0 12mm;position:relative}
+.cards{display:grid;grid-template-columns:1.25fr 1fr;gap:4mm;margin-top:8mm}
+.card{border:1px solid var(--ln);border-radius:4mm;padding:3.5mm 4mm;background:#fbfcfa}
+.card h3{margin:0 0 1.6mm;font:800 8pt Arial;letter-spacing:1.5px;color:var(--g);text-transform:uppercase;display:flex;align-items:center;gap:2mm}
+.card h3:before{content:"";width:2.5mm;height:2.5mm;border-radius:50%;background:var(--au)}
+.card .nm{font:800 11pt Arial;margin-bottom:1mm}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.6mm 3mm;font:8pt/1.35 Arial}
+.kv span{color:var(--mu)}
+table.c{width:100%;border-collapse:separate;border-spacing:0;margin-top:6mm;font:8.2pt/1.3 Arial}
+table.c th{background:var(--g);color:#fff;font:700 7.5pt Arial;text-transform:uppercase;letter-spacing:.6px;padding:2.4mm 2mm;text-align:left}
+table.c th:first-child{border-radius:3mm 0 0 0}table.c th:last-child{border-radius:0 3mm 0 0}
+table.c td{padding:2.2mm 2mm;border-bottom:1px solid var(--ln);vertical-align:top}
+table.c tr:nth-child(even) td{background:#f6f9f4}
+table.c .r{text-align:right;white-space:nowrap}
+table.c .d b{display:block;font-size:8.6pt}
+table.c .d small{color:var(--mu);font-size:6.8pt}
+.tot{display:grid;grid-template-columns:1fr 70mm;gap:6mm;margin-top:5mm;align-items:start}
+.letra{font:8pt/1.4 Arial;color:var(--mu);border-left:1.2mm solid var(--au);padding:1mm 0 1mm 3mm}
+.letra b{color:var(--tx);display:block;font-size:9pt}
+.sum{border-radius:4mm;overflow:hidden;border:1px solid var(--ln)}
+.sum div{display:flex;justify-content:space-between;padding:1.8mm 4mm;font:8.5pt Arial}
+.sum .big{background:linear-gradient(90deg,var(--gd),var(--g));color:#fff;font:800 13pt Arial;padding:3mm 4mm}
+.sum .big small{font:600 7pt Arial;opacity:.85;align-self:center}
+.fis{display:grid;grid-template-columns:32mm 1fr;gap:5mm;margin-top:7mm;padding-top:5mm;border-top:1px dashed var(--ln)}
+#qr{width:32mm;height:32mm}#qr svg{width:32mm;height:32mm;display:block}
+.sello{font:6pt/1.3 'Courier New',monospace;word-break:break-all;color:#444;margin-bottom:2mm}
+.sello b{font:700 6.8pt Arial;color:var(--g);display:block;margin-bottom:.4mm}
+.pie{position:absolute;left:0;right:0;bottom:0;height:11mm;background:var(--gd);color:#fff;display:flex;align-items:center;justify-content:center;gap:6mm;font:700 8.5pt Arial}
+.pie:before{content:"";position:absolute;left:0;right:0;top:-1.6mm;height:1.6mm;background:var(--au)}
+.pie span{color:#e9cf72}
+.leg{text-align:center;font:7pt Arial;color:var(--mu);margin-top:3mm}
+@page{size:letter;margin:0}
+@media print{body{background:#fff}.bar,#lock{display:none!important}.hoja{box-shadow:none;margin:0;width:auto;min-height:279mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.hoja{zoom:1!important}}
+</style>
+</head>
+<body>
+<div id="lock" hidden><p>🔒 Esta herramienta es solo para el Máster.</p><p><a href="./?dueno=1">Abrir el Máster</a></p></div>
+<div class="bar" id="bar" hidden>
+  <b>🧾 Factura con diseño ARBA</b>
+  <label>📄 Subir XML de Vende<input type="file" id="xml" accept=".xml,text/xml" hidden></label>
+  <button id="imp" disabled>🖨️ Guardar PDF / Imprimir</button>
+  <small>Sube el XML timbrado que te da CONTPAQi Vende. Se arma aquí en tu celular o compu; no se sube a ningún lado. Para PDF: Imprimir → Guardar como PDF.</small>
+</div>
+<div id="out"></div>
+<script>
+(function(){
+let yo=false;try{yo=localStorage.getItem('arba-modo')==='dueno'}catch(e){}
+if(!yo){document.getElementById('lock').hidden=false;return}
+document.getElementById('bar').hidden=false;
+
+const FP={'01':'Efectivo','02':'Cheque nominativo','03':'Transferencia electrónica','04':'Tarjeta de crédito','05':'Monedero electrónico','06':'Dinero electrónico','08':'Vales de despensa','12':'Dación en pago','13':'Pago por subrogación','14':'Pago por consignación','15':'Condonación','17':'Compensación','23':'Novación','24':'Confusión','25':'Remisión de deuda','26':'Prescripción o caducidad','27':'A satisfacción del acreedor','28':'Tarjeta de débito','29':'Tarjeta de servicios','30':'Aplicación de anticipos','31':'Intermediario pagos','99':'Por definir'};
+const MP={'PUE':'Pago en una sola exhibición','PPD':'Pago en parcialidades o diferido'};
+const TC={'I':'Ingreso','E':'Egreso','T':'Traslado','P':'Pago','N':'Nómina'};
+const RF={'601':'General de Ley Personas Morales','603':'Personas Morales con Fines no Lucrativos','605':'Sueldos y Salarios','606':'Arrendamiento','607':'Enajenación o Adquisición de Bienes','608':'Demás ingresos','610':'Residentes en el Extranjero','611':'Dividendos','612':'Personas Físicas con Actividades Empresariales y Profesionales','614':'Ingresos por intereses','615':'Obtención de premios','616':'Sin obligaciones fiscales','620':'Sociedades Cooperativas de Producción','621':'Incorporación Fiscal','622':'Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras','623':'Opcional para Grupos de Sociedades','624':'Coordinados','625':'Plataformas Tecnológicas','626':'Régimen Simplificado de Confianza'};
+const UC={'G01':'Adquisición de mercancías','G02':'Devoluciones, descuentos o bonificaciones','G03':'Gastos en general','I01':'Construcciones','I02':'Mobiliario y equipo de oficina','I03':'Equipo de transporte','I04':'Equipo de cómputo','I08':'Otra maquinaria y equipo','D01':'Honorarios médicos y dentales','S01':'Sin efectos fiscales','CP01':'Pagos','CN01':'Nómina'};
+const OI={'01':'No objeto','02':'Sí objeto','03':'Sí objeto, no obligado al desglose','04':'Sí objeto, no causa impuesto'};
+const IMP={'001':'ISR','002':'IVA','003':'IEPS'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n2=v=>{const x=Number(v||0);return x.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const fe=s=>{if(!s)return '';const d=new Date(s);if(isNaN(d))return s;return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'})+' '+s.slice(11,16)};
+const cat=(m,k)=>k?(k+(m[k]?' · '+m[k]:'')):'';
+
+/* Número a letra (pesos) */
+function letras(num){const U=['','UN','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISÉIS','DIECISIETE','DIECIOCHO','DIECINUEVE','VEINTE','VEINTIÚN','VEINTIDÓS','VEINTITRÉS','VEINTICUATRO','VEINTICINCO','VEINTISÉIS','VEINTISIETE','VEINTIOCHO','VEINTINUEVE'];const D=['','','','TREINTA','CUARENTA','CINCUENTA','SESENTA','SETENTA','OCHENTA','NOVENTA'];const C=['','CIENTO','DOSCIENTOS','TRESCIENTOS','CUATROCIENTOS','QUINIENTOS','SEISCIENTOS','SETECIENTOS','OCHOCIENTOS','NOVECIENTOS'];
+ const t3=n=>{if(n===0)return '';if(n===100)return 'CIEN';const c=Math.floor(n/100),r=n%100;let s=C[c];if(r){s+=(s?' ':'')+(r<30?U[r]:D[Math.floor(r/10)]+(r%10?' Y '+U[r%10]:''))}return s};
+ const ent=Math.floor(num),cen=Math.round((num-ent)*100);let s='';const mil=Math.floor(ent/1e6),m=Math.floor((ent%1e6)/1000),r=ent%1000;
+ if(mil)s+=(mil===1?'UN MILLÓN':t3(mil)+' MILLONES');if(m)s+=(s?' ':'')+(m===1?'MIL':t3(m)+' MIL');if(r)s+=(s?' ':'')+t3(r);if(!s)s='CERO';
+ return s+' PESOS '+String(cen).padStart(2,'0')+'/100 M.N.'}
+
+const q=(el,tag)=>el?[...el.getElementsByTagName('*')].filter(x=>x.localName===tag):[];
+const q1=(el,tag)=>q(el,tag)[0];
+const a=(el,k)=>el?el.getAttribute(k)||'':'';
+
+function render(xmlTxt){
+ const doc=new DOMParser().parseFromString(xmlTxt,'application/xml');
+ const cmp=q1(doc,'Comprobante');if(!cmp){alert('Ese archivo no parece un XML de factura (CFDI).');return}
+ const em=q1(cmp,'Emisor'),re=q1(cmp,'Receptor'),tfd=q1(cmp,'TimbreFiscalDigital');
+ const conc=q(q1(cmp,'Conceptos'),'Concepto');
+ const impG=[...cmp.children].find(x=>x.localName==='Impuestos');
+ const tras=impG?q(impG,'Traslado').filter(t=>t.parentNode.parentNode===impG):[];
+ const ret=impG?q(impG,'Retencion').filter(t=>t.parentNode.parentNode===impG):[];
+ const total=Number(a(cmp,'Total'));
+ const uuid=a(tfd,'UUID'),sello=a(cmp,'Sello'),selloSAT=a(tfd,'SelloSAT');
+ const folio=(a(cmp,'Serie')?a(cmp,'Serie')+'-':'')+(a(cmp,'Folio')||'');
+ const filas=conc.map(c=>{const ti=q(c,'Traslado').map(t=>IMP[a(t,'Impuesto')]+' '+(a(t,'TipoFactor')==='Exento'?'exento':(Number(a(t,'TasaOCuota'))*100).toFixed(0)+'%')).join(', ');
+  return `<tr><td class="r">${n2(a(c,'Cantidad')).replace(/\.00$/,'')}</td><td>${esc(a(c,'ClaveUnidad'))}<br><small style="color:#5d6b61">${esc(a(c,'Unidad'))}</small></td><td class="d"><b>${esc(a(c,'Descripcion'))}</b><small>Clave SAT ${esc(a(c,'ClaveProdServ'))}${a(c,'NoIdentificacion')?' · Código '+esc(a(c,'NoIdentificacion')):''} · Obj. imp. ${esc(cat(OI,a(c,'ObjetoImp')))}${ti?' · '+esc(ti):''}</small></td><td class="r">${n2(a(c,'ValorUnitario'))}</td><td class="r">${Number(a(c,'Descuento'))?n2(a(c,'Descuento')):'—'}</td><td class="r"><b>${n2(a(c,'Importe'))}</b></td></tr>`}).join('');
+ const sumT=tras.map(t=>`<div><span>${IMP[a(t,'Impuesto')]||a(t,'Impuesto')} ${a(t,'TipoFactor')==='Exento'?'exento':(Number(a(t,'TasaOCuota'))*100).toFixed(0)+'%'}</span><span>${n2(a(t,'Importe'))}</span></div>`).join('');
+ const sumR=ret.map(t=>`<div><span>Ret. ${IMP[a(t,'Impuesto')]||a(t,'Impuesto')}</span><span>-${n2(a(t,'Importe'))}</span></div>`).join('');
+ const cadena=tfd?`||${a(tfd,'Version')}|${uuid}|${a(tfd,'FechaTimbrado')}|${a(tfd,'RfcProvCertif')}|${a(tfd,'Leyenda')?a(tfd,'Leyenda')+'|':''}${a(tfd,'SelloCFD')}|${a(tfd,'NoCertificadoSAT')}||`:'';
+ const qrUrl=`https://verificacfdi.facturaelectronica.sat.gob.mx/default.aspx?id=${uuid}&re=${a(em,'Rfc')}&rr=${a(re,'Rfc')}&tt=${total.toFixed(6)}&fe=${sello.slice(-8)}`;
+ const out=document.getElementById('out');
+ out.innerHTML=`<div class="hoja">
+ <img class="marca" src="img/logo.webp" alt="">
+ <div class="top">
+  <div class="logo"><img src="img/logo.webp" alt="Distribuidora ARBA"></div>
+  <div class="em"><h1>Distribuidora <span>ARBA</span></h1>
+   <div class="sub">Desechables · Abarrotes · Tortillería Los 2 Carnales</div>
+   <div class="dat">${esc(a(em,'Nombre'))}<br>RFC ${esc(a(em,'Rfc'))} · Régimen ${esc(cat(RF,a(em,'RegimenFiscal')))}<br>Expedido en C.P. ${esc(a(cmp,'LugarExpedicion'))}</div></div>
+  <div class="folio"><div class="t">${esc((TC[a(cmp,'TipoDeComprobante')]||'Factura').toUpperCase())==='INGRESO'?'FACTURA':esc((TC[a(cmp,'TipoDeComprobante')]||'').toUpperCase())}</div>
+   <div class="n">${folio?'Nº '+esc(folio):''}</div>
+   <div class="f">Emitida: ${esc(fe(a(cmp,'Fecha')))}<br>Timbrada: ${esc(fe(a(tfd,'FechaTimbrado')))}</div></div>
+ </div>
+ <div class="sec">
+  <div class="cards">
+   <div class="card"><h3>Cliente</h3><div class="nm">${esc(a(re,'Nombre'))}</div>
+    <div class="kv"><span>RFC</span><b>${esc(a(re,'Rfc'))}</b><span>Régimen</span><div>${esc(cat(RF,a(re,'RegimenFiscalReceptor')))}</div><span>C.P. fiscal</span><div>${esc(a(re,'DomicilioFiscalReceptor'))}</div><span>Uso CFDI</span><div>${esc(cat(UC,a(re,'UsoCFDI')))}</div></div></div>
+   <div class="card"><h3>Pago</h3>
+    <div class="kv"><span>Forma</span><div>${esc(cat(FP,a(cmp,'FormaPago')))}</div><span>Método</span><div>${esc(cat(MP,a(cmp,'MetodoPago')))}</div><span>Moneda</span><div>${esc(a(cmp,'Moneda'))}${a(cmp,'TipoCambio')&&a(cmp,'Moneda')!=='MXN'?' · T.C. '+esc(a(cmp,'TipoCambio')):''}</div><span>Exportación</span><div>${esc(a(cmp,'Exportacion'))}</div>${a(cmp,'CondicionesDePago')?`<span>Condiciones</span><div>${esc(a(cmp,'CondicionesDePago'))}</div>`:''}<span>Folio fiscal</span><div style="font-size:7pt;word-break:break-all"><b>${esc(uuid)}</b></div></div></div>
+  </div>
+  <table class="c"><thead><tr><th class="r">Cant.</th><th>Unidad</th><th>Descripción</th><th class="r">P. unitario</th><th class="r">Desc.</th><th class="r">Importe</th></tr></thead><tbody>${filas}</tbody></table>
+  <div class="tot">
+   <div class="letra"><b>${letras(total)}</b>Importe con letra${a(cmp,'Moneda')&&a(cmp,'Moneda')!=='MXN'?' ('+esc(a(cmp,'Moneda'))+')':''}</div>
+   <div class="sum"><div><span>Subtotal</span><span>${n2(a(cmp,'SubTotal'))}</span></div>${Number(a(cmp,'Descuento'))?`<div><span>Descuento</span><span>-${n2(a(cmp,'Descuento'))}</span></div>`:''}${sumT}${sumR}<div class="big"><span>TOTAL</span><span>${n2(total)} <small>${esc(a(cmp,'Moneda')==='MXN'?'pesos':a(cmp,'Moneda'))}</small></span></div></div>
+  </div>
+  <div class="fis"><div id="qr"></div><div>
+   <div class="sello"><b>Sello digital del CFDI</b>${esc(sello)}</div>
+   <div class="sello"><b>Sello digital del SAT</b>${esc(selloSAT)}</div>
+   <div class="sello"><b>Cadena original del complemento de certificación digital del SAT</b>${esc(cadena)}</div>
+   <div class="kv" style="font-size:7pt"><span>No. certificado emisor</span><div>${esc(a(cmp,'NoCertificado'))}</div><span>No. certificado SAT</span><div>${esc(a(tfd,'NoCertificadoSAT'))}</div><span>RFC prov. certificación</span><div>${esc(a(tfd,'RfcProvCertif'))}</div></div>
+  </div></div>
+  <div class="leg">Este documento es una representación impresa de un CFDI ${esc(a(cmp,'Version'))} · ¡Gracias por su compra!</div>
+ </div>
+ <div class="pie">📲 Pedidos por WhatsApp <span>614 107 7999</span> · distribuidoraarba.com</div>
+ </div>`;
+ if(window.arbaQR)document.getElementById('qr').innerHTML=window.arbaQR(qrUrl);
+ const fit=()=>{const h=out.querySelector('.hoja');if(h)h.style.zoom=Math.min(1,(window.innerWidth-8)/816)};fit();window.onresize=fit;
+ document.getElementById('imp').disabled=false;
+ document.title='Factura '+(folio||uuid.slice(0,8))+' · '+(a(re,'Nombre')||'');
+}
+document.getElementById('xml').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>render(r.result);r.readAsText(f)});
+document.getElementById('imp').addEventListener('click',()=>window.print());
+window.__render=render;
+})();
+</script>
+</body>
+</html>
