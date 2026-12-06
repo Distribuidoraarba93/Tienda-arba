@@ -1154,7 +1154,7 @@ descripción: Guante de látex talla grande, caja con 100 piezas.
 
 Alcohol sólido para buffet
 id: h6
-sat: 52151900
+sat: 15101600
 borrador: sí
 precio: 516.35 pesos
 presentación: Paquete de 24 latas de 200 g
@@ -1920,7 +1920,7 @@ descripción: Piloncillo para miel de buñuelos, café de olla, ponche y capirot
 
 Almendra rebanada
 id: a82
-sat: 50192100
+sat: 50101700
 borrador: sí
 presentación: A granel · escoge cantidad
 foto: almendra-rebanada
@@ -1931,7 +1931,7 @@ opción: 1 kg | 379.50 pesos
 
 Pepita de calabaza
 id: a83
-sat: 10151529
+sat: 50101716
 borrador: sí
 presentación: A granel · escoge cantidad
 foto: pepita-calabaza
@@ -1965,7 +1965,7 @@ opción: 1 kg | 86.25 pesos
 
 Coctel de frutas en almíbar Del Monte
 id: a86
-sat: 73131900
+sat: 50171904
 borrador: sí
 precio: 68.62 pesos
 mínimo: 3
@@ -1976,7 +1976,7 @@ descripción: Coctel de frutas Del Monte en almíbar, lata de 820 g (480 g drena
 
 Leche condensada La Lechera
 id: a87
-sat: 50131700
+sat: 50131702
 borrador: sí
 precio: 263.35 pesos
 presentación: Paquete de 8 latas de 375 g

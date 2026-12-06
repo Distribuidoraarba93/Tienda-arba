@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 5 dic 2026, 12:45 pm · versión de la app **350**
+Actualizado: 5 dic 2026, 8:20 pm · versión de la app **351**
 
 Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee esto, y luego se trabaja.
 
@@ -55,6 +55,8 @@ Este archivo es para retomar el trabajo en una sesión nueva. Primero se lee est
 - **v258 (2 dic):** facturas Abarrotes Institucionales CHID 156141 y Diplas F128205. Popote estuchado 26 cm a 349.92 y envase Dart 32J32 a 662.46 (15%). Nuevos en borrador: Servilleta Dalia 450 (ai1), Tapa térmica con respiradero 32 oz (ai2), Bolsa negra basura 90x120 por kilo (ai3). Tenedor Kawi se queda en 212.23 (Arturo).
 
 - **v259 (2 dic):** paquetes sueltos con ~30% (Arturo aprobó): servilleta Dalia suelta 39.50, tapa 32 oz paquete 63.32, bolsa basura kilo 56.55; opciones nuevas al final: #14EU paquete 79.35, envase 32J32 paquete 41.67 (v260), charola 855 blanca paquete 32.78 (v260), popote 26 cm paquete 500 98.89. Vaso Inix 8 oz suelto pendiente (confirmar si trae paquetes de 50).
+
+- **v351 (5 dic):** claves SAT corregidas en borradores con el catálogo oficial: almendra rebanada 50101700, pepita 50101716, coctel de frutas 50171904, leche condensada 50131702, alcohol sólido 15101600. Se armó la carga masiva para CONTPAQi Vende (formato CSV de Vende: código, nombre, clave SAT, clave unidad, precio, objeto de impuesto 02): precio de mayoreo, sin IVA en productos de 16%, códigos = id de la tienda (T1-1, DP5-8…). Pendiente: Arturo hace factura de prueba para confirmar que Vende toma el precio sin IVA.
 
 ## Proveedores registrados
 
