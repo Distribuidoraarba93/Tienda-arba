@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='354'</script>
+<script>window.ARBA_APPV='355'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6856,7 +6856,7 @@ function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
 async function abrir(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(r)abrirR(r)}
 async function abrirR(r){R=r;const fin=['entregado','cancelado'].includes(r.s);
   let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
-  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button><button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura / foto':'Subir factura o foto de la orden'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;
+  w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button>${r.fe?'<button type="button" data-ocverf>👁️ Ver factura</button>':''}<button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura / foto':'Subir factura o foto de la orden'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;
   w.hidden=false;document.documentElement.style.overflow='hidden';
   LIN=await renglones(r);pinta()}
 function cerrar(){const w=document.getElementById('ocW');if(w){w.hidden=true;w.innerHTML=''}document.documentElement.style.overflow=''}
@@ -6894,12 +6894,28 @@ async function subirFactura(files){const L=[...files];const pdf=L.find(f=>/\.pdf
     await FB().docSet('facturas',R.id,d);await FB().docMerge('pedidos',R.id,{fx:true});const fe=Date.now();await FB().docMerge('pedidos_priv',R.id,{fe}).catch(()=>{});R.fe=fe;
     const falta=d.img?'':!d.pdf?' (falta el PDF)':!d.xml?' (falta el XML)':'';T().toast((d.img?'🧾 Foto subida':'🧾 Factura subida'+falta)+'. Tu cliente ya la puede ver');
     try{await sumaCredito(R)}catch(er){console.warn(er)}
-    const b=document.querySelector('[data-ocfac]');if(b)b.textContent='📎 Cambiar factura';
+    const b=document.querySelector('[data-ocfac]');if(b)b.textContent='📎 Cambiar factura';if(b&&!document.querySelector('[data-ocverf]'))b.insertAdjacentHTML('beforebegin','<button type="button" data-ocverf>👁️ Ver factura</button>');
     const tel=String(R.tel||'').replace(/\D/g,'').slice(-10);
     if(tel.length===10&&confirm('¿Avisarle por WhatsApp a '+(R.n||'tu cliente')+' que su factura ya está en la app?')){
       const [pp,kk]=String(R.id).split('_');const liga=T().TIENDA_URL+'#estatus?'+new URLSearchParams({p:R.p||pp,s:R.s||'entregado',e:R.e==='Paso a recoger'?'r':'d',k:R.k||kk}).toString();
       window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent('Hola'+(R.n?' '+String(R.n).split(' ')[0]:'')+', tu factura del pedido '+T().pedN(R.p||'')+' ya está lista 🧾. La puedes ver en la app, en "Mis facturas":\n'+liga),'_blank')}}
   catch(er){console.warn(er);T().toast('No se pudo subir la factura. Revisa tu internet.')}}
+/* v355: el Máster ve la factura que subió al pedido (la misma que ve el cliente), en una ventana encima de la orden */
+async function verFacturaAdm(){if(!R||!R.id)return;let w=document.getElementById('facAdm');if(!w){w=document.createElement('div');w.id='facAdm';w.style.cssText='position:fixed;inset:0;z-index:10050;background:#0d1828;overflow:auto;padding:0 0 30px';document.body.appendChild(w)}
+  w.innerHTML='<div style="position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#0d1828;z-index:2"><button type="button" class="go" data-facadmsh style="flex:1">📤 Compartir</button><button type="button" class="sec" data-facadmx style="flex:1">✕ Cerrar</button></div><div id="facAdmH" style="background:#fff;margin:0 10px;border-radius:8px;padding:8px;color:#111"><p>Cargando factura…</p></div>';w.hidden=false;
+  const h=document.getElementById('facAdmH');let d=null;try{d=await FB().docGet('facturas',R.id)}catch(er){}
+  if(!d||(!d.pdf&&!d.img)){h.innerHTML='<p>Este pedido todavía no tiene factura.</p>';return}
+  if(d.img){h.innerHTML='<img src="data:image/jpeg;base64,'+d.img+'" alt="Factura" style="width:100%;height:auto;display:block">';w._f=null;return}
+  const bin=atob(d.pdf),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  w._f=new File([a],'Factura_'+String(T().pedN(R.p||'')).replace('#','')+'_ARBA.pdf',{type:'application/pdf'});
+  try{const lib=await cargaPdfjs();const doc=await lib.getDocument({data:a.slice()}).promise;h.innerHTML='';
+    for(let i=1;i<=Math.min(doc.numPages,10);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1}),k=Math.min(2.5,1400/v0.width);const v=pg.getViewport({scale:k});
+      const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.cssText='width:100%;height:auto;display:block;margin:0 0 8px';h.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}
+  catch(er){const u=URL.createObjectURL(w._f);h.innerHTML='<p>No se pudo mostrar aquí.</p><p><a href="'+u+'" target="_blank" rel="noopener" style="font-weight:700">👉 Abrir la factura</a></p>'}}
+document.addEventListener('click',async ev=>{if(ev.target.closest('[data-ocverf]')){verFacturaAdm();return}
+  if(ev.target.closest('[data-facadmx]')){const w=document.getElementById('facAdm');if(w){w.hidden=true;w.innerHTML=''}return}
+  if(ev.target.closest('[data-facadmsh]')){const w=document.getElementById('facAdm'),f=w&&w._f;if(!f){T().toast('Todavía se está cargando');return}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove()}}catch(er){}}});
 document.addEventListener('change',async ev=>{if(ev.target.id!=='ocFile')return;const f=ev.target.files;if(f&&f.length)await subirFactura(f);ev.target.value=''});
 
 /* Lado del cliente */
