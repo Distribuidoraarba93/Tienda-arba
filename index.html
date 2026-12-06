@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='355'</script>
+<script>window.ARBA_APPV='356'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4548,7 +4548,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<div id="duMenu" hidden><div class="dmw">'
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
-   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
+   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
    +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
    +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
    +'</div></div>';
@@ -4568,7 +4568,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(k==='aj'||k==='nuevo'||k==='ocultos')return;
    if(k==='lock'){abrir=false;window.ARBA_LOCK&&window.ARBA_LOCK.bloquear();cierraPanel();return}
    if(k==='tienda'){var c=document.querySelector('#panel [data-closep]');if(c&&document.getElementById('panel').classList.contains('on'))c.click();window.scrollTo({top:0,behavior:'smooth'});return}
-   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':k==='pap'?'papAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='prg'&&window.ARBA_SOLO){var ca=document.getElementById('calAdm');if(ca)ca.classList.remove('dsolo-x');try{window.dispatchEvent(new Event('arba-prg'))}catch(er){}}if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
+   location.hash='#panel-arba';setTimeout(function(){var el=document.getElementById(k==='neg'?'negAdm':k==='cre'?'credAdm':k==='cot'?'cotAdm':k==='fga'?'fgaAdm':k==='ven'?'venAdm':k==='ent'?'entAdm':k==='inv'?'invAdm':k==='sol'?'solAdm':k==='prg'?'prgAdm':k==='cal'?'calAdm':k==='av'?'avAdm':k==='pat'?'patAdm':k==='cli'?'cliAdm':k==='prod'?'prodAdm':k==='corte'?'corteAdm':k==='bit'?'bitAdm':k==='pap'?'papAdm':'segAdm');if(el&&window.ARBA_SOLO)window.ARBA_SOLO(el,x);else if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(k==='prg'&&window.ARBA_SOLO){var ca=document.getElementById('calAdm');if(ca)ca.classList.remove('dsolo-x');try{window.dispatchEvent(new Event('arba-prg'))}catch(er){}}if(k==='inv'&&e.target.closest('#invN')){var f=document.querySelector('#invAdm [data-if="po"]');if(f)f.click()}},450)})}
  /* Cada botón de la barra muestra SOLO su sección del panel */
  function soloQuita(){document.querySelectorAll('.dsolo-x').forEach(function(e){e.classList.remove('dsolo-x')});document.querySelectorAll('#duBar .duon').forEach(function(e){e.classList.remove('duon')});var p=document.getElementById('panel');if(p)p.classList.remove('solo','conTit')}
  /* ← Regresar: cada sección que abres queda en el historial; "←" (o el botón atrás del celular) te regresa a la que estabas */
@@ -7212,6 +7212,144 @@ const st=document.createElement('style');st.textContent=`#empW{position:fixed;in
 #empW .emit span{font-size:13px;opacity:.85}#empW .emit small{font-size:12.5px;opacity:.8;line-height:1.4}#empW .ebt,#empW .ecol{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#empW .ecol b{flex:1}#empW .ecol input{flex:1;min-width:140px}
 #empW .eop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#empW .eop button{font-size:13px;padding:8px}
 #negBar [data-empabre]{position:relative}#empN{position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;padding:0 4px}`;document.head.appendChild(st);
+})();
+</script>
+<script>
+/* ===== 🧾 FACTURAS Y GANANCIA (solo Máster) — v356 =====
+   Subes el XML que timbraste en CONTPAQi Vende y te dice cuánto ganaste:
+   venta con IVA (lo que te paga el cliente) menos tu costo (el que tienes en 🔒 Costo de cada producto).
+   Cada concepto de la factura se liga con un producto de tu tienda; si no lo encuentra o se equivoca, lo escoges tú
+   y la app lo recuerda para las siguientes facturas. Si un producto no tiene costo, lo puedes escribir ahí mismo.
+   Privado: dueno/facgan = {M:{descripción:clave}, L:[facturas analizadas]}. Nunca sale de tu Máster. */
+(function(){
+const T=()=>window.ARBA_T,FB=()=>window.ARBA_FB;
+const e=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const num=n=>r2(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pes=n=>num(n)+' pesos';
+const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ.]+/g,' ').replace(/\s+/g,' ').trim();
+const mk=t=>nm(t).replace(/\./g,'_');
+const STOP=new Set(['de','la','el','en','con','y','para','por','los','las','del','al','pz','pza','pzas','piezas','pieza','paquete','caja','bolsa','kilo','kg']);
+const pal=t=>nm(t).split(' ').filter(w=>w.length>1&&!STOP.has(w));
+const ok=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
+let DOC=null,ED=null,listo=false;
+
+function caja(){let c=document.getElementById('fgaAdm');if(c)return c;const pv=document.getElementById('pPriv');if(!pv)return null;
+  c=document.createElement('div');c.id='fgaAdm';
+  c.innerHTML=`<h4 style="margin:18px 0 6px">🧾 Facturas y ganancia</h4>
+  <p class="note">Sube el XML de la factura que timbraste en Vende y te digo cuánto ganaste en ella. 🔒 Costos y ganancia solo los ves tú.</p>
+  <div id="fgaRes" class="fgares"></div>
+  <label class="go fgaup">📄 Subir XML de la factura<input type="file" id="fgaXml" accept=".xml,text/xml,application/xml" multiple hidden></label>
+  <div id="fgaEd" hidden></div>
+  <h4 style="margin:16px 0 6px">📋 Mis facturas</h4><div id="fgaLst"><p class="note">Cargando…</p></div>`;
+  pv.appendChild(c);
+  c.querySelector('#fgaXml').addEventListener('change',async ev=>{const fs=[...ev.target.files];ev.target.value='';
+    for(const f of fs){try{await leeXml(await f.text())}catch(er){console.warn(er);T().toast(er&&er.message?er.message:'No se pudo leer el XML')}}});
+  c.addEventListener('click',clic);c.addEventListener('change',cambia);
+  return c}
+
+async function carga(){if(!ok())return;const c=caja();if(!c)return;
+  try{DOC=await FB().docGet('dueno','facgan')||{}}catch(er){DOC={}}
+  DOC.M=DOC.M||{};DOC.L=DOC.L||[];listo=true;pinta()}
+window.addEventListener('arba-auth',()=>setTimeout(carga,400));setTimeout(carga,2800);
+window.addEventListener('arba-cost',()=>{if(listo)pinta()});
+async function guarda(){DOC.L=DOC.L.sort((a,b)=>(b.fd||b.f)-(a.fd||a.f)).slice(0,300);await FB().docSet('dueno','facgan',JSON.parse(JSON.stringify(DOC)))}
+
+/* ---------- Productos de la tienda (también ocultos y borradores) ---------- */
+function catalogo(){const L=[],vis=new Set();[...(T().P||[]),...(window.ARBA_OCB||[])].forEach(p=>{if(!p||vis.has(p.id))return;vis.add(p.id);
+  if(p.v&&p.v.length)p.v.forEach((o,i)=>L.push({k:p.id+':'+i,n:p.n+' · '+o.n,sat:p.sat,pr:o.pr}));else L.push({k:p.id,n:p.n,sat:p.sat,pr:p.pr})});return L}
+function nombreDe(k){const c=catalogo().find(x=>x.k===k);return c?c.n:null}
+function costoDe(k){if(!k)return null;const [id,vi]=String(k).split(':');const CC=window.ARBA_COST&&window.ARBA_COST[id];if(!CC)return null;
+  if(vi!=null&&CC.v&&CC.v[vi]!=null)return +CC.v[vi];return CC.c!=null?+CC.c:null}
+/* Busca el producto que más se parece al concepto de la factura */
+function liga(desc,sku,sat,pu){const d=nm(desc),s=nm(sku);if(DOC.M[mk(desc)])return DOC.M[mk(desc)];if(s&&DOC.M['sku_'+mk(sku)])return DOC.M['sku_'+mk(sku)];
+  const C=catalogo();let x=C.find(c=>nm(c.n)===d||nm(c.n)===s||nm(c.n.replace(' · ',' '))===d);if(x)return x.k;
+  const S=[];
+  const A=new Set([...pal(desc),...pal(sku)]);if(!A.size)return null;let best=null,bs=0;
+  C.forEach(c=>{const B=pal(c.n);if(!B.length)return;let com=0;B.forEach(w=>{if(A.has(w))com++});if(!com)return;
+    let sc=com/Math.max(B.length,Math.min(A.size,B.length+1));if(sat&&c.sat&&String(c.sat)===String(sat))sc+=.25;S.push([sc,c]);if(sc>bs){bs=sc;best=c}});
+  if(bs<.6)return null;
+  /* Empate (ej. 1/4 kg y 1 kg del mismo producto): se queda el de precio más parecido al de la factura */
+  const E=S.filter(z=>z[0]>=bs-.001).map(z=>z[1]);if(E.length>1&&pu>0)E.sort((a,b)=>Math.abs((a.pr||0)-pu)-Math.abs((b.pr||0)-pu));
+  return E[0].k}
+
+/* ---------- Leer el XML (CFDI 4.0 de Vende) ---------- */
+async function leeXml(txt){if(!listo)await carga();
+  const doc=new DOMParser().parseFromString(txt,'application/xml');
+  const q1=(n,t)=>n&&n.getElementsByTagNameNS('*',t)[0],q=(n,t)=>n?[...n.getElementsByTagNameNS('*',t)]:[];
+  const cmp=q1(doc,'Comprobante');if(!cmp)throw new Error('Ese archivo no es una factura (XML de CFDI)');
+  const a=(n,k)=>n&&n.getAttribute(k)||'';const tfd=q1(doc,'TimbreFiscalDigital'),re=q1(cmp,'Receptor');
+  const uuid=a(tfd,'UUID')||('sin-timbre-'+a(cmp,'Serie')+a(cmp,'Folio'));
+  const conc=q(q1(cmp,'Conceptos'),'Concepto');
+  const it=conc.map(c=>{const imp=+a(c,'Importe')||0,des=+a(c,'Descuento')||0;let iva=0;
+    const ti=q1(c,'Impuestos');q(q1(ti,'Traslados'),'Traslado').forEach(t=>{iva+=+a(t,'Importe')||0});
+    q(q1(ti,'Retenciones'),'Retencion').forEach(t=>{iva-=+a(t,'Importe')||0});
+    const d=a(c,'Descripcion'),sku=a(c,'NoIdentificacion'),sat=a(c,'ClaveProdServ');
+    return {d,sku,sat,c:+a(c,'Cantidad')||0,u:a(c,'Unidad')||a(c,'ClaveUnidad'),v:r2(imp-des+iva),k:liga(d,sku,sat,(+a(c,'Cantidad')||0)>0?(imp-des+iva)/(+a(c,'Cantidad')):0),cm:null}});
+  const old=DOC.L.find(x=>x.id===uuid);
+  ED={id:uuid,sf:(a(cmp,'Serie')?a(cmp,'Serie')+'-':'')+a(cmp,'Folio'),cl:a(re,'Nombre'),rfc:a(re,'Rfc'),fd:Date.parse(a(cmp,'Fecha'))||Date.now(),
+    tot:+a(cmp,'Total')||0,sub:+a(cmp,'SubTotal')||0,it,f:Date.now(),tim:!!tfd};
+  if(old){/* ya la habías subido: respeta los costos que escribiste a mano */old.it.forEach((o,i)=>{if(ED.it[i]&&o.cm!=null)ED.it[i].cm=o.cm})}
+  pintaEd();const d=caja().querySelector('#fgaEd');d.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!tfd)T().toast('Ojo: este XML no trae timbre. ¿Es una prefactura?')}
+
+/* ---------- Cuentas ---------- */
+function costoLin(l){const u=l.cm!=null?+l.cm:costoDe(l.k);return u==null?null:r2(u*(+l.c||0))}
+function tots(F){let v=0,c=0,sinC=0;(F.it||[]).forEach(l=>{v+=+l.v||0;const x=l.co!=null&&F!==ED?l.co:costoLin(l);if(x==null)sinC++;else c+=x});
+  v=r2(v);c=r2(c);return {v,c,g:r2(v-c),pct:v>0?Math.round((v-c)/v*1000)/10:0,sinC}}
+
+function pinta(){const c=caja();if(!c||!listo)return;const L=DOC.L||[],ahora=new Date();
+  const delMes=L.filter(x=>{const d=new Date(x.fd||x.f);return d.getMonth()===ahora.getMonth()&&d.getFullYear()===ahora.getFullYear()});
+  const S=X=>X.reduce((s,x)=>{const t=tots(x);s.v+=t.v;s.g+=t.g;return s},{v:0,g:0});const M=S(delMes);
+  c.querySelector('#fgaRes').innerHTML=`<div><small>Facturas del mes</small><b>${delMes.length}</b></div><div><small>Vendido del mes</small><b>${pes(M.v)}</b></div><div class="g" style="grid-column:1/-1"><small>🔒 Tu ganancia del mes en facturas</small><b>${pes(M.g)}${M.v>0?' ('+Math.round(M.g/M.v*1000)/10+'%)':''}</b></div>`;
+  c.querySelector('#fgaLst').innerHTML=L.length?L.map(x=>{const t=tots(x);return `<div class="fgait" data-fgaopen="${e(x.id)}">
+    <b>${e(x.sf||'Sin folio')} · ${e(x.cl||'')}</b><span>${new Date(x.fd||x.f).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}${x.tim?'':' · ⚠️ sin timbre'}</span>
+    <span>Venta ${pes(t.v)} · <i class="${t.g<=0?'mal':''}">Ganancia ${pes(t.g)} (${t.pct}%)</i>${t.sinC?' · <i class="mal">'+t.sinC+' sin costo</i>':''}</span></div>`}).join(''):'<p class="note">Todavía no subes facturas.</p>';
+  pintaEd()}
+
+function pintaEd(){const c=caja(),d=c&&c.querySelector('#fgaEd');if(!d)return;if(!ED){d.hidden=true;d.innerHTML='';return}d.hidden=false;
+  const t=tots(ED),C=catalogo();
+  const ops=C.map(x=>`<option value="${e(x.n)}"></option>`).join('');
+  d.innerHTML=`<div class="fgaed"><div class="fgah"><b>${e(ED.sf)} · ${e(ED.cl)}</b><button type="button" data-fgax>✕</button></div>
+   <small>${new Date(ED.fd).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})} · Total de la factura ${pes(ED.tot)}${ED.tim?'':' · ⚠️ sin timbre'}</small>
+   <datalist id="fgaDL">${ops}</datalist>
+   ${ED.it.map((l,i)=>{const co=costoLin(l),g=co==null?null:r2(l.v-co),cu=l.cm!=null?l.cm:costoDe(l.k),pn=nombreDe(l.k);
+     return `<div class="fgal ${co==null?'sinc':g<=0?'mal':''}">
+      <div class="fgad"><b>${e(l.d)}</b><small>${e(l.c)} ${e(l.u)} · cobras ${pes(l.v)} con IVA</small></div>
+      <label><small>Producto de tu tienda</small><input list="fgaDL" data-fgap="${i}" value="${e(pn||'')}" placeholder="❓ No lo encontré, escógelo"></label>
+      <div class="fgac"><label><small>Tu costo por unidad</small><input type="number" step="0.01" inputmode="decimal" data-fgac="${i}" value="${cu!=null?r2(cu):''}" placeholder="Sin costo"></label>
+       <div class="fgag"><small>Ganancia</small><b>${g==null?'—':pes(g)}</b></div></div></div>`}).join('')}
+   <div class="fgat"><div><small>Venta con IVA</small><b>${pes(t.v)}</b></div><div><small>Tu costo</small><b>${pes(t.c)}</b></div>
+    <div class="g"><small>🔒 Tu ganancia</small><b class="${t.g<=0?'mal':''}">${pes(t.g)} (${t.pct}%)</b></div></div>
+   ${t.sinC?`<p class="note">⚠️ ${t.sinC} renglón(es) sin costo: la ganancia no está completa. Escoge el producto o escribe el costo.</p>`:''}
+   <p class="note">La ganancia es lo que te paga el cliente (con IVA) menos tu costo (como lo tienes capturado, con impuestos).</p>
+   <div class="fgab"><button type="button" class="go" data-fgasave>💾 Guardar</button>${DOC.L.some(x=>x.id===ED.id)?'<button type="button" class="sec" data-fgadel>🗑️ Quitar de la lista</button>':''}</div></div>`}
+
+function cambia(ev){const p=ev.target.closest('[data-fgap]'),c=ev.target.closest('[data-fgac]');if(!ED)return;
+  if(p){const l=ED.it[+p.dataset.fgap],v=nm(p.value),x=catalogo().find(o=>nm(o.n)===v);if(!x){if(p.value)T().toast('Escoge un producto de la lista');return}
+    if(l.k===x.k)return;l.k=x.k;l.cm=null;DOC.M[mk(l.d)]=x.k;if(l.sku)DOC.M['sku_'+mk(l.sku)]=x.k;setTimeout(pintaEd,0)}
+  if(c){const l=ED.it[+c.dataset.fgac],v=c.value===''?null:+c.value;const base=costoDe(l.k);const n=v==null||(base!=null&&r2(v)===r2(base))?null:v;if(n===l.cm)return;l.cm=n;setTimeout(pintaEd,0)}}
+
+async function clic(ev){const x=ev.target;
+  if(x.closest('[data-fgax]')){ED=null;pintaEd();return}
+  const o=x.closest('[data-fgaopen]');if(o){const f=DOC.L.find(z=>z.id===o.dataset.fgaopen);if(f){ED=JSON.parse(JSON.stringify(f));pintaEd();caja().querySelector('#fgaEd').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(x.closest('[data-fgasave]')){ED.it.forEach(l=>{l.co=costoLin(l)});ED.g=tots(ED).g;
+    DOC.L=DOC.L.filter(z=>z.id!==ED.id);DOC.L.push(JSON.parse(JSON.stringify(ED)));
+    try{await guarda();T().toast('💾 Guardada. Ganancia: '+pes(ED.g));ED=null;pinta()}catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.')}return}
+  if(x.closest('[data-fgadel]')){if(!confirm('¿Quitar esta factura de tu lista de ganancias? (En Vende no se borra nada)'))return;
+    DOC.L=DOC.L.filter(z=>z.id!==ED.id);try{await guarda();ED=null;pinta()}catch(er){T().toast('No se pudo. Revisa tu internet.')}}}
+
+const st=document.createElement('style');st.textContent=`
+#fgaAdm .fgares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}#fgaAdm .fgares div,#fgaAdm .fgat div{background:#0b1525;border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px}
+#fgaAdm small{display:block;opacity:.75;font-size:11.5px}#fgaAdm .fgares b{font-size:15px}#fgaAdm .g b{color:#7ee2a8}#fgaAdm .mal,#fgaAdm b.mal{color:#ff8a80!important}
+#fgaAdm .fgaup{display:inline-block;margin:8px 0 12px;cursor:pointer}
+#fgaAdm .fgait{display:block;background:#0b1525;border:1px solid #ffffff1a;border-radius:12px;padding:10px 12px;margin:0 0 8px;cursor:pointer}#fgaAdm .fgait span{display:block;font-size:13px;opacity:.9}
+#fgaAdm .fgaed{border:1px solid #7ed95755;border-radius:14px;padding:10px;margin:6px 0 12px}#fgaAdm .fgah{display:flex;justify-content:space-between;align-items:center;gap:8px}#fgaAdm .fgah button{background:none;border:0;color:inherit;font-size:20px}
+#fgaAdm .fgal{border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}#fgaAdm .fgal.sinc{border-color:#f4b400}#fgaAdm .fgal.mal{border-color:#ff8a80}
+#fgaAdm .fgal input{width:100%;box-sizing:border-box}#fgaAdm .fgac{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}#fgaAdm .fgag b{font-size:15px}
+#fgaAdm .fgat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}#fgaAdm .fgat .g{grid-column:1/-1}#fgaAdm .fgat b{font-size:16px}
+#fgaAdm .fgab{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+html.claro #fgaAdm .fgares div,html.claro #fgaAdm .fgat div,html.claro #fgaAdm .fgait{background:#f3f7f1;border-color:#0001}html.claro #fgaAdm .g b{color:#1b7a3e}`;document.head.appendChild(st);
 })();
 </script>
 <script>
