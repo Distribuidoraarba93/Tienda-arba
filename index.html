@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='353'</script>
+<script>window.ARBA_APPV='354'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6883,6 +6883,11 @@ async function subirFactura(files){const L=[...files];const pdf=L.find(f=>/\.pdf
   if(!pdf&&!xml&&!img){T().toast('Escoge el PDF y el XML de la factura, o la foto de la orden');return}
   if((pdf?pdf.size:0)+(xml?xml.size:0)>700*1024){T().toast('La factura pesa mucho (máximo 700 KB entre PDF y XML)');return}
   const d={p:R.p||'',f:Date.now()};if(pdf)d.pdf=b64(await pdf.arrayBuffer());if(xml)d.xml=await xml.text();
+  /* v354: con el XML se arma el PDF con el diseño ARBA (factura-pdf.js) y ese es el que ve el cliente */
+  if(d.xml&&confirm(pdf?'¿Le mando al cliente el PDF con el diseño ARBA en lugar del PDF de Vende?':'¿Armo el PDF con el diseño ARBA para tu cliente?')){
+    try{T().toast('Armando factura con diseño ARBA…');if(!window.ARBA_FPDF)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='factura-pdf.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+      const by=await window.ARBA_FPDF(d.xml);d.pdf=b64(by.buffer.slice(by.byteOffset,by.byteOffset+by.byteLength))}
+    catch(er){console.warn(er);T().toast(pdf?'No se pudo armar el diseño ARBA; se sube el PDF de Vende':'No se pudo armar el PDF con diseño ARBA')}}
   if(img&&!pdf){try{d.img=await achica(img)}catch(er){T().toast('No se pudo leer la foto. Intenta con otra.');return}}
   T().toast(img&&!pdf?'Subiendo foto…':'Subiendo factura…');
   try{const old=R.fe?await FB().docGet('facturas',R.id).catch(()=>null):null;if(old){if(!d.pdf&&!d.img&&old.pdf)d.pdf=old.pdf;if(!d.xml&&old.xml)d.xml=old.xml}
