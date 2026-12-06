@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='357'</script>
+<script>window.ARBA_APPV='358'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5332,6 +5332,38 @@ window.ARBA_CALC={G,calcula,pinta,CAP};
 })();
 </script>
 <script>
+/* ===== v358: ATRÁS DENTRO DEL PANEL MÁSTER =====
+   Las ventanas que se abren encima dentro del panel (orden de compra, ver factura, Facturas y ganancia) dejan un escalón
+   en el historial: el botón atrás del celular (Android) y el gesto de iPhone las cierran y te dejan donde estabas, sin salirte de la app.
+   La flecha ← de arriba hace lo mismo. Fuera del panel no hace nada (ahí ya funciona el de "Botón atrás del celular"). */
+(function(){
+const $=s=>document.querySelector(s),vis=s=>{const e=$(s);return !!(e&&!e.hidden)},clk=s=>{const b=$(s);if(b){b.click();return true}return false};
+/* De abajo hacia arriba (lo último que se abre va al final) */
+const L=[
+  {id:'fgaEd',a:()=>{const e=$('#fgaEd');return !!(e&&!e.hidden&&e.offsetParent)},c:()=>clk('#fgaEd [data-fgax]')},
+  {id:'ocW',a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')||clk('#ocW [data-ocxc]')},
+  {id:'facAdm',a:()=>vis('#facAdm'),c:()=>clk('#facAdm [data-facadmx]')},
+  {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')}];
+const P=[];let salta=0;
+const enPanel=()=>location.hash.indexOf('#panel-arba')===0;
+const k=id=>L.find(x=>x.id===id);
+function revisa(){
+  /* Se cerró con su botón: se quita su escalón para que atrás no se "trabe" */
+  while(P.length){const id=P[P.length-1];if(k(id).a())break;P.pop();const st=history.state||{};if(st.arbaCapa===id){salta++;history.back();return}}
+  if(!enPanel())return;
+  L.forEach(x=>{if(x.a()&&!P.includes(x.id)){try{history.pushState(Object.assign({},history.state||{},{arbaCapa:x.id}),'');P.push(x.id)}catch(e){}}})}
+window.addEventListener('popstate',e=>{
+  if(salta){salta--;e.stopImmediatePropagation();return}
+  if(!P.length)return;
+  const st=e.state||{},keep=st.arbaCapa?P.indexOf(st.arbaCapa):-1;let hizo=false;
+  while(P.length-1>keep){const x=k(P.pop());if(x&&x.a()){try{x.c()}catch(er){}hizo=true}}
+  if(hizo)e.stopImmediatePropagation()},true);
+let t=0;const mo=new MutationObserver(()=>{if(t)return;t=setTimeout(()=>{t=0;revisa()},60)});
+const ini=()=>mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+if(document.readyState!=='loading')ini();else document.addEventListener('DOMContentLoaded',ini);
+})();
+</script>
+<script>
 /* Botón "atrás" del celular: si hay algo abierto (producto, carrito, estatus, videos, menú del Máster, secciones del panel,
    orden de compra, anuncios, tienda de entregas…) lo cierra en lugar de salirse. Si no hay nada abierto, la primera vez
    avisa "Toca atrás otra vez para salir". */
@@ -6902,7 +6934,7 @@ async function subirFactura(files){const L=[...files];const pdf=L.find(f=>/\.pdf
   catch(er){console.warn(er);T().toast('No se pudo subir la factura. Revisa tu internet.')}}
 /* v355: el Máster ve la factura que subió al pedido (la misma que ve el cliente), en una ventana encima de la orden */
 async function verFacturaAdm(){if(!R||!R.id)return;let w=document.getElementById('facAdm');if(!w){w=document.createElement('div');w.id='facAdm';w.style.cssText='position:fixed;inset:0;z-index:10050;background:#0d1828;overflow:auto;padding:0 0 30px';document.body.appendChild(w)}
-  w.innerHTML='<div style="position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#0d1828;z-index:2"><button type="button" class="go" data-facadmsh style="flex:1">📤 Compartir</button><button type="button" class="sec" data-facadmx style="flex:1">✕ Cerrar</button></div><div id="facAdmH" style="background:#fff;margin:0 10px;border-radius:8px;padding:8px;color:#111"><p>Cargando factura…</p></div>';w.hidden=false;
+  w.innerHTML='<div style="position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#0d1828;z-index:2"><button type="button" class="go" data-facadmsh style="flex:1">📤 Compartir</button><button type="button" class="sec" data-facadmx style="flex:1">← Regresar</button></div><div id="facAdmH" style="background:#fff;margin:0 10px;border-radius:8px;padding:8px;color:#111"><p>Cargando factura…</p></div>';w.hidden=false;
   const h=document.getElementById('facAdmH');let d=null;try{d=await FB().docGet('facturas',R.id)}catch(er){}
   if(!d||(!d.pdf&&!d.img)){h.innerHTML='<p>Este pedido todavía no tiene factura.</p>';return}
   if(d.img){h.innerHTML='<img src="data:image/jpeg;base64,'+d.img+'" alt="Factura" style="width:100%;height:auto;display:block">';w._f=null;return}
@@ -7356,7 +7388,7 @@ let pdfjs=null;const cargaPdfjs=()=>pdfjs||(pdfjs=new Promise((ok,no)=>{if(windo
   sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(er){no(er)}};sc.onerror=()=>{pdfjs=null;no()};document.head.appendChild(sc)}));
 const cargaFpdf=()=>window.ARBA_FPDF?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='factura-pdf.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 async function verFac(){if(!ED)return;let w=document.getElementById('fgaW');if(!w){w=document.createElement('div');w.id='fgaW';document.body.appendChild(w)}
-  w.innerHTML='<div class="fgawb"><button type="button" class="go" data-fgash>📤 Compartir PDF</button><button type="button" class="sec" data-fgawx>✕ Cerrar</button></div><div id="fgaWH"><p>Armando la factura…</p></div>';w.hidden=false;w._f=null;
+  w.innerHTML='<div class="fgawb"><button type="button" class="go" data-fgash>📤 Compartir PDF</button><button type="button" class="sec" data-fgawx>← Regresar</button></div><div id="fgaWH"><p>Armando la factura…</p></div>';w.hidden=false;w._f=null;
   const h=document.getElementById('fgaWH'),x=await xmlDe(ED.id);
   if(!x){h.innerHTML='<p>No tengo guardado el XML de esta factura. Vuelve a subir el XML y ya la podrás ver.</p>';return}
   let by;try{await cargaFpdf();by=await window.ARBA_FPDF(x)}catch(er){console.warn(er);h.innerHTML='<p>No se pudo armar la factura. Revisa tu internet.</p>';return}
@@ -7371,7 +7403,7 @@ function mandar(){if(!ED)return;const R=(window._fbRows||[]).filter(r=>r&&r.id&&
   const pc=pal(ED.cl);const sc=r=>{const B=pal(r.n);let k=0;B.forEach(w=>{if(pc.includes(w))k++});return k};
   const L=R.map(r=>({r,s:sc(r)})).sort((a,b)=>b.s-a.s||(b.r.c||0)-(a.r.c||0)).slice(0,25);
   let w=document.getElementById('fgaW');if(!w){w=document.createElement('div');w.id='fgaW';document.body.appendChild(w)}
-  w.innerHTML=`<div class="fgawb"><b style="flex:1;align-self:center">📤 ¿A qué pedido la subo?</b><button type="button" class="sec" data-fgawx>✕ Cerrar</button></div>
+  w.innerHTML=`<div class="fgawb"><b style="flex:1;align-self:center">📤 ¿A qué pedido la subo?</b><button type="button" class="sec" data-fgawx>← Regresar</button></div>
    <div class="fgapl"><p class="note">${e(ED.sf)} · ${e(ED.cl)}. Tu cliente la ve en "🧾 Mis facturas". Solo le llega la factura: sin tu costo ni tu ganancia.</p>
    ${L.length?L.map(({r,s})=>`<button type="button" class="fgaped${s?' si':''}" data-fgaped="${e(r.id)}"><b>Pedido ${e(T().pedN(r.p||''))} · ${e(r.n||'Sin nombre')}</b><small>${r.c?new Date(r.c).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''}${r.s?' · '+e(r.s):''}${r.fe?' · ya tiene factura':''}${s?' · ⭐ mismo nombre':''}</small></button>`).join('')
     :'<p>No veo pedidos cargados. Abre 📋 Pedidos un momento y vuelve a intentar.</p>'}
