@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 5 dic 2026, 10:30 pm · versión de la app **356**
+Actualizado: 5 dic 2026, 10:30 pm · versión de la app **357**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -52,12 +52,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v352–v354 (5 dic):** botón 🧾 Factura ARBA en Máster; PDF con diseño ARBA al subir factura a un pedido.
 - **v355 (5 dic):** "👁️ Ver factura" en la orden del Máster.
 - **v356 (5 dic):** 🧾 Facturas y ganancia (Menú → Clientes y ventas, solo Máster): sube el XML timbrado de Vende y calcula venta con IVA − costo por renglón y total; liga cada concepto con un producto (lo recuerda) y deja escribir el costo si falta. Privado en `dueno/facgan`.
+- **v357 (5 dic):** Facturas y ganancia más limpia: resumen arriba, renglones cortos (se tocan para editar; los que les falta algo salen en amarillo), renglones del mismo producto se juntan. 👁️ Ver factura (PDF ARBA desde el XML, guardado privado en `dueno/fx_UUID`) y 📤 Mandar al cliente (la sube a un pedido con el flujo de 📎; el cliente la ve en Mis facturas, sin ganancia).
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- 🧾 Facturas y ganancia (v356): subir el XML de la A162 ya timbrada y revisar que cada renglón quede ligado al producto correcto.
+- 🧾 Facturas y ganancia (v357): volver a subir el XML de la A162 (para que se guarde y se pueda ver), revisar renglones, probar 👁️ Ver factura y 📤 Mandar al cliente.
 - 📬 Buzón del cliente (v350): probar con `?bzprueba=1` en un celular registrado y decidir si se publica (`BZ_PUB=true`).
 - Agua Bonafont 600 ml: en Vende va con 16%, en la tienda con 0%. Confirmar con el contador.
 - Claves SAT (lunes 7 dic): 194 productos sin `sat:`. Arturo manda fotos de facturas; para el resto, lista con clave sugerida para aprobar.
