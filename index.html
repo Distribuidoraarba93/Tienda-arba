@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='381'</script>
+<script>window.ARBA_APPV='382'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2891,7 +2891,7 @@ if(!RC&&esIOS&&yaApp&&qs0.get('repa')){const w=pantalla('<p>Escribe el código q
 if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   document.title='ARBA Entregas';document.body.classList.add('repa');
   {const m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-reparto.json';const t=document.querySelector('meta[name=theme-color]');if(t)t.content='#0b1220'}
-  const w=document.createElement('div');w.id='repaW';w.innerHTML='<div class="rh"><b>🚚 ARBA</b><span id="rNom"></span><button type="button" data-rfac id="rFacB" title="Cambiar entre modo fácil y normal">🔠 Fácil</button><button type="button" data-notis aria-label="Notificaciones">🔔<b class="notN2" hidden>0</b></button><button type="button" data-raj>⚙️</button><button type="button" data-rsal>Salir</button></div><div id="rHola" hidden></div><button type="button" class="go rshare" data-rshare>📤 Compartir mi liga <small>(para tu comisión)</small></button><div id="rPush"></div><div id="rMsg"></div><button type="button" class="rfprod" data-rtienda>🛒 Ver tienda <small style="display:block;font-weight:600;font-size:14px;opacity:.85">Productos y precios para tus clientes</small></button><div class="rtabs"><button type="button" data-rtab="e" class="on">📦 Mis pedidos</button><button type="button" data-rtab="p">🔎 Precios</button><button type="button" data-rtab="s">🙋 Ocupo<b class="rtn" id="rCotN" hidden>0</b></button><button type="button" data-rtab="c">💵 Corte</button></div><div id="rLst"><p class="note">Cargando tus entregas…</p></div><div id="rPre" hidden><input id="rQ" placeholder="🔎 Busca un producto (ej. vaso 12, tortilla, charola)" autocomplete="off"><div id="rPL"></div></div><div id="rSol" hidden></div><div id="rCor" hidden></div><div id="rForm" hidden></div><div id="rInst" class="note" style="margin-top:18px;text-align:center">📲 Para tenerla como app: en Chrome toca ⋮ → <b>Instalar app</b>.</div>';document.body.appendChild(w);
+  const w=document.createElement('div');w.id='repaW';w.innerHTML='<div class="rh"><b>🚚 ARBA</b><span id="rNom"></span><button type="button" data-rfac id="rFacB" title="Cambiar entre modo fácil y normal">🔠 Fácil</button><button type="button" data-notis aria-label="Notificaciones">🔔<b class="notN2" hidden>0</b></button><button type="button" data-raj>⚙️</button><button type="button" data-rsal>Salir</button></div><div id="rHola" hidden></div><button type="button" class="go rshare" data-rshare>📤 Compartir mi liga</button><div id="rPush"></div><div id="rMsg"></div><button type="button" class="rfprod" data-rtienda>🛒 Ver tienda <small style="display:block;font-weight:600;font-size:14px;opacity:.85">Productos y precios para tus clientes</small></button><div class="rtabs"><button type="button" data-rtab="e" class="on">📦 Mis pedidos</button><button type="button" data-rtab="p">🔎 Precios</button><button type="button" data-rtab="s">🙋 Ocupo<b class="rtn" id="rCotN" hidden>0</b></button><button type="button" data-rtab="c">💵 Corte</button></div><div id="rLst"><p class="note">Cargando tus entregas…</p></div><div id="rPre" hidden><input id="rQ" placeholder="🔎 Busca un producto (ej. vaso 12, tortilla, charola)" autocomplete="off"><div id="rPL"></div></div><div id="rSol" hidden></div><div id="rCor" hidden></div><div id="rForm" hidden></div><div id="rInst" class="note" style="margin-top:18px;text-align:center">📲 Para tenerla como app: en Chrome toca ⋮ → <b>Instalar app</b>.</div>';document.body.appendChild(w);
   const FKr=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_');let INV=null,invSub=null;
   const hay=k=>{if(!INV||!INV.q)return null;const v=INV.q[FKr(k)];return v==null?null:+v};
   const minDe=k=>{const m=INV&&INV.m&&INV.m[FKr(k)];return m!=null?+m:5};
@@ -8307,7 +8307,7 @@ const REP=[
  ['🙋','Precios y “Ocupo”','Consulta y pide mercancía',[
   ['🔎','Precios','En <b>🔎 Precios</b> busca cualquier producto para darle precio a un cliente.'],
   ['🙋','¿Ocupas algo?','Toca <b>“Ocupo esto”</b> en el producto. Si no está, en <b>🙋 Ocupo</b> toca <b>✍️ Pedir otra cosa</b>.'],
-  ['🛒','Ver tienda','Con <b>🛒 Ver tienda</b> enséñale al cliente los productos y precios. Con <b>📤 Compartir mi liga</b> ganas comisión por lo que te compren.']]],
+  ['🛒','Ver tienda','Con <b>🛒 Ver tienda</b> enséñale al cliente los productos y precios. Con <b>📤 Compartir mi liga</b> le mandas la tienda a tus clientes.']]],
  ['💵','Corte del día','Al terminar tu ruta',[
   ['💵','Abre tu corte','Toca <b>💵 Corte</b>. Ya te sale lo cobrado según tus entregas.'],
   ['⛽','Anota tus gastos','Agrega gasolina u otros gastos en <b>⛽ Gastos</b> y toca <b>💾 Guardar</b>.'],
