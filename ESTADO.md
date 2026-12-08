@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 12:30 am · versión de la app **364**
+Actualizado: 8 dic 2026, 12:30 am · versión de la app **365**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -62,12 +62,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v362 (8 dic):** al abrir el Máster (🔐 Panel) ya no se abre Pedidos: queda la pantalla principal con la barra; lo pendiente parpadea (Pedidos verde, Programados, Inventario, Menú). "Recordar sección" solo reabre Pedidos si volvió en menos de 3 min.
 - **v363 (8 dic):** ➕ Agregar cliente nuevo en Clientes registrados (se guarda en `registros` con ofertas en No por defecto; opción ⏰ recordatorio). Atrás/← regresa a la pantalla anterior: lo abierto desde el Menú ya no vuelve a abrir el Menú; desde la primera sección cierra el panel (pantalla principal). Reparto: atrás regresa a la pestaña anterior (`RTAB`).
 - **v364 (8 dic):** se regresó v363 (Arturo: no abría nada: menú, clientes, entregas). Código igual a v362. Revisar la causa antes de rehacer agregar cliente y la flecha.
+- **v365 (8 dic):** v363 otra vez, corregida. Causa del error de v363: al abrir una sección cambia la liga (#panel-arba) y Chrome lo avisa como "atrás"; v363 cerraba el panel ahí. Ahora solo cierra si ya estabas dentro del panel (`estaba`) y no acabas de tocar un botón (`abriendo`, 800 ms). Probado con Playwright (stub de Firebase): Entregas→Producción→Cotizar→Inventario→Clientes y ← regresa una por una hasta la pantalla principal; ➕ Agregar cliente guarda en `registros`.
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- v363 regresada: rehacer ➕ Agregar cliente y flecha ← a la pantalla anterior, probados antes de publicar.
+- v365: que Arturo pruebe ➕ Agregar cliente y la flecha ← / atrás (Máster y reparto).
 - v359 regresada; se rehace de una en una. Hecho: 👥 Clientes (v361, que Arturo lo pruebe). Faltan: calendario + pedidos por repartidor, 📷 foto del pizarrón, ☰ flotante (código en commit 0acf9a3).
 - 🧾 Facturas y ganancia (v357): volver a subir el XML de la A162 (para que se guarde y se pueda ver), revisar renglones, probar 👁️ Ver factura y 📤 Mandar al cliente.
 - Atrás del celular (v358): probar en Android y iPhone en orden de compra, ver factura y Facturas y ganancia.
