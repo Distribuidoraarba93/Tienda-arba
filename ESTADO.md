@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 1:00 pm · versión de la app **375**
+Actualizado: 8 dic 2026, 1:00 pm · versión de la app **376**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -75,6 +75,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v373 (8 dic):** clientes (BORRADOR `CALC_PUB=false`, lo ve Máster o `?calprueba=1`): calendario de "¿Para qué día?" (`#pgW.grande`) y el de Comunicados (`#comW.grande`) más grandes, con sus pedidos programados marcados (número amarillo, de `arba-pedidos` con `pg`) y lista "📋 Tus pedidos programados" (abre su estatus). En Comunicados → Calendario botón "📅 Programar un pedido" (abre `pgW`, no sale si el carrito está abierto).
 - **v374 (8 dic):** Arturo: el Máster abría en el calendario. Ahora al abrir NUNCA se reabre una sección sola (se quitó lo de "recordar sección" de 3 min) y `#calAdm` solo se ve dentro de su sección (`#panel:not(.solo) #calAdm{display:none}`).
 - **v375 (8 dic):** PUBLICADOS para todos: ❓ Guía rápida (`GUIA_PUB=true`) y calendario grande de clientes (`CALC_PUB=true`).
+- **v376 (8 dic):** clientes: el campo WhatsApp (`#tel`) quita solo el +52 / 521 y guiones cuando el celular lo autocompleta (`ARBA_TEL10`); siempre 10 dígitos. Antes salía "Haz coincidir el formato".
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 

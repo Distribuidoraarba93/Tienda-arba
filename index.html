@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='375'</script>
+<script>window.ARBA_APPV='376'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1735,9 +1735,12 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-cu]');if(c
   const f=e.target.closest('[data-pf]');if(f){franja=f.dataset.pf;document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('on',b===f));pgPinta()}});
 $('#pgD').addEventListener('change',e=>{const v=e.target.value;if(v&&cerradoEl(v)){const a=cierreDe(v),[y,m,d]=(a.hasta||a.desde).split('-').map(Number);toast('Ese día estamos cerrados 🙏 Elige otro día');e.target.value=ymd(new Date(y,m-1,d+1));pgPinta();return}if(v){const [y,m,d]=v.split('-').map(Number);if(new Date(y,m-1,d).getDay()===0){toast('Los domingos no entregamos. Elige otro día 🙏');const x=new Date(y,m-1,d+1);e.target.value=ymd(x)}}pgPinta()});
 window.ARBA_PROG=()=>{const b=document.querySelector('[data-cu="prog"]');if(b)b.click()};
+/* v376: WhatsApp siempre en 10 dígitos. Si el celular lo autocompleta con +52 (o 521), se quita solo. */
+window.ARBA_TEL10=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>10&&/^521?\d{10}$/.test(d)?d.slice(-10):(/[^\d ]/.test(String(v||''))&&d.length===10?d:String(v||''))};
+['input','change','blur'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t||t.id!=='tel')return;const n=window.ARBA_TEL10(t.value);if(n!==t.value)t.value=n},true));
 /* Datos del cliente guardados en su celular: nombre, WhatsApp y direcciones (sin contraseñas) */
 const misLee=()=>{try{return JSON.parse(localStorage.getItem('arba-mis')||'null')||{}}catch(e){return {}}};
-function misLlena(){if(document.getElementById('duBar')){const g0=$('#dirsG');if(g0){g0.hidden=true;g0.innerHTML=''}return}const m=misLee();if(m.n&&!$('#nom').value)$('#nom').value=m.n;if(m.tel&&!$('#tel').value)$('#tel').value=m.tel;
+function misLlena(){if(document.getElementById('duBar')){const g0=$('#dirsG');if(g0){g0.hidden=true;g0.innerHTML=''}return}const m=misLee();if(m.n&&!$('#nom').value)$('#nom').value=m.n;if(m.tel&&!$('#tel').value)$('#tel').value=window.ARBA_TEL10(m.tel);
   const D=(m.dirs||[]).filter(Boolean);if(D.length&&!$('#dir').value)$('#dir').value=D[0];if(m.pm&&!$('#pm').value)$('#pm').value=m.pm;
   const g=$('#dirsG');if(D.length){g.hidden=false;g.innerHTML='<span class="lbl">📍 Tus direcciones guardadas</span>'+D.map((d,i)=>`<button type="button" class="dirb${$('#dir').value===d?' on':''}" data-dirg="${i}"><b>${i?'📍':'🏠'}</b><span>${esc(d)}</span></button>`).join('')+'<button type="button" class="dirnew" data-dirnew>➕ Otra dirección</button> <button type="button" class="dirnew" data-dirolv>Olvidar mis datos</button>'}else{g.hidden=true;g.innerHTML=''}
   if(m.n&&!misLlena.dijo){misLlena.dijo=1;toast('👋 ¡Hola de nuevo, '+m.n.split(' ')[0]+'! Ya pusimos tus datos')}}
