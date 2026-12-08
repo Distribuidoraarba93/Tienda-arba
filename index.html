@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='367'</script>
+<script>window.ARBA_APPV='368'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2446,10 +2446,12 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
  function quitar(){if(caja)caja.hidden=true}
  document.addEventListener('click',e=>{if(e.target.closest('[data-conx]'))quitar();else if(e.target.closest('[data-conre]')){aviso('Revisando la conexión…');revisar()}});
  async function revisar(){if(corriendo)return;corriendo=true;
-  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
-   const r=await fetch('sw.js?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(t);
-   if(!r.ok)throw new Error('http '+r.status);
-   const m=(await r.text()).match(/arba-v(\d+)/),nueva=m?+m[1]:0;
+  try{/* iPhone: al regresar a la app el internet tarda en volver; se reintenta 3 veces antes de avisar */
+   const uno=async()=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+    try{const r=await fetch('sw.js?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return await r.text()}finally{clearTimeout(t)}};
+   let txt=null,err=null;for(const w of [0,3000,6000]){if(w)await new Promise(z=>setTimeout(z,w));try{txt=await uno();break}catch(e){err=e}}
+   if(txt===null)throw err;
+   const m=txt.match(/arba-v(\d+)/),nueva=m?+m[1]:0;
    if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Actualizando…');
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
      if(Date.now()-u>60000){try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
