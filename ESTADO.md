@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 12:30 am · versión de la app **362**
+Actualizado: 8 dic 2026, 12:30 am · versión de la app **363**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -60,11 +60,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v360 (8 dic):** se regresó todo lo de v359 (Arturo: "trae un desmadre"). La app quedó igual que v358. El código de v359 está en el commit 0acf9a3 por si se rehace por partes.
 - **v361 (8 dic):** solo 👥 Clientes del pizarrón (botón debajo del título de 📝 Producción): agregar, editar, borrar, con repartidor, WhatsApp y nota. Se guardan en `dueno/pzcli`. Ventana `pzW` en la lista `L` (atrás del celular).
 - **v362 (8 dic):** al abrir el Máster (🔐 Panel) ya no se abre Pedidos: queda la pantalla principal con la barra; lo pendiente parpadea (Pedidos verde, Programados, Inventario, Menú). "Recordar sección" solo reabre Pedidos si volvió en menos de 3 min.
+- **v363 (8 dic):** ➕ Agregar cliente nuevo en Clientes registrados (se guarda en `registros` con ofertas en No por defecto; opción ⏰ recordatorio). Atrás/← regresa a la pantalla anterior: lo abierto desde el Menú ya no vuelve a abrir el Menú; desde la primera sección cierra el panel (pantalla principal). Reparto: atrás regresa a la pestaña anterior (`RTAB`).
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
+- v363: probar ➕ Agregar cliente y la flecha ← / atrás en varias pantallas (Máster y reparto).
 - v359 regresada; se rehace de una en una. Hecho: 👥 Clientes (v361, que Arturo lo pruebe). Faltan: calendario + pedidos por repartidor, 📷 foto del pizarrón, ☰ flotante (código en commit 0acf9a3).
 - 🧾 Facturas y ganancia (v357): volver a subir el XML de la A162 (para que se guarde y se pueda ver), revisar renglones, probar 👁️ Ver factura y 📤 Mandar al cliente.
 - Atrás del celular (v358): probar en Android y iPhone en orden de compra, ver factura y Facturas y ganancia.

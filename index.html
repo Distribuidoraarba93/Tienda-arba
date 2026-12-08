@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='362'</script>
+<script>window.ARBA_APPV='363'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4592,15 +4592,16 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    if(menuEstaba&&mm&&!mm.hidden&&mb&&location.hash.indexOf('#panel-arba')===0)mb.click();
    if(st.arbaSolo){var el=document.getElementById(st.arbaSolo);if(el){soloSalta=true;window.ARBA_SOLO(el,document.querySelector('#duBar [data-du="'+(st.du||'')+'"]'));soloSalta=false}}
    /* Atrás desde la primera sección: regresa al panel de pedidos (antes se quedaba en la misma pantalla y parecía que solo parpadeaba) */
-   else if(!st.arbaOv&&location.hash==='#panel-arba'){soloQuita();var t=document.getElementById('soloTit');if(t)t.remove();var bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0}atrasVer()},60)});
+   /* v363: atrás desde la primera sección: regresa a la pantalla principal (la de antes de abrirla) */
+   else if(!st.arbaOv&&location.hash==='#panel-arba'){soloQuita();var t=document.getElementById('soloTit');if(t)t.remove();cierraPanel()}atrasVer()},60)});
  window.addEventListener('hashchange',function(){setTimeout(atrasVer,80)});
  document.addEventListener('click',function(e){if(e.target.closest('#duAtras')){e.preventDefault();history.back()}});
  window.ARBA_SOLO=function(el,btn){soloQuita();var tx=document.querySelector('#panel .tx'),p=document.getElementById('panel');if(!el||!tx||!tx.contains(el))return;
   /* Se espera a que el Menú termine de cerrarse (él también usa el historial para el botón atrás de Android) */
   if(!soloSalta&&el.id){var du=btn&&btn.dataset?btn.dataset.du||'':'';setTimeout(function(){var st=history.state||{},d={arbaSolo:el.id,du:du};if(st.arbaSolo===el.id)return;
     var delMenu=!!(btn&&btn.closest&&btn.closest('#duMenu'));
-    try{if(delMenu){if(st.arbaOv)history.replaceState({arbaMenu:1},'',location.href);else if(!st.arbaMenu)history.pushState({arbaMenu:1},'',location.href);history.pushState(d,'',location.href)}
-      else if(st.arbaOv)history.replaceState(d,'',location.href);else history.pushState(d,'',location.href)}catch(er){}atrasVer()},180)}setTimeout(atrasVer,0);
+    /* v363: desde el Menú también: atrás regresa a la pantalla anterior (ya no vuelve a abrir el Menú) */
+    try{if(st.arbaOv)history.replaceState(d,'',location.href);else history.pushState(d,'',location.href)}catch(er){}atrasVer()},180)}setTimeout(atrasVer,0);
   var n=el;while(n&&n!==tx){var par=n.parentElement;if(!par)break;Array.prototype.forEach.call(par.children,function(c){if(c!==n)c.classList.add('dsolo-x')});n=par}
   p.classList.add('solo');if(btn)btn.classList.add('duon');var bx=p.querySelector('.box');if(bx)bx.scrollTop=0};
  document.addEventListener('click',function(e){if(e.target.closest('#duBar [data-dped]')){setTimeout(function(){var l=document.getElementById('pLista');if(l){window.ARBA_SOLO(l,e.target.closest('[data-dped]'));var tx=document.querySelector('#panel .tx'),t=document.getElementById('soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedidos';t.classList.remove('dsolo-x');document.getElementById('panel').classList.add('conTit')}},350);return}
@@ -4981,7 +4982,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L=null,un=null,qq='',fo='todos',RT=[],unR=null;
 function caja(){let c=document.getElementById('cliAdm');if(c)return c;const pv=document.getElementById('pPriv');if(!pv)return null;
-  c=document.createElement('div');c.id='cliAdm';c.innerHTML=`<h4 style="margin:18px 0 6px">👥 Clientes registrados</h4><div class="dvia"><button type="button" class="sec" data-via="neg">🏪 Precios por negocio</button><button type="button" class="sec" data-via="cre">💳 Créditos</button></div><p class="note">Los que dejaron su nombre y WhatsApp al abrir la app. Aquí ves quién SÍ quiere ofertas y quién no: respeta lo que eligió cada uno.</p><div id="cliTop"></div><div id="cliL"><p class="note">Cargando…</p></div>`;pv.appendChild(c);return c}
+  c=document.createElement('div');c.id='cliAdm';c.innerHTML=`<h4 style="margin:18px 0 6px">👥 Clientes registrados</h4><div class="dvia"><button type="button" class="sec" data-via="neg">🏪 Precios por negocio</button><button type="button" class="sec" data-via="cre">💳 Créditos</button></div><button type="button" class="go" data-clinew style="width:100%;margin:8px 0">➕ Agregar cliente nuevo</button><div id="cliNew" hidden></div><p class="note">Los que dejaron su nombre y WhatsApp al abrir la app. Aquí ves quién SÍ quiere ofertas y quién no: respeta lo que eligió cada uno.</p><div id="cliTop"></div><div id="cliL"><p class="note">Cargando…</p></div>`;pv.appendChild(c);return c}
 function pinta(){const box=document.getElementById('cliL'),top=document.getElementById('cliTop');if(!box)return;
   if(L===null){box.innerHTML='<p class="note">No se pudieron cargar. ¿Ya publicaste las reglas nuevas de Firebase?</p>';top.innerHTML='';return}
   const hoy=new Date();hoy.setHours(0,0,0,0);const sem=Date.now()-7*864e5;
@@ -5001,7 +5002,22 @@ document.addEventListener('click',e=>{const fb=e.target.closest('[data-clif]');i
     const N=si?[...RT,t]:RT.filter(y=>y!==t);rb.disabled=true;
     window.ARBA_FB.docMerge('dueno','recordatorio',{tels:N}).then(()=>window.ARBA_T.toast(si?'⏰ '+x.n+' recibirá el recordatorio de las 5 pm'+(x.av==='si'?'':' (cuando active los avisos)'):'Listo, '+x.n+' ya no recibe el recordatorio'),()=>{rb.disabled=false;window.ARBA_T.toast('No se pudo. Revisa tu internet.')});return}
   if(e.target.closest('[data-clicopia]')&&L){const S=L.filter(x=>x.o);if(!S.length){window.ARBA_T.toast('Nadie ha aceptado ofertas todavía');return}const t=S.map(x=>x.tel).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>window.ARBA_T.toast(S.length+' números copiados (solo los que aceptan ofertas)'),()=>window.ARBA_T.toast('No se pudo copiar'))}
-  if(e.target.closest('#duBar [data-du="cli"]')){caja();escucha()}});
+  if(e.target.closest('#duBar [data-du="cli"]')){caja();escucha()}
+  /* v363: ➕ Agregar cliente nuevo a mano (se guarda en registros como si se hubiera registrado; ofertas en No salvo que él te lo pida) */
+  if(e.target.closest('[data-clinew]')){const w=document.getElementById('cliNew');if(!w)return;if(!w.hidden){w.hidden=true;return}w.hidden=false;
+    w.innerHTML=`<div style="border:2px solid #2e7d32;border-radius:12px;padding:10px;margin:4px 0 10px"><label>Nombre<input id="cliNn" maxlength="80" placeholder="Nombre del cliente o negocio"></label><label>WhatsApp<input id="cliNt" type="tel" inputmode="numeric" maxlength="14" placeholder="10 números"></label>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="cliNo" style="width:auto"> 📣 Sí quiere ofertas (solo si él te lo pidió)</label>
+      <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="cliNr" style="width:auto"> ⏰ Recordatorio de las 5 pm</label>
+      <p class="note" id="cliNm" style="color:#e53935;margin:0 0 6px"></p><div style="display:flex;gap:8px"><button type="button" class="go" data-clinok style="flex:2">💾 Guardar</button><button type="button" class="sec" data-clinno style="flex:1">Cancelar</button></div></div>`;
+    const i=document.getElementById('cliNn');if(i)i.focus();return}
+  if(e.target.closest('[data-clinno]')){const w=document.getElementById('cliNew');if(w)w.hidden=true;return}
+  const nk=e.target.closest('[data-clinok]');if(nk){const n=(document.getElementById('cliNn').value||'').trim().slice(0,80),t=(document.getElementById('cliNt').value||'').replace(/\D/g,'').slice(-10),m=document.getElementById('cliNm');
+    if(!n){m.textContent='⚠️ Pon el nombre.';return}if(t.length!==10){m.textContent='⚠️ El WhatsApp debe tener 10 números.';return}
+    if(L&&L.find(x=>x.tel===t)){m.textContent='⚠️ Ese número ya está registrado.';return}
+    const o=document.getElementById('cliNo').checked,rc=document.getElementById('cliNr').checked,F=window.ARBA_FB;nk.disabled=true;nk.textContent='Guardando…';
+    F.docSet('registros',t,{n,tel:t,i:'es',f:Date.now(),o}).then(()=>rc&&!RT.includes(t)?F.docMerge('dueno','recordatorio',{tels:[...RT,t]}):null).then(()=>{document.getElementById('cliNew').hidden=true;window.ARBA_T.toast('✅ '+n+' agregado')},
+      er=>{console.warn(er);nk.disabled=false;nk.textContent='💾 Guardar';m.textContent='⚠️ No se guardó. Revisa tu internet e intenta otra vez.'});return}
+});
 window.addEventListener('arba-auth',()=>setTimeout(escucha,300));window.addEventListener('arba-fb',()=>setTimeout(escucha,300));
 if(document.readyState!=='loading')caja();else document.addEventListener('DOMContentLoaded',caja);
 })();
@@ -5437,6 +5453,9 @@ if(document.readyState!=='loading')ini();else document.addEventListener('DOMCont
 (function(){
 const $=s=>document.querySelector(s),on=s=>{const e=$(s);return !!(e&&e.classList.contains('on'))},vis=s=>{const e=$(s);return !!(e&&!e.hidden)},clk=s=>{const b=$(s);if(b){b.click();return true}return false};
 function veil(){const v=$('#veil'),p=$('#panel');if(!v)return;const usa=['#modal','#drawer','#estado'].some(on)||(p&&p.classList.contains('on'));if(!usa)v.classList.remove('on')}
+/* v363: pestañas visitadas en la app de reparto, para que atrás regrese a la anterior */
+const RTAB=[];let rtSalta=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#repaW [data-rtab]');if(!b||rtSalta)return;const t=document.querySelector('#repaW [data-rtab].on');if(t&&t!==b){RTAB.push(t.dataset.rtab);if(RTAB.length>20)RTAB.shift()}},true);
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
   {a:()=>!!$('#pgW'),c:()=>$('#pgW').remove()},
@@ -5461,7 +5480,8 @@ const CAPAS=[
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
   {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
   /* App de reparto: desde Precios u otra pestaña, atrás regresa a Entregas (no se sale de la app) */
-  {a:()=>{const t=document.querySelector('#repaW [data-rtab].on');return !!(t&&t.dataset.rtab!=='e')},c:()=>clk('#repaW [data-rtab="e"]')},
+  /* v363: atrás regresa a la pestaña anterior (no siempre a Entregas) */
+  {a:()=>{const t=document.querySelector('#repaW [data-rtab].on');return !!(t&&t.dataset.rtab!=='e')},c:()=>{const t=document.querySelector('#repaW [data-rtab].on'),cur=t?t.dataset.rtab:'e';let p='e';while(RTAB.length){const x=RTAB.pop();if(x!==cur){p=x;break}}rtSalta=1;clk('#repaW [data-rtab="'+p+'"]');rtSalta=0}},
   {a:()=>document.body.classList.contains('rtienda'),c:()=>{clk('#rVolver')||document.body.classList.remove('rtienda')}}
 ];
 const abierta=()=>CAPAS.find(k=>{try{return k.a()}catch(e){return false}});
