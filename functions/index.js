@@ -100,7 +100,7 @@ exports.pedidoEstatus = onDocumentUpdated('pedidos/{id}', async e => {
 exports.solRespuesta = onDocumentUpdated('solicitudes/{id}', async e => {
   const a = e.data.before.data() || {}, b = e.data.after.data() || {};
   if (!b.rsp || a.rsp === b.rsp || !b.r) return;
-  await enviar(await tokens({rol: 'repa', r: b.r}), {title: '📨 Arturo te contestó · ' + (b.pn || 'tu solicitud'), body: b.rsp, url: TIENDA + '?r=' + b.r, tag: 'solr-' + e.params.id});
+  await enviar(await tokens({rol: 'repa', r: b.r}), {title: '📨 La distribuidora te contestó · ' + (b.pn || 'tu solicitud'), body: b.rsp, url: TIENDA + '?r=' + b.r, tag: 'solr-' + e.params.id});
 });
 
 // 3b) Cotización para el repartidor (v319): al crearla le llega a él; cuando la confirma o rechaza, te llega a ti
