@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='383'</script>
+<script>window.ARBA_APPV='384'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2189,6 +2189,7 @@ function fbPanel(){const box=$('#pFb');if(!box)return;const F=window.ARBA_FB;con
   if(!F.admin()){box.innerHTML='<p class="note">Entraste con '+F.usuario()+', pero esa cuenta no es la del negocio.</p><button class="sec" data-fbout style="width:100%">Salir y entrar con otra cuenta</button>';return}
   if(window.ARBA_LOCK&&!window.ARBA_LOCK.ok()){if(pv)pv.hidden=true;if(fbLista){fbLista();fbLista=null}window.ARBA_LOCK.pinta(box);return}
   box.innerHTML='<p class="note" style="margin:0 0 6px">Conectado como '+F.usuario()+' · <a href="#" data-fbout>Salir</a></p><div id="pLista" class="estlist"><p class="note">Cargando…</p></div>';
+  if(!window._confU&&F.docVer)window._confU=F.docVer('dueno','confirmados',d=>{window.ARBA_CONF=d||{}});
   if(fbLista)fbLista();fbLista=F.lista(rows=>{window._fbRows=rows||[];pedPinta()})}
 /* Pedidos del dueño por secciones: qué falta, qué urge y qué ya se entregó */
 let pedTab='nue',pedTabAuto=true;window.ARBA_PEDPINTA=()=>{try{pedPinta()}catch(e){}};
@@ -2313,8 +2314,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rein
   catch(er){console.warn(er);toast('⚠️ No se pudo: '+(er&&er.message||er));b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)'}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;try{pedPinta()}catch(er){console.warn(er);toast('⚠️ No se pudo abrir esa pestaña: '+(er&&er.message||er))}return}
   const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
-  const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado')pedConfirmaWA(b.dataset.psig)}});
+  const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado'){const r=(window._fbRows||[]).find(x=>x.id===b.dataset.psig);if(r&&cliConocido(r)&&pushEstado(r.id)===true&&!(r.a&&antDe(r)))toast('✅ Aceptado. Cliente conocido: le llega el aviso en la app, sin WhatsApp');else pedConfirmaWA(b.dataset.psig)}}});
 /* Al aceptar: se abre tu WhatsApp en el chat del cliente con la confirmación y la liga de su estatus. Tú solo le das Enviar. */
+/* v384: cliente conocido = ya se le confirmó antes por WhatsApp (se guarda en dueno/confirmados) o tiene otro pedido aceptado reciente.
+   A un cliente conocido con avisos de la app y sin anticipo pendiente, "Aceptar pedido" ya no abre WhatsApp: le llega el aviso en la app. El primer pedido siempre va por WhatsApp. */
+function telDe(r){return String(r.tel||'').replace(/\D/g,'').slice(-10)}
+function cliConocido(r){const t=telDe(r);if(t.length!==10)return false;const C=window.ARBA_CONF||{};if(C[t])return true;
+  return (window._fbRows||[]).some(x=>x.id!==r.id&&telDe(x)===t&&!['recibido','cancelado'].includes(x.s))}
 function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const tel=String(r.tel||'').replace(/\D/g,'').slice(-10);
   if(tel.length!==10){toast('Este pedido no trae un WhatsApp válido del cliente');return}
   const [pp,kk]=String(r.id).split('_');const liga=TIENDA_URL+'#estatus?'+new URLSearchParams({p:r.p||pp,s:'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk}).toString();
@@ -2322,6 +2328,7 @@ function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r
   const m=['Hola'+(nom?' '+nom:'')+' 👋 Tu pedido '+pedN(r.p||'')+' ya está confirmado ✅','💰 Total: '+(r.T||'')+(r.g?' ('+r.g+')':''),...(r.a&&antDe(r)?['💳 Para empezar a prepararlo te pedimos un anticipo de '+r.a+' (35%) por transferencia o link de pago. El resto lo pagas al recibir.']:[]),'📍 Síguelo aquí: '+liga].join('\n');
   const a=document.createElement('a');a.href='https://wa.me/52'+tel+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   try{window.ARBA_BZPUSH&&window.ARBA_BZPUSH(tel,{t:'ped',u:liga,d:'Pedido '+pedN(r.p||'')+' confirmado'+(r.T?' · '+r.T:'')})}catch(er){}
+  try{const F=window.ARBA_FB;if(F&&F.docMerge)F.docMerge('dueno','confirmados',{[tel]:Date.now()}).catch(er=>console.warn('conf',er))}catch(er){}
   try{const F=window.ARBA_FB;if(F&&F.docMerge)F.docMerge('pedidos_priv',r.id,{wc:Date.now()}).then(()=>{r.wc=Date.now();pedPinta()},er=>console.warn('wc',er))}catch(er){}}
 setInterval(()=>{if(document.getElementById('pLista')&&document.getElementById('panel').classList.contains('on'))pedPinta()},60000);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

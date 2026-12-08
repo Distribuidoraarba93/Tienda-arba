@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 2:25 pm · versión de la app **383**
+Actualizado: 8 dic 2026, 3:55 pm · versión de la app **384**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -85,6 +85,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v381 (8 dic, Máster):** pedidos programados para otro día ya no muestran "Confirmar · va en camino" (ni "listo para recoger"): sale "📅 se activa el (día)" deshabilitado; el selector de estatus sigue libre por si se adelanta.
 - **v382 (8 dic, reparto):** se quitó la palabra comisión de la app de reparto (botón "📤 Compartir mi liga" y guía). El cálculo de comisiones en el Máster sigue igual.
 - **v383 (8 dic, Máster):** 🗑️ borrar cliente en 👥 Clientes registrados (confirmación + huella; también lo quita del recordatorio de las 5 pm). Sin papelera.
+- **v384 (8 dic, Máster):** "✅ Aceptar pedido" ya no abre WhatsApp si el cliente es conocido (ya se le confirmó antes por WhatsApp —se guarda en `dueno/confirmados`— o tiene otro pedido aceptado en los últimos 40), tiene 🔔 avisos de la app y no debe anticipo. El primer pedido de un cliente nuevo sigue yendo por WhatsApp. Pendiente: confirmar con Arturo en un pedido real.
 
 ## Pendientes
 
