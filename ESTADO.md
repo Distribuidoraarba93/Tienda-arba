@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 12:30 am · versión de la app **360**
+Actualizado: 8 dic 2026, 12:30 am · versión de la app **361**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -58,12 +58,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v359 (8 dic):** 📝 Producción arriba: 📅 calendario y pedidos del día por repartidor (David, Lorenzo + los de Entregas); tocar uno abre su perfil (calendario arriba, pedidos abajo: pizarrón, app y producción cargada). 📷 Subir foto del pizarrón: la lee la API de Claude desde el celular (clave en `dueno/ia`, modelo `claude-sonnet-5-5`), dudas en amarillo, guarda en Captura rápida (`dueno/cap-FECHA`) y agrega clientes nuevos. 👥 Clientes del pizarrón (`dueno/pzcli`). Captura rápida usa todos los repartidores. ☰ flotante (Máster): con cualquier ventana abierta abre el Menú sin cerrarla (`ARBA_CIERRA_L`, `ARBA_CIERRA_CAPAS`, entradas `q:1` no se cierran). Ventana `pzW` en la lista `L`.
 - **v360 (8 dic):** se regresó todo lo de v359 (Arturo: "trae un desmadre"). La app quedó igual que v358. El código de v359 está en el commit 0acf9a3 por si se rehace por partes.
 - **v360 (8 dic):** se regresó todo lo de v359 (Arturo: "trae un desmadre"). La app quedó igual que v358. El código de v359 está en el commit 0acf9a3 por si se rehace por partes.
+- **v361 (8 dic):** solo 👥 Clientes del pizarrón (botón debajo del título de 📝 Producción): agregar, editar, borrar, con repartidor, WhatsApp y nota. Se guardan en `dueno/pzcli`. Ventana `pzW` en la lista `L` (atrás del celular).
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- v359 regresada: preguntar qué se veía mal y rehacer por partes (calendario + pedidos por repartidor, 👥 clientes, 📷 foto del pizarrón, ☰ flotante).
+- v359 regresada; se rehace de una en una. Hecho: 👥 Clientes (v361, que Arturo lo pruebe). Faltan: calendario + pedidos por repartidor, 📷 foto del pizarrón, ☰ flotante (código en commit 0acf9a3).
 - 🧾 Facturas y ganancia (v357): volver a subir el XML de la A162 (para que se guarde y se pueda ver), revisar renglones, probar 👁️ Ver factura y 📤 Mandar al cliente.
 - Atrás del celular (v358): probar en Android y iPhone en orden de compra, ver factura y Facturas y ganancia.
 - 📬 Buzón del cliente (v350): probar con `?bzprueba=1` en un celular registrado y decidir si se publica (`BZ_PUB=true`).

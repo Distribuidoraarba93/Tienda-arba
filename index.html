@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='360'</script>
+<script>window.ARBA_APPV='361'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5332,6 +5332,71 @@ window.ARBA_CALC={G,calcula,pinta,CAP};
 })();
 </script>
 <script>
+/* ===== v361: 👥 CLIENTES DEL PIZARRÓN (solo Máster), botón en 📝 Producción. Se guardan en dueno/pzcli. ===== */
+(function(){
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FB=()=>window.ARBA_FB,adm=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
+const toast=m=>{try{window.ARBA_T.toast(m)}catch(e){}};
+const k1=n=>String(n||'').trim().split(/\s+/)[0].toLowerCase();
+let CLI=null,cliEd='',cliBorra='',cliR='';
+function reps(){const s=[],v=new Set(),add=n=>{n=String(n||'').trim();if(!n)return;const k=k1(n);if(v.has(k))return;v.add(k);s.push(n)};
+  ['David','Lorenzo'].forEach(add);try{(window.ARBA_ASIG?window.ARBA_ASIG.rut():[]).forEach(r=>add(r.n))}catch(e){}return s}
+const repDe=n=>reps().find(x=>k1(x)===k1(n))||'';
+async function cargaCli(){if(CLI)return CLI;try{const x=await FB().docGet('dueno','pzcli');CLI=(x&&x.L)||[]}catch(e){CLI=null;throw e}return CLI}
+const guardaCli=()=>FB().docSet('dueno','pzcli',{L:CLI||[],f:Date.now()});
+const cliBusca=n=>(CLI||[]).find(c=>c.n.trim().toLowerCase()===String(n||'').trim().toLowerCase());
+window.ARBA_PZCLI=async()=>{try{return (await cargaCli()).slice()}catch(e){return []}};
+function css(){if(document.getElementById('pzCss'))return;const s=document.createElement('style');s.id='pzCss';s.textContent=`
+.pzb{border:1px solid var(--line,#2a3b55);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit;cursor:pointer}
+.pzv{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important}
+#pzW{position:fixed;inset:0;z-index:10060;background:#0d1828;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 40px)}
+html.claro #pzW{background:#f4f6f1;color:#111}
+#pzW .pzwb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;background:inherit}
+#pzW input{padding:9px;border-radius:10px;border:1px solid var(--line,#2a3b55);box-sizing:border-box;font-size:16px}
+.pzcard{border:1px solid var(--line,#2a3b55);border-radius:12px;padding:9px 10px;margin:6px 0}`;document.head.appendChild(s)}
+function boton(){const p=document.getElementById('prodAdm');if(!p||document.getElementById('pzCliB'))return;css();
+  const b=document.createElement('button');b.type='button';b.id='pzCliB';b.className='pzb';b.style.cssText='width:100%;margin:6px 0;font-size:1.05em';b.textContent='👥 Clientes del pizarrón';
+  const h4=p.querySelector('h4');h4?h4.after(b):p.prepend(b)}
+function abre(){css();let w=document.getElementById('pzW');if(!w){w=document.createElement('div');w.id='pzW';document.body.appendChild(w)}pinta();w.scrollTop=0}
+function cierra(){const w=document.getElementById('pzW');if(w)w.remove();cliEd='';cliBorra=''}
+async function pinta(){const w=document.getElementById('pzW');if(!w)return;const bar='<div class="pzwb"><button type="button" class="pzb" data-pzx>← Regresar</button><b style="font-size:1.1em">👥 Clientes del pizarrón</b></div>';
+  if(!CLI){w.innerHTML=bar+'<p class="note">Cargando…</p>';try{await cargaCli()}catch(e){w.innerHTML=bar+'<p class="note">No pude leer los clientes. Revisa tu internet e intenta otra vez.</p>';return}if(!document.getElementById('pzW'))return}
+  const ed=cliEd==='nuevo'?{n:'',r:cliR,t:'',no:''}:(CLI.find(c=>c.id===cliEd)||null);
+  const rb=r=>`<button type="button" class="pzb${k1(cliR)===k1(r)&&cliR?' pzv':''}" data-pzclir="${esc(r)}">${esc(r)}</button>`;
+  let h=bar;
+  if(ed)h+=`<div class="pzcard" style="border:2px solid #2e7d32"><b>${cliEd==='nuevo'?'➕ Cliente nuevo':'✏️ Editar cliente'}</b>
+    <input id="pzCn" placeholder="Nombre del cliente" value="${esc(ed.n)}" style="width:100%;margin:8px 0">
+    <div class="note" style="margin-bottom:4px">Repartidor que le lleva:</div><div style="display:flex;gap:6px;flex-wrap:wrap">${reps().map(rb).join('')}</div>
+    <input id="pzCt" type="tel" inputmode="tel" placeholder="WhatsApp (opcional)" value="${esc(ed.t||'')}" style="width:100%;margin:8px 0 6px">
+    <input id="pzCo" placeholder="Nota (opcional)" value="${esc(ed.no||'')}" style="width:100%;margin-bottom:8px">
+    <p class="note" id="pzCm" style="color:#c62828;margin:0 0 6px"></p>
+    <div style="display:flex;gap:8px"><button type="button" class="pzb pzv" data-pzcliok style="flex:2">💾 Guardar</button><button type="button" class="pzb" data-pzclino style="flex:1">Cancelar</button></div></div>`;
+  else h+=`<button type="button" class="pzb pzv" data-pzclinew style="width:100%;font-size:1.05em;margin:6px 0">➕ Agregar cliente</button>`;
+  const G={};CLI.slice().sort((a,b)=>a.n.localeCompare(b.n)).forEach(c=>{const r=repDe(c.r)||c.r||'Sin repartidor';(G[r]=G[r]||[]).push(c)});
+  h+=Object.keys(G).sort((a,b)=>(a==='Sin repartidor')-(b==='Sin repartidor')||a.localeCompare(b)).map(r=>`<h5 style="margin:12px 0 2px">🚚 ${esc(r)} · ${G[r].length}</h5>`+G[r].map(c=>`<div class="pzcard" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(c.n)}</b>${c.t?`<br><small class="note">📱 ${esc(c.t)}</small>`:''}${c.no?`<br><small class="note">${esc(c.no)}</small>`:''}</span>
+    <span style="white-space:nowrap"><button type="button" class="pzb" data-pzclied="${esc(c.id)}" style="padding:5px 9px">✏️</button> <button type="button" class="pzb" data-pzclidel="${esc(c.id)}" style="padding:5px 9px${cliBorra===c.id?';background:#c62828;color:#fff':''}">${cliBorra===c.id?'¿Borrar?':'🗑️'}</button></span></div>`).join('')).join('')
+    ||'<p class="note">Todavía no hay clientes. Agrégalos con el botón de arriba.</p>';
+  w.innerHTML=h}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.closest('#duBar [data-du="prod"]')){setTimeout(()=>{if(adm())boton()},150);return}
+  if(t.closest('#pzCliB')){abre();return}
+  if(!t.closest('#pzW'))return;
+  if(t.closest('[data-pzx]')){cierra();return}
+  if(t.closest('[data-pzclinew]')){cliEd='nuevo';cliR='';cliBorra='';pinta();return}
+  if(t.closest('[data-pzclino]')){cliEd='';pinta();return}
+  const ce=t.closest('[data-pzclied]');if(ce){cliEd=ce.dataset.pzclied;const c=CLI.find(x=>x.id===cliEd);cliR=c?c.r:'';cliBorra='';pinta();return}
+  const cr=t.closest('[data-pzclir]');if(cr){cliR=cr.dataset.pzclir;document.querySelectorAll('#pzW [data-pzclir]').forEach(b=>b.classList.toggle('pzv',b===cr));return}
+  const cd=t.closest('[data-pzclidel]');if(cd){const id=cd.dataset.pzclidel;if(cliBorra!==id){cliBorra=id;pinta();return}
+    const antes=CLI.slice();CLI=CLI.filter(c=>c.id!==id);cliBorra='';try{await guardaCli()}catch(er){CLI=antes;toast('No se borró. Revisa tu internet.')}pinta();return}
+  const ok=t.closest('[data-pzcliok]');if(ok){const n=((document.getElementById('pzCn')||{}).value||'').trim().slice(0,60),m=document.getElementById('pzCm');
+    if(!n){if(m)m.textContent='⚠️ Pon el nombre.';return}const otro=cliBusca(n);if(otro&&otro.id!==cliEd){if(m)m.textContent='⚠️ Ya existe un cliente con ese nombre.';return}
+    const c={id:cliEd==='nuevo'?'c'+Date.now().toString(36):cliEd,n,r:cliR||'',t:((document.getElementById('pzCt')||{}).value||'').trim().slice(0,20),no:((document.getElementById('pzCo')||{}).value||'').trim().slice(0,80)};
+    const antes=CLI.slice();CLI=cliEd==='nuevo'?CLI.concat(c):CLI.map(x=>x.id===cliEd?c:x);ok.disabled=true;ok.textContent='Guardando…';
+    try{await guardaCli();cliEd='';toast('✅ Cliente guardado');pinta()}catch(er){CLI=antes;ok.disabled=false;ok.textContent='💾 Guardar';if(m)m.textContent='⚠️ No se guardó. Revisa tu internet.'}}
+});
+})();
+</script>
+<script>
 /* ===== v358: ATRÁS DENTRO DEL PANEL MÁSTER =====
    Las ventanas que se abren encima dentro del panel (orden de compra, ver factura, Facturas y ganancia) dejan un escalón
    en el historial: el botón atrás del celular (Android) y el gesto de iPhone las cierran y te dejan donde estabas, sin salirte de la app.
@@ -5343,7 +5408,8 @@ const L=[
   {id:'fgaEd',a:()=>{const e=$('#fgaEd');return !!(e&&!e.hidden&&e.offsetParent)},c:()=>clk('#fgaEd [data-fgax]')},
   {id:'ocW',a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')||clk('#ocW [data-ocxc]')},
   {id:'facAdm',a:()=>vis('#facAdm'),c:()=>clk('#facAdm [data-facadmx]')},
-  {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')}];
+  {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')},
+  {id:'pzW',a:()=>!!$('#pzW'),c:()=>clk('#pzW [data-pzx]')}];
 const P=[];let salta=0;
 const enPanel=()=>location.hash.indexOf('#panel-arba')===0;
 const k=id=>L.find(x=>x.id===id);
