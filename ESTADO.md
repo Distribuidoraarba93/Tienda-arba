@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 1:00 pm · versión de la app **379**
+Actualizado: 8 dic 2026, 1:40 pm · versión de la app **380**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -81,6 +81,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v379 (8 dic):** causa real: `#duMenu` vive dentro de `#duBar` (sticky, z-index 61) y queda atrapado en su capa. Con el Menú abierto la barra sube a z-index 65 (`b.style.zIndex`). Probado con Playwright: el Menú queda encima de la sección.
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
+- **v380 (8 dic, solo Máster):** botones responden al instante al tocarlos (se aclaran) y la lista de productos solo dibuja lo que se ve en pantalla ("Todos" casi el doble de rápido). Solo CSS con `body.dueno`.
 
 ## Pendientes
 
