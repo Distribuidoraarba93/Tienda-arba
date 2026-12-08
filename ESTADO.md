@@ -57,6 +57,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v358 (5 dic):** atrás del celular y flecha ← cierran las ventanas dentro del panel Máster (orden, ver factura, Facturas y ganancia) sin salirse de la app.
 - **v359 (8 dic):** 📝 Producción arriba: 📅 calendario y pedidos del día por repartidor (David, Lorenzo + los de Entregas); tocar uno abre su perfil (calendario arriba, pedidos abajo: pizarrón, app y producción cargada). 📷 Subir foto del pizarrón: la lee la API de Claude desde el celular (clave en `dueno/ia`, modelo `claude-sonnet-5-5`), dudas en amarillo, guarda en Captura rápida (`dueno/cap-FECHA`) y agrega clientes nuevos. 👥 Clientes del pizarrón (`dueno/pzcli`). Captura rápida usa todos los repartidores. ☰ flotante (Máster): con cualquier ventana abierta abre el Menú sin cerrarla (`ARBA_CIERRA_L`, `ARBA_CIERRA_CAPAS`, entradas `q:1` no se cierran). Ventana `pzW` en la lista `L`.
 - **v360 (8 dic):** se regresó todo lo de v359 (Arturo: "trae un desmadre"). La app quedó igual que v358. El código de v359 está en el commit 0acf9a3 por si se rehace por partes.
+- **v360 (8 dic):** se regresó todo lo de v359 (Arturo: "trae un desmadre"). La app quedó igual que v358. El código de v359 está en el commit 0acf9a3 por si se rehace por partes.
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes

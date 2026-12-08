@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='359'</script>
+<script>window.ARBA_APPV='360'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5292,7 +5292,7 @@ function forma(c){c=c||{r:capR,c:'',i:''};const v={};c.i.split(',').filter(Boole
   const rb=r=>`<button type="button" data-capr="${r}" style="${btn};flex:1;font-size:1.05em${c.r===r?';background:#f4b400;color:#000;border-color:#f4b400':''}">${r}</button>`;
   return `<div style="border:2px solid #2e7d32;border-radius:12px;padding:10px;margin:6px 0">
     <b>${capEd?'✏️ Editar':'➕ Nuevo'} · entrega ${esc(dia())}</b>
-    <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">${(window.ARBA_PZREPS?window.ARBA_PZREPS():['David','Lorenzo']).map(rb).join('')}</div>
+    <div style="display:flex;gap:8px;margin:8px 0">${rb('David')}${rb('Lorenzo')}</div>
     <input id="capCli" placeholder="Cliente (opcional)" value="${esc(c.c)}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px">
     ${CK.map(([k,n])=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)">
       <span style="flex:1">${esc(n)}</span>
@@ -5328,260 +5328,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='calcPara'){para=e.target.value;cierraForma();cargaCap(dia())}});
 setInterval(()=>{if(document.getElementById('calcBox')&&!document.hidden)pinta()},30000);
-window.ARBA_CALC={G,calcula,pinta,CAP,CK,setPara:d=>{para=d||'';cierraForma();cargaCap(dia())},recarga:d=>cargaCap(d,true)};
-})();
-</script>
-<script>
-/* ===== v359: PIZARRÓN (solo Máster), dentro de 📝 Producción =====
-   - 📅 Calendario arriba y pedidos del día abajo, por repartidor (los de Entregas + David y Lorenzo).
-   - Tocar un repartidor abre su perfil: calendario arriba y sus pedidos del día abajo (pizarrón, app y archivo de producción).
-   - 📷 Subir foto del pizarrón: la lee la API de Claude (clave en dueno/ia, solo tu Máster la ve), la acomoda por repartidor y cliente,
-     marca en amarillo lo que tenga duda y al guardar va a la Captura rápida del día (dueno/cap-AAAA-MM-DD). Clientes nuevos se agregan solos.
-   - 👥 Clientes del pizarrón (dueno/pzcli): agregar, editar y borrar.
-   - ☰ flotante: con cualquier ventana abierta encima, abre el Menú sin tener que cerrarla. */
-(function(){
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FB=()=>window.ARBA_FB,adm=()=>{const f=FB();return !!(f&&f.admin&&f.admin())};
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const ms=t=>t&&t.toMillis?t.toMillis():(+t||0);
-const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const DSEM=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const fTxt=f=>{const d=new Date(f+'T12:00:00');return DSEM[d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()]};
-const pe=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' pesos';
-const toast=m=>{try{window.ARBA_T.toast(m)}catch(e){}};
-const k1=n=>String(n||'').trim().split(/\s+/)[0].toLowerCase();
-const nombreDe=k=>window.ARBA_CAPN?window.ARBA_CAPN(k):k;
-const CKs=()=>(window.ARBA_CALC&&window.ARBA_CALC.CK)||[];
-let sel=ymd(new Date(Date.now()+864e5)),mes=sel.slice(0,7);
-const MARK={},MCARGA={};let CLI=null,IA,vista=null,LEI=null,ERR='',cliEd='',cliBorra='',cliR='';
-
-/* ---------- Repartidores: David y Lorenzo + los que agregues en Entregas ---------- */
-function reps(){const s=[],v=new Set(),add=n=>{n=String(n||'').trim();if(!n)return;const k=k1(n);if(v.has(k))return;v.add(k);s.push(n)};
-  ['David','Lorenzo'].forEach(add);try{(window.ARBA_ASIG?window.ARBA_ASIG.rut():[]).forEach(r=>add(r.n))}catch(e){}return s}
-window.ARBA_PZREPS=reps;
-const repDe=n=>reps().find(x=>k1(x)===k1(n))||'';
-
-/* ---------- Clientes del pizarrón ---------- */
-async function cargaCli(){if(CLI)return CLI;try{const x=await FB().docGet('dueno','pzcli');CLI=(x&&x.L)||[]}catch(e){CLI=[];return CLI}
-  if(!CLI.length){try{const P=window.ARBA_PRODLEE?await window.ARBA_PRODLEE('precios.json'):null;const v=new Set();(P||[]).forEach(r=>{const n=String(r[0]||'').trim();if(n&&!v.has(n.toLowerCase())){v.add(n.toLowerCase());CLI.push({id:'c'+Date.now().toString(36)+CLI.length,n,r:''})}});if(CLI.length)await guardaCli()}catch(e){}}
-  return CLI}
-const guardaCli=()=>FB().docSet('dueno','pzcli',{L:CLI||[],f:Date.now()});
-const cliBusca=n=>(CLI||[]).find(c=>c.n.trim().toLowerCase()===String(n||'').trim().toLowerCase());
-
-/* ---------- Pedidos de un día, por repartidor ---------- */
-async function pedidosDe(d){const R={};reps().forEach(n=>R[n]={cap:[],app:[],pz:[]});
-  const key=n=>{n=String(n||'').trim()||'Sin repartidor';const k=Object.keys(R).find(x=>k1(x)===k1(n));if(k)return k;R[n]={cap:[],app:[],pz:[]};return n};
-  let C=[];try{C=window.ARBA_CAPDIA?await window.ARBA_CAPDIA(d):[]}catch(e){}
-  (C||[]).forEach(c=>R[key(c.r)].cap.push(c));
-  try{const A=window.ARBA_ASIG,rows=window._fbRows||[];(A?A.rut():[]).forEach(ru=>(ru.ids||[]).forEach(id=>{const r=rows.find(x=>x.id===id);if(!r||r.s==='cancelado')return;
-    const f=r.pg||(r.f?ymd(new Date(ms(r.f))):'');if(f===d)R[key(ru.n)].app.push({r,e:(ru.e||{})[id]||{}})}))}catch(e){}
-  try{const P=window.ARBA_PRODDIA?await window.ARBA_PRODDIA(d):null;((P&&P.filas)||[]).forEach(f=>R[key(f[0])].pz.push(f))}catch(e){}
-  return R}
-const nPed=o=>o.cap.length+o.app.length+new Set(o.pz.map(f=>f[1])).size;
-async function marcaMes(m){if(MCARGA[m])return;MCARGA[m]=1;const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate(),M={};
-  await Promise.all(Array.from({length:n},(_,i)=>{const f=m+'-'+String(i+1).padStart(2,'0');return FB().docGet('dueno','cap-'+f).then(x=>{const c=((x&&x.rows)||[]).length;if(c)M[f]=(M[f]||0)+c},()=>{})}));
-  try{const rows=window._fbRows||[],A=window.ARBA_ASIG;(A?A.rut():[]).forEach(ru=>(ru.ids||[]).forEach(id=>{const r=rows.find(x=>x.id===id);if(!r||r.s==='cancelado')return;const f=r.pg||(r.f?ymd(new Date(ms(r.f))):'');if(f.slice(0,7)===m)M[f]=(M[f]||0)+1}))}catch(e){}
-  MARK[m]=M;pinta();pintaW()}
-
-/* ---------- Estilos ---------- */
-function css(){if(document.getElementById('pzCss'))return;const s=document.createElement('style');s.id='pzCss';s.textContent=`
-#pzBox{margin:8px 0 12px}.pzcal{border:1px solid var(--line);border-radius:14px;padding:8px;margin:6px 0}
-.pzcalh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pzcalh b{text-transform:capitalize}
-.pzcalh button,.pzb{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit;cursor:pointer}
-.pzg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.pzg small{opacity:.7;font-weight:700}
-.pzg button{position:relative;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;padding:8px 0;font-weight:700;font-size:15px}
-.pzg button.hoy{border-color:#2e7d32}.pzg button.on{background:#f4b400;color:#000;border-color:#f4b400}
-.pzg button i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:10px;background:#2e7d32;color:#fff;border-radius:9px;padding:1px 5px}
-.pzrep{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0;background:transparent;color:inherit;font-size:1.05em;cursor:pointer}
-.pzv{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important}.pzam{background:#f4b40022;border:1px solid #f4b400;border-radius:10px;padding:8px 10px;margin:6px 0}
-#pzW{position:fixed;inset:0;z-index:10060;background:#0d1828;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 90px)}
-html.claro #pzW{background:#f4f6f1;color:#111}
-#pzW .pzwb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px;background:inherit}
-#pzW input,#pzW select{padding:9px;border-radius:10px;border:1px solid var(--line,#2a3b55);box-sizing:border-box;font-size:16px}
-.pzcard{border:1px solid var(--line,#2a3b55);border-radius:12px;padding:9px 10px;margin:6px 0}
-#pzMenuF{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:10200;width:54px;height:54px;border-radius:50%;border:0;background:#f4b400;color:#000;font-size:24px;font-weight:800;box-shadow:0 4px 14px #0008;display:none}
-#pzMenuF small{display:block;font-size:9px;margin-top:-3px}`;document.head.appendChild(s)}
-
-/* ---------- Calendario ---------- */
-function cal(){const [y,m]=mes.split('-').map(Number),pri=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),M=MARK[mes]||{},hoy=ymd(new Date());
-  let h=`<div class="pzcal"><div class="pzcalh"><button type="button" data-pzmes="-1" aria-label="Mes anterior">‹</button><b>${MES[m-1]} ${y}</b><button type="button" data-pzmes="1" aria-label="Mes siguiente">›</button></div><div class="pzg">`+['D','L','M','M','J','V','S'].map(x=>`<small>${x}</small>`).join('');
-  for(let i=0;i<pri.getDay();i++)h+='<span></span>';
-  for(let d=1;d<=n;d++){const f=mes+'-'+String(d).padStart(2,'0');h+=`<button type="button" data-pzdia="${f}" class="${f===sel?'on':''}${f===hoy?' hoy':''}">${d}${M[f]?`<i>${M[f]}</i>`:''}</button>`}
-  return h+'</div></div>'}
-function cambiaMes(dx){const [y,m]=mes.split('-').map(Number),d=new Date(y,m-1+dx,1);mes=ymd(d).slice(0,7);marcaMes(mes)}
-function eligeDia(f){sel=f;mes=f.slice(0,7);try{window.ARBA_CALC&&window.ARBA_CALC.setPara(f);const i=document.getElementById('calcPara');if(i)i.value=f}catch(e){}marcaMes(mes)}
-
-/* ---------- Caja principal (en Producción) ---------- */
-let pidiendo=0;
-function caja(){const p=document.getElementById('prodAdm');if(!p)return null;let b=document.getElementById('pzBox');if(b)return b;css();
-  b=document.createElement('div');b.id='pzBox';p.prepend(b);return b}
-async function pinta(){const b=document.getElementById('pzBox');if(!b)return;const p4=document.querySelector('#prodAdm>h4');if(p4&&p4.nextElementSibling!==b)p4.after(b);const yo=++pidiendo;
-  let h=cal()+`<div style="display:flex;gap:8px;margin:8px 0"><button type="button" class="pzb pzv" data-pzfoto style="flex:2">📷 Subir foto del pizarrón</button><button type="button" class="pzb" data-pzcli style="flex:1">👥 Clientes</button></div>
-    <h5 style="margin:10px 0 2px">🚚 Pedidos · ${esc(fTxt(sel))}</h5><div id="pzReps"><p class="note">Cargando…</p></div>`;
-  b.innerHTML=h;const R=await pedidosDe(sel);if(yo!==pidiendo)return;const box=document.getElementById('pzReps');if(!box)return;
-  box.innerHTML=Object.keys(R).map(n=>{const o=R[n],t=nPed(o);
-    return `<button type="button" class="pzrep" data-pzrep="${esc(n)}"><span>🚚 <b>${esc(n)}</b><br><small class="note">${t?[o.cap.length?o.cap.length+' del pizarrón':'',o.app.length?o.app.length+' de la app':'',o.pz.length?'producción cargada':''].filter(Boolean).join(' · '):'Sin pedidos este día'}</small></span><b>${t} ›</b></button>`}).join('')
-    +'<p class="note" style="margin:4px 0">Toca un repartidor para ver su perfil y sus pedidos. Los repartidores nuevos se agregan en ☰ Menú → 🚚 Entregas.</p>'}
-
-/* ---------- Ventana encima (perfil, clientes, foto) ---------- */
-function abreW(v){vista=v;css();let w=document.getElementById('pzW');if(!w){w=document.createElement('div');w.id='pzW';document.body.appendChild(w)}pintaW();w.scrollTop=0}
-function cierraW(){const w=document.getElementById('pzW');if(w)w.remove();vista=null;LEI=null;ERR='';cliEd='';cliBorra='';pinta()}
-const barraW=t=>`<div class="pzwb"><button type="button" class="pzb" data-pzx>← Regresar</button><b style="font-size:1.1em">${t}</b></div>`;
-async function pintaW(){const w=document.getElementById('pzW');if(!w||!vista)return;
-  if(vista.t==='rep')return pintaPerfil(w);
-  if(vista.t==='cli')return pintaCli(w);
-  if(vista.t==='foto')return pintaFoto(w)}
-
-/* Perfil del repartidor: calendario arriba, pedidos abajo */
-async function pintaPerfil(w){const n=vista.n,yo=++pidiendo;
-  w.innerHTML=barraW('🚚 '+esc(n))+cal()+`<h4 style="margin:12px 0 4px">📋 Pedidos · ${esc(fTxt(sel))}</h4><div id="pzPed"><p class="note">Cargando…</p></div>`;
-  const R=await pedidosDe(sel);if(yo!==pidiendo||!document.getElementById('pzPed'))return;const o=R[n]||{cap:[],app:[],pz:[]};let h='';
-  if(o.cap.length)h+='<h5 style="margin:8px 0 2px">📝 Del pizarrón</h5>'+o.cap.map(c=>`<div class="pzcard"><b>${esc(c.c||'Sin nombre')}</b><br><small>${String(c.i||'').split(',').filter(Boolean).map(x=>{const [k,q]=x.split('*');return esc(nombreDe(k))+' × <b>'+esc(q)+'</b>'}).join(' · ')}</small>${c.no?`<br><small class="note">📝 ${esc(c.no)}</small>`:''}</div>`).join('');
-  if(o.app.length)h+='<h5 style="margin:10px 0 2px">📱 De la app</h5>'+o.app.map(({r,e})=>`<div class="pzcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc((window.ARBA_T&&window.ARBA_T.pedN?window.ARBA_T.pedN(r.p||''):r.p||''))} · ${esc(String(r.cn||r.n||'').split(' · ')[0])}</b><small class="note">${esc(r.s||'')}</small></div><small>${esc(e.i||'')}</small>${(e.T||r.T)?`<br><b>${esc(e.T||r.T)}</b>`:''}</div>`).join('');
-  if(o.pz.length){const C={};o.pz.forEach(f=>(C[f[1]]=C[f[1]]||[]).push(f));const tot=o.pz.reduce((t,f)=>t+(+f[3]||0)*(+f[4]||0),0);
-    h+='<h5 style="margin:10px 0 2px">📒 Producción cargada</h5>'+Object.keys(C).map(c=>`<div class="pzcard"><b>${esc(c)}</b>${C[c].map(f=>`<div style="display:flex;justify-content:space-between;gap:6px;font-size:.9em"><span>${esc(f[3])} ${esc(f[2])}${f[5]?' · '+esc(f[5]):''}</span><span>${pe((+f[3]||0)*(+f[4]||0))}</span></div>`).join('')}</div>`).join('')+`<p style="text-align:right;font-weight:800;margin:4px 0">Total ${pe(tot)}</p>`}
-  if(!h)h='<p class="note">No tiene pedidos este día. Escoge otro día en el calendario.</p>';
-  h+='<p class="note" style="margin-top:10px">Para editar lo del pizarrón: Producción → 🧮 Por hacer → ✏️.</p>';
-  document.getElementById('pzPed').innerHTML=h}
-
-/* Clientes del pizarrón */
-async function pintaCli(w){if(!CLI){w.innerHTML=barraW('👥 Clientes del pizarrón')+'<p class="note">Cargando…</p>';await cargaCli();if(!document.getElementById('pzW'))return}
-  const ed=cliEd==='nuevo'?{n:'',r:cliR||'',t:'',no:''}:(CLI.find(c=>c.id===cliEd)||null);
-  const rb=r=>`<button type="button" class="pzb${(ed&&k1(ed.r)===k1(r))?' pzv':''}" data-pzclir="${esc(r)}">${esc(r)}</button>`;
-  let h=barraW('👥 Clientes del pizarrón');
-  if(ed)h+=`<div class="pzcard" style="border:2px solid #2e7d32"><b>${cliEd==='nuevo'?'➕ Cliente nuevo':'✏️ Editar cliente'}</b>
-    <input id="pzCn" placeholder="Nombre del cliente" value="${esc(ed.n)}" style="width:100%;margin:8px 0">
-    <div class="note" style="margin-bottom:4px">Repartidor que le lleva:</div><div style="display:flex;gap:6px;flex-wrap:wrap">${reps().map(rb).join('')}</div>
-    <input id="pzCt" type="tel" inputmode="tel" placeholder="WhatsApp (opcional)" value="${esc(ed.t||'')}" style="width:100%;margin:8px 0 6px">
-    <input id="pzCo" placeholder="Nota (opcional, ej. paquete más chico)" value="${esc(ed.no||'')}" style="width:100%;margin-bottom:8px">
-    <p class="note" id="pzCm" style="color:#c62828;margin:0 0 6px"></p>
-    <div style="display:flex;gap:8px"><button type="button" class="pzb pzv" data-pzcliok style="flex:2">💾 Guardar</button><button type="button" class="pzb" data-pzclino style="flex:1">Cancelar</button></div></div>`;
-  else h+=`<button type="button" class="pzb pzv" data-pzclinew style="width:100%;font-size:1.05em;margin:6px 0">➕ Agregar cliente</button>`;
-  const G={};CLI.slice().sort((a,b)=>a.n.localeCompare(b.n)).forEach(c=>{const r=repDe(c.r)||c.r||'Sin repartidor';(G[r]=G[r]||[]).push(c)});
-  h+=Object.keys(G).sort((a,b)=>(a==='Sin repartidor')-(b==='Sin repartidor')||a.localeCompare(b)).map(r=>`<h5 style="margin:12px 0 2px">🚚 ${esc(r)} · ${G[r].length}</h5>`+G[r].map(c=>`<div class="pzcard" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(c.n)}</b>${c.t?`<br><small class="note">📱 ${esc(c.t)}</small>`:''}${c.no?`<br><small class="note">${esc(c.no)}</small>`:''}</span>
-    <span style="white-space:nowrap"><button type="button" class="pzb" data-pzclied="${esc(c.id)}" style="padding:5px 9px">✏️</button> <button type="button" class="pzb" data-pzclidel="${esc(c.id)}" style="padding:5px 9px${cliBorra===c.id?';background:#c62828;color:#fff':''}">${cliBorra===c.id?'¿Borrar?':'🗑️'}</button></span></div>`).join('')).join('')
-    ||'<p class="note">Todavía no hay clientes. Agrégalos con el botón de arriba o sube una foto del pizarrón y se agregan solos.</p>';
-  w.innerHTML=h;if(ed){const i=document.getElementById('pzCn');if(i&&!ed.n)i.focus()}}
-
-/* ---------- 📷 Foto del pizarrón ---------- */
-async function cargaIA(){if(IA!==undefined)return IA;try{const x=await FB().docGet('dueno','ia');IA=x&&x.k?x:null}catch(e){IA=null}return IA}
-function achica(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1800,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);no('foto')};im.src=u})}
-function guia(){const ck=CKs().map(([k,n])=>k+' = '+n).join('\n');
-  return `Lees la foto del pizarrón de pedidos de una tortillería de harina en Chihuahua (Tortillería Los 2 Carnales / Distribuidora ARBA).
-El pizarrón normalmente tiene una columna por repartidor (su nombre arriba). En cada columna van los clientes con lo que piden.
-Repartidores: ${reps().join(', ')}.
-Clientes conocidos (nombre y su repartidor): ${(CLI||[]).map(c=>c.n+(c.r?' ('+c.r+')':'')).join(', ')||'ninguno todavía'}.
-Productos (clave = nombre). Usa SOLO estas claves:
-${ck}
-Cómo escriben: "B" o "burrito" = Burrito de 10; si no dice tamaño, tortilla de tienda es paquete de 10; "de 6" = paquete de 6; "s/e" sin empaque y "c/e" con empaque (ponlo en nota, cuentan igual); "Ruta" = lo que el repartidor lleva para vender en la calle (cliente "Ruta"); montados y burro jumbo van por piezas; "integral" = Integral; taco = Taco chico salvo que diga grande.
-Si un nombre se parece a un cliente conocido, usa el nombre conocido. Si no estás seguro de un número, producto, cliente o repartidor, NO inventes: pon tu mejor lectura y explica la duda en "duda".
-Si ves una fecha o día escrito, ponla en "fecha" como AAAA-MM-DD (año ${new Date().getFullYear()}), si no, "".
-Responde SOLO con JSON, sin texto extra, así:
-{"fecha":"","filas":[{"r":"David","c":"Frida","i":[{"k":"t1:0","n":20}],"nota":"","duda":""}],"dudas":["dudas generales del pizarrón"]}
-Si algo no corresponde a ninguna clave, ponlo en "nota" y en "duda".`}
-async function lee(file){LEI={cargando:1};ERR='';pintaW();
-  try{await cargaCli();const b64=await achica(file);
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':IA.k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:IA.m||'claude-sonnet-5-5',max_tokens:4000,system:guia(),messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:'Acomoda este pizarrón. Responde solo el JSON.'}]}]})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){const m=(j&&j.error&&j.error.message)||'';throw r.status===401?'La clave de la API no sirve. Revísala o pon otra.':/credit|balance/i.test(m)?'Tu cuenta de la API no tiene saldo. Recárgala en console.anthropic.com.':'No se pudo leer ('+r.status+'). '+m.slice(0,120)}
-    const t=((j.content||[]).find(x=>x.type==='text')||{}).text||'',a=t.indexOf('{'),z=t.lastIndexOf('}');if(a<0||z<a)throw 'No entendí la respuesta. Intenta con otra foto.';
-    const o=JSON.parse(t.slice(a,z+1)),okK=new Set(CKs().map(x=>x[0]));
-    LEI={fecha:/^\d{4}-\d\d-\d\d$/.test(o.fecha||'')?o.fecha:sel,dudas:(o.dudas||[]).filter(Boolean).map(String),
-      filas:(o.filas||[]).map((f,ix)=>{const it={},malos=[];(f.i||[]).forEach(x=>{const n=parseInt(x.n)||0;if(!n)return;if(okK.has(x.k))it[x.k]=(it[x.k]||0)+n;else malos.push((x.k||'?')+' × '+n)});
-        const cc=cliBusca(f.c),r=repDe(f.r)||(cc&&repDe(cc.r))||'';
-        const du=[f.duda,malos.length?'No reconocí: '+malos.join(', '):'',!r?'¿Qué repartidor?':''].filter(Boolean).join(' · ');
-        return {x:'f'+ix,r,c:cc?cc.n:String(f.c||'').trim(),it,nota:String(f.nota||'').trim(),duda:du}})};
-    if(o.fecha&&LEI.fecha!==sel)LEI.dudas.unshift('Leí la fecha '+fTxt(LEI.fecha)+'. Si no es, cámbiala abajo.');}
-  catch(e){console.warn('pizarrón',e);LEI=null;ERR=typeof e==='string'?e:e==='foto'?'No pude abrir la foto.':'Sin internet o se cortó. Intenta otra vez.'}
-  pintaW()}
-function pintaFoto(w){let h=barraW('📷 Foto del pizarrón');if(IA===undefined){w.innerHTML=h+'<p class="note">Cargando…</p>';return}
-  if(!IA){h+=`<div class="pzcard"><b>🔑 Falta conectar la lectura de fotos</b><p class="note" style="margin:6px 0">Para que la app lea el pizarrón sola necesita una clave de la API de Claude. Se saca en <b>console.anthropic.com</b> → API Keys (se paga aparte de tu suscripción, unos centavos por foto). Pégala aquí una sola vez; se guarda con candado y solo tu Máster la ve.</p>
-      <input id="pzKey" placeholder="sk-ant-..." autocomplete="off" style="width:100%;margin:6px 0"><p class="note" id="pzKm" style="color:#c62828;margin:0 0 6px"></p>
-      <button type="button" class="pzb pzv" data-pzkey style="width:100%">💾 Guardar clave</button></div>
-      <p class="note">Mientras tanto, puedes seguir mandándome la foto por el chat de Claude como siempre.</p>`;w.innerHTML=h;return}
-  if(ERR)h+=`<div class="pzam" style="border-color:#c62828;background:#c6282822">⚠️ ${esc(ERR)}</div>`;
-  if(!LEI){h+=`<p class="note" style="margin:8px 0">Tómale foto al pizarrón completo, derecho y con buena luz. La app lo acomoda por repartidor y cliente; lo que tenga duda sale en amarillo para que lo arregles antes de guardar.</p>
-    <button type="button" class="pzb pzv" data-pzpick style="width:100%;font-size:1.1em;padding:16px">📷 Tomar o escoger foto</button>
-    <details style="margin-top:18px"><summary class="note">🔑 Clave de la API</summary><button type="button" class="pzb" data-pzkeydel style="margin-top:6px">Quitar o cambiar la clave</button></details>`;w.innerHTML=h;return}
-  if(LEI.cargando){w.innerHTML=h+'<div style="text-align:center;padding:40px 0"><div style="font-size:42px">🔎</div><b>Leyendo el pizarrón…</b><p class="note">Tarda unos segundos.</p></div>';return}
-  const nuevos=LEI.filas.filter(f=>f.c&&!cliBusca(f.c)&&f.c.toLowerCase()!=='ruta').map(f=>f.c);
-  h+=`<label style="display:block;margin:6px 0">Entrega del día <input type="date" id="pzFe" value="${esc(LEI.fecha)}" style="margin-left:6px"></label>`;
-  if(LEI.dudas.length)h+=`<div class="pzam"><b>❓ Dudas</b>${LEI.dudas.map(d=>'<div>• '+esc(d)+'</div>').join('')}</div>`;
-  if(nuevos.length)h+=`<div class="pzcard" style="border-color:#2e7d32"><b>🆕 Clientes nuevos</b> (se agregan solos al guardar): ${esc([...new Set(nuevos)].join(', '))}</div>`;
-  const opt=CKs().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-  h+=`<datalist id="pzDl">${(CLI||[]).map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>`;
-  h+=LEI.filas.map(f=>`<div class="pzcard${f.duda?' pzam':''}" data-pzf="${f.x}">
-    <div style="display:flex;gap:6px;align-items:center"><select data-pzfr style="flex:1;min-width:0"><option value="">¿Repartidor?</option>${reps().map(r=>`<option${r===f.r?' selected':''}>${esc(r)}</option>`).join('')}</select>
-    <button type="button" class="pzb" data-pzfdel style="padding:6px 10px">✕</button></div>
-    <input data-pzfc list="pzDl" value="${esc(f.c)}" placeholder="Cliente" style="width:100%;margin:6px 0">
-    ${Object.keys(f.it).map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0"><span style="flex:1">${esc(nombreDe(k))}</span><input type="number" inputmode="numeric" min="0" data-pzfk="${k}" value="${f.it[k]}" style="width:70px;text-align:center"></div>`).join('')}
-    <select data-pzfadd style="width:100%;margin-top:6px"><option value="">➕ Agregar producto…</option>${opt}</select>
-    ${f.nota?`<small class="note" style="display:block;margin-top:4px">📝 ${esc(f.nota)}</small>`:''}${f.duda?`<small style="display:block;margin-top:4px;color:#f4b400;font-weight:700">❓ ${esc(f.duda)}</small>`:''}</div>`).join('')||'<p class="note">No encontré pedidos en la foto. Intenta con otra más clara.</p>';
-  h+=`<p class="note" id="pzFm" style="color:#c62828"></p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="pzb pzv" data-pzfok style="flex:2;font-size:1.05em">💾 Guardar todo</button><button type="button" class="pzb" data-pzotra style="flex:1">📷 Otra foto</button></div>`;
-  w.innerHTML=h}
-function leeForma(){if(!LEI||!LEI.filas)return;document.querySelectorAll('#pzW [data-pzf]').forEach(el=>{const f=LEI.filas.find(x=>x.x===el.dataset.pzf);if(!f)return;
-  f.r=(el.querySelector('[data-pzfr]')||{}).value||'';f.c=((el.querySelector('[data-pzfc]')||{}).value||'').trim();
-  el.querySelectorAll('[data-pzfk]').forEach(i=>{f.it[i.dataset.pzfk]=Math.max(0,parseInt(i.value)||0)})});const fe=document.getElementById('pzFe');if(fe&&fe.value)LEI.fecha=fe.value}
-async function guardaTodo(b){leeForma();const m=document.getElementById('pzFm'),F=LEI.filas.map(f=>({...f,i:Object.keys(f.it).filter(k=>f.it[k]>0).map(k=>k+'*'+f.it[k]).join(',')})).filter(f=>f.i);
-  if(!F.length){if(m)m.textContent='⚠️ No hay nada que guardar.';return}
-  const sinR=F.filter(f=>!f.r);if(sinR.length){if(m)m.textContent='⚠️ Escoge el repartidor de '+sinR.map(f=>f.c||'sin nombre').join(', ')+'.';return}
-  b.disabled=true;b.textContent='Guardando…';const d=LEI.fecha;
-  try{const x=await FB().docGet('dueno','cap-'+d),antes=(x&&x.rows)||[],t=Date.now().toString(36);
-    const rows=antes.concat(F.map((f,i)=>{const o={id:'z'+t+i,r:f.r,c:f.c.slice(0,60),i:f.i};if(f.nota)o.no=f.nota.slice(0,120);return o}));
-    await FB().docSet('dueno','cap-'+d,{rows,f:Date.now()});
-    try{const C=window.ARBA_CALC;if(C){C.CAP[d]=rows;C.recarga&&C.recarga(d)}}catch(e){}
-    await cargaCli();let n=0;F.forEach(f=>{if(f.c&&f.c.toLowerCase()!=='ruta'&&!cliBusca(f.c)){CLI.push({id:'c'+Date.now().toString(36)+n,n:f.c.slice(0,60),r:f.r});n++}});if(n)await guardaCli().catch(()=>{});
-    delete MCARGA[d.slice(0,7)];LEI=null;toast('✅ Pizarrón guardado'+(n?' · '+n+' cliente'+(n>1?'s':'')+' nuevo'+(n>1?'s':''):''));eligeDia(d);cierraW()}
-  catch(e){console.warn(e);b.disabled=false;b.textContent='💾 Guardar todo';if(m)m.textContent='⚠️ No se guardó. Revisa tu internet e intenta otra vez.'}}
-
-/* ---------- Clics ---------- */
-document.addEventListener('click',async e=>{const t=e.target;
-  if(t.closest('#duBar [data-du="prod"]')){setTimeout(()=>{if(!adm())return;if(caja()){marcaMes(mes);pinta()}},120);return}
-  if(!t.closest('#pzBox,#pzW'))return;
-  const md=t.closest('[data-pzmes]');if(md){cambiaMes(+md.dataset.pzmes);vista?pintaW():pinta();return}
-  const dd=t.closest('[data-pzdia]');if(dd){eligeDia(dd.dataset.pzdia);vista?pintaW():pinta();return}
-  const rp=t.closest('[data-pzrep]');if(rp){abreW({t:'rep',n:rp.dataset.pzrep});return}
-  if(t.closest('[data-pzx]')){cierraW();return}
-  if(t.closest('[data-pzcli]')){abreW({t:'cli'});return}
-  if(t.closest('[data-pzfoto]')){abreW({t:'foto'});if(IA===undefined){await cargaIA();pintaW()}return}
-  if(t.closest('[data-pzpick]')){let i=document.getElementById('pzFile');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='pzFile';i.hidden=true;document.body.appendChild(i);
-      i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)lee(f)})}i.click();return}
-  if(t.closest('[data-pzotra]')){LEI=null;ERR='';pintaW();return}
-  if(t.closest('[data-pzkey]')){const v=((document.getElementById('pzKey')||{}).value||'').trim(),m=document.getElementById('pzKm');if(!/^sk-ant-/.test(v)){if(m)m.textContent='⚠️ La clave empieza con sk-ant-';return}
-    try{await FB().docSet('dueno','ia',{k:v,f:Date.now()});IA={k:v};toast('🔑 Clave guardada');pintaW()}catch(er){if(m)m.textContent='⚠️ No se guardó. Revisa tu internet.'}return}
-  if(t.closest('[data-pzkeydel]')){if(!confirm('¿Quitar la clave de la API? Después puedes poner otra.'))return;try{await FB().docSet('dueno','ia',{k:'',f:Date.now()});IA=null;pintaW()}catch(er){toast('No se pudo. Revisa tu internet.')}return}
-  if(t.closest('[data-pzfdel]')){leeForma();const el=t.closest('[data-pzf]');LEI.filas=LEI.filas.filter(f=>f.x!==el.dataset.pzf);pintaW();return}
-  const fo=t.closest('[data-pzfok]');if(fo){guardaTodo(fo);return}
-  if(t.closest('[data-pzclinew]')){cliEd='nuevo';cliR='';pintaW();return}
-  if(t.closest('[data-pzclino]')){cliEd='';pintaW();return}
-  const ce=t.closest('[data-pzclied]');if(ce){cliEd=ce.dataset.pzclied;const c=CLI.find(x=>x.id===cliEd);cliR=c?c.r:'';pintaW();return}
-  const cr=t.closest('[data-pzclir]');if(cr){cliR=cr.dataset.pzclir;document.querySelectorAll('#pzW [data-pzclir]').forEach(b=>b.classList.toggle('pzv',b===cr));return}
-  const cd=t.closest('[data-pzclidel]');if(cd){const id=cd.dataset.pzclidel;if(cliBorra!==id){cliBorra=id;pintaW();return}
-    const antes=CLI.slice();CLI=CLI.filter(c=>c.id!==id);cliBorra='';try{await guardaCli()}catch(er){CLI=antes;toast('No se borró. Revisa tu internet.')}pintaW();return}
-  const ok=t.closest('[data-pzcliok]');if(ok){const n=((document.getElementById('pzCn')||{}).value||'').trim().slice(0,60),m=document.getElementById('pzCm');
-    if(!n){if(m)m.textContent='⚠️ Pon el nombre.';return}const otro=cliBusca(n);if(otro&&otro.id!==cliEd){if(m)m.textContent='⚠️ Ya existe un cliente con ese nombre.';return}
-    const c={id:cliEd==='nuevo'?'c'+Date.now().toString(36):cliEd,n,r:cliR||'',t:((document.getElementById('pzCt')||{}).value||'').trim().slice(0,20),no:((document.getElementById('pzCo')||{}).value||'').trim().slice(0,80)};
-    const antes=CLI.slice();CLI=cliEd==='nuevo'?CLI.concat(c):CLI.map(x=>x.id===cliEd?c:x);ok.disabled=true;ok.textContent='Guardando…';
-    try{await guardaCli();cliEd='';toast('✅ Cliente guardado');pintaW()}catch(er){CLI=antes;ok.disabled=false;ok.textContent='💾 Guardar';if(m)m.textContent='⚠️ No se guardó. Revisa tu internet.'}return}
-});
-document.addEventListener('change',e=>{const a=e.target.closest&&e.target.closest('#pzW [data-pzfadd]');if(a&&a.value){leeForma();const el=a.closest('[data-pzf]'),f=LEI.filas.find(x=>x.x===el.dataset.pzf);if(f&&!(a.value in f.it))f.it[a.value]=1;pintaW();return}
-  if(e.target.id==='calcPara'&&e.target.value&&e.target.value!==sel){sel=e.target.value;mes=sel.slice(0,7);marcaMes(mes);pinta()}});
-
-/* ---------- ☰ flotante: abre el Menú desde cualquier ventana, sin cerrarla tú ---------- */
-const CUBRE=['#pzW','#ocW','#facAdm','#fgaW','#ajW','#edProd','#empW','#comW','#notPan','#patVer','#pgW','#qrRepa','#cotTi','#modal.on','#drawer.on','#estado.on','#clv.on','#calc.on','#ab.on'];
-const tapa=()=>CUBRE.some(s=>{const el=document.querySelector(s);return !!(el&&!el.hidden&&getComputedStyle(el).display!=='none')});
-function flota(){const B=document.body;if(!B||!B.classList.contains('dueno'))return;let f=document.getElementById('pzMenuF');
-  if(!f){css();f=document.createElement('button');f.type='button';f.id='pzMenuF';f.setAttribute('aria-label','Menú');f.innerHTML='☰<small>Menú</small>';B.appendChild(f);
-    f.addEventListener('click',()=>{f.style.display='none';
-      try{const w=document.getElementById('pzW');if(w){w.remove();vista=null;LEI=null}}catch(e){}
-      try{window.ARBA_CIERRA_L&&window.ARBA_CIERRA_L()}catch(e){}
-      try{window.ARBA_CIERRA_CAPAS&&window.ARBA_CIERRA_CAPAS()}catch(e){}
-      setTimeout(()=>{const m=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m&&m.hidden&&mb)mb.click()},280)})}
-  const m=document.getElementById('duMenu'),ver=!B.classList.contains('dlock')&&!B.classList.contains('dcerr')&&!!document.getElementById('duBar')&&(!m||m.hidden)&&tapa();
-  f.style.display=ver?'block':'none'}
-setInterval(flota,600);
-
+window.ARBA_CALC={G,calcula,pinta,CAP};
 })();
 </script>
 <script>
@@ -5596,10 +5343,7 @@ const L=[
   {id:'fgaEd',a:()=>{const e=$('#fgaEd');return !!(e&&!e.hidden&&e.offsetParent)},c:()=>clk('#fgaEd [data-fgax]')},
   {id:'ocW',a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')||clk('#ocW [data-ocxc]')},
   {id:'facAdm',a:()=>vis('#facAdm'),c:()=>clk('#facAdm [data-facadmx]')},
-  {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')},
-  {id:'pzW',a:()=>!!$('#pzW'),c:()=>clk('#pzW [data-pzx]')}];
-/* v359: el ☰ flotante cierra todas las ventanas encima antes de abrir el Menú */
-window.ARBA_CIERRA_L=()=>{L.slice().reverse().forEach(x=>{try{if(x.a())x.c()}catch(e){}})};
+  {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')}];
 const P=[];let salta=0;
 const enPanel=()=>location.hash.indexOf('#panel-arba')===0;
 const k=id=>L.find(x=>x.id===id);
@@ -5641,20 +5385,18 @@ const CAPAS=[
   {a:()=>!!$('#patVer'),c:()=>clk('#patVer [data-pvx]')||$('#patVer').remove()},
   {a:()=>!!$('#repaW .rfb'),c:()=>{const f=$('#repaW .rfb');const x=f.querySelector('[data-rfx],[data-x],.sec');if(x)x.click();else f.remove()}},
   {a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')||clk('#ocW [data-ocxc]')},
-  {a:()=>vis('#duMenu'),c:()=>clk('#duMenuB'),q:1},
+  {a:()=>vis('#duMenu'),c:()=>clk('#duMenuB')},
   {a:()=>on('#clv'),c:()=>{clk('#clvX')||$('#clv').classList.remove('on')}},
   {a:()=>on('#calc'),c:()=>{const e=$('#calc');e.classList.remove('on');e.setAttribute('aria-hidden','true')}},
   {a:()=>on('#ab'),c:()=>{clk('#abX')||$('#ab').classList.remove('on')}},
   {a:()=>on('#modal'),c:()=>{$('#modal').classList.remove('on');veil()}},
   {a:()=>on('#drawer'),c:()=>{$('#drawer').classList.remove('on');veil()}},
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
-  {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()},q:1},
+  {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
   /* App de reparto: desde Precios u otra pestaña, atrás regresa a Entregas (no se sale de la app) */
-  {a:()=>{const t=document.querySelector('#repaW [data-rtab].on');return !!(t&&t.dataset.rtab!=='e')},c:()=>clk('#repaW [data-rtab="e"]'),q:1},
-  {a:()=>document.body.classList.contains('rtienda'),c:()=>{clk('#rVolver')||document.body.classList.remove('rtienda')},q:1}
+  {a:()=>{const t=document.querySelector('#repaW [data-rtab].on');return !!(t&&t.dataset.rtab!=='e')},c:()=>clk('#repaW [data-rtab="e"]')},
+  {a:()=>document.body.classList.contains('rtienda'),c:()=>{clk('#rVolver')||document.body.classList.remove('rtienda')}}
 ];
-/* v359: cierra todo lo que está encima (menos el Menú, el panel y las pestañas de reparto) */
-window.ARBA_CIERRA_CAPAS=()=>{for(let i=0;i<15;i++){const k=CAPAS.find(k=>{try{return !k.q&&k.a()}catch(e){return false}});if(!k)break;try{k.c()}catch(e){break}}};
 const abierta=()=>CAPAS.find(k=>{try{return k.a()}catch(e){return false}});
 let empujado=false,saltar=0,salir=0;
 function revisa(){const n=!!abierta();
