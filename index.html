@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='365'</script>
+<script>window.ARBA_APPV='366'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4620,7 +4620,10 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
   var v=document.createElement('button');v.type='button';v.id='duVolver';v.textContent='← Volver a la tienda';v.addEventListener('click',function(){abrir=false;destino='';cierraPanel();revisa()});document.body.appendChild(v)}
  function abrirPanel(k){destino=k||'';if(libre()){irA(destino);return}abrir=true;revisa();location.hash='#panel-arba'}
  /* v362: sin destino ya no abre Pedidos: queda la pantalla principal con la barra del Máster (lo pendiente parpadea) */
- function irA(k){if(!k){cierraPanel();window.scrollTo(0,0);return}var b=document.querySelector('#duBar [data-du="'+k+'"]');if(b)b.click()}
+ /* v366: al abrir la app Máster sale el ☰ Menú abierto (Arturo) */
+ function abreMenu(){var m=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m&&mb&&m.hidden&&!document.body.classList.contains('dcerr'))mb.click()}
+ function menuInicio(){if(/[?&](nt|ri|repa|c|col|saludo|qr)=/.test(location.search))return;if(location.hash&&location.hash!=='#')return;var p=document.getElementById('panel');if(p&&p.classList.contains('on'))return;abreMenu()}
+ function irA(k){if(!k){cierraPanel();window.scrollTo(0,0);setTimeout(abreMenu,300);return}var b=document.querySelector('#duBar [data-du="'+k+'"]');if(b)b.click()}
  window.ARBA_ABREPANEL=abrirPanel;
  /* Pendientes aunque el panel esté cerrado: pedidos por aceptar, programados sin confirmar y solicitudes */
  var vig=null,PN={p:0,g:0,s:0};
@@ -4633,7 +4636,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
   try{if(F.prgVer)vig.push(F.prgVer(hoy(),function(L){PN.g=(L||[]).filter(function(x){return !x.pc}).length;pinta()}))}catch(e){}
   try{if(F.solVer)vig.push(F.solVer(function(L){PN.s=(L||[]).filter(function(x){return x.s==='pendiente'}).length;pinta()}))}catch(e){}}
  function revisa(){var b=document.body;if(!b)return;b.classList.add('dueno');barra();botonPanel();vigila();var ok=libre();
-  if(ok){var era=b.classList.contains('dlock')||b.classList.contains('dcerr');b.classList.remove('dlock','dcerr');if(abrir){abrir=false;var k=destino;destino='';setTimeout(function(){irA(k)},400)}else if(era&&!b._yaAbierto){}b._yaAbierto=1}
+  if(ok){if(!b._menuIni){b._menuIni=1;if(!abrir)setTimeout(menuInicio,1500)}var era=b.classList.contains('dlock')||b.classList.contains('dcerr');b.classList.remove('dlock','dcerr');if(abrir){abrir=false;var k=destino;destino='';setTimeout(function(){irA(k)},400)}else if(era&&!b._yaAbierto){}b._yaAbierto=1}
   else{b._yaAbierto=0;b.classList.toggle('dlock',abrir);b.classList.toggle('dcerr',!abrir);if(!abrir){var pp=document.getElementById('panel');if(pp&&pp.classList.contains('on'))cierraPanel()}if(abrir&&location.hash.indexOf('#panel-arba')!==0)location.hash='#panel-arba'}
   var al=document.documentElement;al.style.setProperty('--duh',b.classList.contains('dcerr')?'0px':((document.getElementById('duBar')||{}).offsetHeight||60)+'px')}
  if(document.body)revisa();else document.addEventListener('DOMContentLoaded',revisa);
