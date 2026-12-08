@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 1:00 pm · versión de la app **378**
+Actualizado: 8 dic 2026, 1:00 pm · versión de la app **379**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -77,7 +77,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v375 (8 dic):** PUBLICADOS para todos: ❓ Guía rápida (`GUIA_PUB=true`) y calendario grande de clientes (`CALC_PUB=true`).
 - **v376 (8 dic):** clientes: el campo WhatsApp (`#tel`) quita solo el +52 / 521 y guiones cuando el celular lo autocompleta (`ARBA_TEL10`); siempre 10 dígitos. Antes salía "Haz coincidir el formato".
 - **v377 (8 dic):** Máster → Pedidos → 🏁 Entregados: botón "🧹 Empezar de cero" (`F.reinicioPedidos`): cuenta, confirma con lista y huella; borra `pedidos` y `pedidos_priv` menos los programados de hoy en adelante, limpia `rutas` (ids y e), pone `contador/pedidos` n=776 (siguiente #777) y guarda en `estado/folios.salta` los números que se quedan (el folio los brinca, igual que el 666). No regresa inventario de pedidos borrados.
-- **v378 (8 dic):** ☰ Menú del Máster no se veía con una sección abierta (Producción, etc.): `#duMenu` tenía z-index 62 y el panel (.modal.on) 63. Ahora 64: el Menú sale encima de cualquier sección.
+- **v378 (8 dic):** ☰ Menú del Máster no se veía con una sección abierta (Producción, etc.): `#duMenu` tenía z-index 62 y el panel (.modal.on) 63. Ahora 64 (no bastó).
+- **v379 (8 dic):** causa real: `#duMenu` vive dentro de `#duBar` (sticky, z-index 61) y queda atrapado en su capa. Con el Menú abierto la barra sube a z-index 65 (`b.style.zIndex`). Probado con Playwright: el Menú queda encima de la sección.
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
