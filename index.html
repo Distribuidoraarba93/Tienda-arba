@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='372'</script>
+<script>window.ARBA_APPV='373'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1771,24 +1771,35 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-hprog]'))retur
   else pgAbre()});
 /* v301: "Programar" con el carrito vacío: primero escoge el día (calendario) y el horario, luego arma su pedido; al continuar ya va con ese día */
 let pgElegido=null,pgMes=0;
+/* v373 (BORRADOR, CALC_PUB=false): calendario para programar más grande, con los pedidos programados del cliente marcados y su lista abajo.
+   Lo ven: Máster, o quien abra la tienda con ?calprueba=1 (se quita con ?calprueba=0). */
+const CALC_PUB=false;
+try{const q=new URLSearchParams(location.search).get('calprueba');if(q==='1')localStorage.setItem('arba-calprueba','1');if(q==='0')localStorage.removeItem('arba-calprueba')}catch(e){}
+const calG=()=>{let p=null;try{p=localStorage.getItem('arba-calprueba')}catch(e){}return CALC_PUB||document.body.classList.contains('dueno')||p==='1'};
+window.ARBA_CALG=calG;window.ARBA_PGABRE=()=>pgAbre();
+const misPrg=()=>{const A=estTodos(),m={};Object.keys(A).forEach(k=>{const o=A[k];if(o&&o.pg&&!['entregado','cancelado'].includes(o.s))(m[o.pg]=m[o.pg]||[]).push(k)});return m};
+window.ARBA_MISPRG=()=>misPrg();
+const misPrgHTML=()=>{const m=misPrg(),ks=Object.keys(m).sort();if(!ks.length)return '';const A=estTodos(),NM={recibido:'Recibido',aceptado:'Aceptado',pagado:'Pagado',camino:'En camino',listo:'Listo para recoger'};
+  return '<b class="pgmt">📋 Tus pedidos programados</b>'+ks.map(d=>m[d].map(k=>'<button type="button" class="pgmi" data-estver="'+k+'"><span><b>'+pgBonito(d)+'</b><small>Pedido '+pedN(k)+' · '+(NM[A[k].s]||'')+'</small></span><i>Ver ›</i></button>').join('')).join('')};
 const pgMin=()=>{const h=new Date(),mi=new Date(h);mi.setHours(0,0,0,0);mi.setDate(mi.getDate()+(h.getHours()>=20?2:1));if(mi.getDay()===0)mi.setDate(mi.getDate()+1);return ymd(mi)};
 const pgMax=()=>{const h=new Date();h.setDate(h.getDate()+90);return ymd(h)};
 function pgCal(sel,fr){const h=new Date();h.setHours(0,0,0,0);const mi=pgMin(),ma=pgMax(),base=new Date(h.getFullYear(),h.getMonth()+pgMes,1);
   const nm=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'}),pri=(base.getDay()+6)%7,dias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();let g='';for(let i=0;i<pri;i++)g+='<span></span>';
   for(let d=1;d<=dias;d++){const x=new Date(base.getFullYear(),base.getMonth(),d),v=ymd(x),cer=cerradoEl(v),dom=x.getDay()===0,no=v<mi||v>ma;
-    const cl=no?'pas':cer?'cer':dom?'dom':'ok';g+='<button type="button" class="cd '+cl+(v===sel?' sel':'')+(x.getTime()===h.getTime()?' hoy':'')+'"'+(no||cer||dom?' disabled':' data-pgdia="'+v+'"')+'>'+d+'</button>'}
+    const cl=no?'pas':cer?'cer':dom?'dom':'ok';const mp=calG()?(misPrg()[v]||[]).length:0;g+='<button type="button" class="cd '+cl+(v===sel?' sel':'')+(x.getTime()===h.getTime()?' hoy':'')+'"'+(no||cer||dom?' disabled':' data-pgdia="'+v+'"')+'>'+d+(mp?'<em>'+mp+'</em>':'')+'</button>'}
   return '<div class="calhd"><button type="button" data-pgm="-1"'+(pgMes<=0?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+nm.charAt(0).toUpperCase()+nm.slice(1)+'</b><button type="button" data-pgm="1"'+(pgMes>=3?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
    +'<div class="calg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
    +'<div class="calley"><span><i class="ok"></i>Puedes escoger</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo sin reparto</span></div>'
    +'<p class="note" style="margin:12px 2px 0">🚚 Te lo llevamos entre <b>6 am y 3 pm</b>, que es cuando andan nuestras rutas.</p>'
    +'<p class="note" style="margin:10px 2px">'+(sel?'📅 Para el <b>'+pgBonito(sel)+'</b>, de '+fr+'.':'Toca el día que quieres tu pedido. Entregamos de lunes a sábado.')+'</p>'
-   +'<button type="button" class="go" data-pgok style="width:100%"'+(sel?'':' disabled')+'>Listo, ahora escojo mis productos 🛒</button>'}
+   +'<button type="button" class="go" data-pgok style="width:100%"'+(sel?'':' disabled')+'>Listo, ahora escojo mis productos 🛒</button>'+(calG()?'<div class="calley" style="margin-top:8px"><span><em class="pgme">1</em>Tus pedidos ese día</span></div>'+misPrgHTML():'')}
 function pgAbre(){let sel=pgElegido?pgElegido.d:null,fr='6 am a 3 pm';if(sel&&(sel<pgMin()||cerradoEl(sel)))sel=null;pgMes=0;
   if(sel){const h=new Date(),[y,m]=sel.split('-').map(Number);pgMes=Math.max(0,(y-h.getFullYear())*12+(m-1-h.getMonth()))}
-  let w=document.getElementById('pgW');if(w)w.remove();w=document.createElement('div');w.id='pgW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  let w=document.getElementById('pgW');if(w)w.remove();w=document.createElement('div');w.id='pgW';if(calG())w.className='grande';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML='<div class="cmbox"><div class="cmhd"><b>📅 ¿Para qué día?</b><button type="button" data-pgx aria-label="Cerrar">✕</button></div><div class="pgb"></div></div>';document.body.appendChild(w);
   const pinta=()=>{w.querySelector('.pgb').innerHTML=pgCal(sel,fr)};pinta();
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-pgx]')){w.remove();return}
+    if(e.target.closest('[data-estver]')){setTimeout(()=>w.remove(),0);return}
     const m=e.target.closest('[data-pgm]');if(m&&!m.disabled){pgMes=Math.max(0,Math.min(3,pgMes+(+m.dataset.pgm)));pinta();return}
     const d=e.target.closest('[data-pgdia]');if(d){sel=d.dataset.pgdia;pinta();return}
     const f=e.target.closest('[data-pgfr]');if(f){fr=f.dataset.pgfr;pinta();return}
@@ -1807,6 +1818,11 @@ const pgSt=document.createElement('style');pgSt.textContent=`#pgW{position:fixed
 #pgW .cd{border:0;color:inherit;padding:10px 0;border-radius:10px;font-weight:700;font-size:15px;font-family:inherit}#pgW .cd.ok{background:#2e9b5f55}#pgW .cd.cer{background:#e53935;color:#fff}#pgW .cd.dom{background:#ffffff14;opacity:.6}#pgW .cd.pas{background:transparent;opacity:.25}#pgW .cd.hoy{outline:2px solid #f4b400}#pgW .cd.sel{background:#f4b400;color:#111}
 #pgW .calley{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:10px}#pgW .calley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}#pgW .calley i.ok{background:#2e9b5f88}#pgW .calley i.cer{background:#e53935}#pgW .calley i.dom{background:#ffffff33}
 #pgW [data-pgok]:disabled{opacity:.45}
+#pgW .cd{position:relative}#pgW .cd em,#pgW .pgme{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:8px;background:#f4b400;color:#111;font-weight:800}#pgW .pgme{position:static;display:inline-block;margin-right:4px}
+#pgW.grande .cmbox{max-width:560px}#pgW.grande .calhd b{font-size:20px}#pgW.grande .calg{gap:6px}#pgW.grande .calg i{font-size:14px;font-weight:700;opacity:.75}
+#pgW.grande .cd{font-size:20px;font-weight:800;padding:16px 0;min-height:58px;border-radius:12px}#pgW.grande .cd em{font-size:12px;line-height:17px;min-width:17px}
+#pgW .pgmt{display:block;margin:16px 2px 6px;font-size:15px}#pgW .pgmi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#0b1525;border:1px solid #f4b40066;border-left:5px solid #f4b400;border-radius:12px;padding:10px 12px;margin:0 0 6px;color:inherit;font:inherit}
+#pgW .pgmi span{flex:1}#pgW .pgmi b{display:block;font-size:15px}#pgW .pgmi small{display:block;font-size:12px;opacity:.8}#pgW .pgmi i{font-style:normal;color:#f4b400;font-weight:700}
 #pgChip{scroll-margin-top:calc(var(--hh,150px) + var(--duh,0px) + 12px);display:flex;align-items:center;gap:8px;margin:10px 12px;padding:10px 12px;border-radius:14px;background:#f4b40022;border:1px solid #f4b400;font-size:14px}#pgChip span{flex:1;line-height:1.3}#pgChip button{border:0;border-radius:10px;padding:7px 10px;font-weight:700;background:#f4b400;color:#111;font-family:inherit}#pgChip [data-pgquita]{background:transparent;color:inherit;font-size:16px;padding:4px 6px}`;
 document.head.appendChild(pgSt);
 /* v317: en la tienda del repartidor el carrito es "Lo que ocupo" */
@@ -4235,18 +4251,21 @@ function lista(){const c=window.ARBA_COMS||{};let L=Array.isArray(c.L)?c.L.slice
 function calendario(){const h=new Date();h.setHours(0,0,0,0);const base=new Date(h.getFullYear(),h.getMonth()+mes,1);const nm=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
   const pri=(base.getDay()+6)%7,dias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();let g='';for(let i=0;i<pri;i++)g+='<span></span>';
   for(let d=1;d<=dias;d++){const x=new Date(base.getFullYear(),base.getMonth(),d),v=ymd(x),c=cierreDe(v),pas=x<h,dom=x.getDay()===0;
-    g+='<span class="cd'+(pas?' pas':c?' cer':dom?' dom':' ok')+(x.getTime()===h.getTime()?' hoy':'')+'" title="'+(c?'Cerrado':dom?'Domingo: sin reparto':'Abierto')+'">'+d+'</span>'}
+    const G=window.ARBA_CALG&&window.ARBA_CALG(),mp=G&&window.ARBA_MISPRG?(window.ARBA_MISPRG()[v]||[]).length:0;
+    g+='<span class="cd'+(pas?' pas':c?' cer':dom?' dom':' ok')+(x.getTime()===h.getTime()?' hoy':'')+'" title="'+(c?'Cerrado':dom?'Domingo: sin reparto':'Abierto')+'">'+d+(mp?'<em>'+mp+'</em>':'')+'</span>'}
   const prox=cierres().filter(c=>(c.hasta||c.desde)>=ymd(h)).sort((a,b)=>a.desde<b.desde?-1:1);
   return '<div class="calhd"><button type="button" data-cmm="-1"'+(mes<=0?' disabled':'')+' aria-label="Mes anterior">◀</button><b>'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'</b><button type="button" data-cmm="1"'+(mes>=3?' disabled':'')+' aria-label="Mes siguiente">▶</button></div>'
    +'<div class="calg"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i>'+g+'</div>'
    +'<div class="calley"><span><i class="ok"></i>Abierto</span><span><i class="cer"></i>Cerrado</span><span><i class="dom"></i>Domingo sin reparto</span></div>'
+   +((window.ARBA_CALG&&window.ARBA_CALG())?'<div class="calley"><span><em class="pgme">1</em>Tus pedidos programados</span></div>'+(document.getElementById('drawer')&&document.getElementById('drawer').classList.contains('on')?'':'<button type="button" class="go" data-cmprog style="width:100%;margin-top:10px">📅 Programar un pedido</button>'):'')
    +'<p class="note" style="margin:10px 2px 4px">Entregamos de lunes a sábado, de 6 am a 3 pm.</p>'
    +(prox.length?'<b style="display:block;margin:8px 2px 4px">🔒 Próximos días de cierre</b>'+prox.map(c=>'<div class="cmit cierre"><b>'+esc(rango(c))+'</b>'+(c.t?'<span>'+esc(c.t)+'</span>':'')+'</div>').join(''):'<p class="note" style="margin:4px 2px">No tenemos cierres próximos.</p>')}
-function pinta(){const w=document.getElementById('comW');if(!w)return;w.querySelector('.cmbody').innerHTML=tab==='cal'?calendario():lista();w.querySelectorAll('[data-cmt]').forEach(b=>b.classList.toggle('on',b.dataset.cmt===tab))}
+function pinta(){const w=document.getElementById('comW');if(!w)return;w.classList.toggle('grande',!!(window.ARBA_CALG&&window.ARBA_CALG()));w.querySelector('.cmbody').innerHTML=tab==='cal'?calendario():lista();w.querySelectorAll('[data-cmt]').forEach(b=>b.classList.toggle('on',b.dataset.cmt===tab))}
 function abre(t){tab=t||'com';mes=0;let w=document.getElementById('comW');if(w)w.remove();w=document.createElement('div');w.id='comW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML='<div class="cmbox"><div class="cmhd"><b>📢 Comunicados</b><button type="button" data-cmx aria-label="Cerrar">✕</button></div><div class="opts cmtabs" role="group"><button type="button" data-cmt="com">📢 Comunicados</button><button type="button" data-cmt="cal">📅 Calendario</button></div><div class="cmbody"></div></div>';
   document.body.appendChild(w);document.documentElement.style.overflow='hidden';pinta();
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-cmx]')){w.remove();document.documentElement.style.overflow='';return}
+    if(e.target.closest('[data-cmprog]')){w.remove();document.documentElement.style.overflow='';if(window.ARBA_PGABRE)window.ARBA_PGABRE();return}
     const b=e.target.closest('[data-cmt]');if(b){tab=b.dataset.cmt;pinta();return}const m=e.target.closest('[data-cmm]');if(m&&!m.disabled){mes=Math.max(0,Math.min(3,mes+(+m.dataset.cmm)));pinta()}})}
 window.ARBA_COMUNICADOS=abre;window.ARBA_COMPINTA=pinta;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-coms]');if(!b)return;e.preventDefault();e.stopPropagation();const np=document.getElementById('notPan');if(np)np.remove();abre(b.dataset.coms==='cal'?'cal':'com')},true);
@@ -4260,7 +4279,7 @@ const st=document.createElement('style');st.textContent=`
 #comW .cmit span{font-size:14px;line-height:1.35;opacity:.9}#comW .cmit small{font-size:12px;opacity:.6}#comW .cmit em{font-style:normal;font-size:11px;background:#f4b400;color:#111;border-radius:8px;padding:1px 6px;margin-left:4px}
 #comW .calhd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#comW .calhd button{border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;border-radius:10px;padding:6px 12px;font-size:15px}#comW .calhd button:disabled{opacity:.3}
 #comW .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#comW .calg i{font-style:normal;font-size:12px;opacity:.6;padding:2px 0}
-#comW .cd{padding:9px 0;border-radius:10px;font-weight:700;font-size:14px}#comW .cd.ok{background:#2e9b5f33}#comW .cd.cer{background:#e53935;color:#fff}#comW .cd.dom{background:#ffffff14;opacity:.6}#comW .cd.pas{opacity:.25}#comW .cd.hoy{outline:2px solid #f4b400}
+#comW .cd{padding:9px 0;border-radius:10px;font-weight:700;font-size:14px}#comW .cd{position:relative}#comW .cd em,#comW .pgme{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:8px;background:#f4b400;color:#111;font-weight:800}#comW .pgme{position:static;display:inline-block;margin-right:4px}#comW.grande .cd{font-size:20px;font-weight:800;padding:16px 0;min-height:58px;border-radius:12px}#comW.grande .calg{gap:6px}#comW.grande .calg i{font-size:14px;font-weight:700}#comW.grande .calhd b{font-size:20px}#comW .cd.ok{background:#2e9b5f33}#comW .cd.cer{background:#e53935;color:#fff}#comW .cd.dom{background:#ffffff14;opacity:.6}#comW .cd.pas{opacity:.25}#comW .cd.hoy{outline:2px solid #f4b400}
 #comW .calley{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:10px}#comW .calley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}#comW .calley i.ok{background:#2e9b5f88}#comW .calley i.cer{background:#e53935}#comW .calley i.dom{background:#ffffff33}`;
 document.head.appendChild(st);
 })();
