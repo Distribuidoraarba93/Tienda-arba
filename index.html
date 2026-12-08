@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='384'</script>
+<script>window.ARBA_APPV='385'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2021,11 +2021,13 @@ $('#pMsg').addEventListener('input',e=>{const t=e.target.value,g=r=>((t.match(r)
   if(ped){$('#pPed').value=ped;$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'))}if(nom)$('#pNom').value=nom;if(tel)$('#pTel').value=tel;if(ped||tel){toast('Datos del pedido listos');marcaEnv()}});
 function aviso(st){const tel=digits($('#pTel').value);if(tel.length<10){toast('Escribe el WhatsApp del cliente');return}
   const n=$('#pNom').value.trim(),p=$('#pPed').value.trim(),l=$('#pLink').value.trim();if(st==='link'&&!/^https?:\/\//.test(l)){toast('Pega primero el link de pago');$('#pLink').focus();return}
-  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}const kE=(p||tel)+'|'+st,yaE=waEnv()[kE],soloApp=SOLO_APP.includes(st)&&!!pK&&/^ARBA-[\d-]+$/.test(p)&&window.ARBA_PUSHC&&window.ARBA_PUSHC[p+'_'+pK]&&window.ARBA_PUSHC[p+'_'+pK].v===true;
+  if((st==='trans'||(st==='ok'&&(/Transferencia/.test(pp)||(pA&&!/Link/.test(pp)))))&&!banco()){toast('Primero escribe tus datos bancarios abajo');$('#pBanco').focus();return}const kE=(p||tel)+'|'+st,yaE=waEnv()[kE],pushSi=!!pK&&/^ARBA-[\d-]+$/.test(p)&&window.ARBA_PUSHC&&window.ARBA_PUSHC[p+'_'+pK]&&window.ARBA_PUSHC[p+'_'+pK].v===true,okApp=st==='ok'&&pushSi&&!pA&&!/Transferencia|Link/.test(pp)&&!!window.ARBA_CONOCIDO&&window.ARBA_CONOCIDO({id:p+'_'+pK,tel}),soloApp=(SOLO_APP.includes(st)&&pushSi)||okApp;
+  /* v385: aceptar a un cliente conocido (ya confirmado antes) con avisos de la app, sin anticipo ni datos de transferencia/link que mandar: solo por la app */
+  if(st==='ok'&&!okApp)try{const F=window.ARBA_FB;if(F&&F.docMerge&&F.admin&&F.admin())F.docMerge('dueno','confirmados',{[tel.slice(-10)]:Date.now()}).catch(()=>{})}catch(er){}
   if(SOLO_APP.includes(st)&&pK&&!soloApp)toast('🔕 Este cliente no tiene avisos de la app: va por WhatsApp');
   if(soloApp){if(yaE&&!confirm('Ya le avisaste "'+(ENV_N[st]||st)+'" del pedido '+p.replace(/^ARBA-/,'#')+' '+haceE(yaE)+'.\n\n¿Le avisas otra vez?'))return;
     estFbCambia(p,st);const E=waEnv();E[kE]=Date.now();try{localStorage.setItem('arba-waenv',JSON.stringify(E))}catch(er){}
-    setTimeout(()=>toast('🔔 Listo: se le avisó por la app'),900);marcaEnv();return}
+    setTimeout(()=>toast(okApp?'✅ Aceptado. Cliente conocido: le llega el aviso en la app, sin WhatsApp':'🔔 Listo: se le avisó por la app'),900);marcaEnv();return}
   if(yaE&&!confirm('Ya le mandaste "'+(ENV_N[st]||st)+'"'+(p?' del pedido '+p.replace(/^ARBA-/,'#'):'')+' '+haceE(yaE)+'.\n\n¿Lo quieres reenviar?'))return;
   const n1=n.split(/\s+/)[0];let m=MSG[st](n1?' '+n1:'',p?' '+p.replace(/^ARBA-/,'#'):'',l);estFbCambia(p,st);const el=estLink(p,st);if(el)m+=`\n\n📍 Estatus de tu pedido:\n${el}`;
   const E=waEnv();E[kE]=Date.now();Object.keys(E).forEach(k=>{if(Date.now()-E[k]>7*864e5)delete E[k]});try{localStorage.setItem('arba-waenv',JSON.stringify(E))}catch(er){}
@@ -2319,6 +2321,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if
 /* v384: cliente conocido = ya se le confirmó antes por WhatsApp (se guarda en dueno/confirmados) o tiene otro pedido aceptado reciente.
    A un cliente conocido con avisos de la app y sin anticipo pendiente, "Aceptar pedido" ya no abre WhatsApp: le llega el aviso en la app. El primer pedido siempre va por WhatsApp. */
 function telDe(r){return String(r.tel||'').replace(/\D/g,'').slice(-10)}
+window.ARBA_CONOCIDO=r=>cliConocido(r);
 function cliConocido(r){const t=telDe(r);if(t.length!==10)return false;const C=window.ARBA_CONF||{};if(C[t])return true;
   return (window._fbRows||[]).some(x=>x.id!==r.id&&telDe(x)===t&&!['recibido','cancelado'].includes(x.s))}
 function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const tel=String(r.tel||'').replace(/\D/g,'').slice(-10);
