@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='377'</script>
+<script>window.ARBA_APPV='378'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -432,7 +432,7 @@ body.dueno #panel h3:first-of-type::before{content:"👑 ARBA Máster · ";color
 body.dueno .modal{top:var(--duh,60px)}body.dueno>header{top:var(--duh,60px)}body.dlock #duBar [data-du=tienda]{display:none}
 #duBar{position:sticky;top:0;z-index:61;background:linear-gradient(90deg,#0b1220,#1a2540);border-bottom:1px solid #ffffff1f;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #duBar::-webkit-scrollbar{display:none}
-#duMenu{position:fixed;left:0;right:0;top:var(--duh,60px);bottom:0;z-index:62;background:#060b15e8;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 30px}
+#duMenu{position:fixed;left:0;right:0;top:var(--duh,60px);bottom:0;z-index:64;background:#060b15e8;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 30px}
 #duMenu .dmw{max-width:640px;margin:0 auto;background:#121c30;border:1px solid #ffffff14;border-radius:18px;padding:6px 14px 16px}
 #duMenu h5{margin:14px 0 8px;color:#9fb0c8;font:700 11.5px Poppins,system-ui;letter-spacing:.8px;text-transform:uppercase}
 #duMenu .dmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
