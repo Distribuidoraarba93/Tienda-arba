@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='369'</script>
+<script>window.ARBA_APPV='370'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -672,6 +672,7 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .ptabs button.on{background:#f4b400;color:#152016;border-color:#f4b400}.ptabs5{grid-template-columns:repeat(6,1fr)}.ptabs5 button{grid-column:span 2}.ptabs5 button:nth-child(4),.ptabs5 button:nth-child(5){grid-column:span 3}.ptabs5 button.pnew:not(.on){border-color:#e53935;color:#ff8a80}.ptabs b{font-size:18px}.ptabs span{font-size:12px}
 .ptabs i,.psec h4 i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0003;font-size:11.5px;margin-left:2px}
 .psec h4{margin:12px 0 6px;font-size:15px}
+.pdia{margin:14px 0 6px;padding:7px 12px;border-radius:10px;background:#16223a;border-left:4px solid #7ed957;font-weight:700;font-size:14px}.pdia i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0004;font-size:11.5px;margin-left:4px}.pdia.pdhoy{border-left-color:#f4b400;background:#2a2410}.pdia.pdatr{border-left-color:#e53935;background:#3a1416}
 .pcd{position:relative;display:grid;gap:5px;padding:12px 12px 12px 16px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .pcd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#888}
 .pcd.por::before{background:#e53935}.pcd.prep::before{background:#f4b400}.pcd.cam::before{background:#4f8cff}.pcd.fin::before{background:#2e8b2e}.pcd.can::before{background:#777}
@@ -2266,7 +2267,15 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
   const nAct=por.length+prep.length+cam.length;
   /* Si un pedido no se puede dibujar, no se traba toda la lista: sale un aviso con el error en su lugar */
   const tarjeta=r=>{try{return pedCard(r)}catch(er){console.warn('pedCard',r&&r.id,er);return `<div class="pcd"><div class="pct"><b>${esc(pedN((r&&r.p)||''))}</b></div><div class="pcm">⚠️ Este pedido no se pudo mostrar: ${esc(er&&er.message||er)}</div><div class="pcb"><button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div></div>`}};
-  const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?a.map(tarjeta).join(''):`<p class="note">${vac}</p>`}</div>`;
+  /* v370: dentro de cada pestaña, los pedidos van agrupados por día (el día programado; si no, el día que llegó) */
+  const ymdP=x=>{const d=new Date(x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const diaDe=r=>(r.pg&&/^\d{4}-\d\d-\d\d$/.test(r.pg))?r.pg:(ms(r)?ymdP(ms(r)):'');
+  const diaNom=k=>{if(!k)return '📅 Sin fecha';const [y,m,d]=k.split('-').map(Number),f=new Date(y,m-1,d),dd=Math.round((f-new Date(hoy+'T00:00:00'))/864e5);
+    const n=f.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');
+    return dd===0?'📅 Hoy · '+n:dd===1?'📅 Mañana · '+n:dd===-1?'📅 Ayer · '+n:'📅 '+n.charAt(0).toUpperCase()+n.slice(1)};
+  const porDia=(a,desc)=>{const G={};a.forEach(r=>{const k=diaDe(r);(G[k]=G[k]||[]).push(r)});const ks=Object.keys(G).sort((x,y)=>desc?(x<y?1:-1):(x<y?-1:1));
+    return ks.map(k=>`<div class="pdia${k&&k<hoy&&!desc?' pdatr':''}${k===hoy?' pdhoy':''}">${diaNom(k)}${k&&k<hoy&&!desc?' · atrasado':''} <i>${G[k].length}</i></div>`+G[k].map(tarjeta).join('')).join('')};
+  const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?porDia(a,cl==='fin'):`<p class="note">${vac}</p>`}</div>`;
   if(pedTab==='pend'||(pedTabAuto&&pedTab==='nue'&&!por.length))pedTab=por.length?'nue':prep.length?'ace':cam.length?'cam':'nue';if(pedTabAuto&&por.length)pedTab='nue';
   const TB=[['nue','🆕',por.length,'Nuevos'],['ace','✅',prep.length,'Aceptados'],['cam','🚚',cam.length,'En camino'],['prg','📅',prg.length,'Programados'],['fin','🏁',fin.length,'Entregados']];
   L.innerHTML=`<div class="ptabs ptabs5">${TB.map(([k,ic,n,t])=>`<button type="button" data-ptab="${k}" class="${pedTab===k?'on':''}${k==='nue'&&n?' pnew':''}"><b>${ic} ${n}</b><span>${t}</span></button>`).join('')}</div>`+

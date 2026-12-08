@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 12:30 pm · versión de la app **369**
+Actualizado: 8 dic 2026, 12:45 pm · versión de la app **370**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -67,11 +67,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v367 (8 dic):** se quitó lo de v366 (Menú al abrir). Ahora todas las apps empiezan en la tienda: Máster con su barra; reparto entra a la tienda (🚚 Mis pedidos regresa a sus entregas; con liga de notificación `?r=` no). Recordar sección del Máster solo si vuelve en menos de 3 min. Probado con Playwright (stub).
 - **v368 (8 dic):** aviso "📡 Sin conexión con la tienda" salía de más en iPhone al regresar a la app (internet tarda en volver). Ahora revisa 3 veces (0, 3 y 6 s) antes de avisar.
 - **v369 (8 dic):** ❓ Guía rápida (borrador, `GUIA_PUB=false`): temas paso por paso como los Consejos del iPhone. Clientes (9 temas: instalar, pedir, programar, tiempos, seguir pedido, orden y facturas, repetir, pagos, dudas) y repartidores (7 temas: instalar, mis pedidos, cómo llegar, salir/entregar, modo fácil, precios/Ocupo, corte). Botón ❓ junto a 🔔 y en ⚙️ Ajustes; en reparto ❓ Guía arriba. Máster ve las dos con pestañas. Prueba en otro cel: `?guiaprueba=1`. Ventana `#guiaW` en `CAPAS` (atrás: del tema a la lista, luego cierra).
+- **v370 (8 dic):** Máster → Pedidos: dentro de cada pestaña los pedidos van agrupados por día (día programado `pg`; si no, el día que llegó). Hoy en amarillo, días pasados sin terminar en rojo "atrasado". Entregados: el más nuevo arriba. Solo Máster.
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
+- v370: pedidos agrupados por día en Máster → Pedidos.
 - v369: revisar la ❓ Guía rápida en el Máster (clientes y repartidores), corregir textos y decidir si se publica (`GUIA_PUB=true`).
 - v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.
 - v367: que todas las apps abran en la tienda (Máster y reparto).
