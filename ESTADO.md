@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 1:00 pm · versión de la app **374**
+Actualizado: 8 dic 2026, 1:00 pm · versión de la app **375**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -74,6 +74,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v372 (8 dic):** Máster → 📅 Mi calendario: siempre arriba de Pedidos programados (se mueve antes de `prgAdm`), más grande, y abajo "🗓️ Pedidos por día" (hoy y los 6 días siguientes con cuántos pedidos y sin confirmar; al tocar uno abre su detalle). Solo Máster.
 - **v373 (8 dic):** clientes (BORRADOR `CALC_PUB=false`, lo ve Máster o `?calprueba=1`): calendario de "¿Para qué día?" (`#pgW.grande`) y el de Comunicados (`#comW.grande`) más grandes, con sus pedidos programados marcados (número amarillo, de `arba-pedidos` con `pg`) y lista "📋 Tus pedidos programados" (abre su estatus). En Comunicados → Calendario botón "📅 Programar un pedido" (abre `pgW`, no sale si el carrito está abierto).
 - **v374 (8 dic):** Arturo: el Máster abría en el calendario. Ahora al abrir NUNCA se reabre una sección sola (se quitó lo de "recordar sección" de 3 min) y `#calAdm` solo se ve dentro de su sección (`#panel:not(.solo) #calAdm{display:none}`).
+- **v375 (8 dic):** PUBLICADOS para todos: ❓ Guía rápida (`GUIA_PUB=true`) y calendario grande de clientes (`CALC_PUB=true`).
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
@@ -81,9 +82,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 **Que Arturo pruebe o decida:**
 - v372: calendario arriba y Pedidos por día (Máster).
-- v373: calendario grande para clientes (borrador). Probar y publicar con `CALC_PUB=true`.
 - v370: pedidos agrupados por día en Máster → Pedidos.
-- v369: revisar la ❓ Guía rápida en el Máster (clientes y repartidores), corregir textos y decidir si se publica (`GUIA_PUB=true`).
 - v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.
 - v367: que todas las apps abran en la tienda (Máster y reparto).
 - v365: que Arturo pruebe ➕ Agregar cliente y la flecha ← / atrás (Máster y reparto).

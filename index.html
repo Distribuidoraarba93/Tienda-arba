@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='374'</script>
+<script>window.ARBA_APPV='375'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1773,7 +1773,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-hprog]'))retur
 let pgElegido=null,pgMes=0;
 /* v373 (BORRADOR, CALC_PUB=false): calendario para programar más grande, con los pedidos programados del cliente marcados y su lista abajo.
    Lo ven: Máster, o quien abra la tienda con ?calprueba=1 (se quita con ?calprueba=0). */
-const CALC_PUB=false;
+const CALC_PUB=true;
 try{const q=new URLSearchParams(location.search).get('calprueba');if(q==='1')localStorage.setItem('arba-calprueba','1');if(q==='0')localStorage.removeItem('arba-calprueba')}catch(e){}
 const calG=()=>{let p=null;try{p=localStorage.getItem('arba-calprueba')}catch(e){}return CALC_PUB||document.body.classList.contains('dueno')||p==='1'};
 window.ARBA_CALG=calG;window.ARBA_PGABRE=()=>pgAbre();
@@ -8211,7 +8211,7 @@ setTimeout(()=>{const r=reg();if(!r||!r.tel||!r.ok||r.bzs||!window.ARBA_REGW)ret
    BORRADOR: a clientes y repartidores todavía no les sale (GUIA_PUB=false). Máster sí la ve.
    Para probar en otro celular: abrir con ?guiaprueba=1 (se quita con ?guiaprueba=0). */
 (function(){
-const GUIA_PUB=false;
+const GUIA_PUB=true;
 const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 try{const q=new URLSearchParams(location.search).get('guiaprueba');if(q==='1')localStorage.setItem('arba-guiaprueba','1');if(q==='0')localStorage.removeItem('arba-guiaprueba')}catch(e){}
 const B=()=>document.body.classList;
