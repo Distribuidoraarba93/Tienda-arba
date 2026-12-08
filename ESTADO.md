@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 12:50 pm · versión de la app **371**
+Actualizado: 8 dic 2026, 1:00 pm · versión de la app **372**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -70,12 +70,14 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v369 (8 dic):** ❓ Guía rápida (borrador, `GUIA_PUB=false`): temas paso por paso como los Consejos del iPhone. Clientes (9 temas: instalar, pedir, programar, tiempos, seguir pedido, orden y facturas, repetir, pagos, dudas) y repartidores (7 temas: instalar, mis pedidos, cómo llegar, salir/entregar, modo fácil, precios/Ocupo, corte). Botón ❓ junto a 🔔 y en ⚙️ Ajustes; en reparto ❓ Guía arriba. Máster ve las dos con pestañas. Prueba en otro cel: `?guiaprueba=1`. Ventana `#guiaW` en `CAPAS` (atrás: del tema a la lista, luego cierra).
 - **v370 (8 dic):** Máster → Pedidos: dentro de cada pestaña los pedidos van agrupados por día (día programado `pg`; si no, el día que llegó). Hoy en amarillo, días pasados sin terminar en rojo "atrasado". Entregados: el más nuevo arriba. Solo Máster.
 - **v371 (8 dic):** ya no sale el nombre de Arturo en apps de clientes y reparto (por seguridad): dice "la distribuidora" / "Distribuidora ARBA" (Ocupo, cotizaciones, corte, notas del pedido, guía). En `functions/index.js` el aviso "Arturo te contestó" → "La distribuidora te contestó" (servidor subido por Arturo, 8 dic 12:37).
+- **v372 (8 dic):** Máster → 📅 Mi calendario: siempre arriba de Pedidos programados (se mueve antes de `prgAdm`), más grande, y abajo "🗓️ Pedidos por día" (hoy y los 6 días siguientes con cuántos pedidos y sin confirmar; al tocar uno abre su detalle). Solo Máster.
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
+- v372: calendario arriba y Pedidos por día. Falta aclarar si el calendario más grande también lo quiere para clientes (📅 Ver calendario).
 - v370: pedidos agrupados por día en Máster → Pedidos.
 - v369: revisar la ❓ Guía rápida en el Máster (clientes y repartidores), corregir textos y decidir si se publica (`GUIA_PUB=true`).
 - v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.

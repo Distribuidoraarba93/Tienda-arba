@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='371'</script>
+<script>window.ARBA_APPV='372'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -8004,7 +8004,17 @@ function dia(){const box=document.getElementById('calDia');if(!box)return;if(!se
     s+=L.map(x=>'<div class="mcp'+(x.pc?' okc':'')+'"><div class="mcpt"><b>'+esc(T().pedN(x.p||''))+' · '+esc(x.n||'')+'</b><em>'+(x.pc?'✅ Confirmado':'⏳ Sin confirmar')+'</em></div><small>🕒 '+esc(x.pf||'')+' · '+esc(x.e||'')+(x.d?' · '+esc(x.d):'')+'</small><small>🛒 '+esc(lineas(x.i).map(l=>l.c+' × '+nomDe(l.k)).join(' · ')||'—')+'</small>'+(x.no?'<small>📝 '+esc(x.no)+'</small>':'')+'<small>💰 '+esc(x.T||'')+'</small><div class="mcb"><button type="button" class="sec" data-mcab="'+esc(x.id)+'">Abrir</button>'+(x.pc?'':'<button type="button" class="go" data-mcprg>✅ Confirmar en Programados</button>')+'</div></div>').join('')}
   if(v>hs){s+='<div class="mcb" style="margin-top:8px"><button type="button" class="sec" data-mcnew>➕ Programar pedido este día</button>'+(c?'':'<button type="button" class="sec" data-mccie>🔒 Poner cierre este día</button>')+'</div>'}
   box.innerHTML=s+'</div>'}
-function pinta(){const c=document.getElementById('calAdm');if(!c||!ok())return;const r=c.querySelector('#calRes'),b=c.querySelector('#calBox');if(r)r.innerHTML=resumen();if(b)b.innerHTML=cal();dia()}
+/* v372: debajo del calendario, los próximos 7 días (hoy, mañana, miércoles…) con sus pedidos; al tocar uno se abre abajo */
+function semana(){const m=porDia(),h=new Date();h.setHours(0,0,0,0);let s='<h4 class="mcsh">🗓️ Pedidos por día</h4><div class="mcsem">';
+  for(let i=0;i<7;i++){const x=new Date(h);x.setDate(h.getDate()+i);const v=ymd(x),L=m[v]||[],c=cierreDe(v),dom=x.getDay()===0,sc=L.filter(p=>!p.pc).length;
+    let n=x.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');n=(i===0?'Hoy · ':i===1?'Mañana · ':'')+(i<2?n:n.charAt(0).toUpperCase()+n.slice(1));
+    const est=c?'🔒 Cerrado':dom?'Domingo, sin reparto':L.length?L.length+' pedido'+(L.length>1?'s':'')+(sc?' · '+sc+' sin confirmar':''):'Sin pedidos';
+    s+='<button type="button" data-mcd="'+v+'" class="mcsd'+(v===sel?' sel':'')+(c?' cer':'')+(L.length?' con':'')+(sc?' pen':'')+'"><span><b>'+esc(n)+'</b><small>'+est+'</small></span><em>'+(L.length||'')+'</em><i>›</i></button>'}
+  return s+'</div>'}
+function pinta(){const c=document.getElementById('calAdm');if(!c||!ok())return;
+  /* v372: el calendario siempre arriba de los Pedidos programados */
+  const pa=document.getElementById('prgAdm');if(pa&&pa.parentNode===c.parentNode&&(c.compareDocumentPosition(pa)&Node.DOCUMENT_POSITION_PRECEDING))c.parentNode.insertBefore(c,pa);
+  const r=c.querySelector('#calRes'),b=c.querySelector('#calBox');if(r)r.innerHTML=resumen();if(b)b.innerHTML=cal()+semana();dia()}
 const irA=(du,fn)=>{const b=document.querySelector('#duBar [data-du="'+du+'"]');if(!b)return;b.click();setTimeout(fn,700)};
 document.addEventListener('click',e=>{const c=document.getElementById('calAdm');if(!c||!c.contains(e.target))return;
   const m=e.target.closest('[data-mcm]');if(m&&!m.disabled){mes=Math.max(-2,Math.min(11,mes+(+m.dataset.mcm)));pinta();return}
@@ -8021,9 +8031,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-du="cal"]')){ca
 window.addEventListener('arba-auth',()=>setTimeout(()=>{if(ok()){caja();pinta()}},300));
 const st=document.createElement('style');st.textContent=`
 #calAdm .mcres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}#calAdm .mcres div{background:#0b1525;border:1px solid #ffffff1a;border-radius:12px;padding:8px 10px}#calAdm .mcres small{display:block;opacity:.7;font-size:11px}#calAdm .mcres b{font-size:15px}#calAdm .mcres .mal b{color:#f4b400}
-#calAdm .mchd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#calAdm .mchd button{border:1px solid #ffffff22;background:transparent;color:inherit;border-radius:10px;padding:6px 14px;font-size:15px}#calAdm .mchd button:disabled{opacity:.3}
-#calAdm .mcg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#calAdm .mcg i{font-style:normal;font-size:12px;opacity:.6;padding:2px 0}
-#calAdm .mcd{position:relative;border:0;color:inherit;padding:10px 0 12px;border-radius:10px;font-weight:700;font-size:14px;min-height:44px}
+#calAdm .mchd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}#calAdm .mchd b{font-size:19px}#calAdm .mchd button{border:1px solid #ffffff22;background:transparent;color:inherit;border-radius:10px;padding:6px 14px;font-size:15px}#calAdm .mchd button:disabled{opacity:.3}
+#calAdm .mcg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}#calAdm .mcg i{font-style:normal;font-size:14px;font-weight:700;opacity:.7;padding:4px 0}
+#calAdm .mcd{position:relative;border:0;color:inherit;padding:14px 0 16px;border-radius:12px;font-weight:800;font-size:19px;min-height:58px}
 #calAdm .mcd.ok{background:#2e9b5f33}#calAdm .mcd.cer{background:#e53935;color:#fff}#calAdm .mcd.dom{background:#ffffff14;opacity:.7}#calAdm .mcd.pas{background:transparent;opacity:.3}
 #calAdm .mcd.hoy{outline:2px solid #f4b400}#calAdm .mcd.sel{outline:2px solid #fff}
 #calAdm .mcd em,#calAdm .mcley em{position:absolute;right:2px;top:2px;font-style:normal;font-size:10px;line-height:15px;min-width:15px;padding:0 3px;border-radius:8px;background:#2e7d5b;color:#fff}#calAdm .mcd em.pen,#calAdm .mcley em.pen{background:#f4b400;color:#000}
@@ -8033,7 +8043,12 @@ const st=document.createElement('style');st.textContent=`
 #calAdm .mcpro{background:#0b1525;border-radius:12px;padding:8px 10px;margin:0 0 10px}#calAdm .mcpro summary{font-weight:700;cursor:pointer}#calAdm .mcpro div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #ffffff12;font-size:13px}
 #calAdm .mcp{background:#0b1525;border:1px solid #d9a23a;border-radius:12px;padding:9px 10px;margin:0 0 8px}#calAdm .mcp.okc{border-color:#2e7d5b}#calAdm .mcp small{display:block;font-size:12px;opacity:.85;margin-top:2px}
 #calAdm .mcpt{display:flex;justify-content:space-between;gap:6px}#calAdm .mcpt em{font-style:normal;font-size:12px;white-space:nowrap}
-#calAdm .mcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#calAdm .mcb button{flex:1 1 45%}`;
+#calAdm .mcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#calAdm .mcb button{flex:1 1 45%}
+#calAdm .mcsh{margin:16px 0 6px;font-size:16px}#calAdm .mcsem{display:grid;gap:6px}
+#calAdm .mcsd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0b1525;border:1px solid #ffffff1a;border-left:5px solid #ffffff30;border-radius:12px;padding:10px 12px;color:inherit;font:inherit}
+#calAdm .mcsd span{flex:1;min-width:0}#calAdm .mcsd b{display:block;font-size:15px}#calAdm .mcsd small{display:block;font-size:12px;opacity:.75}
+#calAdm .mcsd em{font-style:normal;font-weight:800;font-size:16px;min-width:28px;text-align:center;border-radius:14px;background:#2e7d5b;padding:2px 8px}#calAdm .mcsd em:empty{display:none}#calAdm .mcsd i{font-style:normal;opacity:.5;font-size:20px}
+#calAdm .mcsd.con{border-left-color:#2e9b5f}#calAdm .mcsd.pen{border-left-color:#f4b400}#calAdm .mcsd.pen em{background:#f4b400;color:#000}#calAdm .mcsd.cer{border-left-color:#e53935;opacity:.8}#calAdm .mcsd.sel{outline:2px solid #fff}`;
 document.head.appendChild(st);
 })();
 </script>
