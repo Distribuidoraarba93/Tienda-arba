@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 2:15 pm · versión de la app **382**
+Actualizado: 8 dic 2026, 2:25 pm · versión de la app **383**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -84,6 +84,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v380 (8 dic, solo Máster):** botones responden al instante al tocarlos (se aclaran) y la lista de productos solo dibuja lo que se ve en pantalla ("Todos" casi el doble de rápido). Solo CSS con `body.dueno`.
 - **v381 (8 dic, Máster):** pedidos programados para otro día ya no muestran "Confirmar · va en camino" (ni "listo para recoger"): sale "📅 se activa el (día)" deshabilitado; el selector de estatus sigue libre por si se adelanta.
 - **v382 (8 dic, reparto):** se quitó la palabra comisión de la app de reparto (botón "📤 Compartir mi liga" y guía). El cálculo de comisiones en el Máster sigue igual.
+- **v383 (8 dic, Máster):** 🗑️ borrar cliente en 👥 Clientes registrados (confirmación + huella; también lo quita del recordatorio de las 5 pm). Sin papelera.
 
 ## Pendientes
 
