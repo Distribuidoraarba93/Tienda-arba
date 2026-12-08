@@ -69,14 +69,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v368 (8 dic):** aviso "📡 Sin conexión con la tienda" salía de más en iPhone al regresar a la app (internet tarda en volver). Ahora revisa 3 veces (0, 3 y 6 s) antes de avisar.
 - **v369 (8 dic):** ❓ Guía rápida (borrador, `GUIA_PUB=false`): temas paso por paso como los Consejos del iPhone. Clientes (9 temas: instalar, pedir, programar, tiempos, seguir pedido, orden y facturas, repetir, pagos, dudas) y repartidores (7 temas: instalar, mis pedidos, cómo llegar, salir/entregar, modo fácil, precios/Ocupo, corte). Botón ❓ junto a 🔔 y en ⚙️ Ajustes; en reparto ❓ Guía arriba. Máster ve las dos con pestañas. Prueba en otro cel: `?guiaprueba=1`. Ventana `#guiaW` en `CAPAS` (atrás: del tema a la lista, luego cierra).
 - **v370 (8 dic):** Máster → Pedidos: dentro de cada pestaña los pedidos van agrupados por día (día programado `pg`; si no, el día que llegó). Hoy en amarillo, días pasados sin terminar en rojo "atrasado". Entregados: el más nuevo arriba. Solo Máster.
-- **v371 (8 dic):** ya no sale el nombre de Arturo en apps de clientes y reparto (por seguridad): dice "la distribuidora" / "Distribuidora ARBA" (Ocupo, cotizaciones, corte, notas del pedido, guía). En `functions/index.js` el aviso "Arturo te contestó" → "La distribuidora te contestó" (falta subir servidor).
+- **v371 (8 dic):** ya no sale el nombre de Arturo en apps de clientes y reparto (por seguridad): dice "la distribuidora" / "Distribuidora ARBA" (Ocupo, cotizaciones, corte, notas del pedido, guía). En `functions/index.js` el aviso "Arturo te contestó" → "La distribuidora te contestó" (servidor subido por Arturo, 8 dic 12:37).
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- v371: subir el servidor en Cloud Shell (cambió el texto de un aviso a repartidores).
 - v370: pedidos agrupados por día en Máster → Pedidos.
 - v369: revisar la ❓ Guía rápida en el Máster (clientes y repartidores), corregir textos y decidir si se publica (`GUIA_PUB=true`).
 - v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.
