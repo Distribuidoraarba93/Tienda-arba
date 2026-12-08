@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='368'</script>
+<script>window.ARBA_APPV='369'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5466,6 +5466,8 @@ const RTAB=[];let rtSalta=0;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#repaW [data-rtab]');if(!b||rtSalta)return;const t=document.querySelector('#repaW [data-rtab].on');if(t&&t!==b){RTAB.push(t.dataset.rtab);if(RTAB.length>20)RTAB.shift()}},true);
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
+  /* ❓ Guía rápida: de un tema regresa a la lista; de la lista cierra */
+  {a:()=>!!$('#guiaW'),c:()=>{window.ARBA_GUIA_ATRAS?window.ARBA_GUIA_ATRAS():$('#guiaW').remove()}},
   {a:()=>!!$('#pgW'),c:()=>$('#pgW').remove()},
   {a:()=>!!$('#cotTi'),c:()=>{window.ARBA_COTTI_CIERRA&&window.ARBA_COTTI_CIERRA()}},
   {a:()=>!!$('#qrRepa'),c:()=>$('#qrRepa').remove()},
@@ -8157,5 +8159,157 @@ setTimeout(()=>{const r=reg();if(!r||!r.tel||!r.ok||r.bzs||!window.ARBA_REGW)ret
 #bzAv .bzx{width:40px;background:#0e1a2d;color:#fff;border:1px solid #ffffff33;border-radius:14px;font-size:16px;cursor:pointer}
 @keyframes bzIn{from{transform:translateY(-120%)}to{transform:none}}
 </style>
+<script>
+/* ===== ❓ GUÍA RÁPIDA (v369) =====
+   Como los "Consejos" del iPhone: temas cortos, paso por paso, para aprender a usar la app.
+   Clientes: botón ❓ junto a ⚙️ y en ⚙️ Ajustes. Reparto: botón ❓ Guía arriba. Máster ve las dos (pestañas).
+   BORRADOR: a clientes y repartidores todavía no les sale (GUIA_PUB=false). Máster sí la ve.
+   Para probar en otro celular: abrir con ?guiaprueba=1 (se quita con ?guiaprueba=0). */
+(function(){
+const GUIA_PUB=false;
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+try{const q=new URLSearchParams(location.search).get('guiaprueba');if(q==='1')localStorage.setItem('arba-guiaprueba','1');if(q==='0')localStorage.removeItem('arba-guiaprueba')}catch(e){}
+const B=()=>document.body.classList;
+const esMaster=()=>B().contains('dueno');
+const ver=()=>GUIA_PUB||esMaster()||g('arba-guiaprueba')==='1';
+
+const CLI=[
+ ['📲','Instalar la app','Tenla a un toque, como WhatsApp',[
+  ['🍎','En iPhone','Abre la liga en <b>Safari</b>. Toca <b>Compartir</b> (el cuadrito con flecha ⬆️), baja y toca <b>“Agregar a inicio”</b> y luego <b>“Agregar”</b>.'],
+  ['🤖','En Android','Abre la liga en <b>Chrome</b> y toca <b>“Instalar app”</b>. Si no sale, toca los 3 puntitos ⋮ y luego <b>“Agregar a pantalla principal”</b>.'],
+  ['✅','¡Listo!','El logo de <b>ARBA</b> queda en tu pantalla. Ábrela desde ahí; se actualiza sola, nunca tienes que volver a instalarla.']]],
+ ['🛒','Hacer un pedido','Escoge, revisa y manda',[
+  ['🔎','Busca tu producto','Escribe en el buscador o entra por categoría: <b>Tortillas, Vasos, Combos, Ofertas</b>…'],
+  ['➕','Agrégalo','Toca el <b>+</b> amarillo. Si el producto tiene tamaños o presentaciones, toca <b>Ver</b> y escoge la tuya.'],
+  ['🛒','Revisa tu carrito','Abre el <b>Carrito</b>, cambia cantidades si quieres y toca para seguir.'],
+  ['🚚','Cómo lo recibes','Elige <b>A domicilio</b> (desde 130 pesos), <b>Paso a recoger</b> o <b>Punto medio</b>. Escoge cómo pagas: <b>efectivo, transferencia o tarjeta</b>.'],
+  ['📩','Manda tu pedido','Pon tu nombre y tu WhatsApp y dale <b>Enviar</b>. Te confirmamos por WhatsApp desde el <b>614 107 7999</b>.']]],
+ ['📅','Programar pedidos','Pídelo hoy, recíbelo otro día',[
+  ['🛒','Arma tu carrito','Agrega tus productos como siempre y abre el <b>Carrito</b>.'],
+  ['📅','Elige el día','En <b>“¿Para cuándo lo quieres?”</b> toca <b>📅 Programar pedido</b> y escoge el día. Puedes ver el calendario con los días que cerramos.'],
+  ['🔔','Nosotros te recordamos','Te escribimos antes de prepararlo para confirmar. Entregamos de <b>6 am a 3 pm</b>, de lunes a sábado.']]],
+ ['🕒','¿Cuándo me llega?','Tiempos de entrega',[
+  ['⚡','Mismo día','Desechables, abarrotes, botanas y tortillas de tienda: si pides <b>antes de las 2 pm</b>, te llega el mismo día (si hay disponibilidad).'],
+  ['🌙','Con un día de anticipación','Tortillas especiales (burrito, mantequilla, buñuelo, taco, montado y más), pays y combos se hacen al momento. Pídelos <b>hasta las 8 pm</b> y te llegan al día siguiente.'],
+  ['🗓️','Días de reparto','Repartimos de <b>lunes a sábado, de 6 am a 3 pm</b>. Te atendemos las 24 horas por la app o WhatsApp.']]],
+ ['📍','Seguir mi pedido','En tiempo real, paso por paso',[
+  ['📍','Toca “Mi pedido”','Está en la barra de abajo. Ahí ves todos tus pedidos.'],
+  ['✅','Mira cómo va','<b>Recibido → Aceptado → Pagado → En camino → Entregado</b>. Si pasas a recoger, te sale <b>Listo para recoger</b>.'],
+  ['🔔','Activa los avisos','Toca la campanita y te avisamos en tu celular cada vez que cambie tu pedido.'],
+  ['✏️','¿Te equivocaste?','Mientras todavía no lo aceptamos, toca <b>✏️ Corregir mi pedido</b> y cámbialo.']]],
+ ['🧾','Orden de compra y facturas','Todo guardado en un solo lugar',[
+  ['🧾','Tu orden de compra','Cuando aceptamos tu pedido, en <b>📍 Mi pedido</b> toca <b>🧾 Ver mi orden de compra</b>.'],
+  ['📄','Tus facturas','Si pediste factura, cuando esté lista te sale <b>“Tu factura ya está lista”</b>: la puedes ver o descargar en PDF y XML.'],
+  ['📂','Mis facturas','Todas quedan en <b>📍 Mi pedido → 🧾 Mis facturas</b>. Ya no tienes que pedirlas por mensaje.']]],
+ ['🔁','Repetir un pedido','Lo mismo de la vez pasada',[
+  ['🔁','Un solo toque','Arriba en la tienda te sale <b>“¿Lo mismo de la vez pasada?”</b>. Toca <b>Repetir pedido</b> y se llena tu carrito.'],
+  ['✏️','Cámbialo si quieres','Antes de mandarlo puedes quitar o agregar productos.']]],
+ ['💳','Pagos y anticipo','Cómo pagas',[
+  ['💵','Formas de pago','<b>Efectivo, transferencia o tarjeta</b>. La escoges al mandar tu pedido.'],
+  ['💳','Pedidos de 500 pesos o más','Podemos pedirte el <b>35% de anticipo</b> (transferencia o link de pago). Te avisamos al aceptarlo y el resto lo pagas al recibir.'],
+  ['↩️','Si cancelas','Antes de que lo preparemos te devolvemos todo el anticipo. Ya preparado o al entregar, el anticipo no se devuelve.']]],
+ ['💬','¿Tienes dudas?','Estamos para ayudarte',[
+  ['💬','Escríbenos','Toca <b>WhatsApp</b> en la barra de abajo o escribe al <b>614 107 7999</b>. Te atendemos las 24 horas.'],
+  ['🔎','¿No encuentras algo?','Pregúntanos y te lo conseguimos.']]]
+];
+const REP=[
+ ['📲','Instalar y entrar','La primera vez',[
+  ['🔗','Abre tu liga','Arturo te manda una liga por WhatsApp. Ábrela en tu celular (funciona una sola vez y vence en 7 días).'],
+  ['📲','Instala la app','Toca <b>📲 Instalar app</b>. En iPhone: Compartir ⬆️ → <b>Agregar a inicio</b>, y escribe tu código.'],
+  ['🚚','Ábrela desde tu pantalla','Siempre entra desde el ícono. Ahí te salen tus entregas.']]],
+ ['📦','Mis pedidos','Lo que te toca entregar',[
+  ['📦','Tu lista','En <b>📦 Mis pedidos</b> ves cada entrega: cliente, dirección, qué lleva y cuánto cobrar.'],
+  ['🔴','Pedido nuevo','Los que tienen 🔴 son nuevos y parpadean hasta que salgas con ellos.'],
+  ['🔔','Avisos','Activa las notificaciones para que te avise cuando te asignen un pedido.']]],
+ ['🗺️','Llegar con el cliente','Mapa y llamada',[
+  ['🗺️','Cómo llegar','Toca <b>🗺️ Cómo llegar</b> y se abre el mapa con la ubicación del cliente.'],
+  ['📞','Llama o escribe','Toca <b>📞 Llamar al cliente</b> o 💬 para mandarle WhatsApp.'],
+  ['⚠️','¿No hay ubicación?','Si dice “Todavía no hay ubicación”, pídesela a Arturo.']]],
+ ['🚚','Salir y entregar','Dos botones, nada más',[
+  ['🚚','Al salir','Toca <b>🚚 Ya voy en camino</b>. Al cliente le avisa que su pedido va para allá.'],
+  ['✅','Al entregar','Toca <b>✅ Ya lo entregué</b>. Se quita de tu lista y el cliente ve que ya se entregó.'],
+  ['💰','Cobro','En cada pedido dice <b>cuánto cobrar</b> y si el cliente ya pagó algo antes. Revísalo antes de tocar la puerta.']]],
+ ['🔠','Modo fácil','Un pedido a la vez, letras grandes',[
+  ['🔠','Actívalo','Arriba toca <b>🔠 Fácil</b>. Te sale un pedido a la vez con botones grandes.'],
+  ['◀️','Pasa de uno a otro','Usa <b>◀ Anterior</b> y <b>Siguiente ▶</b>. Para regresar a la lista toca <b>📋 Normal</b>.']]],
+ ['🙋','Precios y “Ocupo”','Consulta y pide mercancía',[
+  ['🔎','Precios','En <b>🔎 Precios</b> busca cualquier producto para darle precio a un cliente.'],
+  ['🙋','¿Ocupas algo?','Toca <b>“Ocupo esto”</b> en el producto. Si no está, en <b>🙋 Ocupo</b> toca <b>✍️ Pedir otra cosa</b>.'],
+  ['🛒','Ver tienda','Con <b>🛒 Ver tienda</b> enséñale al cliente los productos y precios. Con <b>📤 Compartir mi liga</b> ganas comisión por lo que te compren.']]],
+ ['💵','Corte del día','Al terminar tu ruta',[
+  ['💵','Abre tu corte','Toca <b>💵 Corte</b>. Ya te sale lo cobrado según tus entregas.'],
+  ['⛽','Anota tus gastos','Agrega gasolina u otros gastos en <b>⛽ Gastos</b> y toca <b>💾 Guardar</b>.'],
+  ['📤','Mándalo','Toca <b>📤 Mandar corte a Arturo</b>. Si corriges algo, vuelve a mandarlo.']]]
+];
+
+const css=`#guiaW{position:fixed;inset:0;z-index:9500;background:#0b1220;color:#fff;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif}
+#guiaW .gh{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:#0f1a2e;border-bottom:2px solid #f4b40055}
+#guiaW .gh b{flex:1;font-size:18px}#guiaW .gh button{background:#ffffff14;border:0;color:#fff;border-radius:12px;padding:10px 12px;font:700 15px Poppins,system-ui}
+#guiaW .gb{flex:1;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 20px)}
+#guiaW .gtabs{display:flex;gap:8px;margin-bottom:12px}#guiaW .gtabs button{flex:1;border:2px solid #ffffff25;background:#16223a;color:#fff;border-radius:14px;padding:10px;font:700 15px Poppins,system-ui}#guiaW .gtabs .on{border-color:#f4b400;background:#2a2410}
+#guiaW .gint{margin:2px 2px 14px;font-size:15px;opacity:.85}
+#guiaW .gl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#guiaW .gt{text-align:left;background:linear-gradient(160deg,#1b2a48,#131d33);border:1px solid #ffffff1c;color:#fff;border-radius:18px;padding:14px 12px;font-family:inherit;min-height:128px;display:flex;flex-direction:column;gap:4px}
+#guiaW .gt i{font-style:normal;font-size:34px}#guiaW .gt b{font-size:15px;line-height:1.2}#guiaW .gt small{font-size:12px;opacity:.7;line-height:1.25}
+#guiaW .gs{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px}
+#guiaW .gs .ge{font-size:84px;line-height:1;margin:18px 0 10px;animation:gpop .35s ease}
+#guiaW .gs .gn{font-size:13px;font-weight:700;color:#f4b400;letter-spacing:.5px;text-transform:uppercase}
+#guiaW .gs h3{font-size:24px;margin:6px 0 10px}#guiaW .gs p{font-size:17px;line-height:1.5;opacity:.92;max-width:460px;margin:0}
+#guiaW .gd{display:flex;gap:6px;justify-content:center;margin:22px 0}#guiaW .gd i{width:9px;height:9px;border-radius:6px;background:#ffffff40}#guiaW .gd i.on{width:26px;background:#f4b400}
+#guiaW .gbt{display:flex;gap:10px;width:100%;max-width:460px}#guiaW .gbt button{flex:1;border:0;border-radius:16px;padding:16px;font:700 17px Poppins,system-ui}
+#guiaW .gsig{background:#f4b400;color:#111}#guiaW .gant{background:#ffffff18;color:#fff}
+#guiaW .gwa{display:block;margin:18px auto 0;color:#7ed957;font-weight:700;text-decoration:none;font-size:15px}
+#guiaW .gbor{background:#5a2d82;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+@keyframes gpop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+#guiaBtn{font-size:18px;right:106px!important}body.conGuia .bar .logo{max-width:calc(100% - 152px)}.guiaAj{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid #f4b400;background:#2a2410;color:#fff;font:700 16px Poppins,system-ui;text-align:left}
+#rGuiaB{background:#f4b400!important;color:#111!important}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+let W=null,lista='c',tema=-1,paso=0;
+const temas=()=>lista==='r'?REP:CLI;
+function pinta(){if(!W)return;const b=W.querySelector('.gb'),tt=W.querySelector('.gh b');
+  if(tema<0){tt.textContent='❓ Guía rápida';
+    b.innerHTML=(GUIA_PUB?'':'<div class="gbor">📝 Borrador: solo tú la ves (Máster). Se publica cambiando GUIA_PUB.</div>')
+      +(esMaster()?'<div class="gtabs"><button type="button" data-gtab="c" class="'+(lista==='c'?'on':'')+'">🛍️ Clientes</button><button type="button" data-gtab="r" class="'+(lista==='r'?'on':'')+'">🚚 Repartidores</button></div>':'')
+      +'<p class="gint">'+(lista==='r'?'Todo lo que necesitas para tu ruta. Toca un tema:':'Aprende a usar la app en un minuto. Toca un tema:')+'</p>'
+      +'<div class="gl">'+temas().map((t,i)=>'<button type="button" class="gt" data-gt="'+i+'"><i>'+t[0]+'</i><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join('')+'</div>'
+      +'<a class="gwa" href="https://wa.me/526141077999?text='+encodeURIComponent('Hola, tengo una duda de la app')+'" target="_blank" rel="noopener">💬 ¿Otra duda? Escríbenos al 614 107 7999</a>';
+    b.scrollTop=0;return}
+  const t=temas()[tema],P=t[3],s=P[paso];tt.textContent=t[0]+' '+t[1];
+  b.innerHTML='<div class="gs"><div class="ge">'+s[0]+'</div><div class="gn">Paso '+(paso+1)+' de '+P.length+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p>'
+   +'<div class="gd">'+P.map((x,i)=>'<i class="'+(i===paso?'on':'')+'"></i>').join('')+'</div>'
+   +'<div class="gbt">'+(paso>0?'<button type="button" class="gant" data-gp="-1">◀ Anterior</button>':'')+'<button type="button" class="gsig" data-gp="1">'+(paso<P.length-1?'Siguiente ▶':'✅ Entendido')+'</button></div></div>'}
+function abre(){if(W)return;lista=B().contains('repa')?'r':'c';tema=-1;paso=0;
+  const a=document.getElementById('ajW');if(a){const x=a.querySelector('[data-x]');if(x)x.click();else a.remove()}
+  W=document.createElement('div');W.id='guiaW';W.setAttribute('role','dialog');W.setAttribute('aria-label','Guía rápida');
+  W.innerHTML='<div class="gh"><button type="button" data-gback>← Regresar</button><b></b><button type="button" data-gx aria-label="Cerrar">✕</button></div><div class="gb"></div>';
+  document.body.appendChild(W);pinta()}
+function cierra(){if(W){W.remove();W=null}}
+/* Atrás (flecha ← o atrás del celular): de un tema regresa a la lista; de la lista, cierra */
+function atras(){if(tema>=0){tema=-1;paso=0;pinta()}else cierra()}
+window.ARBA_GUIA_ATRAS=atras;window.ARBA_GUIA=abre;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-guia],[data-gx],[data-gback],[data-gt],[data-gp],[data-gtab]');if(!t)return;
+  if(t.matches('[data-guia]')){e.preventDefault();abre();return}
+  if(t.matches('[data-gx]')){cierra();return}
+  if(t.matches('[data-gback]')){atras();return}
+  if(t.matches('[data-gtab]')){lista=t.dataset.gtab;pinta();return}
+  if(t.matches('[data-gt]')){tema=+t.dataset.gt;paso=0;pinta();W.querySelector('.gb').scrollTop=0;return}
+  if(t.matches('[data-gp]')){const n=temas()[tema][3].length,d=+t.dataset.gp;if(d>0&&paso>=n-1){tema=-1;paso=0}else paso=Math.max(0,paso+d);pinta()}});
+/* Botones: se ponen solo si la guía está publicada o es Máster / prueba */
+function botones(){const v=ver();
+  const aj=document.getElementById('ajBtn');let gb=document.getElementById('guiaBtn');
+  if(v&&aj&&!gb){gb=document.createElement('button');gb.type='button';gb.className='ajbtn';gb.id='guiaBtn';gb.setAttribute('aria-label','Guía rápida');gb.setAttribute('data-guia','');gb.textContent='❓';aj.insertAdjacentElement('afterend',gb)}
+  if(gb)gb.hidden=!v||B().contains('repa');
+  B().toggle('conGuia',!!(gb&&!gb.hidden));
+  const fb=document.getElementById('rFacB');let rb=document.getElementById('rGuiaB');
+  if(v&&fb&&!rb){rb=document.createElement('button');rb.type='button';rb.id='rGuiaB';rb.setAttribute('data-guia','');rb.textContent='❓ Guía';fb.insertAdjacentElement('beforebegin',rb)}
+  if(rb)rb.hidden=!v;
+  const w=document.getElementById('ajW');if(v&&w&&!w.querySelector('.guiaAj')){const h=w.querySelector('h3');if(h)h.insertAdjacentHTML('afterend','<button type="button" class="guiaAj" data-guia>❓ Guía rápida <small style="display:block;font-weight:500;opacity:.8">Aprende a usar la app paso por paso</small></button>')}}
+let tm=0;const mo=new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;botones()},120)});
+const ini=()=>{botones();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})};
+if(document.readyState!=='loading')ini();else document.addEventListener('DOMContentLoaded',ini);
+})();
+</script>
+
 </body>
 </html>
