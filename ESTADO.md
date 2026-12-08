@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 1:00 pm · versión de la app **376**
+Actualizado: 8 dic 2026, 1:00 pm · versión de la app **377**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -76,12 +76,14 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v374 (8 dic):** Arturo: el Máster abría en el calendario. Ahora al abrir NUNCA se reabre una sección sola (se quitó lo de "recordar sección" de 3 min) y `#calAdm` solo se ve dentro de su sección (`#panel:not(.solo) #calAdm{display:none}`).
 - **v375 (8 dic):** PUBLICADOS para todos: ❓ Guía rápida (`GUIA_PUB=true`) y calendario grande de clientes (`CALC_PUB=true`).
 - **v376 (8 dic):** clientes: el campo WhatsApp (`#tel`) quita solo el +52 / 521 y guiones cuando el celular lo autocompleta (`ARBA_TEL10`); siempre 10 dígitos. Antes salía "Haz coincidir el formato".
+- **v377 (8 dic):** Máster → Pedidos → 🏁 Entregados: botón "🧹 Empezar de cero" (`F.reinicioPedidos`): cuenta, confirma con lista y huella; borra `pedidos` y `pedidos_priv` menos los programados de hoy en adelante, limpia `rutas` (ids y e), pone `contador/pedidos` n=776 (siguiente #777) y guarda en `estado/folios.salta` los números que se quedan (el folio los brinca, igual que el 666). No regresa inventario de pedidos borrados.
 - **Regla:** nunca poner el nombre de Arturo en lo que ven clientes o repartidores; usar "la distribuidora".
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
+- v377: tocar 🧹 Empezar de cero y luego hacer el pedido de prueba completo (lanzamiento).
 - v372: calendario arriba y Pedidos por día (Máster).
 - v370: pedidos agrupados por día en Máster → Pedidos.
 - v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.

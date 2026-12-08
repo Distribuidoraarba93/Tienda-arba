@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='376'</script>
+<script>window.ARBA_APPV='377'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2302,7 +2302,14 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    :pedTab==='ace'?sec('✅ Aceptados: confirma por WhatsApp, asigna repartidor y prepara','prep',prep,'No hay pedidos aceptados.')
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
    :pedTab==='prg'?sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
-   :sec('🏁 Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.'))}
+   :sec('🏁 Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.')+'<button type="button" class="sec" data-reini style="width:100%;margin-top:18px;border-color:#e53935;color:#ff8a80">🧹 Empezar de cero (borrar pedidos de prueba)</button>')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-reini]');if(!b)return;const F=window.ARBA_FB;if(!F||!F.reinicioPedidos)return;
+  b.disabled=true;b.textContent='Revisando…';try{const hoy=hoyStr(),r=await F.reinicioPedidos(hoy,true);
+   const lista=r.keep.length?r.keep.map(k=>'• '+pedN(k.p)+' '+k.n+' ('+k.pg+')').join('\n'):'(ninguno)';
+   if(!confirm('🧹 EMPEZAR DE CERO\n\nSe van a BORRAR '+r.del+' pedidos (pruebas, entregados, cancelados y todos los que no son programados).\n\nSe QUEDAN '+r.keep.length+' programados de hoy en adelante:\n'+lista+'\n\nEl siguiente pedido será el #777 (se brincan los números que se quedan).\nEsto NO se puede deshacer. ¿Seguir?')){b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)';return}
+   if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA())){b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)';return}
+   b.textContent='Borrando…';const z=await F.reinicioPedidos(hoy,false);toast('🧹 Listo: se borraron '+z.del+' pedidos. Quedaron '+z.keep.length+' programados. El siguiente es el #777.')}
+  catch(er){console.warn(er);toast('⚠️ No se pudo: '+(er&&er.message||er));b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)'}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;try{pedPinta()}catch(er){console.warn(er);toast('⚠️ No se pudo abrir esa pestaña: '+(er&&er.message||er))}return}
   const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
   const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado')pedConfirmaWA(b.dataset.psig)}});
@@ -2621,7 +2628,7 @@ window.ARBA_FB={ADMIN,
   pushDe(pid){return fs.getDocs(fs.query(fs.collection(db,'push'),fs.where('p','==',pid),fs.limit(1))).then(q=>!q.empty)},
   repasPush(){return fs.getDocs(fs.query(fs.collection(db,'push'),fs.where('rol','==','repa'))).then(q=>{const o={};q.docs.forEach(d=>{const r=d.get('r');if(r)o[r]=(o[r]||0)+1});return o})},
   avisosCuenta(){return fs.getCountFromServer(fs.query(fs.collection(db,'push'),fs.where('rol','==','avisos'))).then(s=>s.data().count)},
-  folio(){const r=fs.doc(db,'contador','pedidos');return fs.runTransaction(db,async tx=>{const d=await tx.get(r);let n=d.exists()?d.data().n+1:777;while(String(n).includes('666'))n++;if(d.exists())tx.update(r,{n});else tx.set(r,{n});return n})},
+  folio(){const r=fs.doc(db,'contador','pedidos');return fs.runTransaction(db,async tx=>{const d=await tx.get(r);let sl=[];try{const z=await fs.getDoc(fs.doc(db,'estado','folios'));sl=(z.exists()&&Array.isArray(z.data().salta))?z.data().salta:[]}catch(e){}/* v377: se brinca el 666 y los números de pedidos que se dejaron al empezar de cero */let n=d.exists()?d.data().n+1:777;while(String(n).includes('666')||sl.includes(n))n++;if(d.exists())tx.update(r,{n});else tx.set(r,{n});return n})},
   invNueva(t,r){return fs.setDoc(fs.doc(db,'invitaciones',t),{r,c:fs.serverTimestamp()})},
   invLee(t){return fs.getDoc(fs.doc(db,'invitaciones',t)).then(d=>d.exists()?d.data():null,()=>null)},
   invReclama(t,u){return fs.updateDoc(fs.doc(db,'invitaciones',t),{u,uf:fs.serverTimestamp()}).then(()=>true,()=>false)},
@@ -2644,6 +2651,22 @@ window.ARBA_FB={ADMIN,
   papDatos(x){const des=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===1&&typeof v.__ts==='number'?fs.Timestamp.fromMillis(v.__ts):Array.isArray(v)?v.map(des):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,y])=>[k,des(y)])):v;return des(JSON.parse(x.d))},
   async papRegresa(x){const d=this.papDatos(x);const r=fs.doc(db,x.col,x.id);if((await fs.getDoc(r)).exists()&&!confirm('Ya existe otro con el mismo código. ¿Reemplazarlo con el de la papelera?'))return false;await fs.setDoc(r,d);await fs.deleteDoc(fs.doc(db,'dueno',x.pid));return true},
   papQuita(pid){return fs.deleteDoc(fs.doc(db,'dueno',pid))},
+ /* v377: 🧹 Empezar de cero: borra todos los pedidos menos los programados de hoy en adelante (sin entregar ni cancelar).
+    prueba=true solo cuenta. También limpia las rutas de los repartidores, deja el folio para que el siguiente sea el #777 y guarda qué números brincar. */
+ async reinicioPedidos(hoy,prueba){const [pr,pu]=await Promise.all([fs.getDocs(fs.collection(db,'pedidos_priv')),fs.getDocs(fs.collection(db,'pedidos'))]);
+  const priv={},st={};pr.docs.forEach(d=>priv[d.id]=d.data());pu.docs.forEach(d=>st[d.id]=d.data().s);
+  const ids=[...new Set([...Object.keys(priv),...Object.keys(st)])],keep=[],del=[];
+  ids.forEach(id=>{const p=priv[id]||{};if(p.pg&&p.pg>=hoy&&!['entregado','cancelado'].includes(st[id]))keep.push(id);else del.push(id)});
+  const K=keep.map(id=>({id,p:priv[id].p||'',n:priv[id].n||'',pg:priv[id].pg}));
+  if(prueba)return {keep:K,del:del.length};
+  const borra=async(col,L)=>{for(let i=0;i<L.length;i+=400){const b=fs.writeBatch(db);L.slice(i,i+400).forEach(id=>b.delete(fs.doc(db,col,id)));await b.commit()}};
+  await borra('pedidos_priv',del.filter(id=>id in priv));await borra('pedidos',del.filter(id=>id in st));
+  const D=new Set(del);try{const R=await fs.getDocs(fs.collection(db,'rutas'));for(const r of R.docs){const x=r.data(),ids2=(x.ids||[]).filter(i=>!D.has(i));const e={};Object.keys(x.e||{}).forEach(i=>{if(!D.has(i))e[i]=x.e[i]});
+    if(ids2.length!==(x.ids||[]).length||Object.keys(e).length!==Object.keys(x.e||{}).length)await fs.updateDoc(r.ref,{ids:ids2,e})}}catch(er){console.warn('rutas',er)}
+  const sl=K.map(k=>+(/(\d+)/.exec(k.p)||[])[1]).filter(n=>n>=777);
+  await fs.setDoc(fs.doc(db,'estado','folios'),{salta:sl,f:fs.serverTimestamp()});
+  await fs.setDoc(fs.doc(db,'contador','pedidos'),{n:776});
+  return {keep:K,del:del.length}},
   async negBorrar(col,id,sinPap){if(!sinPap&&['catalogo','clientes','creditos','listas','patrocinios','rutas','solicitudes'].includes(col)){try{await this.papGuardar(col,id)}catch(e){console.warn('papelera',e);if(!confirm('No se pudo guardar una copia en la 🗑️ Papelera. ¿Borrar de todos modos?'))throw e}}
     return fs.deleteDoc(fs.doc(db,col,id))},
   /* Videos de patrocinios en Firebase Storage (solo el dueño sube; todos los ven) */
