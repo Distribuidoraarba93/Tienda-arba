@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='361'</script>
+<script>window.ARBA_APPV='362'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4614,7 +4614,8 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
   b.addEventListener('click',function(){abrirPanel('')});document.body.appendChild(b);
   var v=document.createElement('button');v.type='button';v.id='duVolver';v.textContent='← Volver a la tienda';v.addEventListener('click',function(){abrir=false;destino='';cierraPanel();revisa()});document.body.appendChild(v)}
  function abrirPanel(k){destino=k||'';if(libre()){irA(destino);return}abrir=true;revisa();location.hash='#panel-arba'}
- function irA(k){var b=k?document.querySelector('#duBar [data-du="'+k+'"]'):document.querySelector('#duBar [data-dped]');if(b)b.click()}
+ /* v362: sin destino ya no abre Pedidos: queda la pantalla principal con la barra del Máster (lo pendiente parpadea) */
+ function irA(k){if(!k){cierraPanel();window.scrollTo(0,0);return}var b=document.querySelector('#duBar [data-du="'+k+'"]');if(b)b.click()}
  window.ARBA_ABREPANEL=abrirPanel;
  /* Pendientes aunque el panel esté cerrado: pedidos por aceptar, programados sin confirmar y solicitudes */
  var vig=null,PN={p:0,g:0,s:0};
@@ -8065,6 +8066,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
  function intenta(){if(hecho)return;var F=window.ARBA_FB;if(!F||!F.admin||!F.admin()||!window.ARBA_ABREPANEL)return;hecho=true;
   var d=null;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
   if(!d||Date.now()-d.t>30*60000)return;
+  /* v362: Pedidos solo se reabre si volviste rápido (ej. de WhatsApp, menos de 3 min); si no, sale la pantalla principal */
+  if(!d.du&&Date.now()-d.t>3*60000)return;
   if(/[?&](nt|ri|repa|c|col|saludo)=/.test(location.search))return;var h=location.hash;if(h&&h!=='#panel-arba')return;
   window.ARBA_ABREPANEL(d.du||'')}
  window.addEventListener('arba-auth',function(){setTimeout(intenta,700)});setTimeout(intenta,3000);
