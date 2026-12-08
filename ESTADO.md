@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 8:45 am · versión de la app **366**
+Actualizado: 8 dic 2026, 8:40 am · versión de la app **367**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -64,12 +64,13 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v364 (8 dic):** se regresó v363 (Arturo: no abría nada: menú, clientes, entregas). Código igual a v362. Revisar la causa antes de rehacer agregar cliente y la flecha.
 - **v365 (8 dic):** v363 otra vez, corregida. Causa del error de v363: al abrir una sección cambia la liga (#panel-arba) y Chrome lo avisa como "atrás"; v363 cerraba el panel ahí. Ahora solo cierra si ya estabas dentro del panel (`estaba`) y no acabas de tocar un botón (`abriendo`, 800 ms). Probado con Playwright (stub de Firebase): Entregas→Producción→Cotizar→Inventario→Clientes y ← regresa una por una hasta la pantalla principal; ➕ Agregar cliente guarda en `registros`.
 - **v366 (8 dic):** al abrir la app Máster sale el ☰ Menú abierto (no la tienda). También al entrar con 🔐 Panel después del candado. No se abre si la liga trae destino (notificación, #panel-arba) o si "Recordar sección" reabrió una sección. Probado con Playwright (stub).
+- **v367 (8 dic):** se quitó lo de v366 (Menú al abrir). Ahora todas las apps empiezan en la tienda: Máster con su barra; reparto entra a la tienda (🚚 Mis pedidos regresa a sus entregas; con liga de notificación `?r=` no). Recordar sección del Máster solo si vuelve en menos de 3 min. Probado con Playwright (stub).
 - **5 dic, 10 pm:** ESTADO.md acortado para gastar menos; todo lo anterior pasó íntegro a `HISTORIAL.md`.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- v366: que al abrir la app Máster salga el ☰ Menú abierto.
+- v367: que todas las apps abran en la tienda (Máster y reparto).
 - v365: que Arturo pruebe ➕ Agregar cliente y la flecha ← / atrás (Máster y reparto).
 - v359 regresada; se rehace de una en una. Hecho: 👥 Clientes (v361, que Arturo lo pruebe). Faltan: calendario + pedidos por repartidor, 📷 foto del pizarrón, ☰ flotante (código en commit 0acf9a3).
 - 🧾 Facturas y ganancia (v357): volver a subir el XML de la A162 (para que se guarde y se pueda ver), revisar renglones, probar 👁️ Ver factura y 📤 Mandar al cliente.
