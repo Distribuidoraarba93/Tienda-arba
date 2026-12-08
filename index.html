@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='373'</script>
+<script>window.ARBA_APPV='374'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -8063,7 +8063,7 @@ const st=document.createElement('style');st.textContent=`
 #calAdm .mcp{background:#0b1525;border:1px solid #d9a23a;border-radius:12px;padding:9px 10px;margin:0 0 8px}#calAdm .mcp.okc{border-color:#2e7d5b}#calAdm .mcp small{display:block;font-size:12px;opacity:.85;margin-top:2px}
 #calAdm .mcpt{display:flex;justify-content:space-between;gap:6px}#calAdm .mcpt em{font-style:normal;font-size:12px;white-space:nowrap}
 #calAdm .mcb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#calAdm .mcb button{flex:1 1 45%}
-#calAdm .mcsh{margin:16px 0 6px;font-size:16px}#calAdm .mcsem{display:grid;gap:6px}
+#panel:not(.solo) #calAdm{display:none}#calAdm .mcsh{margin:16px 0 6px;font-size:16px}#calAdm .mcsem{display:grid;gap:6px}
 #calAdm .mcsd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0b1525;border:1px solid #ffffff1a;border-left:5px solid #ffffff30;border-radius:12px;padding:10px 12px;color:inherit;font:inherit}
 #calAdm .mcsd span{flex:1;min-width:0}#calAdm .mcsd b{display:block;font-size:15px}#calAdm .mcsd small{display:block;font-size:12px;opacity:.75}
 #calAdm .mcsd em{font-style:normal;font-weight:800;font-size:16px;min-width:28px;text-align:center;border-radius:14px;background:#2e7d5b;padding:2px 8px}#calAdm .mcsd em:empty{display:none}#calAdm .mcsd i{font-style:normal;opacity:.5;font-size:20px}
@@ -8142,6 +8142,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
   /* v362: Pedidos solo se reabre si volviste rápido (ej. de WhatsApp, menos de 3 min); si no, sale la pantalla principal */
   /* v367: al abrir la app sale la tienda; solo si volviste rápido (menos de 3 min, ej. de WhatsApp) regresa a la sección donde estabas */
   if(Date.now()-d.t>3*60000)return;
+  /* v374: REGLA de Arturo: al abrir, SIEMPRE la pantalla principal. Ya no se reabre ninguna sección sola. */
+  return;
   if(/[?&](nt|ri|repa|c|col|saludo)=/.test(location.search))return;var h=location.hash;if(h&&h!=='#panel-arba')return;
   window.ARBA_ABREPANEL(d.du||'')}
  window.addEventListener('arba-auth',function(){setTimeout(intenta,700)});setTimeout(intenta,3000);
