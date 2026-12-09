@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='385'</script>
+<script>window.ARBA_APPV='387'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -11,7 +11,7 @@ window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arb
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>/* v309: sin zoom con dos toques (iPhone y Android) */html,body{touch-action:manipulation}</style>
-<style>/* v380 (solo Máster): respuesta inmediata al tocar botones y la lista de productos solo dibuja lo que se ve en pantalla */body.dueno :is(button,a,[role=button]):not(:disabled):active{opacity:.6}body.dueno #grid>.p{content-visibility:auto;contain-intrinsic-size:auto 290px}</style>
+<style>/* v380 (solo Máster): respuesta inmediata al tocar botones y la lista de productos solo dibuja lo que se ve en pantalla */body.dueno :is(button,a,[role=button]):not(:disabled):active{opacity:.6}/* v387: se quitó content-visibility (sospecha de pantalla en blanco en iPhone) */</style>
 <meta name="color-scheme" content="only dark">
 <meta name="darkreader-lock">
 <title>Distribuidora ARBA</title>
