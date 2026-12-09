@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='395'</script>
+<script>window.ARBA_APPV='396'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -532,6 +532,7 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 .rfz-nav{display:flex;gap:10px}.rfz-nav button{flex:1;padding:16px;border-radius:14px;border:1px solid #ffffff55;background:none;color:#fff;font:700 19px system-ui}.rfz-nav button:disabled{opacity:.3}
 #rHola{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#123a24,#0b1220);border:1px solid #f4b40066;font:600 20px Poppins,system-ui;color:#fff}#rHola b{color:#f4b400}#rHola small{display:block;font:500 14px system-ui;opacity:.8;margin-top:2px}
 #repaW .rh button{border:1px solid #ffffff40;background:none;color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap}
+#repaW .rfch{display:block;margin:8px 0;padding:10px 12px;border-radius:14px;border:3px solid #7ed957;background:#7ed95722;text-align:center}#repaW .rfch b{display:block;font-size:26px;line-height:1.15;font-weight:900}#repaW .rfch span{display:block;font-size:19px;font-weight:700;text-transform:capitalize}#repaW .rfch em{display:block;margin-top:4px;font-style:normal;font-size:19px;font-weight:900;color:#ff6b6b}#repaW .rfch.fut{border-color:#a78bfa;background:#a78bfa26}#repaW .rfch.atr{border-color:#ff5252;background:#ff525226}#repaW .rfch.nor{border-color:#ffffff40;background:#ffffff10}#repaW .rfch.nor b{font-size:22px}html.claro #repaW .rfch b,html.claro #repaW .rfch span{color:#0b1525}
 #repaW .rc{background:#152036;border:1px solid #ffffff20;border-radius:14px;padding:12px;margin:10px 0}#repaW .rc.camino{border-color:#f4b400}#repaW .rc.entregado{opacity:.6}.rcob{display:inline-block;background:#f4b40022;border:1px solid #f4b400;border-radius:10px;padding:6px 10px;font-size:1.05em}@keyframes rparpa{0%,100%{box-shadow:0 0 0 3px #e53935,0 0 18px #e5393599;background-color:#e539532e}50%{box-shadow:0 0 0 3px #e5393533;background-color:transparent}}#repaW .rnuevo{animation:rparpa 1s ease-in-out infinite;border-color:#e53935!important}body.rhaynuevo #rVolver{animation:rparpa 1s ease-in-out infinite;background:#b71c1c;color:#fff}body.rhaynuevo [data-rtab="e"]:not(.on){animation:rparpa 1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#repaW .rnuevo,body.rhaynuevo #rVolver,body.rhaynuevo [data-rtab="e"]{animation-duration:2.5s}}
 #repaW .rt{display:flex;justify-content:space-between}#repaW .rc p{margin:6px 0}#repaW a{color:#7ed957;font-weight:700}#repaW pre{white-space:pre-wrap;font:14px Poppins,system-ui;background:#0b1220;border-radius:10px;padding:8px;margin:6px 0}
 #repaW .rb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#repaW .rb button{padding:12px;border-radius:12px;font-weight:700}
@@ -2998,6 +2999,14 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     if(m)return 'https://www.google.com/maps/dir/?api=1&destination='+m[1]+','+m[2];
     if(/^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl|apple\.com)\/\S*$/i.test(u))return u;
     const q=u||x.d;return q?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q+(/chihuahua/i.test(q)?'':' Chihuahua')):''};
+  /* v396: fecha de entrega en grande en cada pedido */
+  const ymdL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const diaE=x=>{const k=x&&x.pg;if(!k||!/^\d{4}-\d\d-\d\d$/.test(k))return null;const [y,m,d]=k.split('-').map(Number),f=new Date(y,m-1,d),h=new Date();h.setHours(0,0,0,0);return {dd:Math.round((f-h)/864e5),nom:f.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}).replace(',',''),dia:f.toLocaleDateString('es-MX',{weekday:'long'}).toUpperCase()}};
+  const fechaBox=(x,s)=>{const D=diaE(x),hr=x.pf?`<span>🕐 ${esc(x.pf)}</span>`:'';
+    if(!D){if(!x.fa)return '';const f=new Date(x.fa);return `<div class="rfch nor"><b>📅 Lo antes posible</b><span>Llegó el ${esc(f.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}).replace(',',''))}</span>${hr}</div>`}
+    const fin=s==='entregado',c=D.dd===0?'hoy':D.dd>0?'fut':(fin?'nor':'atr'),t=D.dd===0?'Entregar HOY':D.dd===1?'Entregar MAÑANA':D.dd>1?'Entregar el '+D.dia:fin?'Era para el '+D.dia:'⚠️ ATRASADO · era para el '+D.dia;
+    return `<div class="rfch ${c}"><b>📅 ${esc(t)}</b><span>${esc(D.nom)}</span>${hr}${D.dd>0&&!fin?'<em>⛔ Todavía NO se entrega</em>':''}</div>`};
+  const ordF=x=>{const k=x&&x.pg;return k&&/^\d{4}-\d\d-\d\d$/.test(k)?k:(x&&x.fa?ymdL(new Date(x.fa)):'0')};
   function pinta(){const L=document.getElementById('rLst');if(!ruta){L.innerHTML='<p class="note">Este código de entregas no existe. Pídele la liga a Distribuidora ARBA.</p>';return}
     {const M=(ruta.m||[]).slice(-3).reverse(),mb=document.getElementById('rMsg');if(mb)mb.innerHTML=M.length?'<div class="rmsg"><b>📢 Avisos del dueño</b>'+M.map(x=>`<div><span>${new Date(x.f).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>${esc(x.t)}</div>`).join('')+'</div>':'';
      const pb=document.getElementById('rPush'),F=FB();if(pb){if(F&&F.pushListo&&F.pushListo()&&localStorage.getItem('arba-push-repa')){pb.innerHTML='';if(!pinta.pr){pinta.pr=1;F.pushActivar({rol:'repa',r:RC},Promise.resolve('granted')).catch(()=>{})}}
@@ -3006,16 +3015,16 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     document.getElementById('rNom').textContent='';
     {const h=document.getElementById('rHola'),nm=nomLimpio(ruta.n);if(h){h.hidden=!nm;h.innerHTML=nm?'👋 Hola, <b>'+esc(nm)+'</b><small>Aquí están tus pedidos</small>':''}if(nm)document.title='ARBA · '+nm}
     const facil=esFacil();document.body.classList.toggle('rfacil',facil);{const fb=document.getElementById('rFacB');if(fb)fb.textContent=facil?'📋 Normal':'🔠 Fácil'}
-    const ids=(ruta.ids||[]).filter(id=>ruta.e&&ruta.e[id]);const pend=ids.filter(id=>!['entregado','cancelado'].includes(st[id]));document.body.classList.toggle('rhaynuevo',pend.some(id=>(st[id]||'aceptado')!=='camino'));const hech=ids.filter(id=>st[id]==='entregado');
+    const ids=(ruta.ids||[]).filter(id=>ruta.e&&ruta.e[id]);const pend=ids.filter(id=>!['entregado','cancelado'].includes(st[id])).map((id,i)=>[id,i]).sort((a,b)=>{const p=ordF(ruta.e[a[0]]),q=ordF(ruta.e[b[0]]);return p<q?-1:p>q?1:a[1]-b[1]}).map(a=>a[0]);document.body.classList.toggle('rhaynuevo',pend.some(id=>(st[id]||'aceptado')!=='camino'));const hech=ids.filter(id=>st[id]==='entregado');
     const card=id=>{const x=ruta.e[id],s=st[id]||'aceptado',tel=(x.tel||'').replace(/\D/g,''),mp=mapa(x);
       const nv=!['camino','entregado','cancelado'].includes(s);
-      return `<div class="rc ${s}${nv?' rnuevo':''}"><div class="rt"><b>${nv?'🔴 ':''}${esc(T().pedN(x.p))}</b><span>${ESTN[s]||s}</span></div><p><b>${esc(x.n)}</b>${tel?` · <a href="tel:${tel}">📞 ${esc(x.tel)}</a> · <a href="https://wa.me/52${tel.slice(-10)}" target="_blank" rel="noopener">💬</a>`:''}</p>
+      return `<div class="rc ${s}${nv?' rnuevo':''}"><div class="rt"><b>${nv?'🔴 ':''}${esc(T().pedN(x.p))}</b><span>${ESTN[s]||s}</span></div>${fechaBox(x,s)}<p><b>${esc(x.n)}</b>${tel?` · <a href="tel:${tel}">📞 ${esc(x.tel)}</a> · <a href="https://wa.me/52${tel.slice(-10)}" target="_blank" rel="noopener">💬</a>`:''}</p>
       ${x.d?`<p>📍 ${esc(x.d)}</p>`:''}${mp?`<a class="rmap" href="${esc(mp)}" target="_blank" rel="noopener">🗺️ Cómo llegar${x.u?' <small>(ubicación del cliente)</small>':''}</a>`:''}
       <pre>${esc(x.i)}</pre><p>${cobTxt(x)}</p>${comBox(id,x)}
       ${s==='entregado'?'':`<div class="rb">${s!=='camino'?`<button type="button" class="sec" data-rs="camino" data-id="${id}">🚚 Salí en camino</button>`:''}<button type="button" class="go" data-rs="entregado" data-id="${id}">✅ Entregado</button></div>`}</div>`};
     if(facil){if(!pend.length){L.innerHTML='<div class="rfz"><h2>🎉 No tienes pedidos pendientes</h2><p>Cuando te asignen una, aquí te sale.</p></div>';return}
       fi=Math.max(0,Math.min(fi,pend.length-1));const id=pend[fi],x=ruta.e[id],s=st[id]||'aceptado',tel=(x.tel||'').replace(/\D/g,''),mp=mapa(x);marcaVistos([id]);
-      L.innerHTML=`<div class="rfz${s!=='camino'?' rnuevo':''}"><p class="rfz-c">${s!=='camino'?'🔴 Pedido nuevo · ':''}Pedido <b>${fi+1}</b> de <b>${pend.length}</b> · ${ESTN[s]||s}</p><h2>${esc(T().pedN(x.p))}</h2>
+      L.innerHTML=`<div class="rfz${s!=='camino'?' rnuevo':''}"><p class="rfz-c">${s!=='camino'?'🔴 Pedido nuevo · ':''}Pedido <b>${fi+1}</b> de <b>${pend.length}</b> · ${ESTN[s]||s}</p><h2>${esc(T().pedN(x.p))}</h2>${fechaBox(x,s)}
        <p class="rfz-n">👤 ${esc(x.n)}</p>${x.d?`<p class="rfz-d">📍 ${esc(x.d)}</p>`:''}
        ${mp?`<a class="rbig rmapb" href="${esc(mp)}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`:'<p class="rfz-d">⚠️ Todavía no hay ubicación. Pídela al dueño.</p>'}
        ${tel?`<a class="rbig rtel" href="tel:${tel}">📞 Llamar al cliente</a>`:''}
@@ -3170,6 +3179,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
         f.hidden=true;f.innerHTML='';T().toast(tipo==='aviso'?'Aviso enviado ✅ Gracias':'Solicitud enviada ✅ Te avisan cuando esté lista');if(!document.getElementById('rSol').hidden)solPinta()}
       catch(er){console.warn(er);T().toast('No se pudo enviar. Revisa tu internet.');b.disabled=false}return}
     if('rsal' in b.dataset){if(window.ARBA_VER){window.ARBA_VERSET('');return}try{localStorage.removeItem('arba-repa')}catch(er){}location.href=location.pathname;return}
+    if(b.dataset.rs&&!('rt' in b.dataset)){const D=diaE(ruta&&ruta.e[b.dataset.id]);if(D&&D.dd>0&&!(await rConf('⛔ OJO: este pedido es para el '+D.nom.toUpperCase()+', NO para hoy.\n\n¿De verdad '+(b.dataset.rs==='entregado'?'ya lo entregaste':'ya vas a llevarlo')+'?','Sí, '+(b.dataset.rs==='entregado'?'ya lo entregué':'voy a llevarlo'),'No, es para otro día')))return}
     if(b.dataset.rs==='camino'&&!('rt' in b.dataset)){const cont=b.parentElement,ya=cont.nextElementSibling;if(ya&&ya.classList.contains('rtq')){ya.remove();return}
       const d=document.createElement('div');d.className='rtq'+(esFacil()?' fac':'');const id=b.dataset.id;
       d.innerHTML='<p>¿En cuánto llegas más o menos?</p><div>'+['10 min','20 min','30 min','45 min','1 hora'].map(x=>`<button type="button" class="go" data-rs="camino" data-id="${id}" data-rt="${x}">${x}</button>`).join('')+`<button type="button" class="sec" data-rs="camino" data-id="${id}" data-rt="">No sé</button></div>`;
@@ -3230,10 +3240,14 @@ function pinta(){const box=sec.querySelector('#entLst'),res=sec.querySelector('#
   <div class="repbtns"><button type="button" class="go" data-rep-wa="${r.id}">📤 Mandar app</button><button type="button" class="sec" data-rep-msg="${r.id}">💬 Aviso</button><button type="button" class="sec" data-rep-quita="${r.id}">🔒 Quitar celular</button><button type="button" class="sec repdel" data-rep-del="${r.id}">🗑️ Borrar</button></div></div>`).join(''):'<p class="note">Agrega a tus repartidores para asignarles pedidos.</p>'}
 sec.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.erep)return;const S=window.__entAb||(window.__entAb=new Set());d.open?S.add(d.dataset.erep):S.delete(d.dataset.erep)},true);
 sec.addEventListener('change',e=>{const s=e.target.closest('[data-asig]');if(!s)return;asignar(s.dataset.asig,s.value)});
+/* v396: fecha de entrega para la app de reparto: pg = día programado, pf = horario, fa = cuándo llegó */
+function rFecha(r){const o={};if(r.pg&&/^\d{4}-\d\d-\d\d$/.test(r.pg))o.pg=r.pg;if(r.pf)o.pf=String(r.pf).slice(0,40);const m=r.c&&r.c.toMillis?r.c.toMillis():0;if(m)o.fa=m;return o}
+/* v396: a los pedidos ya asignados antes de esto les agrega su fecha (una vez) */
+const rFechaVa=new Set();function rFechaRellena(){const F=FB();if(!F||!PED||!PED.length||!RUT||!RUT.length)return;RUT.forEach(ra=>{Object.keys(ra.e||{}).forEach(id=>{const x=ra.e[id],r=PED.find(y=>y.id===id);if(!r)return;const f=rFecha(r),kv=id+'|'+(f.pg||'')+'|'+(f.pf||'');if(rFechaVa.has(kv))return;if((f.pg||'')===(x.pg||'')&&(f.pf||'')===(x.pf||'')&&(!f.fa||x.fa))return;rFechaVa.add(kv);F.docMerge('rutas',ra.id,{e:{[id]:f}}).catch(er=>{console.warn('rFecha',er);rFechaVa.delete(kv)})})})}
 async function asignar(id,nv){const F=FB(),old=asignado(id),r=PED.find(x=>x.id===id);if(!r){T().toast('Espera un segundo, cargando pedidos…');return}
   const uAnt=(()=>{const o=RUT.find(x=>x.id===old);return o&&o.e&&o.e[id]&&o.e[id].u||''})(),coAnt=(()=>{const o=RUT.find(x=>x.id===old);return o&&o.e&&o.e[id]&&o.e[id].co||null})();
   try{if(old&&old!==nv){const o=RUT.find(x=>x.id===old);const e2={...(o.e||{})};delete e2[id];await F.docSet('rutas',old,{n:o.n,m:o.m||[],f:!!o.f,ik:window.ARBA_IKV||o.ik||'',ids:(o.ids||[]).filter(x=>x!==id),e:e2})}
-    if(nv){const n=RUT.find(x=>x.id===nv);const e2={...(n.e||{})};e2[id]={p:r.p||'',n:r.n||'',tel:r.tel||'',d:r.d||'',i:itemsTxt(r.i),T:r.T||'',g:r.g||'',a:(window.ARBA_ANTDE?(window.ARBA_ANTDE(r)?r.a:''):(r.a||'')),...(r.no?{no:String(r.no).slice(0,300)}:{}),u:(e2[id]&&e2[id].u)||uAnt||'',...(((e2[id]&&e2[id].co)||coAnt)?{co:(e2[id]&&e2[id].co)||coAnt}:{})};
+    if(nv){const n=RUT.find(x=>x.id===nv);const e2={...(n.e||{})};e2[id]={p:r.p||'',n:r.n||'',tel:r.tel||'',d:r.d||'',i:itemsTxt(r.i),T:r.T||'',g:r.g||'',a:(window.ARBA_ANTDE?(window.ARBA_ANTDE(r)?r.a:''):(r.a||'')),...rFecha(r),...(r.no?{no:String(r.no).slice(0,300)}:{}),u:(e2[id]&&e2[id].u)||uAnt||'',...(((e2[id]&&e2[id].co)||coAnt)?{co:(e2[id]&&e2[id].co)||coAnt}:{})};
       await F.docSet('rutas',nv,{n:n.n,m:n.m||[],f:!!n.f,ik:window.ARBA_IKV||n.ik||'',ids:[...new Set([...(n.ids||[]),id])].slice(-80),e:e2});
       if(['recibido'].includes(r.s))await F.cambiar(id,{s:'aceptado'});T().toast('Asignado a '+n.n+' 🚚')}else if(old)T().toast('Pedido sin repartidor')}
   catch(err){console.warn(err);T().toast('No se pudo asignar. ¿Ya publicaste las reglas de Firebase?')}}
@@ -3261,7 +3275,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
    else if(b.dataset.repDel){if(confirm('¿Borrar este repartidor? Ya no podrá ver entregas.')&&await window.ARBA_HUELLA())await F.negBorrar('rutas',b.dataset.repDel)}
   }catch(err){console.warn(err);T().toast('No se pudo. ¿Ya publicaste las reglas de Firebase?')}});
 function iniciar(){const F=FB();un.forEach(f=>f());un=[];if(!F||!F.admin||!F.admin()||!(window.ARBA_LOCK&&window.ARBA_LOCK.ok()))return;
-  un.push(F.negVer('rutas',L=>{RUT=(L||[]).sort((a,b)=>a.n.localeCompare(b.n));pinta();if(window.ARBA_PEDPINTA)window.ARBA_PEDPINTA()}),F.lista(rows=>{PED=rows;pinta()}));
+  un.push(F.negVer('rutas',L=>{RUT=(L||[]).sort((a,b)=>a.n.localeCompare(b.n));pinta();rFechaRellena();if(window.ARBA_PEDPINTA)window.ARBA_PEDPINTA()}),F.lista(rows=>{PED=rows;pinta();rFechaRellena()}));
   if(F.cotRepaLista)un.push(F.cotRepaLista(L=>{CRL=L||[];crPinta()}));corDiaVer(CDIA)}
 /* ===== v319: cortes del día de los repartidores y sus cotizaciones ===== */
 let CRL=[],CORL=[],CDIA='',corUn=null;

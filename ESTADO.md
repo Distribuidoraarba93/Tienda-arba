@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 1:15 pm · versión de la app **395**
+Actualizado: 9 dic 2026, 4:50 pm · versión de la app **396**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -100,10 +100,12 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v393 (9 dic, compu, clientes y Máster):** desde 1024 px: `html{zoom:.86}` (l-chica .78, l-grande .96), ancho hasta 1560 px, productos con más columnas (`minmax(188px)`), barra de categorías sin deslizar (se acomoda en 2 renglones), Ofertas/Lo más pedido en una sola fila de cuadrícula, Negocios amigos más bajo, barra del Máster centrada y el panel del Máster se abre como ventana a la derecha (`body.dueno:not(.dlock) #panel`). Falta confirmar con Arturo cómo se ve el panel lateral con su sesión.
 - **v394 (9 dic, compu):** banners de arriba (`#slides`) y Negocios amigos (`#aRow`) salen 2 por pantalla, más altos (330/340 px), snap al inicio; el carrusel avanza de una tarjeta (`W()`/`aW()` = ancho de tarjeta + gap) y los puntos marcan las 2 visibles. Si solo hay un negocio amigo, ocupa todo el ancho. Clips centrados. En celular sigue 1 por pantalla.
 - **v395 (9 dic, compu):** productos en hileras de 4 (`.grid` y Ofertas/Lo más pedido, foto 230 px) y clips más grandes (aro 104 px). Respeta Ajustes de tamaño de foto (f-chicas/f-grandes) y vista en lista.
+- **v396 (9 dic, reparto + Máster):** cada pedido del repartidor trae cuadro grande con la fecha de entrega: verde HOY, morado MAÑANA/otro día con "⛔ Todavía NO se entrega", rojo ATRASADO; sin programar: "Lo antes posible · llegó el (día)". Pendientes ordenados por fecha. Si toca Salí en camino o Entregado en uno de otro día, sale aviso "NO es para hoy". Al asignar se mandan `pg`, `pf`, `fa` en `rutas.e`; `rFechaRellena()` se los pone a los ya asignados al abrir Entregas en el Máster.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
+- v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. ¿Pedidos sin programar deben calcular día (ej. después de 3 pm = día siguiente)?
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).
 - v372: calendario arriba y Pedidos por día (Máster).
