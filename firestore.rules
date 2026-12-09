@@ -240,7 +240,12 @@ service cloud.firestore {
 
     match /solicitudes/{id} {
       allow get: if true;
-      allow list, update, delete: if esAdmin();
+      allow list, delete: if esAdmin();
+      // v389: el repartidor puede contestar la respuesta de la distribuidora (solo rr y rrf)
+      allow update: if esAdmin() || ('rsp' in resource.data
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rr', 'rrf'])
+        && request.resource.data.rr is string && request.resource.data.rr.size() > 0 && request.resource.data.rr.size() <= 200
+        && request.resource.data.rrf == request.time);
       allow create: if request.resource.data.keys().hasOnly(['r', 'n', 't', 'k', 'pn', 'q', 'nota', 's', 'f'])
         && request.resource.data.r is string && request.resource.data.r.size() < 40
         && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))

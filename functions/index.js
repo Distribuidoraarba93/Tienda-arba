@@ -103,6 +103,13 @@ exports.solRespuesta = onDocumentUpdated('solicitudes/{id}', async e => {
   await enviar(await tokens({rol: 'repa', r: b.r}), {title: '📨 La distribuidora te contestó · ' + (b.pn || 'tu solicitud'), body: b.rsp, url: TIENDA + '?r=' + b.r, tag: 'solr-' + e.params.id});
 });
 
+// 3a2) El repartidor te contesta (v389) → te llega a ti
+exports.solContesta = onDocumentUpdated('solicitudes/{id}', async e => {
+  const a = e.data.before.data() || {}, b = e.data.after.data() || {};
+  if (!b.rr || (a.rr === b.rr && String(a.rrf) === String(b.rrf))) return;
+  await alDueno('rep', {title: '💬 ' + (b.n || 'Repartidor') + ' te contestó · ' + (b.pn || 'solicitud'), body: b.rr, url: TIENDA + '?dueno=1#panel-arba', tag: 'solrr-' + e.params.id});
+});
+
 // 3b) Cotización para el repartidor (v319): al crearla le llega a él; cuando la confirma o rechaza, te llega a ti
 const pesos = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' pesos';
 exports.cotRepaNueva = onDocumentCreated('cotrepa/{id}', async e => {

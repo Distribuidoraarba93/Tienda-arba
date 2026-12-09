@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='388'</script>
+<script>window.ARBA_APPV='389'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2666,6 +2666,8 @@ window.ARBA_FB={ADMIN,
   solVer(cb){return fs.onSnapshot(fs.query(fs.collection(db,'solicitudes'),fs.orderBy('f','desc'),fs.limit(100)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   solResp(id,t){return fs.updateDoc(fs.doc(db,'solicitudes',id),{rsp:String(t).trim().slice(0,300),rspf:fs.serverTimestamp(),s:'listo'})},
   solListo(id,s){return fs.updateDoc(fs.doc(db,'solicitudes',id),{s})},
+  /* v389: el repartidor le contesta a la distribuidora (solo campos rr y rrf) */
+  solRR(id,t){return fs.updateDoc(fs.doc(db,'solicitudes',id),{rr:String(t).trim().slice(0,200),rrf:fs.serverTimestamp()})},
   negVer(col,cb){return fs.onSnapshot(fs.collection(db,col),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   negGuardar(col,id,d){return fs.setDoc(fs.doc(db,col,id),d)},
   /* v331: 🗑️ Papelera. Antes de borrar, se guarda una copia en dueno/pap_… (30 días) para poder regresarla */
@@ -2999,8 +3001,17 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   const SOLST={pendiente:'⏳ Pendiente',listo:'✅ Listo'};
   async function solPinta(){const box=document.getElementById('rSol'),L=misSol();
     box.innerHTML=cotHtml()+`<div class="rc"><b>🙋 ¿Ocupas algo?</b><p class="note" style="margin:6px 0">Búscalo en <b>🔎 Precios</b> y toca <b>“Ocupo esto”</b>. Si no está en la lista, pídelo aquí:</p><button type="button" class="go" style="width:100%;padding:12px;border-radius:12px" data-ocupo="" data-pn="">✍️ Pedir otra cosa</button></div><h4 style="margin:14px 0 6px">Mis solicitudes</h4><div id="rSolL">${L.length?'<p class="note">Cargando…</p>':'<p class="note">Todavía no has pedido nada.</p>'}</div>`;
-    if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente'),rsp:d&&d.rsp||''}}));
-    const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>${x.rsp?`<div class="rrsp">📨 Distribuidora ARBA: ${esc(x.rsp)}</div>`:''}`).join('')}
+    if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente'),rsp:d&&d.rsp||'',rr:d&&d.rr||''}}));
+    const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>${x.rsp?`<div class="rrsp">📨 Distribuidora ARBA: ${esc(x.rsp)}</div>`+rrHtml(x):''}`).join('')}
+  /* v389 (BORRADOR RR_PUB=false): el repartidor contesta la respuesta de la distribuidora ("Gracias, voy por ellos"). Mientras sea borrador solo sale en rutas de prueba (nombre con Arturo o prueba) o con ?rrprueba=1 */
+  const RR_PUB=false;
+  try{const q=new URLSearchParams(location.search).get('rrprueba');if(q==='1')localStorage.setItem('arba-rrprueba','1');if(q==='0')localStorage.removeItem('arba-rrprueba')}catch(e){}
+  const rrVe=()=>{if(RR_PUB)return true;try{if(localStorage.getItem('arba-rrprueba')==='1')return true}catch(e){}return /arturo|prueba/i.test(ruta&&ruta.n||'')};
+  function rrHtml(x){if(!rrVe())return '';
+    return (x.rr?`<div class="rrsp" style="background:#4d8dff18;color:#bcd4ff">💬 Tú: ${esc(x.rr)}</div>`:'')+`<div class="rrq" style="display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px">${['👍 Gracias, voy por ellos','👌 Ok, gracias'].map(t=>`<button type="button" class="sec" style="padding:8px 10px;border-radius:10px" data-rrs="${esc(x.id)}" data-rrt="${esc(t)}">${esc(t)}</button>`).join('')}<input id="rrTx-${esc(x.id)}" maxlength="200" placeholder="O escribe tu respuesta…" style="flex:1 1 100%;padding:10px;border-radius:10px"><button type="button" class="go" style="padding:8px 12px;border-radius:10px" data-rrs="${esc(x.id)}">📨 Contestar</button></div>`}
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-rrs]');if(!b||!document.getElementById('rSol')||!document.getElementById('rSol').contains(b))return;
+    const id=b.dataset.rrs,inp=document.getElementById('rrTx-'+id),t=b.dataset.rrt||(inp?inp.value:'');if(!String(t).trim()){T().toast('Escribe tu respuesta');if(inp)inp.focus();return}
+    b.disabled=true;try{await FB().solRR(id,t);T().toast('📨 Le llegó a la distribuidora');solPinta()}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo enviar. Revisa tu internet.')}});
   /* v317: desde la tienda del repartidor, lo que escoge se manda como "Ocupo" (no es pedido). Se junta en pocas solicitudes para no llenarte de avisos */
   window.ARBA_REPA_OCUPO=async(lineas,para,nota,nP)=>{const nPr=nP||lineas.length;const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
     const grupos=[];let cur=[];const cabe=L=>(pre+L.join(' · ')).length<=300;lineas.forEach(l=>{if(cur.length&&!cabe([...cur,l])){grupos.push(cur);cur=[]}cur.push(l.slice(0,280))});if(cur.length)grupos.push(cur);
@@ -4240,7 +4251,7 @@ function solPinta(){const L=sol.querySelector('#solL');if(!SOLS){L.innerHTML='<p
   const p=SOLS.filter(x=>x.s==='pendiente'),h=SOLS.filter(x=>x.s!=='pendiente').slice(0,15);badge('solN',p.length);
   const fe=x=>x.f&&x.f.toDate?x.f.toDate().toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
   const card=x=>`<div class="solc ${x.t==='aviso'?'av':''} ${x.s}"><div><b>${x.t==='aviso'?'⚠️ Se está acabando':'🙋 Ocupa'}: ${esc(x.pn)}${x.q?' · '+x.q+' pzas':''}</b>${x.k&&x.t==='aviso'&&qDe(x.k)!=null?`<span>Tu inventario dice: ${qDe(x.k)}</span>`:''}<span>🚚 ${esc(x.n||x.r)} · ${fe(x)}</span>${x.nota?`<i>“${esc(x.nota)}”</i>`:''}</div>
-    <div class="solb">${x.t==='ocupo'?`<button type="button" class="go" data-sab="${x.id}">👁️ Abrir</button>`:''}${x.s==='pendiente'?`<button type="button" class="${x.t==='ocupo'?'sec':'go'}" data-sok="${x.id}">✅ Listo</button>`:`<button type="button" class="sec" data-sdel="${x.id}">Borrar</button>`}</div></div>${x.rsp?`<div class="solrsp">📨 Le contestaste: ${esc(x.rsp)}</div>`:''}${SAB===x.id?solDet(x):''}`;
+    <div class="solb">${x.t==='ocupo'?`<button type="button" class="go" data-sab="${x.id}">👁️ Abrir</button>`:''}${x.s==='pendiente'?`<button type="button" class="${x.t==='ocupo'?'sec':'go'}" data-sok="${x.id}">✅ Listo</button>`:`<button type="button" class="sec" data-sdel="${x.id}">Borrar</button>`}</div></div>${x.rsp?`<div class="solrsp">📨 Le contestaste: ${esc(x.rsp)}</div>`:''}${x.rr?`<div class="solrsp" style="color:#8fb8ff">💬 ${esc(x.n||'Repartidor')} contestó: ${esc(x.rr)}</div>`:''}${SAB===x.id?solDet(x):''}`;
   L.innerHTML=(p.length?p.map(card).join(''):'<p class="note">🎉 No hay solicitudes pendientes.</p>')+(h.length?'<p class="note" style="margin:10px 0 4px"><b>Ya atendidas</b></p>'+h.map(card).join(''):'')}
 sol.addEventListener('click',async e=>{const ab=e.target.closest('[data-sab]');if(ab){SAB=SAB===ab.dataset.sab?'':ab.dataset.sab;solPinta();return}
   const q=e.target.closest('[data-sq]');if(q){const t=sol.querySelector('#solTx');if(t){t.value=q.dataset.sq;t.focus()}return}
