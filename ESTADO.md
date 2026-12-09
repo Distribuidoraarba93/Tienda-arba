@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 4:50 pm · versión de la app **399**
+Actualizado: 9 dic 2026, 4:50 pm · versión de la app **400**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -104,6 +104,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v397 (9 dic, reparto):** pedidos de otro día ya NO se pueden marcar en camino ni entregado: en vez de los botones sale "⛔ Se activa el (DÍA)" (`rBloq`), también en modo fácil. El Máster sí puede cambiarlo.
 - **v398 (9 dic, reparto + Máster):** en pedidos bloqueados de otro día el repartidor tiene "🙋 Pedir permiso para entregarlo antes": crea solicitud `ocupo` con `k:'adel:ID'`. En Máster → Solicitudes salen ✅ Autorizar / ❌ No; Autorizar pone `ad:1` en `rutas.e[ID]` y desbloquea los botones; ambos le contestan al repartidor. Sin programar = "Lo antes posible" sin bloqueo (Arturo programa a mano los que no alcanza).
 - **v399 (9 dic, Máster → 📝 Producción del día):** "📲 Mandar a la app de repartidores" (solo hoy o días que vienen): lista por repartidor → cliente (sin Ruta ni Arturo) con productos, precio y total; palomitas para quitar. Crea un pedido real por cliente (folio, aceptado, `pg` = ese día, productos como texto `cant*nombre a precio`, pago Por definir) y lo mete a `rutas.e` del repartidor (ruta por nombre con `ARBA_RN`). Lo mandado se anota en `dueno/pzped-FECHA` y no se repite. Arturo lo pidió para que los repartidores se acostumbren a la app.
+- **v400 (9 dic, reparto):** el botón Salir de la app de reparto ahora pide confirmación (borraba `arba-repa` y luego pedía código). Arturo reportó que a un repartidor la app "se cerraba" y pedía código; la actualización sola NO borra el código. Para dar acceso otra vez: Máster → Entregas → 📤 Mandar app.
 
 ## Pendientes
 

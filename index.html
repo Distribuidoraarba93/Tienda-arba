@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='399'</script>
+<script>window.ARBA_APPV='400'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3181,7 +3181,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
         const L=misSol();L.push({id,t:tipo,pn,q,f:Date.now()});try{localStorage.setItem(SKEY,JSON.stringify(L.slice(-40)))}catch(er){}
         f.hidden=true;f.innerHTML='';T().toast(tipo==='aviso'?'Aviso enviado ✅ Gracias':'Solicitud enviada ✅ Te avisan cuando esté lista');if(!document.getElementById('rSol').hidden)solPinta()}
       catch(er){console.warn(er);T().toast('No se pudo enviar. Revisa tu internet.');b.disabled=false}return}
-    if('rsal' in b.dataset){if(window.ARBA_VER){window.ARBA_VERSET('');return}try{localStorage.removeItem('arba-repa')}catch(er){}location.href=location.pathname;return}
+    if('rsal' in b.dataset){if(window.ARBA_VER){window.ARBA_VERSET('');return}/* v400: Salir borra la activación; antes se salían por accidente y les pedía código */if(!(await rConf('⚠️ ¿Seguro que quieres SALIR?\n\nSi sales, para volver a entrar vas a necesitar una liga nueva de la distribuidora.','Sí, salir','No, quedarme')))return;try{localStorage.removeItem('arba-repa')}catch(er){}location.href=location.pathname;return}
     if(b.dataset.rs&&!('rt' in b.dataset)){const D=diaE(ruta&&ruta.e[b.dataset.id]);if(D&&D.dd>0&&!ruta.e[b.dataset.id].ad){T().toast('⛔ Este pedido es para el '+D.nom+'. Se activa ese día.');return}}
     if(b.dataset.radel){const id=b.dataset.radel,x=ruta&&ruta.e[id];if(!x)return;const D=diaE(x);
       if(!(await rConf('¿Pedirle permiso a la distribuidora para entregar ANTES el pedido '+T().pedN(x.p)+'?\n(Es para el '+(D?D.nom:'otro día')+')','🙋 Sí, pedir permiso','Cancelar')))return;
