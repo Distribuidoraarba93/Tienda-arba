@@ -119,7 +119,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - Vaso Inix 8 oz suelto: confirmar si trae paquetes de 50.
 - Salchicha de pavo Frankfurt (a48): ¿es Bafar?
 
-**Para lanzar:**
+**Para lanzar:** YA SE LANZÓ (8 dic): la usan los repartidores y varios clientes. Cuidar mucho los cambios (siempre borrador primero). Lo que queda de esta lista es por probar:
 - Pedido de prueba de principio a fin con repartidor (#784, #785; el #785 sin repartidor). Probar reparto en iPhone.
 - Borrar pedidos de prueba.
 - Probar avisos: activarlos como cliente y ver "1 cliente lo recibe" en el Máster.
