@@ -2896,7 +2896,7 @@ if(qi&&!qs0.get('dueno')){
     pantalla(`<p class="raok">✅ ¡Listo! Tu app ya quedó activada en este celular.</p><button type="button" class="rbig rok" id="raIns">📲 Instalar app</button><div id="raPasos" hidden>${pasosHTML()}</div><button type="button" class="rbig rmapb" id="raAbre">Abrir mis entregas</button>`);
     document.getElementById('raIns').onclick=instalar;document.getElementById('raAbre').onclick=()=>location.replace(location.pathname+'?repa=1')});
   return}
-if(!RC&&esIOS&&yaApp&&qs0.get('repa')){const w=pantalla('<p>Escribe el código que te mandó Distribuidora ARBA:</p><input id="raCod" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" class="rbig rok" id="raOk">Activar</button>');
+/* v386: en Android también (si se borró la activación, no cae a la tienda de clientes) */if(!RC&&yaApp&&qs0.get('repa')){const w=pantalla('<p>Escribe el código que te mandó Distribuidora ARBA:</p><input id="raCod" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" class="rbig rok" id="raOk">Activar</button><p class="note">Si tu código ya no funciona, pídele una liga nueva a Distribuidora ARBA.</p>');
   document.getElementById('raOk').onclick=async()=>{const c=(document.getElementById('raCod').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<6)return;if(await activa(c))location.replace(location.pathname+'?repa=1')};return}
 if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   document.title='ARBA Entregas';document.body.classList.add('repa');
@@ -4820,7 +4820,7 @@ const T=()=>window.ARBA_T;
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cartLee=()=>{try{return JSON.parse(LS('arba-cart')||'{}')}catch(e){return {}}};
 const antic=p=>['Repostería','Combos'].includes(p.cat)||(p.cat==='Tortillas'&&p.id!=='t1');
-const esCliente=()=>{const b=document.body.classList,q=new URLSearchParams(location.search);if(window.ARBA_VER==='cliente')return true;return !b.contains('dueno')&&!b.contains('repa')&&!LS('arba-repa')&&LS('arba-modo')!=='dueno'&&!q.get('r')&&!q.get('ri')&&!q.get('dueno')&&!q.get('app')};
+const esCliente=()=>{const b=document.body.classList,q=new URLSearchParams(location.search);if(window.ARBA_VER==='cliente')return true;return !b.contains('dueno')&&!b.contains('repa')&&!LS('arba-repa')&&LS('arba-modo')!=='dueno'&&!q.get('r')&&!q.get('ri')&&!q.get('repa')&&!q.get('dueno')&&!q.get('app')};
 /* Todos los renglones que se pueden pedir: cada opción de un producto es su propio renglón (más fácil de entender) */
 function renglones(cat){const t=T(),out=[];t.P.forEach(p=>{if(p.cat!==cat)return;
   if(p.v&&p.v.length)p.v.forEach((o,i)=>{const k=p.id+':'+i;if(o.pr!=null&&!t.agot(k))out.push({k,p,vi:i,n:p.n+' · '+o.n,u:p.v.length>1?'':p.u,pr:o.pr,my:o.my})});

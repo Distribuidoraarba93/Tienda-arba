@@ -87,6 +87,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v383 (8 dic, Máster):** 🗑️ borrar cliente en 👥 Clientes registrados (confirmación + huella; también lo quita del recordatorio de las 5 pm). Sin papelera.
 - **v384 (8 dic, Máster):** "✅ Aceptar pedido" ya no abre WhatsApp si el cliente es conocido (ya se le confirmó antes por WhatsApp —se guarda en `dueno/confirmados`— o tiene otro pedido aceptado en los últimos 40), tiene 🔔 avisos de la app y no debe anticipo. El primer pedido de un cliente nuevo sigue yendo por WhatsApp. Pendiente: confirmar con Arturo en un pedido real.
 - **v385 (8 dic, Máster):** lo mismo en la pantalla del pedido ("✅ Aceptar pedido" verde de #pQuick): cliente conocido + avisos sí + sin anticipo + pago que no sea Transferencia ni Link → solo app. Con transferencia/link sigue por WhatsApp porque lleva datos bancarios o link.
+- **v386 (8 dic, reparto):** la app de reparto (`?repa=1`) ya nunca muestra la bienvenida de clientes (`esCliente` revisa `repa`). Si en Android se pierde la activación (`arba-repa` borrado, p. ej. al desinstalar el ícono viejo con "borrar datos"), sale la pantalla de código + "pide una liga nueva" en vez de la tienda de clientes. Caso: Lorenzo instaló, salió la bienvenida y quedó como cliente.
 
 ## Pendientes
 
