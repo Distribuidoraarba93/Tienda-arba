@@ -15,7 +15,7 @@ Al terminar cambios: agregar 1 o 2 renglones a "Últimos cambios" y actualizar P
 - **En cada cambio:** subir versión en `sw.js` (`const C='arba-vNNN'`) y en `index.html` (`window.ARBA_APPV='NNN'`); `node --check` a cada `<script>` de `index.html`; commit y `git push origin main`.
 - **Servidor y reglas** no se publican con git. Arturo los sube desde Cloud Shell (shell.cloud.google.com, cuenta arturo.arba93@gmail.com): `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only functions,firestore:rules --project distribuidora-arba`.
 - **Firebase:** proyecto `distribuidora-arba`, plan Blaze. App Check aplicado en Firestore (5 dic). Si algo falla: App Check → Cloud Firestore → "Anular la aplicación".
-- **Dominio (Namecheap):** 4 registros A (185.199.108-111.153), 4 AAAA (2606:50c0:8000-8003::153) y CNAME www → distribuidoraarba93.github.io. Si las apps se quedan viejas, probar distribuidoraarba.com/sw.js en incógnito.
+- **Dominio (Namecheap):** 4 registros A (185.199.108-111.153) y CNAME www → distribuidoraarba93.github.io. **AAAA borrados (8 dic):** iPhone con datos Telcel no llegaba a la página por IPv6 (con wifi sí; Samsung sí). Si hubiera que regresarlos: 2606:50c0:8000::153, 8001, 8002 y 8003. Si las apps se quedan viejas, probar distribuidoraarba.com/sw.js en incógnito.
 - **Fotos:** `img/NOMBRE.webp`, 600×600 fondo blanco, `foto: NOMBRE` en `productos.txt`. Si se cambia una foto, cambiarle el nombre (la caché no se borra). Fotos de internet sin marcas de otras tiendas.
 - **Costos y proveedores (privado):** colección `costos` `{c, v, p}`. Nunca en claro en el repo. Lotes nuevos: `python3 scripts/cifra_lote.py NOMBRE /home/claude/lote.json` (JSON en claro solo en /home/claude). Formato y detalles: `grep -n "cifra_lote" HISTORIAL.md`.
 - **Respaldo:** rama `respaldo-v257-2dic`. Todo el historial de cambios está en git.
@@ -97,6 +97,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).
 - v372: calendario arriba y Pedidos por día (Máster).
 - v370: pedidos agrupados por día en Máster → Pedidos.
+- DNS sin AAAA (8 dic): confirmar que el iPhone con datos Telcel ya abre la tienda y se actualiza a 388.
 - v388: que en iPhone ya no salga el aviso de "Sin conexión" con internet (v387: confirmado que el Máster ya no sale en blanco).
 - v367: que todas las apps abran en la tienda (Máster y reparto).
 - v365: que Arturo pruebe ➕ Agregar cliente y la flecha ← / atrás (Máster y reparto).
