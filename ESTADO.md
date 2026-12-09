@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 8 dic 2026, 7:15 pm · versión de la app **387**
+Actualizado: 8 dic 2026, 9:15 pm · versión de la app **388**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -89,6 +89,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v385 (8 dic, Máster):** lo mismo en la pantalla del pedido ("✅ Aceptar pedido" verde de #pQuick): cliente conocido + avisos sí + sin anticipo + pago que no sea Transferencia ni Link → solo app. Con transferencia/link sigue por WhatsApp porque lleva datos bancarios o link.
 - **v387 (8 dic, Máster):** Arturo reporta pantalla en blanco SOLO en iPhone (Máster, v385) con aviso de sin conexión. Se quitó `content-visibility` de v380 (lo único nuevo que solo afecta a Safari). PENDIENTE: confirmar si con 387 ya se ve en iPhone; si no, revisar cambios v369–v379.
 - **v386 (8 dic, reparto):** la app de reparto (`?repa=1`) ya nunca muestra la bienvenida de clientes (`esCliente` revisa `repa`). Si en Android se pierde la activación (`arba-repa` borrado, p. ej. al desinstalar el ícono viejo con "borrar datos"), sale la pantalla de código + "pide una liga nueva" en vez de la tienda de clientes. Caso: Lorenzo instaló, salió la bienvenida y quedó como cliente.
+- **v388 (8 dic, todas las apps):** aviso "📡 Sin conexión" salía en iPhone aunque hubiera 5G. Ahora no cuenta si la app se fue a segundo plano, prueba sw.js y manifest.json, y solo avisa si el celular dice sin señal o falla más de 40 s; sigue revisando sola y el aviso se quita solo. Reintentar muestra el resultado al momento.
 
 ## Pendientes
 
@@ -96,7 +97,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).
 - v372: calendario arriba y Pedidos por día (Máster).
 - v370: pedidos agrupados por día en Máster → Pedidos.
-- v368: que en iPhone ya no salga el aviso de "Sin conexión" al regresar a la app.
+- v388: que en iPhone ya no salga el aviso de "Sin conexión" con internet (v387: confirmado que el Máster ya no sale en blanco).
 - v367: que todas las apps abran en la tienda (Máster y reparto).
 - v365: que Arturo pruebe ➕ Agregar cliente y la flecha ← / atrás (Máster y reparto).
 - v359 regresada; se rehace de una en una. Hecho: 👥 Clientes (v361, que Arturo lo pruebe). Faltan: calendario + pedidos por repartidor, 📷 foto del pizarrón, ☰ flotante (código en commit 0acf9a3).

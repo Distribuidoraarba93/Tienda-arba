@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='387'</script>
+<script>window.ARBA_APPV='388'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2490,13 +2490,29 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
   caja.innerHTML='<span style="flex:1">'+txt+'</span>'+(boton?'<button type="button" data-conre style="background:#f2c230;color:#111;border:0;border-radius:10px;padding:8px 12px;font-weight:700">Reintentar</button>':'')+'<button type="button" data-conx aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:20px;padding:2px 6px">×</button>';
   caja.hidden=false}
  function quitar(){if(caja)caja.hidden=true}
- document.addEventListener('click',e=>{if(e.target.closest('[data-conx]'))quitar();else if(e.target.closest('[data-conre]')){aviso('Revisando la conexión…');revisar()}});
- async function revisar(){if(corriendo)return;corriendo=true;
-  try{/* iPhone: al regresar a la app el internet tarda en volver; se reintenta 3 veces antes de avisar */
-   const uno=async()=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
-    try{const r=await fetch('sw.js?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return await r.text()}finally{clearTimeout(t)}};
-   let txt=null,err=null;for(const w of [0,3000,6000]){if(w)await new Promise(z=>setTimeout(z,w));try{txt=await uno();break}catch(e){err=e}}
-   if(txt===null)throw err;
+ document.addEventListener('click',e=>{if(e.target.closest('[data-conx]'))quitar();else if(e.target.closest('[data-conre]')){fallaDesde=fallaDesde||1;aviso('Revisando la conexión…');revisar()}});
+ /* v388: en iPhone el internet tarda en volver al regresar a la app y la revisión fallaba aunque sí hubiera señal.
+    Ahora: si la app se va a segundo plano a media revisión, no cuenta; se prueban 2 ligas; y el aviso solo sale
+    si el celular dice que no hay señal o si falla seguido por más de 40 segundos. Mientras falla, sigue revisando sola
+    y el aviso se quita solo en cuanto vuelve la conexión. */
+ let fallaDesde=0,reint=null;
+ const uno=async(liga)=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+   try{const r=await fetch(liga+'?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return await r.text()}finally{clearTimeout(t)}};
+ function luego(ms){clearTimeout(reint);reint=setTimeout(revisar,ms)}
+ async function revisar(){if(corriendo||document.hidden)return;corriendo=true;let seFue=false;
+  try{let txt=null;
+   for(const w of [0,2000,4000,6000]){if(w)await new Promise(z=>setTimeout(z,w));
+    if(document.hidden){seFue=true;break}
+    try{txt=await uno('sw.js');break}catch(e){}
+    try{await uno('manifest.json');txt='';break}catch(e){}
+    if(document.hidden){seFue=true;break}}
+   if(seFue)return;
+   if(txt===null){
+    if(!fallaDesde)fallaDesde=Date.now();
+    const sinSenal=navigator.onLine===false;
+    if(sinSenal||Date.now()-fallaDesde>40000)aviso('📡 Sin conexión con la tienda. Estás viendo una copia guardada (versión '+V+'); los precios y productos pueden no estar al día.',true);
+    luego(sinSenal?15000:8000);return}
+   fallaDesde=0;clearTimeout(reint);
    const m=txt.match(/arba-v(\d+)/),nueva=m?+m[1]:0;
    if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Actualizando…');
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
@@ -2504,12 +2520,12 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
        try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
        setTimeout(()=>location.reload(),2500)}}
    else quitar()}
-  catch(e){aviso('📡 Sin conexión con la tienda. Estás viendo una copia guardada (versión '+V+'); los precios y productos pueden no estar al día.',true)}
   finally{corriendo=false}}
- const ya=()=>setTimeout(revisar,1500);
+ const ya=()=>setTimeout(revisar,2500);
  if(document.readyState==='complete')ya();else window.addEventListener('load',ya);
- window.addEventListener('online',revisar);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisar()});
+ window.addEventListener('online',()=>{fallaDesde=0;setTimeout(revisar,1500)});
+ /* Al regresar a la app: se espera 2.5 s a que vuelva el internet (iPhone) y el tiempo de falla empieza de cero */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(reint);return}fallaDesde=0;luego(2500)});
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
