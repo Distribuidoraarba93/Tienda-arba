@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 4:50 pm · versión de la app **396**
+Actualizado: 9 dic 2026, 4:50 pm · versión de la app **397**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -101,6 +101,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v394 (9 dic, compu):** banners de arriba (`#slides`) y Negocios amigos (`#aRow`) salen 2 por pantalla, más altos (330/340 px), snap al inicio; el carrusel avanza de una tarjeta (`W()`/`aW()` = ancho de tarjeta + gap) y los puntos marcan las 2 visibles. Si solo hay un negocio amigo, ocupa todo el ancho. Clips centrados. En celular sigue 1 por pantalla.
 - **v395 (9 dic, compu):** productos en hileras de 4 (`.grid` y Ofertas/Lo más pedido, foto 230 px) y clips más grandes (aro 104 px). Respeta Ajustes de tamaño de foto (f-chicas/f-grandes) y vista en lista.
 - **v396 (9 dic, reparto + Máster):** cada pedido del repartidor trae cuadro grande con la fecha de entrega: verde HOY, morado MAÑANA/otro día con "⛔ Todavía NO se entrega", rojo ATRASADO; sin programar: "Lo antes posible · llegó el (día)". Pendientes ordenados por fecha. Si toca Salí en camino o Entregado en uno de otro día, sale aviso "NO es para hoy". Al asignar se mandan `pg`, `pf`, `fa` en `rutas.e`; `rFechaRellena()` se los pone a los ya asignados al abrir Entregas en el Máster.
+- **v397 (9 dic, reparto):** pedidos de otro día ya NO se pueden marcar en camino ni entregado: en vez de los botones sale "⛔ Se activa el (DÍA)" (`rBloq`), también en modo fácil. El Máster sí puede cambiarlo.
 
 ## Pendientes
 
