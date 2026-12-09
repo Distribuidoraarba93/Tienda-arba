@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='392'</script>
+<script>window.ARBA_APPV='393'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1065,6 +1065,31 @@ header .bar{position:relative}
 #ajW .ops button.on{border:2px solid #7ed957;background:#14301d}
 #ajW .ops button small{display:block;font-weight:500;opacity:.7;font-size:11px}
 </style>
+<style>/* v393: vista de compu más profesional (solo pantallas de 1024 px o más; el celular no cambia) */
+@media(min-width:1024px){
+ /* todo un poco más chico en compu (como el tamaño de letra de Ajustes, que se respeta) */
+ html{zoom:.86}html.l-chica{zoom:.78}html.l-grande{zoom:.96}
+ /* productos: tarjetas más chicas, más por fila */
+ html:not(.f-grandes):not(.f-chicas):not(.v-lista) .grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))!important;gap:14px!important}
+ .p h3{font-size:14.5px}
+ /* barra de categorías: todas a la vista, sin deslizar */
+ .cats div{flex-wrap:wrap;overflow:visible;row-gap:6px}
+ .cats button{min-height:34px;font-size:13.5px}
+ /* categorías de inicio más compactas */
+ .cgrid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))!important;gap:10px!important}
+ /* Ofertas y Lo más pedido: una fila ordenada en lugar de carrusel */
+ main .prow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;scroll-snap-type:none}
+ main .prow .pcard{width:auto;min-height:0;overflow:hidden}
+ main .prow .pcard .pim{height:150px}
+ /* Negocios amigos más bajito */
+ #aRow .slide.pkb{min-height:230px}
+ /* barra del Máster centrada con la página */
+ #duBar{justify-content:center}
+ /* panel del Máster: se abre como ventana a la derecha y la tienda se ve a un lado */
+ body.dueno:not(.dlock) #panel{place-items:stretch end;padding:0}
+ body.dueno:not(.dlock) #panel .box.pbox{max-width:none;width:min(880px,64vw);height:100%;max-height:none;border-radius:18px 0 0 18px;box-shadow:-12px 0 40px #0008}
+}
+</style>
 <style>/* v392: compu/laptop (pantallas grandes). El celular no cambia. */
 @media(min-width:1024px){
  .hist{max-width:1240px;margin-left:auto;margin-right:auto;box-sizing:border-box;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
@@ -1072,7 +1097,7 @@ header .bar{position:relative}
  body.dcerr #duPanel{top:auto!important;right:auto!important;left:20px!important;bottom:20px!important}
 }
 @media(min-width:1400px){
- .bar,.cats div,.hero>div,main,.promise div,.pol,.promo,.promos h2,.cathome,.htips,.avisob,.hist{max-width:1400px!important}
+ .bar,.cats div,.hero>div,main,.promise div,.pol,.promo,.promos h2,.cathome,.htips,.avisob,.hist{max-width:1560px!important}
 }
 </style>
 <style>/* v391: en laptop/compu los botones redondos (❓ 🔔 ⚙️) van en fila junto al carrito, sin taparlo. En celular sigue igual. */

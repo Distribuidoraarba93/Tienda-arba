@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 1:15 pm · versión de la app **392**
+Actualizado: 9 dic 2026, 1:15 pm · versión de la app **393**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -96,7 +96,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **Producción 9 dic (miércoles) cargada** (pizarrón del martes en la noche, se entrega hoy): 4 batidas × 1,180. David 2,626 pesos (Ruta 79 de 10 + 6 integral de 10 a 22 y 20 de 6 a 12, Gera 10 burros grandes a 26, Buñuelos 7 grandes a 28 y 3 chicos a 20). Lorenzo 6,789 pesos con la tercera columna (Ruta 108 de 10 y 36 de 6, Contreras 16 paq de 20 tacos de 14 g a 30, Nova 80 de 10 a 17, Torti 15 buñuelos grandes a 19 (precio nuevo que dio Arturo), Carboneras 6 y Salo 9 burritos a 23, Arturo 4 paq de 50 buñuelos de 14 cm a 0 (es suyo), OXXO 4 burritos a 23, Aguayo 40 de 6 + 10 integral + 10 mantequilla a 9, Mayra 80 montado jumbo 150 g a 6 y 90 burro jumbo 90 g a 3.50). Toño (repartidor ocasional, sin gasto fijo): Barry 3 buñuelos grandes a 28 = 84 y 4 paquetes normales de 10 a 25 = 100; total Toño 184. Lorenzo queda en 6,705. Venta 9,515. Del 4 al 8 dic no hay pizarrones cargados.
 - **v390 (9 dic, Máster):** si el aparato no tiene huella (ej. laptop), lo que pedía huella ahora pide el PIN de 6 números de ese aparato (`pinPide` dentro de `ARBA_LOCK.huella()`; ventana `#pinW` en `CAPAS`; 5 errores = espera 5 min, igual que el bloqueo). Con huella activada sigue igual.
 - **v391 (9 dic, laptop):** en pantallas de 761 px o más, los botones ❓ 🔔 ⚙️ van en fila después del Carrito (antes tapaban el Carrito en la Mac). Solo CSS con `@media(min-width:761px)`; el celular queda igual.
-- **v392 (9 dic, compu, clientes y Máster):** desde 1024 px: círculos de clips alineados con lo demás, Ofertas y Lo más pedido sin doble sangría, botón 🔐 Panel abajo a la izquierda. Desde 1400 px el contenido usa hasta 1400 px de ancho (antes 1240). Solo CSS; el celular igual. Idea pendiente: en compu abrir Pedidos/Producción como panel lateral.
+- **v392 (9 dic, compu, clientes y Máster):** desde 1024 px: círculos de clips alineados con lo demás, Ofertas y Lo más pedido sin doble sangría, botón 🔐 Panel abajo a la izquierda. Desde 1400 px el contenido usa hasta 1400 px de ancho (antes 1240). Solo CSS; el celular igual.
+- **v393 (9 dic, compu, clientes y Máster):** desde 1024 px: `html{zoom:.86}` (l-chica .78, l-grande .96), ancho hasta 1560 px, productos con más columnas (`minmax(188px)`), barra de categorías sin deslizar (se acomoda en 2 renglones), Ofertas/Lo más pedido en una sola fila de cuadrícula, Negocios amigos más bajo, barra del Máster centrada y el panel del Máster se abre como ventana a la derecha (`body.dueno:not(.dlock) #panel`). Falta confirmar con Arturo cómo se ve el panel lateral con su sesión.
 
 ## Pendientes
 
