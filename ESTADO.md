@@ -91,12 +91,12 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v386 (8 dic, reparto):** la app de reparto (`?repa=1`) ya nunca muestra la bienvenida de clientes (`esCliente` revisa `repa`). Si en Android se pierde la activación (`arba-repa` borrado, p. ej. al desinstalar el ícono viejo con "borrar datos"), sale la pantalla de código + "pide una liga nueva" en vez de la tienda de clientes. Caso: Lorenzo instaló, salió la bienvenida y quedó como cliente.
 - **v388 (8 dic, todas las apps):** aviso "📡 Sin conexión" salía en iPhone aunque hubiera 5G. Ahora no cuenta si la app se fue a segundo plano, prueba sw.js y manifest.json, y solo avisa si el celular dice sin señal o falla más de 40 s; sigue revisando sola y el aviso se quita solo. Reintentar muestra el resultado al momento.
 - **DNS (8 dic, 10 pm):** CONFIRMADO: sin los AAAA el iPhone con datos Telcel ya se actualizó a 388.
-- **v389 (8 dic, reparto, BORRADOR `RR_PUB=false`):** el repartidor puede contestar tu respuesta del 🙋 Ocupo ("👍 Gracias, voy por ellos", "👌 Ok, gracias" o escrito). Guarda `rr`/`rrf` en `solicitudes`; te llega aviso "💬 David te contestó" (`solContesta` en el servidor) y en Máster → Solicitudes sale "💬 … contestó". Mientras sea borrador solo sale en rutas con "Arturo" o "prueba" en el nombre, o con `?rrprueba=1`. REQUIERE subir reglas y servidor desde Cloud Shell.
+- **v389 (8 dic, reparto, BORRADOR `RR_PUB=false`):** el repartidor puede contestar tu respuesta del 🙋 Ocupo ("👍 Gracias, voy por ellos", "👌 Ok, gracias" o escrito). Guarda `rr`/`rrf` en `solicitudes`; te llega aviso "💬 David te contestó" (`solContesta` en el servidor) y en Máster → Solicitudes sale "💬 … contestó". Mientras sea borrador solo sale en rutas con "Arturo" o "prueba" en el nombre, o con `?rrprueba=1`. Reglas y servidor subidos el 8 dic, 10:33 pm.
 
 ## Pendientes
 
 **Que Arturo pruebe o decida:**
-- v389: subir reglas + servidor (Cloud Shell), probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
+- v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).
 - v372: calendario arriba y Pedidos por día (Máster).
 - v370: pedidos agrupados por día en Máster → Pedidos.
