@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='398'</script>
+<script>window.ARBA_APPV='399'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5294,6 +5294,40 @@ const guardaGas=f=>F().docSet('dueno','gas-'+f,{rows:(GAS[f]||[]).slice(),f:Date
 const impDe=(f,k)=>(GAS[f]||[]).filter(g=>g.r===k).reduce((t,g)=>t+(+g.m||0),0);
 const gasDe=(f,k)=>(GF[k]||0)+impDe(f,k);
 const gasTot=f=>Object.keys(GF).reduce((t,k)=>t+(GF[k]||0),0)+(GAS[f]||[]).reduce((t,g)=>t+(+g.m||0),0);
+/* v399: mandar lo del pizarrón como pedidos a la app de reparto (solo clientes con nombre; sin Ruta ni Arturo).
+   Crea un pedido real por cliente (con folio), aceptado y programado para ese día, y lo asigna a la ruta del repartidor.
+   Lo enviado se anota en dueno/pzped-FECHA para no mandarlo dos veces. */
+const ENV={};let envAb=false,envQuita=new Set(),envVa=false,envMsg='';
+const hoyY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const envLimpio=t=>String(t||'').replace(/[,*:]/g,' ').replace(/\s+/g,' ').trim();
+function envLista(R){const M={},ord=[];R.forEach(r=>{const c=String(r[1]||'').trim();if(!c||/^ruta\b/i.test(c)||/^arturo$/i.test(c))return;const key=r[0]+'|'+c;
+    if(!M[key]){M[key]={key,rep:r[0],c,it:{}};ord.push(key)}const g=M[key].it,k=r[2]+'|'+r[4];if(g[k])g[k][0]+=(+r[3]||0);else g[k]=[+r[3]||0,String(r[2]||''),+r[4]||0]});
+  return ord.map(k=>{const o=M[k];o.it=Object.values(o.it).filter(x=>x[0]>0);o.tot=Math.round(o.it.reduce((t,x)=>t+x[0]*x[2],0)*100)/100;return o}).filter(o=>o.it.length)}
+async function envCarga(f){if(ENV[f])return;ENV[f]={};try{const x=await F().docGet('dueno','pzped-'+f);ENV[f]=(x&&x.m)||{}}catch(e){ENV[f]={};ENV[f]._err=1}pinta()}
+const rutaDe=n=>{const RN=window.ARBA_RN||{},q=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return Object.keys(RN).find(k=>String(RN[k]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()===q)||''};
+function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}
+  const E=ENV[sel],fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n),pend=L.filter(o=>!E[o.key]);
+  let h='<div style="border:2px solid #f4b400;border-radius:12px;padding:10px;margin:12px 0"><button type="button" data-envab style="width:100%;border:0;background:transparent;color:inherit;font-weight:800;font-size:1.05em;text-align:left;padding:2px 0">📲 Mandar a la app de repartidores '+(pend.length?'('+pend.length+' por mandar)':'✅ ya mandados')+' '+(envAb?'▲':'▼')+'</button>';
+  if(!envAb)return h+'</div>';
+  h+='<p class="note" style="margin:6px 0">Un pedido por cliente con su precio y lo que debe cobrar, programado para el '+esc(fechaTxt(sel))+'. Sin Ruta. Quita la palomita al que no quieras mandar.</p>';
+  h+=L.map(o=>{const ya=E[o.key],rc=rutaDe(o.rep);return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-envck="'+esc(o.key)+'"'+(ya||!rc?' disabled':'')+(!ya&&rc&&!envQuita.has(o.key)?' checked':'')+' style="width:22px;height:22px;flex:none">'
+    +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')
+    +'<br><small class="note">'+o.it.map(x=>esc(x[0]+' '+x[1]+' a '+fm(x[2]))).join(' · ')+'</small></span></label>'}).join('');
+  const n=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key)).length;
+  h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="go" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+n+' pedido'+(n===1?'':'s'))+'</button>':'');
+  return h+'</div>'}
+async function envManda(){const D=DAT[sel];if(!D||envVa)return;const f=sel,L=envLista(D.filas||[]),E=ENV[f]||{},go=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key));if(!go.length)return;
+  if(!confirm('¿Mandar '+go.length+' pedido'+(go.length===1?'':'s')+' a la app de los repartidores para el '+fechaTxt(f)+'?'))return;
+  envVa=true;envMsg='';pinta();const Fb=F(),fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n);let ok=0,mal=0;
+  for(const o of go){try{const num=await Fb.folio(),ped='ARBA-'+num,k=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),id=ped+'_'+k;
+      const i=o.it.map(x=>x[0]+'*'+envLimpio(x[1]+' a '+fm(x[2]))).join(',').slice(0,1500),T=fm(o.tot);
+      await Fb.crear(id,{p:ped,s:'recibido',e:'d'},{p:ped,n:o.c.slice(0,80),tel:'',g:'Por definir',T,e:'Entrega a domicilio',i,k,pg:f});
+      await Fb.docMerge('pedidos',id,{s:'aceptado',pc:f}).catch(()=>{});
+      const code=rutaDe(o.rep),ru=await Fb.docGet('rutas',code)||{};
+      await Fb.docMerge('rutas',code,{ids:[...new Set([...(ru.ids||[]),id])].slice(-80),e:{[id]:{p:ped,n:o.c.slice(0,80),tel:'',d:'',i:o.it.map(x=>x[0]+' x '+x[1]+' a '+fm(x[2])).join('\n'),T,g:'Por definir',a:'',u:'',pg:f,fa:Date.now()}}});
+      E[o.key]={p:ped,id,f:Date.now()};ENV[f]=E;await Fb.docMerge('dueno','pzped-'+f,{m:{[o.key]:E[o.key]}}).catch(()=>{});ok++}
+    catch(er){console.warn('envManda',o.key,er);mal++}}
+  envVa=false;envMsg=(ok?'✅ Mandados '+ok:'')+(mal?(ok?' · ':'')+'⚠️ '+mal+' no se pudieron (revisa tu internet y vuelve a tocar Mandar)':'');pinta()}
 function pinta(){const box=document.getElementById('prodC');if(!box)return;
   if(edo==='cargando'){box.innerHTML='<p class="note">Cargando…</p>';return}
   if(edo==='sinfb'){box.innerHTML='<p class="note">No se pudo leer tu llave. Revisa tu internet o que las reglas de Firebase estén publicadas.</p>';return}
@@ -5338,7 +5372,7 @@ function pinta(){const box=document.getElementById('prodC');if(!box)return;
         +it.map(r=>'<div style="display:flex;justify-content:space-between;gap:6px;font-size:.84em;margin-top:3px"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(r[3])+'</b> '+esc(r[2])+' <span class="note">× '+nm(r[4])+'</span>'+(r[5]?'<br><span class="note" style="font-size:.95em">'+esc(r[5])+'</span>':'')+'</span><span style="white-space:nowrap">'+nm((+r[3]||0)*(+r[4]||0))+'</span></div>').join('')+'</div>'}).join('')
       +'<div style="padding:8px;border-top:2px solid var(--line);display:flex;justify-content:space-between;font-weight:700"><span>Total</span><span>'+pe(suma(rep[k]))+'</span></div>'
       +(GF[k]!=null||impDe(sel,k)?'<div style="padding:2px 8px;display:flex;justify-content:space-between;color:#c62828"><span>− Gastos</span><span>'+pe(gasDe(sel,k))+'</span></div><div style="padding:4px 8px 8px;display:flex;justify-content:space-between;font-weight:800"><span>Queda</span><span>'+pe(suma(rep[k])-gasDe(sel,k))+'</span></div>':'')+'</div>'};
-  html+='<p class="note" style="margin:10px 0 4px">Cantidades en pesos. Si un cliente pidió dos veces lo mismo, sale sumado.</p><div style="display:grid;grid-template-columns:repeat('+Math.min(ks.length,2)+',minmax(0,1fr));gap:8px;align-items:start">'+ks.map(col).join('')+'</div>';
+  html+='<p class="note" style="margin:10px 0 4px">Cantidades en pesos. Si un cliente pidió dos veces lo mismo, sale sumado.</p><div style="display:grid;grid-template-columns:repeat('+Math.min(ks.length,2)+',minmax(0,1fr));gap:8px;align-items:start">'+ks.map(col).join('')+'</div>'+envHTML(R);
   const G2=GAS[sel]||[],bt='border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:transparent;color:inherit';
   const rb=r=>'<button type="button" data-gasr="'+r+'" style="'+bt+';flex:1'+(gasR===r?';background:#f4b400;color:#000;border-color:#f4b400':'')+'">'+r+'</button>';
   html+='<h5 style="margin:16px 0 4px">💸 Gastos del día</h5>'
@@ -5360,9 +5394,13 @@ document.addEventListener('click',e=>{
     if(!(m>0)){if(msg)msg.textContent='⚠️ Pon cuánto fue en pesos.';return}
     const antes=(GAS[sel]||[]).slice();GAS[sel]=antes.concat({id:'g'+Date.now().toString(36),r:gasR,c,m});ga.disabled=true;ga.textContent='Guardando…';
     guardaGas(sel).then(pinta,()=>{GAS[sel]=antes;ga.disabled=false;ga.textContent='Agregar';if(msg)msg.textContent='⚠️ No se guardó. Revisa tu internet e intenta otra vez.'});return}
+  if(e.target.closest('[data-envab]')){envAb=!envAb;envMsg='';pinta();return}
+  const ek=e.target.closest('[data-envck]');if(ek){ek.checked?envQuita.delete(ek.dataset.envck):envQuita.add(ek.dataset.envck);pinta();return}
+  if(e.target.closest('[data-envgo]')){envManda();return}
   const v=e.target.closest('[data-prodv]');if(v){vista=v.dataset.prodv;pinta();return}
   if(e.target.closest('[data-prodcopia]')){(navigator.clipboard?navigator.clipboard.writeText(PUB):Promise.reject()).then(()=>window.ARBA_T&&window.ARBA_T.toast('Código copiado. Pégalo en el chat de Claude'),()=>{const p=document.getElementById('prodPub');if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}alert('Mantén presionado el código para copiarlo')});return}
   if(e.target.closest('#duBar [data-du="prod"]')){caja();if(edo!=='listo'||!DIAS)carga();else{DIAS=null;DAT={};PREC=null;carga()}}});
+window.addEventListener('arba-rn',()=>{if(envAb)pinta()});
 window.addEventListener('arba-auth',()=>setTimeout(()=>{if(ok()){caja()}},300));
 if(document.readyState!=='loading')caja();else document.addEventListener('DOMContentLoaded',caja);
 })();
