@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='389'</script>
+<script>window.ARBA_APPV='390'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3307,11 +3307,34 @@ window.ARBA_LOCK={ok:()=>ok()||estado==='pasar',
   async pinta(box){if(estado==null&&!cargando){pantalla(box);await revisar()}if(!cargando)pantalla(box)},
   bloquear(){try{sessionStorage.removeItem('arba-unl')}catch(e){}estado=null;bioYa=false;refrescar()},
   /* Pide la huella de este celular (para cosas delicadas, como cambiar los datos bancarios) */
-  async huella(){if(!bioSi())return 'no';try{await bioUsar();return 'ok'}catch(e){return 'fallo'}}};
+  /* v390: si este aparato no tiene huella (ej. la laptop) pide el PIN de 6 números de este aparato */
+  async huella(){if(!bioSi())return LS.g('arba-pin')?await pinPide():'no';try{await bioUsar();return 'ok'}catch(e){return 'fallo'}}};
+/* v390: ventanita para escribir el PIN en lugar de la huella. Regresa 'ok', 'fallo' o 'cancel' */
+function pinPide(){return new Promise(res=>{const m=t=>{try{T().toast(t)}catch(e){}};
+  if((+LS.g('arba-pinb')||0)>Date.now()){m('Muchos intentos. Espera unos minutos.');return res('fallo')}
+  const v=document.querySelector('#pinW');if(v)v.remove();
+  const w=document.createElement('div');w.id='pinW';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  w.innerHTML=`<div class="lkbox" style="background:#0b1220;color:#fff;border-radius:14px;padding:18px;width:100%;max-width:340px">
+   <p style="margin:0 0 8px"><a href="#" data-pnx style="color:#9ecbff;text-decoration:none">← Regresar</a></p>
+   <h4 style="margin:0 0 6px">🔢 Escribe tu PIN</h4><p class="note">Este aparato no tiene huella. Escribe el PIN de 6 números de este aparato para continuar.</p>
+   ${kp('pnP','Tu PIN')}<button class="go" data-pnok style="width:100%;margin-top:8px">Continuar</button>
+   <button class="sec" data-pnx style="width:100%;margin-top:6px">Cancelar</button></div>`;
+  let listo=false;const fin=r=>{if(listo)return;listo=true;w.remove();document.removeEventListener('keydown',tec,true);res(r)};
+  const prueba=async()=>{const i=w.querySelector('#pnP'),p=i.value;
+    if((await H(DEV+p))===LS.g('arba-pin')){LS.d('arba-pinf');marca();return fin('ok')}
+    const n=fallos()+1;LS.s('arba-pinf',n);
+    if(n>=5){LS.s('arba-pinb',Date.now()+5*60000);LS.d('arba-pinf');m('PIN incorrecto 5 veces. Espera 5 minutos.');return fin('fallo')}
+    m('PIN incorrecto');i.value='';i.focus()};
+  const tec=e=>{if(e.key==='Escape'){e.preventDefault();fin('cancel')}else if(e.key==='Enter'&&e.target&&e.target.id==='pnP'){e.preventDefault();prueba()}};
+  document.addEventListener('keydown',tec,true);
+  w.addEventListener('click',e=>{if(e.target.closest('[data-pnx]')){e.preventDefault();fin('cancel')}else if(e.target.closest('[data-pnok]'))prueba()});
+  document.body.appendChild(w);setTimeout(()=>{const i=w.querySelector('#pnP');if(i)i.focus()},100)})}
 /* Para movimientos delicados del Máster (borrar, PIN, códigos): pide la huella y regresa true si pasó */
 window.ARBA_HUELLA=async()=>{const h=await window.ARBA_LOCK.huella();const m=t=>{try{T().toast(t)}catch(e){}};
   if(h==='no'){m('Para esto se pide tu huella. Actívala en Menú → 🔐 Seguridad → 👆 Activar huella aquí.');return false}
-  if(h!=='ok'){m('No se reconoció la huella. Vuelve a intentarlo.');return false}return true};
+  if(h==='cancel')return false;
+  if(h!=='ok'){m(bioSi()?'No se reconoció la huella. Vuelve a intentarlo.':'No se pudo confirmar tu PIN.');return false}return true};
 /* Si la app se queda abierta y pasan los 10 minutos, al volver a ella vuelve a salir la huella */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!ok())bioYa=false});
 const $b=s=>document.querySelector(s);
@@ -5562,6 +5585,8 @@ const RTAB=[];let rtSalta=0;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#repaW [data-rtab]');if(!b||rtSalta)return;const t=document.querySelector('#repaW [data-rtab].on');if(t&&t!==b){RTAB.push(t.dataset.rtab);if(RTAB.length>20)RTAB.shift()}},true);
 /* De arriba (lo último que se abre) hacia abajo */
 const CAPAS=[
+  /* v390: ventanita de PIN (en lugar de huella) */
+  {a:()=>!!$('#pinW'),c:()=>clk('#pinW [data-pnx]')||$('#pinW').remove()},
   /* ❓ Guía rápida: de un tema regresa a la lista; de la lista cierra */
   {a:()=>!!$('#guiaW'),c:()=>{window.ARBA_GUIA_ATRAS?window.ARBA_GUIA_ATRAS():$('#guiaW').remove()}},
   {a:()=>!!$('#pgW'),c:()=>$('#pgW').remove()},
