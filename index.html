@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='390'</script>
+<script>window.ARBA_APPV='391'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1064,6 +1064,9 @@ header .bar{position:relative}
 #ajW .ops4{grid-template-columns:repeat(4,1fr)}#ajW .ajlink{color:#9fb0c8;font-weight:500;text-decoration:underline}#ajW .ops button{padding:8px 4px;border-radius:12px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 14px Poppins,system-ui;cursor:pointer}
 #ajW .ops button.on{border:2px solid #7ed957;background:#14301d}
 #ajW .ops button small{display:block;font-weight:500;opacity:.7;font-size:11px}
+</style>
+<style>/* v391: en laptop/compu los botones redondos (❓ 🔔 ⚙️) van en fila junto al carrito, sin taparlo. En celular sigue igual. */
+@media(min-width:761px){.bar .ajbtn,.bar #guiaBtn,.bar #notBtn,.bar #ajBtn{position:relative!important;top:auto!important;right:auto!important;flex:0 0 40px}.bar .search{min-width:0;flex:1 1 180px}.bar #guiaBtn{order:3}.bar #notBtn{order:4}.bar #ajBtn{order:5}.bar .logo{max-width:none!important}}
 </style>
 </head>
 <body>
