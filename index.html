@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='394'</script>
+<script>window.ARBA_APPV='395'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1070,7 +1070,9 @@ header .bar{position:relative}
  /* todo un poco más chico en compu (como el tamaño de letra de Ajustes, que se respeta) */
  html{zoom:.86}html.l-chica{zoom:.78}html.l-grande{zoom:.96}
  /* productos: tarjetas más chicas, más por fila */
- html:not(.f-grandes):not(.f-chicas):not(.v-lista) .grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))!important;gap:14px!important}
+ /* v395: productos en hileras de 4, más grandes */
+ html:not(.f-grandes):not(.f-chicas):not(.v-lista) .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important}
+ .p h3{font-size:16px!important}
  .p h3{font-size:14.5px}
  /* barra de categorías: todas a la vista, sin deslizar */
  .cats div{flex-wrap:wrap;overflow:visible;row-gap:6px}
@@ -1078,9 +1080,15 @@ header .bar{position:relative}
  /* categorías de inicio más compactas */
  .cgrid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))!important;gap:10px!important}
  /* Ofertas y Lo más pedido: una fila ordenada en lugar de carrusel */
- main .prow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;scroll-snap-type:none}
+ main .prow{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px!important;grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;scroll-snap-type:none}
  main .prow .pcard{width:auto;min-height:0;overflow:hidden}
- main .prow .pcard .pim{height:150px}
+ main .prow .pcard .pim{height:230px}
+ main .prow .pcard{font-size:15px}
+ /* v395: clips más grandes */
+ .hist{gap:26px!important}
+ .hist .hring{width:104px!important;height:104px!important}
+ .hist .hring img,.hist .hring>*{width:98px!important;height:98px!important}
+ .hist button{font-size:15px!important;gap:8px!important}
  /* v394: banners de arriba y Negocios amigos: 2 por pantalla, más altos */
  #slides>.slide,#aRow>.slide{scroll-snap-align:start!important}
  #slides>.slide{flex:0 0 calc(50% - 6px)!important;min-height:330px;padding:26px 22px 26px 28px}

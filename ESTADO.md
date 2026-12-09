@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 1:15 pm · versión de la app **394**
+Actualizado: 9 dic 2026, 1:15 pm · versión de la app **395**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -99,6 +99,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v392 (9 dic, compu, clientes y Máster):** desde 1024 px: círculos de clips alineados con lo demás, Ofertas y Lo más pedido sin doble sangría, botón 🔐 Panel abajo a la izquierda. Desde 1400 px el contenido usa hasta 1400 px de ancho (antes 1240). Solo CSS; el celular igual.
 - **v393 (9 dic, compu, clientes y Máster):** desde 1024 px: `html{zoom:.86}` (l-chica .78, l-grande .96), ancho hasta 1560 px, productos con más columnas (`minmax(188px)`), barra de categorías sin deslizar (se acomoda en 2 renglones), Ofertas/Lo más pedido en una sola fila de cuadrícula, Negocios amigos más bajo, barra del Máster centrada y el panel del Máster se abre como ventana a la derecha (`body.dueno:not(.dlock) #panel`). Falta confirmar con Arturo cómo se ve el panel lateral con su sesión.
 - **v394 (9 dic, compu):** banners de arriba (`#slides`) y Negocios amigos (`#aRow`) salen 2 por pantalla, más altos (330/340 px), snap al inicio; el carrusel avanza de una tarjeta (`W()`/`aW()` = ancho de tarjeta + gap) y los puntos marcan las 2 visibles. Si solo hay un negocio amigo, ocupa todo el ancho. Clips centrados. En celular sigue 1 por pantalla.
+- **v395 (9 dic, compu):** productos en hileras de 4 (`.grid` y Ofertas/Lo más pedido, foto 230 px) y clips más grandes (aro 104 px). Respeta Ajustes de tamaño de foto (f-chicas/f-grandes) y vista en lista.
 
 ## Pendientes
 
