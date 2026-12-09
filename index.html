@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='401'</script>
+<script>window.ARBA_APPV='402'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2272,7 +2272,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   ${r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:''}${r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:''}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}
   ${r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:''}${r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:''}
   <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>${pedRepSel(r)}${pedVisto(r)}
-  <div class="pcb">${sg?(r.pg&&r.pg>hoy&&['camino','listo'].includes(sg[0])/* v381: programado para otro día: no se marca en camino/listo hasta ese día (el selector de estatus sigue libre) */?`<button type="button" class="go" disabled style="opacity:.55">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}</button>`:`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`):''}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
+  <div class="pcb">${sg?(r.pg&&r.pg>hoy&&['camino','listo'].includes(sg[0])/* v381: programado para otro día: no se marca en camino/listo hasta ese día (el selector de estatus sigue libre) */?`<button type="button" class="go" disabled style="opacity:.55">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}</button>`:`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`):''}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button><button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
   <select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select></div></div>`}
 /* ¿Al cliente le llegan los avisos de la app? (tiene celular registrado para este pedido). Se revisa una vez y se guarda un rato. */
 function pushEstado(id){const C=window.ARBA_PUSHC||(window.ARBA_PUSHC={}),v=C[id];if(v&&(v.v||Date.now()-v.t<120000))return v.v;
@@ -2363,6 +2363,10 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
    :pedTab==='prg'?sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
    :sec('🏁 Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.')+'<button type="button" class="sec" data-reini style="width:100%;margin-top:18px;border-color:#e53935;color:#ff8a80">🧹 Empezar de cero (borrar pedidos de prueba)</button>')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pborra]');if(!b)return;const F=window.ARBA_FB;if(!F||!F.borraPedido)return;const card=b.closest('.pcd'),t=card&&card.querySelector('.pct b');
+  if(!confirm('🗑️ ¿BORRAR el pedido '+(t?t.textContent:'')+'?\n\nSe borra para siempre (también de la app del repartidor). No regresa el inventario.'))return;
+  if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;b.disabled=true;b.textContent='Borrando…';
+  try{await F.borraPedido(b.dataset.pborra);toast('🗑️ Pedido borrado');if(card)card.remove()}catch(er){console.warn(er);toast('⚠️ No se pudo borrar. Revisa tu internet.');b.disabled=false;b.textContent='🗑️ Borrar'}},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-reini]');if(!b)return;const F=window.ARBA_FB;if(!F||!F.reinicioPedidos)return;
   b.disabled=true;b.textContent='Revisando…';try{const hoy=hoyStr(),r=await F.reinicioPedidos(hoy,true);
    const lista=r.keep.length?r.keep.map(k=>'• '+pedN(k.p)+' '+k.n+' ('+k.pg+')').join('\n'):'(ninguno)';
@@ -2738,6 +2742,9 @@ window.ARBA_FB={ADMIN,
   papQuita(pid){return fs.deleteDoc(fs.doc(db,'dueno',pid))},
  /* v377: 🧹 Empezar de cero: borra todos los pedidos menos los programados de hoy en adelante (sin entregar ni cancelar).
     prueba=true solo cuenta. También limpia las rutas de los repartidores, deja el folio para que el siguiente sea el #777 y guarda qué números brincar. */
+ /* v402: borrar UN pedido (Máster): pedidos, pedidos_priv y lo quita de la ruta del repartidor */
+ async borraPedido(id){await fs.deleteDoc(fs.doc(db,'pedidos_priv',id)).catch(()=>{});await fs.deleteDoc(fs.doc(db,'pedidos',id));
+  try{const R=await fs.getDocs(fs.collection(db,'rutas'));for(const r of R.docs){const x=r.data();if(!(x.ids||[]).includes(id)&&!(x.e&&x.e[id]))continue;const e={...(x.e||{})};delete e[id];await fs.updateDoc(r.ref,{ids:(x.ids||[]).filter(i=>i!==id),e})}}catch(er){console.warn('rutas',er)}},
  async reinicioPedidos(hoy,prueba){const [pr,pu]=await Promise.all([fs.getDocs(fs.collection(db,'pedidos_priv')),fs.getDocs(fs.collection(db,'pedidos'))]);
   const priv={},st={};pr.docs.forEach(d=>priv[d.id]=d.data());pu.docs.forEach(d=>st[d.id]=d.data().s);
   const ids=[...new Set([...Object.keys(priv),...Object.keys(st)])],keep=[],del=[];
