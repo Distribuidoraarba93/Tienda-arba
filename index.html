@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='434'</script>
+<script>window.ARBA_APPV='435'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1529,7 +1529,7 @@ function leerProductos(txt){const N=s=>{if(s==null)return null;const m=String(s)
    else if(k==='opcion'){const a=v.split('|').map(s=>s.trim());const o={n:a[0],pr:/cotiz/i.test(a[1]||'')?null:N(a[1]),img:null,my:null};a.slice(2).forEach(s=>{if(/^mayoreo/i.test(s)){const r=MY(s);if(r)o.my=r.m}else if(/^foto/i.test(s))o.img=s.replace(/^foto\s*:?\s*/i,'')});(p.v=p.v||[]).push(o)}});
   if(p&&p.n){if(!p.id)p.id='p'+(++n)+'-'+p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,20);if(!p.art)p.art='caja';if(!p.v&&p.pr===undefined)p.pr=null;if(!p.d)p.d='Pídelo y te confirmamos precio y disponibilidad por WhatsApp.';out.push(p)}});
  /* "oculto: sí" en productos.txt: no sale en la tienda; el dueño lo ve en "Ocultos" y lo publica cuando quiera */
- window.ARBA_OCB=out.filter(p=>p.oculto);return out.filter(p=>!p.oculto&&(!p.borr||window.ARBA_YO()))}})();
+ window.ARBA_OCB=out.filter(p=>p.oculto&&(!p.borr||window.ARBA_YO()));return out.filter(p=>!p.oculto&&(!p.borr||window.ARBA_YO()))}})();
 
 const S='stroke="#c9d3c4" stroke-width="2"';
 const ART = {
@@ -2293,7 +2293,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   const sgB=sg?(fut&&['camino','listo'].includes(sg[0])?`<div class="pcm" style="grid-column:1/-1">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}${r.pf?' · '+esc(r.pf):''}</div>`:pedSig(r,sg)):'';
   const mas=pedRepSel(r)+regBadge(r)+(r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:'')+(r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:'')
     +(r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:'')+(r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:'')
-    +`<div class="pcb"><select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select>${pedCpBtn(r)}${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}<button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button></div>`;
+    +`<div class="pcb"><select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select>${pedCpBtn(r)}${r.s!=='cancelado'?`<button type="button" class="sec" data-edped="${esc(r.id)}">✏️ Editar productos</button><button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}<button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button></div>`;
   return `<div class="pcd ${cl}${tarde?' tarde':''}"><div class="pct"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
   <div class="pcn">${esc(r.n||'')}${cnV?' · <small>🏪 '+esc(String(r.cn).split(' · ')[0])+'</small>':''}</div>${corr}${totChk(r)}${antBadge(r)}
   ${pedMin(r)}${fut?'':prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
@@ -4499,7 +4499,7 @@ function prgPinta(){const L=prg.querySelector('#prgL');if(!PRG){L.innerHTML='<p 
     return hd+`<div class="prgc prgk${x.pc?' ok':' falta'}" data-pgid="${esc(x.id)}"><div class="pk1"><b>${esc(T().pedN(x.p||''))} · ${esc(x.n||'')}${yo?' <span title="No usa la app">📞</span>':''}</b><span>${esc(x.T||'')}</span></div>
     ${x.pc?'':'<div class="pkf">⏳ Falta confirmar con el cliente</div>'}<div class="pk2">🛒 ${esc(resumen(x.i))}</div>
     <div class="pk3">${ENT(x.e)}${x.pf&&!/^6 am a 3 pm$/.test(x.pf)?' · 🕒 '+esc(x.pf):''}${x.d?' · '+ubi(x.d):''}${rep(x)?' · '+rep(x):''}</div>${nt?`<div class="pk3">📝 ${esc(nt)}</div>`:''}
-    <div class="pkb">${x.pc?'':`<button type="button" class="go" data-pgok="${esc(x.id)}">✅ Confirmar</button>`}<button type="button" class="sec" data-pgw="${esc(x.id)}" aria-label="Escribirle por WhatsApp">💬</button><button type="button" class="sec" data-pgab="${esc(x.id)}">Abrir</button></div></div>`}).join('')}
+    <div class="pkb">${x.pc?'':`<button type="button" class="go" data-pgok="${esc(x.id)}">✅ Confirmar</button>`}<button type="button" class="sec" data-pgw="${esc(x.id)}" aria-label="Escribirle por WhatsApp">💬</button><button type="button" class="sec" data-edped="${esc(x.id)}" aria-label="Editar productos">✏️</button><button type="button" class="sec" data-pgab="${esc(x.id)}">Abrir</button></div></div>`}).join('')}
 prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[data-pgw],[data-pgab]');if(!b)return;const x=(PRG||[]).find(r=>r.id===(b.dataset.pgok||b.dataset.pgw||b.dataset.pgab));if(!x)return;
   const tel='52'+String(x.tel||'').replace(/\D/g,'').slice(-10),fol=T().pedN(x.p||'');
   if(b.dataset.pgab){location.hash='#panel-arba?'+new URLSearchParams(Object.fromEntries(Object.entries({p:x.p,n:x.n,t:x.tel,g:x.g,T:x.T,a:x.a,e:x.e,i:x.i,k:x.k}).filter(([k,v])=>v))).toString();const bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0;return}
@@ -5913,7 +5913,8 @@ const L=[
   {id:'ocW',a:()=>vis('#ocW'),c:()=>clk('#ocW [data-ocx]')||clk('#ocW [data-ocxc]')},
   {id:'facAdm',a:()=>vis('#facAdm'),c:()=>clk('#facAdm [data-facadmx]')},
   {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')},
-  {id:'pzW',a:()=>!!$('#pzW'),c:()=>clk('#pzW [data-pzx]')}];
+  {id:'pzW',a:()=>!!$('#pzW'),c:()=>clk('#pzW [data-pzx]')},
+  {id:'edPed',a:()=>vis('#edPed'),c:()=>clk('#edPed [data-epx]')}];
 const P=[];let salta=0;
 const enPanel=()=>location.hash.indexOf('#panel-arba')===0;
 const k=id=>L.find(x=>x.id===id);
@@ -8575,6 +8576,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
    if(E.iv&&window.ARBA_INVPED)await window.ARBA_INVPED(E.id,true).catch(er=>console.warn('inv+',er));
    w.hidden=true;E=null;T().toast('✅ Pedido actualizado · '+T().fmt(tt))}
   catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.');b.disabled=false;b.textContent='💾 Guardar cambios'}});
+ /* v435: botón ✏️ visible en Pedidos (⚙️ Más opciones) y en Programados. Solo el dueño (body.dueno); colaboradores no */
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-edped]');if(!b)return;e.preventDefault();e.stopPropagation();if(!document.body.classList.contains('dueno'))return;if(window.ARBA_EDPED)window.ARBA_EDPED(b.dataset.edped)});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-pedit]');if(!b)return;const p=(document.getElementById('pPed')||{}).value||'',k=window.ARBA_PK||'';if(!p||!k){T().toast('Abre un pedido primero');return}window.ARBA_EDPED(p+'_'+k)});
  const st=document.createElement('style');st.textContent='#edPed{position:fixed;inset:0;z-index:9991;background:#000b;display:flex;align-items:flex-end;justify-content:center}#edPed[hidden]{display:none}#edPed .epw{background:#101b2e;color:#eef2f8;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));border-top:3px solid #f4b400;font-family:Poppins,system-ui,sans-serif}#edPed h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}#edPed h3 button{border:0;background:none;color:#f4b400;font-size:28px;line-height:1}#edPed .eph,#edPed .epl{display:grid;grid-template-columns:1fr 58px 86px 34px;gap:6px;align-items:center}#edPed .eph{font-size:12px;opacity:.7;margin:8px 0 4px}#edPed .epl{padding:6px 0;border-bottom:1px solid #ffffff1a;font-size:14px}#edPed .epl input{width:100%;padding:8px 6px;text-align:center;border-radius:10px;border:1px solid #ffffff2b;background:#0b1525;color:#fff;font:600 15px Poppins,system-ui}#edPed .epl button{border:0;background:#e539351f;color:#ff8a80;border-radius:10px;height:36px;font-size:16px}#edPed .epq{display:block;margin-top:12px;font-weight:700;font-size:14px}#edPed .epq input{width:100%;margin-top:6px;padding:10px;border-radius:12px;border:1px solid #ffffff2b;background:#0b1525;color:#fff;font:15px Poppins,system-ui}#edPed #epR{display:grid;gap:6px;margin-top:6px}#edPed #epR button{text-align:left;padding:8px 10px;font-size:14px}#edPed .eptt{font-size:18px;margin:14px 0 8px;text-align:right}#edPed .eptt b{color:#f4b400}';document.head.appendChild(st)})();
 </script>

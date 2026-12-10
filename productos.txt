@@ -87,12 +87,23 @@ descripción: Tortillas de harina parejitas, todas del mismo tamaño, de 25 a 26
 Tortillas de harina para burrito · paquete de 20
 id: t14
 oculto: sí
-solo para: Luján
+solo para: Luján, Maravilla
 precio: 46 pesos
 presentación: Paquete de 20 piezas · 25 a 26 cm aprox. · todas del mismo tamaño
 foto: burrito
 dibujo: tortilla
 descripción: Las mismas tortillas para burrito, empacadas en paquete de 20 piezas. Tortillería Los 2 Carnales.
+
+Tortillas para montado jumbo chica · paquete de 20
+id: t15
+oculto: sí
+borrador: sí
+solo para: Maravilla
+precio: 120 pesos
+presentación: Paquete de 20 piezas · 28 a 30 cm, más gruesa · 6 pesos la pieza
+foto: tortilla-montado
+dibujo: tortilla
+descripción: Tortillas de harina para montado jumbo chica (28 a 30 cm, más gruesa), empacadas en paquete de 20 piezas. Tortillería Los 2 Carnales.
 
 Tortillas de harina sabor mantequilla
 id: t2
