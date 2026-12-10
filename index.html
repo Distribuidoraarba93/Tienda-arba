@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='451'</script>
+<script>window.ARBA_APPV='452'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3796,7 +3796,7 @@ function detCr(id){const c=CRS.find(x=>x.id===id);const d=crs.querySelector('#cr
   const M=(c.M||[]).slice().sort((a,b)=>b.f-a.f);
   d.innerHTML=`<div class="neged"><b style="font-size:16px">💳 ${esc(c.n||c.id)} · debe ${fmtP(SAL(c.M))}</b>
    <div class="pbtns" style="margin:8px 0"><button type="button" class="go" data-cr-ab="${esc(id)}">➕ Registrar abono</button><button type="button" class="sec" data-cr-cg="${esc(id)}">➕ Cargo a mano</button><button type="button" class="sec" data-cr-x>Cerrar</button></div>
-   ${M.map(m=>`<div class="crmv"><span>${fcr(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+esc(m.p?'#'+m.p:'')+'':'Saldo anterior / ajuste'}${m.d?' · '+esc(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${fmtP(m.m)}</b><button type="button" class="sec" style="padding:2px 8px" data-cr-del="${esc(id)}" data-f="${m.f}" aria-label="Borrar movimiento">🗑️</button></div>`).join('')||'<p class="note">Sin movimientos.</p>'}
+   ${M.map(m=>`<div class="crmv"><span>${fcr(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+esc(m.p?'#'+m.p:'')+'':'Saldo anterior / ajuste'}${m.d?' · '+esc(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${fmtP(m.m)}</b><button type="button" class="sec" style="padding:2px 8px" data-cr-ed="${esc(id)}" data-f="${m.f}" aria-label="Editar movimiento">✏️</button><button type="button" class="sec" style="padding:2px 8px" data-cr-del="${esc(id)}" data-f="${m.f}" aria-label="Borrar movimiento">🗑️</button></div>`).join('')||'<p class="note">Sin movimientos.</p>'}
    <p style="margin-top:10px"><button type="button" class="sec" data-cr-off="${esc(id)}">Quitar crédito a este cliente</button></p></div>`}
 /* Selector propio (el de Android se veía enorme y simple): buscador, nombre y código en renglones compactos */
 function crPicker(){const sel=crs.querySelector('#crSel');const ops=[...sel.options].filter(o=>o.value);let w=document.getElementById('crPkW');if(w)w.remove();
@@ -3809,19 +3809,22 @@ function crPicker(){const sel=crs.querySelector('#crSel');const ops=[...sel.opti
     crs.querySelector('#crPickT').textContent=(ops.find(o=>o.value===sel.value)||{}).text||'Escoge el cliente…';crs.querySelector('.crpick').classList.add('ok');w.remove();crs.querySelector('#crIni').focus()})}
 /* v446: fecha del abono o cargo (para pasar abonos viejos con su fecha). Vacío = hoy. Acepta 24/09/26 o 24/09/2026 */
 /* v451: ventanita con monto, fecha con calendario y nota (en vez de 3 preguntas seguidas) */
-const crForm=(tit,lm,lf,ln)=>new Promise(res=>{const v=document.getElementById('crFW');if(v)v.remove();const hoy=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const crForm=(tit,lm,lf,ln,ini)=>new Promise(res=>{ini=ini||{};const v=document.getElementById('crFW');if(v)v.remove();const hoy=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const w=document.createElement('div');w.id='crFW';w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
   const ist='width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:16px Poppins,sans-serif;color-scheme:dark';
   w.innerHTML='<div style="background:#0b1220;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;font-family:Poppins,sans-serif"><h4 style="margin:0 0 12px;font-size:18px">'+tit+'</h4>'
-   +'<label style="font-size:13.5px;font-weight:600">'+lm+'<input id="crFM" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" style="'+ist+'"></label>'
-   +'<label style="font-size:13.5px;font-weight:600">'+lf+'<input id="crFF" type="date" max="'+ymd(hoy)+'" value="'+ymd(hoy)+'" style="'+ist+'"></label>'
-   +'<label style="font-size:13.5px;font-weight:600">'+ln+'<input id="crFN" type="text" maxlength="60" autocomplete="off" style="'+ist+'"></label>'
+   +(ini.t?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px">'+[['a','💵 Abono (resta)'],['i','➕ Cargo (suma)']].map(([k,t])=>'<button type="button" data-crft="'+k+'" class="'+(ini.t===k?'go':'sec')+'" style="margin:0">'+t+'</button>').join('')+'</div>':'')
+   +'<label style="font-size:13.5px;font-weight:600">'+lm+'<input id="crFM" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+(ini.m!=null?ini.m:'')+'" style="'+ist+'"></label>'
+   +'<label style="font-size:13.5px;font-weight:600">'+lf+'<input id="crFF" type="date" max="'+ymd(hoy)+'" value="'+ymd(ini.f?new Date(ini.f):hoy)+'" style="'+ist+'"></label>'
+   +'<label style="font-size:13.5px;font-weight:600">'+ln+'<input id="crFN" type="text" maxlength="60" autocomplete="off" value="'+String(ini.d||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="'+ist+'"></label>'
    +'<button type="button" class="go" data-crfok style="width:100%">Guardar</button><button type="button" class="sec" data-crfx style="width:100%;margin-top:8px">Cancelar</button></div>';
   let listo=false;const fin=r=>{if(listo)return;listo=true;w.remove();res(r)};
+  let tipo=ini.t||null;
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-crfx]')){fin(null);return}
+   const tb=e.target.closest('[data-crft]');if(tb){tipo=tb.dataset.crft;w.querySelectorAll('[data-crft]').forEach(x=>{x.className=x===tb?'go':'sec'});return}
    if(e.target.closest('[data-crfok]')){const m=Math.round((parseFloat(String(w.querySelector('#crFM').value).replace(/[^\d.]/g,''))||0)*100)/100;if(!(m>0)){alert('Escribe el monto');return}
-    const fv=w.querySelector('#crFF').value;let f=Date.now();if(/^\d{4}-\d\d-\d\d$/.test(fv)){const [y,mo,d]=fv.split('-').map(Number);const t=new Date(y,mo-1,d,12).getTime();if(t>Date.now()+864e5){alert('La fecha no puede ser después de hoy');return}if(fv!==ymd(hoy))f=t}
-    fin({m,f,d:(w.querySelector('#crFN').value||'').trim().slice(0,60)})}});
+    const fv=w.querySelector('#crFF').value;let f=Date.now();if(ini.f&&fv===ymd(new Date(ini.f)))f=ini.f;else if(/^\d{4}-\d\d-\d\d$/.test(fv)){const [y,mo,d]=fv.split('-').map(Number);const t=new Date(y,mo-1,d,12).getTime();if(t>Date.now()+864e5){alert('La fecha no puede ser después de hoy');return}if(fv!==ymd(hoy))f=t}
+    fin({m,f,t:tipo,d:(w.querySelector('#crFN').value||'').trim().slice(0,60)})}});
   w._cierra=()=>fin(null);document.body.appendChild(w);setTimeout(()=>{const i=w.querySelector('#crFM');if(i)i.focus()},120)});
 const pideF=t=>{for(;;){const x=prompt(t+'\n(día/mes/año, ej. 24/09/26 · vacío = hoy)','');if(x==null)return null;const v=x.trim();if(!v)return Date.now();
   const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/.exec(v);if(m){let a=+m[3];if(a<100)a+=2000;const d=new Date(a,+m[2]-1,+m[1],12,0,0);if(d.getDate()==+m[1]&&d<=new Date(Date.now()+864e5))return d.getTime()}alert('No entendí la fecha. Escríbela así: 24/09/26')}};
@@ -3838,6 +3841,10 @@ crs.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     const sal=await G(b.dataset.crAb,M=>{M.push({t:'a',m,f:fa,...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('✅ Abono registrado. Ahora debe '+fmtP(sal))}
   else if(b.dataset.crCg){const r=await crForm('➕ Cargo a mano','¿Cuánto le sumo? (pesos)','¿De qué fecha es?','¿De qué es? (opcional, ej. Factura A 169)');if(!r)return;const m=r.m,fc=r.f,nota=r.d;
     const sal=await G(b.dataset.crCg,M=>{M.push({t:'i',m,f:fc,...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('Sumado. Ahora debe '+fmtP(sal))}
+  else if(b.dataset.crEd){/* v452: ✏️ editar un movimiento (monto, fecha, nota y si es abono o cargo) */
+    const id=b.dataset.crEd,f0=+b.dataset.f,c=(CRS||[]).find(x=>x.id===id),mv=c&&(c.M||[]).find(x=>+x.f===f0);if(!mv){T().toast('No encontré ese movimiento');return}
+    const r=await crForm('✏️ Editar movimiento','Monto (pesos)','Fecha','Nota (opcional)',{m:mv.m,f:mv.f,d:mv.d||'',t:mv.t==='c'?null:(mv.t==='a'?'a':'i')});if(!r)return;
+    const sal=await G(id,M=>M.map(x=>{if(+x.f!==f0)return x;const n={...x,m:r.m,f:r.f};if(r.t)n.t=r.t;if(r.d)n.d=r.d;else delete n.d;return n}).sort((x,y)=>(+x.f||0)-(+y.f||0)));T().toast('✏️ Movimiento corregido. Saldo: '+fmtP(sal))}
   else if(b.dataset.crDel){if(!confirm('¿Borrar este movimiento? El saldo se recalcula.'))return;const f=+b.dataset.f;const sal=await G(b.dataset.crDel,M=>M.filter(x=>x.f!==f));T().toast('Movimiento borrado. Saldo: '+fmtP(sal))}
   else if(b.dataset.crOff){if(!confirm('¿Quitarle el crédito? Ya no verá su saldo en la app (el historial se guarda).')||!await window.ARBA_HUELLA())return;
     const c=CRS.find(x=>x.id===b.dataset.crOff);const {id,...d}=c;await F.negGuardar('creditos',id,{...d,on:false});crAbre='';T().toast('Crédito quitado')}
