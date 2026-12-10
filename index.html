@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='442'</script>
+<script>window.ARBA_APPV='443'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -914,7 +914,9 @@ body:has(#duBar) .bnav [data-bn=cats],body:has(#duBar) .bnav [data-bn=carrito],b
 body:has(#duBar) .bnav .bmst{display:grid!important}
 /* v439 (Máster, sin botones repetidos): Pendientes y Programados ya viven dentro de 📋 Pedidos (arriba); el Menú ya no repite lo que está arriba o abajo. Siguen en el HTML (ocultos) porque otros botones y avisos los usan por dentro */
 body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{display:none!important}
-#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo]{display:none!important}
+#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo],#duMenu [data-du=sol]{display:none!important}
+/* v443: 🙋 Solicitudes abajo con número de pendientes */
+.bnav [data-mst=sol]{position:relative}.bnav #bnSol{position:absolute;top:2px;right:14%;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}.bnav #bnSol[hidden]{display:none}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
 /* v336: en el carrito del Máster sale "Pasar a cotización" (para clientes no sale) */
 #aCot{display:none}body:has(#duBar) #aCot:not([hidden]){display:block;margin-top:8px}body:has(#duBar) #foot:has(#next:disabled) #aCot{display:none}
@@ -1327,6 +1329,7 @@ header .bar{position:relative}
   <button type="button" class="bmst" data-mst="prg"><span class="bi">📅</span>Programados</button>
   <button type="button" class="bmst" data-mst="cli"><span class="bi">👥</span>Clientes</button>
   <button type="button" class="bmst" data-mst="corte"><span class="bi">💵</span>Corte</button>
+  <button type="button" class="bmst" data-mst="sol"><span class="bi">🙋</span>Solicitudes<b id="bnSol" hidden>0</b></button>
   <button type="button" class="bmst" data-mst="nuevo"><span class="bi">➕</span>Producto</button>
 </nav>
 <button class="cbar" id="cbar" hidden><span class="ci">🛒<b id="cbN">0</b></span><span class="ct"><small>Tu pedido</small><b id="cbT">0 pesos</b></span><span class="cg">Ver carrito →</span></button>
@@ -5067,7 +5070,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  window.ARBA_ABREPANEL=abrirPanel;
  /* Pendientes aunque el panel esté cerrado: pedidos por aceptar, programados sin confirmar y solicitudes */
  var vig=null,PN={p:0,g:0,s:0};
- function pinta(){var n=PN.p+PN.g+PN.s,b=document.getElementById('duPanel'),i=document.getElementById('duPN');if(!b)return;b.classList.toggle('pend',n>0);if(i){i.hidden=!n;i.textContent=n}
+ function pinta(){var n=PN.p+PN.g+PN.s,b=document.getElementById('duPanel'),i=document.getElementById('duPN');var bs=document.getElementById('bnSol');if(bs){bs.hidden=!PN.s;bs.textContent=PN.s}if(!b)return;b.classList.toggle('pend',n>0);if(i){i.hidden=!n;i.textContent=n}
   var h=document.getElementById('hProgN');if(h){h.textContent=PN.g?PN.g+(PN.g>1?' sin confirmar':' sin confirmar'):'Al día ✅';h.parentNode.parentNode.classList.toggle('pend',PN.g>0)}}
  window.ARBA_PNSET=function(k,v){PN[k]=v;pinta()};
  function vigila(){var F=window.ARBA_FB;if(vig||!F||!F.admin||!F.admin()||!F.lista)return;vig=[];
