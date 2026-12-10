@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='408'</script>
+<script>window.ARBA_APPV='409'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2474,6 +2474,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
   if(navigator.share)navigator.share({title:p.n,text:txt,url}).catch(()=>{});
   else{try{navigator.clipboard.writeText(txt+' '+url);toast('Link copiado 📋 Pégalo donde quieras')}catch(err){prompt('Copia el link:',url)}}});
 {const qp=new URLSearchParams(location.search).get('p');if(qp&&P.find(x=>x.id===qp))setTimeout(()=>openModal(qp),400)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-actualiza]')){e.preventDefault();window.ARBA_ACTUALIZA&&window.ARBA_ACTUALIZA()}});
 window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir,item,upI,openDrawer,repUlt,renderGrid,renderCart,renderCats,CATS,agot,TIENDA_URL};
 }
 </script>
@@ -2616,13 +2617,27 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
     luego(sinSenal?15000:8000);return}
    fallaDesde=0;clearTimeout(reint);
    const m=txt.match(/arba-v(\d+)/),nueva=m?+m[1]:0;
-   if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Actualizando…');
+   if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Bajándola… no cierres la app');
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
      if(Date.now()-u>60000){try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
+       /* v409: primero se baja COMPLETA la versión nueva (sin límite de 4 s, sirve con datos lentos) y se guarda encima de la copia vieja; luego se recarga */
+       const ok=await bajaNueva();
        try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
-       setTimeout(()=>location.reload(),2500)}}
-   else quitar()}
+       if(ok){aviso('✅ Versión nueva lista. Abriendo…');setTimeout(()=>location.reload(),600)}
+       else{aviso('📶 No se pudo bajar la versión nueva (señal débil). Se vuelve a intentar sola.',true);try{sessionStorage.removeItem('arba-forz')}catch(e){}luego(20000)}}}
+   else{quitar();if(manual){manual=false;window.ARBA_T&&window.ARBA_T.toast&&window.ARBA_T.toast('✅ Ya tienes la versión más nueva ('+V+')')}}}
   finally{corriendo=false}}
+ /* v409: baja index.html completo y lo pone en las copias guardadas (todas las ligas: ./, ./index.html, ?dueno=1, ?repa=1…) */
+ async function bajaNueva(){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),180000);
+  try{const r=await fetch('index.html?ping=1&u='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)return false;const h=await r.text();
+   const mv=h.match(/ARBA_APPV='(\d+)'/);if(!mv||+mv[1]<=V||h.length<100000)return false;
+   if(!('caches' in window))return true;
+   const ks=(await caches.keys()).filter(k=>/^arba-v\d+$/.test(k));
+   for(const k of ks){const c=await caches.open(k),pon=new Set([new URL('./',location.href).href,new URL('./index.html',location.href).href]);
+     (await c.keys()).forEach(q=>{try{const x=new URL(q.url);if(x.origin===location.origin&&/^\/(index\.html)?$/.test(x.pathname))pon.add(q.url)}catch(e){}});
+     for(const u of pon)await c.put(u,new Response(h,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}
+   return true}catch(e){console.warn('bajaNueva',e);return false}finally{clearTimeout(t)}}
+ let manual=false;window.ARBA_ACTUALIZA=()=>{manual=true;try{sessionStorage.removeItem('arba-forz')}catch(e){}fallaDesde=0;aviso('🔎 Buscando versión nueva…');revisar()};
  const ya=()=>setTimeout(revisar,2500);
  if(document.readyState==='complete')ya();else window.addEventListener('load',ya);
  window.addEventListener('online',()=>{fallaDesde=0;setTimeout(revisar,1500)});
@@ -4073,7 +4088,7 @@ function vfRow(A){const cur=A.v==='lista'?'lista':(A.f||'normales');const O=[['l
   return `<span class="lbl">Ver productos</span><div class="ops ops4">${O.map(([v,n,sm])=>`<button type="button" data-k="vf" data-v="${v}" class="${cur===v?'on':''}">${n}<small>${sm}</small></button>`).join('')}</div>`}
 function abre(){const A=Object.assign({i:'es',l:'normal',f:'normales',v:'cuadricula',t:'oscuro'},ld());let w=document.getElementById('ajW');if(w)w.remove();w=document.createElement('div');w.id='ajW';
   const g=(k,t)=>`<span class="lbl">${t}</span><div class="ops">${OPS[k].map(([v,n,s])=>`<button type="button" data-k="${k}" data-v="${v}" class="${A[k]===v?'on':''}"${k==='l'?` style="font-size:${v==='chica'?12.5:v==='grande'?17:14.5}px"`:''}>${n}${s&&k!=='l'?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
-  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular. · Versión ${window.ARBA_APPV||""}<br>Protegido con reCAPTCHA de Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidad</a> y <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Términos</a></p></div>`;
+  w.innerHTML=`<div role="dialog" aria-label="Ajustes"><h3>⚙️ Ajustes<button type="button" data-x aria-label="Cerrar">×</button></h3>${g('i','Idioma').replace('class="ops"','class="ops ops2"')}${notifRow()}${g('l','Tamaño de letra')}${vfRow(A)}${g('t','Modo')}<button type="button" class="ajshare" data-shapp>${document.body.classList.contains('repa')?'📤 Compartir mi liga':'📤 Compartir la app'}</button><p style="margin:4px 0 0;font-size:12px;opacity:.7">Se guarda en este celular. · Versión ${window.ARBA_APPV||""} · <a href="#" data-actualiza style="color:inherit;text-decoration:underline">🔄 Buscar actualización</a><br>Protegido con reCAPTCHA de Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidad</a> y <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Términos</a></p></div>`;
   document.body.appendChild(w);
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]')){w.remove();return}const b=e.target.closest('[data-k]');if(!b)return;const A2=ld();const cambiaIdioma=b.dataset.k==='i'&&(A2.i||'es')!==b.dataset.v;if(b.dataset.k==='vf'){if(b.dataset.v==='lista')A2.v='lista';else{A2.v='cuadricula';A2.f=b.dataset.v}}else A2[b.dataset.k]=b.dataset.v;try{localStorage.setItem(K,JSON.stringify(A2))}catch(er){}if(cambiaIdioma){location.reload();return}aplica(A2);
     w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b))})}
