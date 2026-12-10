@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='419'</script>
+<script>window.ARBA_APPV='420'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -503,7 +503,9 @@ body.repa:not(.rtienda)>header,body.repa:not(.rtienda)>section,body.repa:not(.rt
 body.repa.rtienda{background:var(--bg)}/* v320: el botón 🚚 Mis pedidos se esconde mientras ves un producto o tu lista (ya no tapa "Ocupo esto"); y en la tienda del repartidor no sale "Clientes también llevan" */body.rtienda:has(.modal.on) #rVolver,body.rtienda:has(.drawer.on) #rVolver{display:none!important}body.repa.rtienda .rel{display:none!important}#ocBox{display:none}body.repa.rtienda #ocBox{display:block;margin-top:10px}#ocPara.falta{border-color:#ff5252!important;box-shadow:0 0 0 2px #ff525266}body.repa.rtienda #ocBox label{display:block;margin:6px 0}body.repa.rtienda #ocBox button{width:100%;margin-top:8px}body.repa.rtienda #qnote,body.repa.rtienda #next,body.repa.rtienda #ivaBox,body.repa.rtienda #corrAv,body.repa.rtienda #items .rel{display:none!important}body.rtienda #repaW{display:none!important}#rVolver{display:none}body.rtienda #rVolver{display:flex;white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:2px solid #f4b400;background:#0b1220;color:#fff;font:800 15px Poppins,system-ui;box-shadow:0 6px 20px #0008;cursor:pointer}
 body.repa{background:#0b1220}#repaW{max-width:600px;margin:0 auto;padding:0 14px 40px;color:#eef2f8}
 #repaW .rh{position:sticky;top:0;background:#0b1220;display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:2px solid #f4b400;z-index:5}#repaW .rh b{color:#f4b400;font:800 18px Poppins,system-ui}#repaW .rh span{flex:1;font-weight:600}
-.reprow{padding:14px;margin:10px 0;border:1px solid #ffffff22;border-radius:16px;background:#ffffff08}
+.reprow .repbtns{display:none!important}.reprow.ab .repbtns{display:grid!important;margin-top:10px}.reprow .reph{margin-bottom:0}.reprow .reph b{font-size:16px}.repmas{min-width:40px;height:36px;border-radius:10px;border:1px solid #ffffff33;background:none;color:inherit;font-size:20px;line-height:1;padding:0 8px}.reprow.ab .repmas{border-color:#f4b400;color:#f4b400}
+.erep.sinf>summary{cursor:pointer;list-style:none}.erep.sinf>summary::-webkit-details-marker{display:none}
+.reprow{padding:10px 12px;margin:8px 0;border:1px solid #ffffff22;border-radius:16px;background:#ffffff08}
 .reph{display:flex;align-items:center;gap:10px;margin-bottom:12px}.reph b{flex:1;font-size:19px}
 .repfac{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.95;margin:0}
 .sw{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#ffffff33;padding:0;cursor:pointer;flex:none}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#2fb35a}.sw.on i{left:25px}
@@ -699,6 +701,7 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .pcb .sec{padding:0 14px;min-height:40px;border-radius:10px}
 .pcb select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;padding:0 8px;font-size:13.5px}
 .pcb .sec{order:2}.pcb select{order:1}
+.pcl{display:flex;flex-wrap:wrap;gap:2px 12px}.pcl:empty{display:none}
 .pmas{margin-top:4px;border-top:1px dashed var(--line);padding-top:6px}.pmas>summary{cursor:pointer;font-size:13.5px;font-weight:700;opacity:.85;padding:6px 0;list-style:none}.pmas>summary::-webkit-details-marker{display:none}.pmas[open]>summary{opacity:1;color:#f4b400}.pmas .pcb{grid-template-columns:1fr 1fr}.pmas .pcb select{grid-column:1/-1}
 
 .dirsg{display:grid;gap:6px;margin:-2px 0 4px}
@@ -2294,8 +2297,8 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   <div class="pcn">${esc(r.n||'')}${cnV?' · <small>🏪 '+esc(String(r.cn).split(' · ')[0])+'</small>':''}</div>${corr}${totChk(r)}${antBadge(r)}
   ${pedMin(r)}${fut?'':prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
   <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
-  ${pedCp(r)}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}${pedVisto(r)}${pushBadge(r)}
-  <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>
+  ${pedCp(r)}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}<div class="pcl">${pedVisto(r)}${pushBadge(r)}</div>
+  ${fut?'':`<div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>`}
   <div class="pcb">${sgB}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
   <details class="pmas" data-pmas="${esc(r.id)}"${(window.ARBA_PMAS||new Set()).has(r.id)?' open':''}><summary>⚙️ Más opciones${pedRepSel(r)&&!(window.ARBA_ASIG&&window.ARBA_ASIG.de(r.id))?' · <b style="color:#ffb74d">falta repartidor</b>':''}</summary>${mas}</details></div>`}
 window.ARBA_PMAS=window.ARBA_PMAS||new Set();
@@ -2352,7 +2355,7 @@ function pushEstado(id){const C=window.ARBA_PUSHC||(window.ARBA_PUSHC={}),v=C[id
   if(!v||!v.c){const F=window.ARBA_FB;if(F&&F.pushDe&&F.admin&&F.admin()){C[id]={v:v?v.v:undefined,t:v?v.t:0,c:1};F.pushDe(id).then(x=>{C[id]={v:x,t:Date.now()};clearTimeout(window._pbT);window._pbT=setTimeout(()=>{try{window.ARBA_PEDPINTA&&window.ARBA_PEDPINTA()}catch(e){}try{window.ARBA_MARCAENV&&window.ARBA_MARCAENV()}catch(e){}},300)},()=>{C[id]={v:undefined,t:0}})}}
   return v?v.v:undefined}
 function pushBadge(r){if(['entregado','cancelado'].includes(r.s))return '';const v=pushEstado(r.id);if(v===undefined)return '';
-  return v?'<div class="pcm" style="color:#7ed957;font-weight:700">🔔 Le llegan los avisos de la app</div>':'<div class="pcm" style="color:#ffb74d;font-weight:700">🔕 Sin avisos de la app · estatus por WhatsApp</div>'}
+  return v?'<div class="pcm" style="color:#7ed957">🔔 Con avisos</div>':'<div class="pcm" style="color:#ffb74d">🔕 Sin avisos (WhatsApp)</div>'}
 /* Elegir repartidor desde el mismo pedido (solo a domicilio o punto medio, ya aceptado) */
 function pedVisto(r){const A=window.ARBA_ASIG;if(!A||!['aceptado','pagado','camino'].includes(r.s))return '';const c=A.de(r.id);if(!c)return '';const R=A.rut().find(x=>x.id===c),n=R?R.n:'El repartidor';
   const vm=r.vi&&r.vi.toMillis?r.vi.toMillis():0;
@@ -3350,11 +3353,13 @@ function pinta(){const box=sec.querySelector('#entLst'),res=sec.querySelector('#
       ${hoyL.length?hoyL.sort((a,b)=>({r:0,a:1}[colr(a)]-{r:0,a:1}[colr(b)])).map(r=>tarj(r,ra)).join(''):'<p class="note" style="margin:6px 0">Sin entregas pendientes para hoy.</p>'}
       ${en.length?'<p class="note" style="margin:10px 0 4px"><b>✅ Entregados hoy</b></p>'+en.map(r=>tarjE(r)).join(''):''}
       ${fut.length?'<p class="note" style="margin:10px 0 4px"><b>📅 Programados para otro día</b></p>'+fut.sort((a,b)=>a.pg<b.pg?-1:1).map(r=>tarj(r,ra)).join(''):''}</details>`}).join('')
-    +(sin.length?`<div class="erep sin"><div class="erh"><b>⚠️ Sin repartidor</b><span>${sin.length}</span></div>${sin.map(r=>tarj(r,null)).join('')}</div>`:'');
+    +(()=>{/* v420: sin repartidor separado en "para hoy" y "para otro día" */const sh=sin.filter(r=>!futuro(r)),sf=sin.filter(futuro).sort((a,b)=>a.pg<b.pg?-1:1);
+      return (sh.length?`<div class="erep sin"><div class="erh"><b>⚠️ Sin repartidor · para hoy</b><span>${sh.length}</span></div>${sh.map(r=>tarj(r,null)).join('')}</div>`:'')
+        +(sf.length?`<details class="erep sinf"><summary class="erh"><b>📅 Sin repartidor · para otro día</b><span>${sf.length}</span></summary>${sf.map(r=>tarj(r,null)).join('')}</details>`:'')})();
   /* v313: entregados de hoy, con quién lo llevó y a qué hora */
   if(ent.length)box.innerHTML+=`<details class="erep ok"><summary class="erh"><b>✅ Entregados hoy</b><span>${ent.length}</span></summary>${ent.slice().sort((a,b)=>fe(b)-fe(a)).map(r=>{const ra=RUT.find(x=>x.id===asignado(r.id));return `<div class="ept"><div class="eph"><b>${esc(T().pedN(r.p))} · ${esc(r.n||'')}</b><em class="cam">✅ ${esc(fe(r).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}))}</em></div>${ra?`<small>🚚 Lo llevó ${esc(ra.n)}</small>`:''}<small>🛒 ${esc(itemsTxt(r.i).replace(/\n/g,' · '))}</small><small>💰 ${esc(r.T||'')}</small>${r.d?`<small>📍 ${esc(r.d)}</small>`:''}</div>`}).join('')}</details>`;
   const RP=window.ARBA_REPUSH;if(!RP&&!window.ARBA_REPUSHP&&FB()&&FB().repasPush){window.ARBA_REPUSHP=1;FB().repasPush().then(o=>{window.ARBA_REPUSH=o;pinta()}).catch(()=>{window.ARBA_REPUSHP=0})}
-  sec.querySelector('#repLst').innerHTML=RUT.length?RUT.map(r=>`<div class="reprow"><div class="reph"><b>🚚 ${esc(r.n)}${RP?` <small style="font-weight:700;color:${RP[r.id]?'#7ed957':'#ff8a80'}">${RP[r.id]?'🔔 Avisos sí':'🔕 Avisos no'}</small>`:''}</b><label class="repfac"><span>Modo fácil</span><button type="button" class="sw${r.f?' on':''}" data-rep-fac="${r.id}" aria-label="Modo fácil ${r.f?'prendido':'apagado'}"><i></i></button></label></div>
+  sec.querySelector('#repLst').innerHTML=RUT.length?RUT.map(r=>`<div class="reprow${(window.__repAb||new Set()).has(r.id)?' ab':''}" data-rrow="${r.id}"><div class="reph"><b>🚚 ${esc(r.n)}${RP?` <small style="font-weight:700;color:${RP[r.id]?'#7ed957':'#ff8a80'}">${RP[r.id]?'🔔 Avisos sí':'🔕 Avisos no'}</small>`:''}</b><label class="repfac"><span>Modo fácil</span><button type="button" class="sw${r.f?' on':''}" data-rep-fac="${r.id}" aria-label="Modo fácil ${r.f?'prendido':'apagado'}"><i></i></button></label><button type="button" class="repmas" data-repmas="${r.id}" aria-label="Más opciones">⋯</button></div>
   <div class="repbtns"><button type="button" class="go" data-rep-wa="${r.id}">📤 Mandar app</button><button type="button" class="sec" data-rep-msg="${r.id}">💬 Aviso</button><button type="button" class="sec" data-rep-quita="${r.id}">🔒 Quitar celular</button><button type="button" class="sec repdel" data-rep-del="${r.id}">🗑️ Borrar</button></div></div>`).join(''):'<p class="note">Agrega a tus repartidores para asignarles pedidos.</p>'}
 sec.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.erep)return;const S=window.__entAb||(window.__entAb=new Set());d.open?S.add(d.dataset.erep):S.delete(d.dataset.erep)},true);
 sec.addEventListener('change',e=>{const s=e.target.closest('[data-asig]');if(!s)return;asignar(s.dataset.asig,s.value)});
@@ -3407,6 +3412,7 @@ async function cpMarca(id,cp){const c=asignado(id);if(!c){T().toast('Primero eli
 /* Lo que ve el cliente: rl = ya está con el repartidor; vs = lo que va sin (se lo llevan después) */
 const cpPed=cp=>({rl:cp&&(cp.ok||cp.d)?1:0,vs:cp&&!cp.ok&&cp.d?String(cp.f||'').slice(0,120):'',vm:cp&&!cp.ok&&cp.d&&+cp.m?+cp.m:0,va:cp&&!cp.ok&&cp.d&&+cp.m?+cp.a:0});
 const cpDe=id=>{const c=asignado(id),R=RUT.find(x=>x.id===c);return R&&R.e&&R.e[id]&&R.e[id].cp||null};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-repmas]');if(!b)return;e.stopPropagation();const S=window.__repAb||(window.__repAb=new Set()),id=b.dataset.repmas,row=b.closest('.reprow');if(S.has(id))S.delete(id);else S.add(id);if(row)row.classList.toggle('ab',S.has(id))},true);
 window.ARBA_ASIG={rut:()=>RUT,de:asignado,asignar,cobro,cp:cpDe,cpMarca,cpPregunta};
 sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB();
   try{
