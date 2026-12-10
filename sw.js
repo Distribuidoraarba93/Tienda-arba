@@ -1,4 +1,4 @@
-const C='arba-v412',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v413',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>fetch(u+(u.includes('?')?'&':'?')+'_v='+Date.now(),{cache:'no-store'}).then(r=>{if(r.ok&&!r.redirected)return c.put(u,r)}).catch(()=>{})))))});
@@ -22,7 +22,7 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
   if(!fresco&&!propio){e.respondWith(caches.match(q).then(c=>c||red.catch(()=>Response.error())));return}
   e.respondWith(new Promise(res=>{let listo=false;const da=r=>{if(!listo&&r){listo=true;res(r)}};
     /* Sin señal: abre de inmediato lo guardado */
-    const t=setTimeout(()=>guardado(q).then(da),self.navigator&&self.navigator.onLine===false?0:q.mode==='navigate'?4000:6000);
+    const t=setTimeout(()=>guardado(q).then(da),self.navigator&&self.navigator.onLine===false?0:pag?30000:6000);/* v413: la página ya no abre la copia vieja a los 4 s: con internet (aunque sea lento) SIEMPRE espera la versión de internet. La copia guardada solo se usa sin señal (o si internet se traba más de 30 s) */
     red.then(r=>{clearTimeout(t);da(r)}).catch(()=>{clearTimeout(t);guardado(q).then(c=>{if(c)da(c);else if(!listo){listo=true;res(Response.error())}})})}))});
 /* Al tocar una notificación: si es un aviso normal (sin pantalla especial), la app abre y te enseña esa misma notificación en el buzón.
    Si lleva a un lugar (estatus del pedido, panel, saludo), te lleva ahí como siempre. */
