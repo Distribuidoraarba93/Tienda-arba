@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='444'</script>
+<script>window.ARBA_APPV='445'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2352,14 +2352,24 @@ document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst=
     +'<button type="button" data-docv="fac"><em>🧾</em>Hacer factura<small>Factura ARBA</small></button>'
     +'<button type="button" data-docv="fga"><em>📊</em>Facturas y ganancia<small>Sube el XML de Vende</small></button>'
     +'<button type="button" data-docv="cot"><em>🧮</em>Cotización<small>Arma y manda precios</small></button>'
-    +'<button type="button" data-docv="oc"><em>📋</em>Órdenes de compra<small>Desde cada pedido</small></button>'
+    +'<button type="button" data-docv="oc"><em>📋</em>Órdenes de compra<small>Busca por cliente</small></button>'
     +'</div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);return}
+  /* v445: lista de órdenes de compra (últimos 40 pedidos) */
+  const ol=e.target.closest('#docW [data-ocl]');if(ol){const r=(window._ocLR||[]).find(x=>x.id===ol.dataset.ocl);document.getElementById('docW').remove();if(r&&window.ARBA_OCABRE)window.ARBA_OCABRE(r);return}
   const b=e.target.closest('#docW [data-docv],#docW [data-docx]');if(!b){const w0=document.getElementById('docW');if(w0&&e.target===w0)w0.remove();return}
   const v=b.dataset.docv;document.getElementById('docW').remove();if(!v)return;
   if(v==='fac'){const a=document.querySelector('#duMenu a[href^="factura.html"]');location.href=a?a.getAttribute('href'):'factura.html?dueno=1'}
   else if(v==='fga'){const x=document.querySelector('#duMenu [data-du="fga"]');if(x)x.click()}
   else if(v==='cot'){const x=document.querySelector('#duBar [data-du="cot"]')||document.querySelector('#duMenu [data-du="cot"]');if(x)x.click()}
-  else if(v==='oc'){const x=document.querySelector('#duBar a[data-dped]');if(x)x.click();setTimeout(()=>toast('📋 Abre el pedido → ⚙️ Más opciones → 🧾 Orden de compra'),600)}},true);
+  else if(v==='oc'){const F=window.ARBA_FB,T=window.ARBA_T;if(!F||!F.lista||!F.admin||!F.admin()||(window.ARBA_LOCK&&!window.ARBA_LOCK.ok())){toast('Entra a tu Máster primero 🔐');return}
+   const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>📋 Órdenes de compra</h4><input id="ocLB" placeholder="🔎 Buscar cliente o número" autocomplete="off" style="width:100%;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:15px Poppins,sans-serif;box-sizing:border-box"><div id="ocLL" style="max-height:58vh;overflow:auto"><p class="note">Cargando…</p></div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);
+   const est={recibido:'🆕 Nuevo',aceptado:'✅ Aceptado',pagado:'💵 Pagado',camino:'🚚 En camino',listo:'📦 Listo',entregado:'🏁 Entregado'};
+   const pinta=()=>{const L=document.getElementById('ocLL');if(!L)return;const q=(document.getElementById('ocLB').value||'').toLowerCase().trim();
+    const R=(window._ocLR||[]).filter(r=>r.s!=='cancelado').filter(r=>!q||[r.n,r.p,r.cn,T&&T.pedN?T.pedN(r.p||''):''].join(' ').toLowerCase().includes(q));
+    L.innerHTML=R.length?R.map(r=>{const m=r.c&&r.c.toMillis?r.c.toMillis():0,f=m?new Date(m).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'',tt=r.T!=null?r.T:r.t;
+     return '<button type="button" data-ocl="'+String(r.id).replace(/"/g,'')+'" style="display:block;width:100%;text-align:left;margin:0 0 6px;padding:11px 12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:14px Poppins,sans-serif"><b>'+(T&&T.pedN?T.pedN(r.p||''):(r.p||''))+'</b> · '+String(r.n||'Sin nombre').replace(/[<>&]/g,'')+'<br><small style="opacity:.8">'+f+(tt!=null&&T&&T.fmt?' · '+T.fmt(+tt||0):'')+' · '+(est[r.s]||r.s||'')+'</small></button>'}).join(''):'<p class="note">No hay pedidos'+(q?' con esa búsqueda':'')+'.</p>'};
+   document.getElementById('ocLB').addEventListener('input',pinta);
+   let un=null;try{un=F.lista(rows=>{window._ocLR=rows||[];pinta()});setTimeout(()=>{if(un)un()},5000)}catch(er){toast('⚠️ No se pudieron cargar los pedidos')}}},true);
 /* v440: chips en el botón 📋 Pedidos de arriba: 📌 pendientes de llevar después · 📅 programados de hoy o mañana */
 window.ARBA_PEDCHIPS=()=>{const a=document.querySelector('#duBar a[data-dped]');if(!a)return;let x=a.querySelector('.dpx');if(!x){x=document.createElement('span');x.className='dpx';a.appendChild(x)}
   const p=+window._pendN||0,g=+window._prgPronto||0;x.innerHTML=(p?'<b title="Pendientes de llevar después">📌'+p+'</b>':'')+(g?'<b class="g" title="Programados de hoy o mañana">📅'+g+'</b>':'');x.hidden=!(p||g)};
@@ -7533,6 +7543,7 @@ function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
     'Forma de pago: '+(r.g||''),'',H.join('\t'),...rows,'',`Subtotal sin IVA\t${t.base}`,`IVA\t${t.iva}`,`Total\t${t.tot}`].join('\n')}
 
 async function abrir(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(r)abrirR(r)}
+window.ARBA_OCABRE=r=>abrirR(r);
 async function abrirR(r){R=r;const fin=['entregado','cancelado'].includes(r.s);
   let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
   w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button>${r.fe?'<button type="button" data-ocverf>👁️ Ver factura</button>':''}<button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura / foto':'Subir factura o foto de la orden'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;

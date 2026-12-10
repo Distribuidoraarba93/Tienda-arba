@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **444**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **445**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -163,6 +163,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v442 (10 dic, Máster):** abajo: Inicio · 👥 Clientes · 💵 Corte · ➕ Producto (`data-mst=nuevo`, reemplaza 🔒 Bloquear). En el Menú, 🔒 Bloquear ahora es "🚪 Salir a la tienda" (mismo `data-du=lock`) y se oculta ➕ Producto nuevo (está abajo). Editor de producto: botón "✂️ Quitar fondo" (`data-edbg`) con `@imgly/background-removal@1.4.5` desde jsdelivr (se carga solo al tocarlo, corre en el celular, la 1ª vez baja el modelo de staticimgly ~40 MB: mejor con wifi), resultado sobre fondo blanco 600×600 con `achicar()`. SIN PROBAR (aquí no hay internet): si falla sale aviso y no se rompe nada.
 - **v443 (10 dic, Máster):** abajo también 🙋 Solicitudes (`data-mst=sol`, número rojo `#bnSol` con las pendientes, se llena en `pinta()` con `PN.s`); se oculta del Menú. Barra de abajo: Inicio · Clientes · Corte · Solicitudes · Producto.
 - **v444 (10 dic, Máster):** abajo 🧾 Facturas (`data-mst=doc`) abre ventanita `#docW` (en `CAPAS`): 🧾 Hacer factura (factura.html?dueno=1), 📊 Facturas y ganancia (`fga`), 🧮 Cotización (`cot`), 📋 Órdenes de compra (abre Pedidos + aviso "pedido → ⚙️ Más opciones → 🧾 Orden de compra"; no hay lista de órdenes todavía). Se ocultan del Menú fga y Factura ARBA, y Cotizar de la barra de arriba. Abajo: Inicio · Clientes · Corte · Solicitudes · Facturas · Producto.
+- **v445 (10 dic, Máster):** 🧾 Facturas → 📋 Órdenes de compra ya es lista: últimos 40 pedidos (sin cancelados) con buscador por cliente o número, fecha, total y estatus; al tocar uno abre su orden (`window.ARBA_OCABRE(r)` → `abrirR`). Usa `F.lista` 5 s y se desconecta.
+- "⏳ Avisos sin contestar" en Clientes = el cliente no ha dicho sí ni no al permiso de notificaciones (`x.av` vacío); no le llegan avisos push.
 
 ## Pendientes
 
