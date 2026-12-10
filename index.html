@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='436'</script>
+<script>window.ARBA_APPV='437'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -684,6 +684,14 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .ptabs i,.psec h4 i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0003;font-size:11.5px;margin-left:2px}
 .psec h4{margin:12px 0 6px;font-size:15px}
 .pdia{margin:14px 0 6px;padding:7px 12px;border-radius:10px;background:#16223a;border-left:4px solid #7ed957;font-weight:700;font-size:14px}.pdia i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0004;font-size:11.5px;margin-left:4px}.pdia.pdhoy{border-left-color:#f4b400;background:#2a2410}.pdia.pdatr{border-left-color:#e53935;background:#3a1416}
+/* v437 (Máster): encabezados de día más grandes y con color: amarillo hoy, rojo atrasado, morado días que vienen, verde entregados */
+.pdia,.pgdia{font-size:17px!important;font-weight:800;padding:10px 14px!important;letter-spacing:.2px}
+.pdia i,.pgdia b{font-size:13px!important}
+.pdia.pdhoy,.pgdia.pr{background:#f4b400!important;color:#1a1300!important;border-left-color:#f4b400!important}
+.pdia.pdatr,.pgdia.atr{background:#e53935!important;color:#fff!important;border-left-color:#e53935!important}
+.pdia.pdfut,.pgdia.fut{background:#7b4dff33!important;color:#d9ccff!important;border-left:4px solid #9b7bff!important}
+.psec.fin .pdia{background:#2e7d3233!important;color:#b9f6a8!important;border-left-color:#7ed957!important}
+
 .pcd{position:relative;display:grid;gap:5px;padding:12px 12px 12px 16px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .pcd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#888}
 .pcd.por::before{background:#e53935}.pcd.prep::before{background:#f4b400}.pcd.cam::before{background:#4f8cff}.pcd.fin::before{background:#2e8b2e}.pcd.can::before{background:#777}
@@ -2432,7 +2440,7 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
     const n=f.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');
     return dd===0?'📅 Hoy · '+n:dd===1?'📅 Mañana · '+n:dd===-1?'📅 Ayer · '+n:'📅 '+n.charAt(0).toUpperCase()+n.slice(1)};
   const porDia=(a,desc)=>{const G={};a.forEach(r=>{const k=diaDe(r);(G[k]=G[k]||[]).push(r)});const ks=Object.keys(G).sort((x,y)=>desc?(x<y?1:-1):(x<y?-1:1));
-    return ks.map(k=>`<div class="pdia${k&&k<hoy&&!desc?' pdatr':''}${k===hoy?' pdhoy':''}">${diaNom(k)}${k&&k<hoy&&!desc?' · atrasado':''} <i>${G[k].length}</i></div>`+G[k].map(tarjeta).join('')).join('')};
+    return ks.map(k=>`<div class="pdia${k&&k<hoy&&!desc?' pdatr':''}${k===hoy?' pdhoy':''}${k&&k>hoy&&!desc?' pdfut':''}">${diaNom(k)}${k&&k<hoy&&!desc?' · atrasado':''} <i>${G[k].length}</i></div>`+G[k].map(tarjeta).join('')).join('')};
   const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?porDia(a,cl==='fin'):`<p class="note">${vac}</p>`}</div>`;
   if(pedTab==='pend'||(pedTabAuto&&pedTab==='nue'&&!por.length))pedTab=por.length?'nue':prep.length?'ace':cam.length?'cam':'nue';if(pedTabAuto&&por.length)pedTab='nue';
   const TB=[['nue','🆕',por.length,'Nuevos'],['ace','✅',prep.length,'Aceptados'],['cam','🚚',cam.length,'En camino'],['prg','📅',prg.length,'Programados'],['fin','🏁',fin.length,'Entregados']];
@@ -4494,7 +4502,7 @@ function prgPinta(){const L=prg.querySelector('#prgL');if(!PRG){L.innerHTML='<p 
   const rep=x=>{try{const A=window.ARBA_ASIG;if(!A||!A.de)return '';const c=A.de(x.id);if(!c)return /recoger/i.test(x.e||'')?'':'<span style="color:#ffb74d">👤 Sin repartidor</span>';const R=(A.rut()||[]).find(r=>r.id===c),cp=A.cp&&A.cp(x.id);return '👤 '+esc(R&&R.n||'')+(cp&&!cp.ok?(cp.d?' · <span style="color:#ffb74d">📌 va sin '+esc(cp.f)+'</span>':' · <span style="color:#ff5252">⚠️ falta '+esc(cp.f)+'</span>'):cp&&cp.ok?' · ✅ completo':'')}catch(e){return ''}};
   const dia=v=>{const n=diasA(v);return (n<0?'⚠️ Atrasado · ':n===0?'Hoy · ':n===1?'Mañana · ':'')+pgB(v)};
   const W=V.slice().sort((a,b)=>a.pg<b.pg?-1:a.pg>b.pg?1:String(a.p).localeCompare(String(b.p)));
-  let ult='';L.innerHTML=W.map(x=>{const hd=x.pg!==ult?`<div class="pgdia${diasA(x.pg)<=1?' pr':''}">📅 ${esc(dia(x.pg))} <b>${W.filter(y=>y.pg===x.pg).length}</b></div>`:'';ult=x.pg;
+  let ult='';L.innerHTML=W.map(x=>{const hd=x.pg!==ult?`<div class="pgdia${diasA(x.pg)<0?' atr':diasA(x.pg)===0?' pr':' fut'}">📅 ${esc(dia(x.pg))} <b>${W.filter(y=>y.pg===x.pg).length}</b></div>`:'';ult=x.pg;
     const yo=/Lo programé yo/.test(x.no||''),nt=limpia(x.no);
     return hd+`<div class="prgc prgk${x.pc?' ok':' falta'}" data-pgid="${esc(x.id)}"><div class="pk1"><b>${esc(T().pedN(x.p||''))} · ${esc(x.n||'')}${yo?' <span title="No usa la app">📞</span>':''}</b><span>${esc(x.T||'')}</span></div>
     ${x.pc?'':'<div class="pkf">⏳ Falta confirmar con el cliente</div>'}<div class="pk2">🛒 ${esc(resumen(x.i))}</div>

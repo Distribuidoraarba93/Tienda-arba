@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **436**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **437**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -155,6 +155,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 - **v435 (10 dic, solo Máster):** botón ✏️ Editar productos visible (antes solo dejando presionado en Programados): en Pedidos → ⚙️ Más opciones y en cada tarjeta de Programados (✏️). `data-edped` → `ARBA_EDPED`; solo con `body.dueno` (Arturo: colaboradores/encargado NUNCA deben editar pedidos). `#edPed` agregado a la lista `L` (atrás del celular). Maravilla: paquete de 20 para burrito (t14, ahora `solo para: Luján, Maravilla`, 46 pesos), taco chico ya tiene paquete de 20 a 30 pesos (t4), y nuevo t15 montado jumbo chica paquete de 20 a 120 pesos (6 la pieza), PUBLICADO (10 dic, solo le sale a Maravilla). Ahora los productos `oculto` + `borrador` ya no le salen al cliente hasta publicarlos (`ARBA_OCB` revisa `borr`). Falta: que exista el cliente de negocio con "Maravilla" en el nombre.
 - **v436 (10 dic, Máster):** al guardar ✏️ Editar productos, si el pedido ya está aceptado (o pagado, en camino, listo, entregado) se vuelve a publicar solita la hoja del cliente (`ordenes/{id}`, `ARBA_OCPUBR` → `publicaOrden`); el aviso dice "su hoja ya se actualizó". Si está pendiente, se publica al aceptarlo como siempre. Falta probar con Arturo en un pedido real.
+- **v437 (10 dic, solo Máster):** encabezados de día en Pedidos (`.pdia`) y Programados (`.pgdia`) más grandes (17 px) y con color lleno: amarillo hoy, rojo atrasado, morado días que vienen (`pdfut`/`fut`), verde en Entregados (`.psec.fin`). Solo CSS + clases.
 
 ## Pendientes
 
