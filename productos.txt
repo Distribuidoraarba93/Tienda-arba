@@ -97,7 +97,6 @@ descripción: Las mismas tortillas para burrito, empacadas en paquete de 20 piez
 Tortillas para montado jumbo chica · paquete de 20
 id: t15
 oculto: sí
-borrador: sí
 solo para: Maravilla
 precio: 120 pesos
 presentación: Paquete de 20 piezas · 28 a 30 cm, más gruesa · 6 pesos la pieza
