@@ -108,6 +108,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v401 (9 dic, reparto):** se quitó el botón Salir de la app de reparto (Arturo). Solo sale cuando el Máster usa "ver como repartidor" (`ARBA_VER`). Para sacar a alguien: Entregas → 🔒 Quitar celular.
 - **v402 (9 dic, Máster → Pedidos):** botón 🗑️ Borrar en cada pedido (confirmación + huella/PIN). `F.borraPedido`: borra `pedidos` y `pedidos_priv` y lo quita de `rutas` (ids y e). No regresa inventario.
 - **v403 (9 dic, solo Máster):** tarjeta de pedido compacta (Arturo: "muy reborujado"). A la vista: folio + estatus, nombre (sin repetir ni código), productos, total · pago · entrega, repartidor/visto, avisos (corto), hace cuánto, botón del siguiente paso (si es programado sale solo como texto "se activa el…"), 💬 WhatsApp y Abrir. En ⚙️ Más opciones (`details.pmas`, queda abierto al actualizar con `ARBA_PMAS`): repartidor + cobro, registro, dirección, notas, vendedor/liga, selector de estatus, Orden de compra y Borrar. Si falta repartidor lo dice en el título. La fecha de programados ya no se repite (va en el encabezado del día).
+- **v404 (9 dic):** el celular de Arturo se quedó en v395. `sw.js`: al mostrar la copia guardada (index de 1 MB tarda más de 4 s) ahora termina de bajar y guardar la nueva (`e.waitUntil(red)`); al instalar baja todo sin caché del navegador (`cache:'reload'`). Corrige `ARBA_APPV` (v403 lo dejó en 402). **Regla: en cada versión subir juntos `ARBA_APPV` (línea 5 de index.html) y `C` de sw.js.**
 
 ## Pendientes
 
