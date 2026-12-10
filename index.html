@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='423'</script>
+<script>window.ARBA_APPV='424'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5510,11 +5510,11 @@ function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)ret
     +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':enc?' <b style="color:#f4b400">⏰ Sale a las 6 am</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')+(ap?'<br><b style="color:#f4b400">📱 Ya lo pidió en la app: '+esc(ap.p||'')+' · '+esc(ap.n||'')+'</b> <small class="note">'+esc(String(ap.i||'').replace(/\*/g,' ').slice(0,160))+(ap.T?' · '+esc(ap.T):'')+'</small><br><small class="note">No se manda otra vez. Ponle palomita solo si es otro pedido.</small>':'')
     +'<br><small class="note">'+o.it.map(x=>esc(x[0]+' '+x[1]+' a '+fm(x[2]))).join(' · ')+'</small></span></label>'}).join('');
   const n=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key)).length;
-  const cq=COLA[sel]||{},pend=cq.s==='pend';
-  if(pend)h+='<div style="border:1px dashed #f4b400;border-radius:10px;padding:8px;margin-top:8px"><b>⏰ Programado: '+(cq.L||[]).length+' pedido'+((cq.L||[]).length===1?'':'s')+' se mandan solos el '+esc(fechaTxt(sel))+' a las 6 am</b><br><small class="note">Si cambias algo del pizarrón, cancela y vuelve a programar.</small><button type="button" class="sec" data-colano style="width:100%;margin-top:6px"'+(colaVa?' disabled':'')+'>❌ Cancelar lo programado</button></div>';
+  const cq=COLA[sel]||{},cpend=cq.s==='pend';
+  if(cpend)h+='<div style="border:1px dashed #f4b400;border-radius:10px;padding:8px;margin-top:8px"><b>⏰ Programado: '+(cq.L||[]).length+' pedido'+((cq.L||[]).length===1?'':'s')+' se mandan solos el '+esc(fechaTxt(sel))+' a las 6 am</b><br><small class="note">Si cambias algo del pizarrón, cancela y vuelve a programar.</small><button type="button" class="sec" data-colano style="width:100%;margin-top:6px"'+(colaVa?' disabled':'')+'>❌ Cancelar lo programado</button></div>';
   else if(cq.s==='ok')h+='<p class="note" style="margin:6px 0">✅ Lo programado ya se mandó a las 6 am ('+(cq.ok||0)+' pedidos)</p>';
-  if(!pend&&n&&puede6(sel))h+='<button type="button" class="go" data-colago style="width:100%;margin-top:8px"'+(colaVa?' disabled':'')+'>⏰ Programar para las 6 am ('+n+')</button>';
-  h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="'+(!pend&&puede6(sel)?'sec':'go')+'" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+(puede6(sel)?'ahora ':'')+n+' pedido'+(n===1?'':'s'))+'</button>':'');
+  if(!cpend&&n&&puede6(sel))h+='<button type="button" class="go" data-colago style="width:100%;margin-top:8px"'+(colaVa?' disabled':'')+'>⏰ Programar para las 6 am ('+n+')</button>';
+  h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="'+(!cpend&&puede6(sel)?'sec':'go')+'" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+(puede6(sel)?'ahora ':'')+n+' pedido'+(n===1?'':'s'))+'</button>':'');
   return h+'</div>'}
 async function envManda(){const D=DAT[sel];if(!D||envVa)return;const f=sel,L=envLista(D.filas||[]),E=ENV[f]||{},go=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key));if(!go.length)return;
   if(!confirm('¿Mandar '+go.length+' pedido'+(go.length===1?'':'s')+' a la app de los repartidores para el '+fechaTxt(f)+'?'))return;
