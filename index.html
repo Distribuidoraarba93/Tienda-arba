@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='431'</script>
+<script>window.ARBA_APPV='432'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4984,7 +4984,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  /* v365: dónde estaba antes de este cambio (al abrir una sección la liga cambia y eso NO es atrás) */
  var estaba=location.hash,abriendo=0;window.addEventListener('hashchange',function(){estaba=location.hash});
  /* tocar un botón de la barra o del Menú abre algo: eso no es atrás */
- document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#duBar a,#duBar [data-du],#duBar [data-dped],#duMenu a,[data-via],[data-fbabre],[data-pgab]'))abriendo=Date.now()},true);
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#duBar a,#duBar [data-du],#duBar [data-dped],#duMenu a,[data-via],[data-fbabre],[data-pgab],[data-mcab]'))abriendo=Date.now()},true);
  window.addEventListener('popstate',function(e){var antes=estaba;estaba=location.hash;var st=e.state||{},mm=document.getElementById('duMenu'),menuEstaba=!!(mm&&!mm.hidden);
   if(menuVolver&&!menuEstaba&&Date.now()-menuVolver>450){menuVolver=0;setTimeout(function(){var m2=document.getElementById('duMenu'),mb=document.getElementById('duMenuB');if(m2&&m2.hidden&&mb)mb.click();atrasVer()},150);return}
   setTimeout(function(){
@@ -5008,7 +5008,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
   var n=el;while(n&&n!==tx){var par=n.parentElement;if(!par)break;Array.prototype.forEach.call(par.children,function(c){if(c!==n)c.classList.add('dsolo-x')});n=par}
   p.classList.add('solo');if(btn)btn.classList.add('duon');var bx=p.querySelector('.box');if(bx)bx.scrollTop=0};
  document.addEventListener('click',function(e){if(e.target.closest('#duBar [data-dped]')){setTimeout(function(){var l=document.getElementById('pLista');if(l){window.ARBA_SOLO(l,e.target.closest('[data-dped]'));var tx=document.querySelector('#panel .tx'),t=document.getElementById('soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedidos';t.classList.remove('dsolo-x');document.getElementById('panel').classList.add('conTit')}},350);return}
-  if(e.target.closest('[data-fbabre],[data-pgab],[data-closep]'))soloQuita()},true);
+  if(e.target.closest('[data-fbabre],[data-pgab],[data-mcab],[data-closep]'))soloQuita()},true);
  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#panel-arba?')===0||location.hash.indexOf('#panel-arba')!==0)soloQuita()});
  function libre(){var F=window.ARBA_FB,L=window.ARBA_LOCK;return !!(F&&F.admin&&F.admin()&&L&&L.ok())}
  /* Al abrir la app sale la tienda normal con un solo botón "Panel". El candado (PIN/huella) se pide al tocarlo. */
