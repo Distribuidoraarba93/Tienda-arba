@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **448**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **449**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -168,6 +168,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v446 (10 dic, Máster → 💳 Créditos):** ➕ Registrar abono y ➕ Cargo a mano ahora preguntan la fecha (`pideF`, dd/mm/aa, vacío = hoy) y los movimientos se ordenan por fecha. Para pasar el estado de cuenta de Carboneras (Excel de Arturo: total 257,352.87, 11 abonos del 24/09 al 01/12 que suman 82,000, adeudo 175,352.87; la pestaña se llama Duraplay — confirmar) + facturas A 167 (9 dic, 5,812.49) y A 169 (10 dic, 1,059.02). Arturo confirmó: la pestaña Duraplay ES Carboneras y el total 257,352.87 YA incluye A 167 y A 169 (saldo 175,352.87). Arturo carga él el cargo (10/12/26, "Total de facturas al 10 dic (incluye A 167 y A 169)") y los 11 abonos.
 - **v447 (10 dic):** estado de cuenta del cliente a crédito (Mi pedido → Ver mi estado de cuenta): los montos de los abonos no se veían (la clase `ab` chocaba con `.ab` del chat, `position:fixed`); ahora `crab` (también en 💳 Créditos del Máster). Arriba de los movimientos: Total a pagar · Total pagado · Saldo (`.crres`). Cargos a mano con nota dicen "Cargo · nota" en vez de "Saldo anterior".
 - **v448 (10 dic, clientes a crédito):** se quitó "Por favor ponte al corriente con tu pago" del letrero de saldo (Arturo: muy agresivo); queda "Último abono… ¡Gracias por tu preferencia!".
+- **v449 (10 dic, clientes a crédito):** letrero más suave: "💳 Tu saldo: X pesos" en dorado (`.crban` borde/fondo #f4b400, antes rojo con ⚠️); Saldo del resumen en dorado.
 
 ## Pendientes
 
