@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **424**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **425**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -132,6 +132,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v422 (10 dic, Máster → Producción → 📲 Mandar a la app de repartidores):** revisa los pedidos que el cliente ya hizo en la app para ese día (`prgVer`, `pg` = fecha, sin cancelados). Si el nombre coincide con el del pizarrón (`appCoincide`), sale "📱 Ya lo pidió en la app" con folio y productos, y queda SIN palomita para no duplicarlo (se puede mandar a mano). Pendiente: confirmar con Arturo con Eli el 10 dic.
 
 - **v423–v424 (10 dic, Máster → Producción + servidor; v423 tenía un error de sintaxis, corregido en v424):** "⏰ Programar para las 6 am" (solo si ese día aún no dan las 6): guarda la lista en `dueno/pzcola-FECHA` (`s:'pend'`, `L` con key, code, n, i, ri, T). El servidor `envioPizarron` (onSchedule 6:00 Chihuahua) crea los pedidos aceptados (`pz:1`, sin aviso por pedido en `pedidoNuevo`), los mete a `rutas` (aviso al repartidor con `rutaCambio`), anota en `dueno/pzped-FECHA` (no repite) y manda al dueño un resumen. ❌ Cancelar lo programado = `s:'cancelado'`. Salen a ruta a las 7. Servidor subido por Arturo (10 dic, 12:47 am). Pendiente: confirmar el primer envío de las 6 am.
+
+- **v425 (10 dic, solo Máster):** (1) Pedidos sin fecha que llegan después de las 3 pm cuentan para el siguiente día de reparto (domingo → lunes) (`window.ARBA_DIAENT`); ya no salen como "Ayer · atrasado" (caso Casa Carboneras pedido a las 7 pm para hoy). (2) Producción → Mandar: la búsqueda de pedidos ya hechos en la app ahora también ve los pedidos sin fecha del panel (`_fbRows`) y compara por palabras y su inicio, nombre y negocio (`cn`): "Eli" = Elizabeth González / Eli Productora Superior; "Carboneras" = Casa Carboneras.
 
 ## Pendientes
 

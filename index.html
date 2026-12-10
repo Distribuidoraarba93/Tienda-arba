@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='424'</script>
+<script>window.ARBA_APPV='425'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2413,6 +2413,8 @@ function regBadge(r){const R=window.ARBA_REGS;if(!R)return '';const t=String(r.t
   const tot=parseFloat(String(r.T||'').replace(/,/g,''))||0;
   return `<div class="pcm" style="color:#f4b400;font-weight:700">⚠️ Sin registro${tot>=500?' · pedido grande: llámale antes de prepararlo':''}</div>`}
 window.ARBA_PEDPINTA=()=>pedPinta();
+/* v425: día de entrega de un pedido sin fecha: si llegó después de las 3 pm (ya pasó el reparto) cuenta para el siguiente día de reparto; domingo no hay reparto (pasa a lunes) */
+window.ARBA_DIAENT=t=>{const d=new Date(t);if(d.getHours()>=15)d.setDate(d.getDate()+1);if(d.getDay()===0)d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows||[];const hoy=hoyStr();
   if(!rows.length){L.innerHTML='<p class="note">Todavía no hay pedidos en línea.</p>';return}
   const ms=r=>r.c&&r.c.toMillis?r.c.toMillis():0,fut=r=>r.pg&&r.pg>hoy;
@@ -2425,7 +2427,7 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
   const tarjeta=r=>{try{return pedCard(r)}catch(er){console.warn('pedCard',r&&r.id,er);return `<div class="pcd"><div class="pct"><b>${esc(pedN((r&&r.p)||''))}</b></div><div class="pcm">⚠️ Este pedido no se pudo mostrar: ${esc(er&&er.message||er)}</div><div class="pcb"><button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div></div>`}};
   /* v370: dentro de cada pestaña, los pedidos van agrupados por día (el día programado; si no, el día que llegó) */
   const ymdP=x=>{const d=new Date(x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  const diaDe=r=>(r.pg&&/^\d{4}-\d\d-\d\d$/.test(r.pg))?r.pg:(ms(r)?ymdP(ms(r)):'');
+  const diaDe=r=>(r.pg&&/^\d{4}-\d\d-\d\d$/.test(r.pg))?r.pg:(ms(r)?window.ARBA_DIAENT(ms(r)):'');
   const diaNom=k=>{if(!k)return '📅 Sin fecha';const [y,m,d]=k.split('-').map(Number),f=new Date(y,m-1,d),dd=Math.round((f-new Date(hoy+'T00:00:00'))/864e5);
     const n=f.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');
     return dd===0?'📅 Hoy · '+n:dd===1?'📅 Mañana · '+n:dd===-1?'📅 Ayer · '+n:'📅 '+n.charAt(0).toUpperCase()+n.slice(1)};
@@ -5485,13 +5487,19 @@ async function colaProg(){const D=DAT[sel];if(!D||colaVa)return;const f=sel,L=en
 async function colaQuita(){const f=sel;if(!confirm('¿Cancelar lo programado para las 6 am? No se manda nada.'))return;colaVa=true;pinta();
   try{await F().docMerge('dueno','pzcola-'+f,{s:'cancelado',cx:Date.now()});COLA[f]={...(COLA[f]||{}),s:'cancelado'};envMsg='Cancelado. Puedes volver a programar o mandar ahora.'}catch(e){envMsg='⚠️ No se pudo cancelar. Revisa tu internet.'}colaVa=false;pinta()}
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-function appCoincide(c,f){const L=APP[f];if(!L||!L.length)return null;const a=nrm(c);if(!a)return null;const a1=a.split(' ')[0];
-  return L.find(x=>{const b=nrm(x.n);if(!b)return false;const b1=b.split(' ')[0];return a===b||a1===b1||(' '+b+' ').includes(' '+a+' ')||(' '+a+' ').includes(' '+b+' ')})||null}
+const STOP=new Set(['casa','la','el','los','las','de','del','don','dona','sr','sra','tienda','tortilleria','tortillas','abarrotes','super','mini','productora','superior','restaurante','fritanga','y']);
+const tk=t=>nrm(t).split(' ').filter(w=>w.length>=3&&!STOP.has(w));
+/* pedidos de ese día: los programados (prgVer) + los que ya tiene el panel de Pedidos (sin fecha cuentan por el día en que se entregan) */
+function appLista(f){const M=new Set(Object.values(ENV[f]||{}).map(v=>v&&v.id).filter(Boolean)),vis=new Set(),out=[];
+  const ms=r=>r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0),dia=r=>r.pg?r.pg:(ms(r)&&window.ARBA_DIAENT?window.ARBA_DIAENT(ms(r)):'');
+  [...(APP[f]||[]),...((window._fbRows||[]).filter(r=>dia(r)===f))].forEach(x=>{if(!x||!x.id||vis.has(x.id)||M.has(x.id)||x.pz||/cancel/i.test(x.s||''))return;vis.add(x.id);out.push(x)});return out}
+function appCoincide(c,f){const L=appLista(f);if(!L.length)return null;const A=tk(c);if(!A.length)return null;
+  return L.find(x=>{const B=[...tk(x.n),...tk(String(x.cn||'').split(' · ')[0])];return A.some(a=>B.some(b=>a===b||a.startsWith(b)||b.startsWith(a)))})||null}
 function appCarga(f){if(APP[f]||!F()||!F().prgVer)return;APP[f]=[];let un=null,hecho=false;
   const fin=async L=>{if(hecho)return;hecho=true;try{un&&un()}catch(e){}
-    const M=Object.values(ENV[f]||{}).map(v=>v&&v.id).filter(Boolean),R=(L||[]).filter(x=>x.pg===f&&!M.includes(x.id));
+    const R=(L||[]).filter(x=>x.pg===f);
     await Promise.all(R.map(async x=>{try{const d=await F().docGet('pedidos',x.id);x.s=d?d.s:''}catch(e){x.s=''}}));
-    APP[f]=R.filter(x=>!/cancel/i.test(x.s||''));
+    APP[f]=R;
     envLista((DAT[f]&&DAT[f].filas)||[]).forEach(o=>{if(!APPQ.has(f+'|'+o.key)&&appCoincide(o.c,f)){APPQ.add(f+'|'+o.key);envQuita.add(o.key)}});pinta()};
   try{un=F().prgVer(f,fin)}catch(e){fin(null)}setTimeout(()=>fin(null),15000)}
 const hoyY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -5501,7 +5509,7 @@ function envLista(R){const M={},ord=[];R.forEach(r=>{const c=String(r[1]||'').tr
   return ord.map(k=>{const o=M[k];o.it=Object.values(o.it).filter(x=>x[0]>0);o.tot=Math.round(o.it.reduce((t,x)=>t+x[0]*x[2],0)*100)/100;return o}).filter(o=>o.it.length)}
 async function envCarga(f){if(ENV[f])return;ENV[f]={};try{const x=await F().docGet('dueno','pzped-'+f);ENV[f]=(x&&x.m)||{}}catch(e){ENV[f]={};ENV[f]._err=1}pinta()}
 const rutaDe=n=>{const RN=window.ARBA_RN||{},q=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return Object.keys(RN).find(k=>String(RN[k]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()===q)||''};
-function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}appCarga(sel);colaCarga(sel);
+function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}appCarga(sel);colaCarga(sel);L.forEach(o=>{const q=sel+'|'+o.key;if(!APPQ.has(q)&&!ENV[sel][o.key]&&appCoincide(o.c,sel)){APPQ.add(q);envQuita.add(o.key)}});
   const E=ENV[sel],fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n),pend=L.filter(o=>!E[o.key]);
   let h='<div style="border:2px solid #f4b400;border-radius:12px;padding:10px;margin:12px 0"><button type="button" data-envab style="width:100%;border:0;background:transparent;color:inherit;font-weight:800;font-size:1.05em;text-align:left;padding:2px 0">📲 Mandar a la app de repartidores '+(pend.length?'('+pend.length+' por mandar)':'✅ ya mandados')+' '+(envAb?'▲':'▼')+'</button>';
   if(!envAb)return h+'</div>';
