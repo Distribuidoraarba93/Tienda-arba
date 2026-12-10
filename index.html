@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='453'</script>
+<script>window.ARBA_APPV='454'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3844,9 +3844,10 @@ crs.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     const sal=await G(b.dataset.crCg,M=>{M.push({t:'i',m,f:fc,...(fac?{fa:fac}:{}),...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('Sumado. Ahora debe '+fmtP(sal))}
   else if(b.dataset.crEd){/* v452: ✏️ editar un movimiento (monto, fecha, nota y si es abono o cargo) */
     const id=b.dataset.crEd,f0=+b.dataset.f,c=(CRS||[]).find(x=>x.id===id),mv=c&&(c.M||[]).find(x=>+x.f===f0);if(!mv){T().toast('No encontré ese movimiento');return}
+    /* v454: pide huella / Face ID / PIN antes de editar */if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;
     const r=await crForm('✏️ Editar movimiento','Monto (pesos)','Fecha','Nota (opcional)',{m:mv.m,f:mv.f,d:mv.d||'',fac:mv.fa||'',t:mv.t==='c'?null:(mv.t==='a'?'a':'i')});if(!r)return;
     const sal=await G(id,M=>M.map(x=>{if(+x.f!==f0)return x;const n={...x,m:r.m,f:r.f};if(r.t)n.t=r.t;if(r.d)n.d=r.d;else delete n.d;if(r.fa)n.fa=r.fa;else delete n.fa;return n}).sort((x,y)=>(+x.f||0)-(+y.f||0)));T().toast('✏️ Movimiento corregido. Saldo: '+fmtP(sal))}
-  else if(b.dataset.crDel){if(!confirm('¿Borrar este movimiento? El saldo se recalcula.'))return;const f=+b.dataset.f;const sal=await G(b.dataset.crDel,M=>M.filter(x=>x.f!==f));T().toast('Movimiento borrado. Saldo: '+fmtP(sal))}
+  else if(b.dataset.crDel){if(!confirm('¿Borrar este movimiento? El saldo se recalcula.'))return;if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;const f=+b.dataset.f;const sal=await G(b.dataset.crDel,M=>M.filter(x=>x.f!==f));T().toast('Movimiento borrado. Saldo: '+fmtP(sal))}
   else if(b.dataset.crOff){if(!confirm('¿Quitarle el crédito? Ya no verá su saldo en la app (el historial se guarda).')||!await window.ARBA_HUELLA())return;
     const c=CRS.find(x=>x.id===b.dataset.crOff);const {id,...d}=c;await F.negGuardar('creditos',id,{...d,on:false});crAbre='';T().toast('Crédito quitado')}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya subiste las reglas nuevas de Firebase?')}});
