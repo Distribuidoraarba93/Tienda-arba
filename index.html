@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='438'</script>
+<script>window.ARBA_APPV='439'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -904,6 +904,9 @@ body:has(#duBar) .drawer.on{z-index:62}body:has(#duBar) .modal.on{z-index:63}
 .bnav .bmst{display:none!important}
 body:has(#duBar) .bnav [data-bn=cats],body:has(#duBar) .bnav [data-bn=carrito],body:has(#duBar) .bnav [data-bn=clips],body:has(#duBar) .bnav [data-bn=pedido],body:has(#duBar) .bnav>a[href*="wa.me"]{display:none!important}
 body:has(#duBar) .bnav .bmst{display:grid!important}
+/* v439 (Máster, sin botones repetidos): Pendientes y Programados ya viven dentro de 📋 Pedidos (arriba); el Menú ya no repite lo que está arriba o abajo. Siguen en el HTML (ocultos) porque otros botones y avisos los usan por dentro */
+body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{display:none!important}
+#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=lock]{display:none!important}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
 /* v336: en el carrito del Máster sale "Pasar a cotización" (para clientes no sale) */
 #aCot{display:none}body:has(#duBar) #aCot:not([hidden]){display:block;margin-top:8px}body:has(#duBar) #foot:has(#next:disabled) #aCot{display:none}
@@ -2448,7 +2451,7 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    (pedTab==='nue'?sec('🆕 Nuevos: por aceptar','por',por,'🎉 No hay pedidos nuevos.')
    :pedTab==='ace'?sec('✅ Aceptados: confirma por WhatsApp, asigna repartidor y prepara','prep',prep,'No hay pedidos aceptados.')
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
-   :pedTab==='prg'?sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
+   :pedTab==='prg'?'<button type="button" class="sec" data-prgcal style="width:100%;margin:6px 0 2px">🗓️ Calendario y programar a mano</button>'+sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
    :sec('🏁 Entregados y cancelados','fin',fin,'Todavía no hay pedidos terminados.')+'<button type="button" class="sec" data-reini style="width:100%;margin-top:18px;border-color:#e53935;color:#ff8a80">🧹 Empezar de cero (borrar pedidos de prueba)</button>')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pborra]');if(!b)return;const F=window.ARBA_FB;if(!F||!F.borraPedido)return;const card=b.closest('.pcd'),t=card&&card.querySelector('.pct b');
   if(!confirm('🗑️ ¿BORRAR el pedido '+(t?t.textContent:'')+'?\n\nSe borra para siempre (también de la app del repartidor). No regresa el inventario.'))return;
@@ -2461,6 +2464,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rein
    if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA())){b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)';return}
    b.textContent='Borrando…';const z=await F.reinicioPedidos(hoy,false);toast('🧹 Listo: se borraron '+z.del+' pedidos. Quedaron '+z.keep.length+' programados. El siguiente es el #777.')}
   catch(er){console.warn(er);toast('⚠️ No se pudo: '+(er&&er.message||er));b.disabled=false;b.textContent='🧹 Empezar de cero (borrar pedidos de prueba)'}},true);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-prgcal]');if(!c)return;e.stopPropagation();const m=document.querySelector('#duMenu [data-du="prg"]');if(m)m.click()},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;try{pedPinta()}catch(er){console.warn(er);toast('⚠️ No se pudo abrir esa pestaña: '+(er&&er.message||er))}return}
   const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
   const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado'){const r=(window._fbRows||[]).find(x=>x.id===b.dataset.psig);if(r&&cliConocido(r)&&pushEstado(r.id)===true&&!(r.a&&antDe(r)))toast('✅ Aceptado. Cliente conocido: le llega el aviso en la app, sin WhatsApp');else pedConfirmaWA(b.dataset.psig)}}});

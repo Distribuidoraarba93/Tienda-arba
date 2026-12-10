@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **438**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **439**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -157,6 +157,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v436 (10 dic, Máster):** al guardar ✏️ Editar productos, si el pedido ya está aceptado (o pagado, en camino, listo, entregado) se vuelve a publicar solita la hoja del cliente (`ordenes/{id}`, `ARBA_OCPUBR` → `publicaOrden`); el aviso dice "su hoja ya se actualizó". Si está pendiente, se publica al aceptarlo como siempre. Falta probar con Arturo en un pedido real.
 - **v437 (10 dic, solo Máster):** encabezados de día en Pedidos (`.pdia`) y Programados (`.pgdia`) más grandes (17 px) y con color lleno: amarillo hoy, rojo atrasado, morado días que vienen (`pdfut`/`fut`), verde en Entregados (`.psec.fin`). Solo CSS + clases.
 - **v438 (10 dic):** editor de producto del Máster (✏️ Editar este producto / ➕ Producto nuevo): campo "👥 Solo para estos clientes" (`edSolo` → `solo` en `catalogo`; si tiene nombres se guarda oculto). Los clientes ahora también ven los productos ocultos hechos/cambiados desde el Máster con su "solo para" (`ARBA_OCULTOS()` en vez de solo `ARBA_OCB`), borradores solo el dueño. Arturo ya puede hacer productos por cliente sin Claude.
+- **v439 (10 dic, solo Máster, Arturo: "nada de botones repetidos"):** abajo quedan Inicio · 👥 Clientes · 💵 Corte · 🔒 Bloquear (se ocultan con CSS 📌 Pendientes y 📅 Programados: Pendientes sale arriba de 📋 Pedidos y Programados es pestaña de Pedidos). El Menú ya no repite Inventario, Cotizar (arriba), Programados, Clientes, Corte, Bloquear (abajo). NO se borraron del HTML: los botones de abajo y los avisos hacen `click()` a `#duMenu [data-du=…]`. En Pedidos → pestaña 📅 Programados hay "🗓️ Calendario y programar a mano" (`data-prgcal` → abre el panel de Programados). Pendiente: el parpadeo azul de programados cercanos (`#duBar [data-du=prg]`, línea ~4502) ya no se ve porque ese botón quedó oculto.
 
 ## Pendientes
 
