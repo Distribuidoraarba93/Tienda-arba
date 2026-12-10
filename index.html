@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='425'</script>
+<script>window.ARBA_APPV='426'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3638,6 +3638,9 @@ function soloPara(p,c){if(!p.solo||!c||!c.n)return false;const n=nrm(c.n);return
 function aplicar(c){const {P,renderGrid,renderCart}=T();
   /* Productos ocultos (oculto: sí) que salen solo al cliente que tiene precio especial para ellos en su lista */
   for(let i=P.length-1;i>=0;i--)if(P[i]._solo)P.splice(i,1);
+  /* v426: productos que esta lista le oculta al cliente (listas.oc = [ids]); se regresan al salir o cambiar de cliente */
+  const OS=window.ARBA_OCUS=window.ARBA_OCUS||[];while(OS.length){const x=OS.pop();if(!P.some(y=>y.id===x.p.id))P.splice(Math.min(x.i,P.length),0,x.p)}
+  if(c&&Array.isArray(c.oc)&&c.oc.length){const H=new Set(c.oc);for(let i=P.length-1;i>=0;i--)if(H.has(P[i].id)){OS.push({i,p:P[i]});P.splice(i,1)}}
   if(c)(window.ARBA_OCB||[]).forEach(p=>{if(P.some(x=>x.id===p.id))return;
     const cp=c.p||{};if(cp[p.id]!=null||(p.v||[]).some((o,i)=>cp[p.id+':'+i]!=null)||soloPara(p,c)){p._solo=1;P.push(p)}});
   P.forEach(p=>{const one=(o,k)=>{if(!o._o)o._o={pr:o.pr,my:o.my};const b=o._o;let np=null;
@@ -3754,6 +3757,8 @@ function editor(l){const {P,fmt}=T();const ed=$$('#negEd');ed.hidden=false;
   <p class="note">Precios especiales: escribe el precio solo en los productos que quieras. Los que dejes vacíos llevan el descuento general.</p>
   <input id="nlQ" placeholder="🔎 Buscar producto…" style="margin-bottom:6px">
   <div id="nlRows" class="nlrows">${rows.map(([k,n,b])=>`<label class="nlr" data-q="${esc(T().norm?T().norm(n):n.toLowerCase())}"><span>${esc(n)}<small>Normal: ${b==null?'cotizar':fmt(b)}</small></span><input type="number" step="0.01" min="0" data-k="${k}" value="${l.p&&l.p[k]!=null?l.p[k]:''}" placeholder="—"></label>`).join('')}</div>
+  <p class="note" style="margin:12px 0 4px"><b>🙈 Productos que NO le salen</b> (marca los que no quieres que vea, por ejemplo la tortilla de tienda para comedores)</p>
+  <div id="nlOc" class="nlrows">${[...vis,...(window.ARBA_OCUS||[]).map(x=>x.p).filter(p=>!vis.some(y=>y.id===p.id))].map(p=>`<label class="nlr" data-q="${esc(T().norm?T().norm(p.n):String(p.n).toLowerCase())}" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-oc="${esc(p.id)}" ${(l.oc||[]).includes(p.id)?'checked':''} style="width:22px;height:22px;flex:none"><span>${esc(p.n)}${p.u?' <small>'+esc(p.u)+'</small>':''}</span></label>`).join('')}</div>
   <div class="pbtns" style="margin-top:10px"><button type="button" class="go" data-nl-save="${l.id}">Guardar lista</button><button type="button" class="sec" data-nl-close>Cerrar</button>${LS.find(x=>x.id===l.id)?`<button type="button" class="sec" data-nl-del="${l.id}" style="grid-column:1/-1">Borrar lista</button>`:''}</div></div>`;
   $$('#nlQ').addEventListener('input',e=>{const q=(T().norm?T().norm(e.target.value):e.target.value.toLowerCase()).trim();sec.querySelectorAll('.nlr').forEach(r=>r.hidden=q&&!r.dataset.q.includes(q))});
   ed.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -3764,7 +3769,8 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if('nlClose' in b.dataset){$$('#negEd').hidden=true}
   else if(b.dataset.nlSave){const n=$$('#nlN').value.trim();if(!n){T().toast('Ponle nombre a la lista');return}
     const p={};sec.querySelectorAll('#nlRows input').forEach(i=>{if(i.value!=='')p[i.dataset.k]=Math.round(parseFloat(i.value)*100)/100});
-    await F.negGuardar('listas',b.dataset.nlSave,{n,d:Math.max(0,Math.min(50,parseFloat($$('#nlD').value)||0)),p});$$('#negEd').hidden=true;T().toast('Lista guardada ✅')}
+    const oc=[...sec.querySelectorAll('#nlOc input[data-oc]:checked')].map(i=>i.dataset.oc);
+    await F.negGuardar('listas',b.dataset.nlSave,{n,d:Math.max(0,Math.min(50,parseFloat($$('#nlD').value)||0)),p,oc});$$('#negEd').hidden=true;T().toast('Lista guardada ✅')}
   else if(b.dataset.nlDel){if(CS.some(c=>c.l===b.dataset.nlDel)){T().toast('Esa lista tiene clientes. Cámbialos de lista primero.');return}
     if(confirm('¿Borrar esta lista?')&&await window.ARBA_HUELLA()){await F.negBorrar('listas',b.dataset.nlDel);$$('#negEd').hidden=true}}
   else if('ncAdd' in b.dataset){const n=$$('#ncNom').value.trim();let l=$$('#ncLis').value;const nt=($$('#ncNt').value||'').trim().slice(0,120);if(!n){T().toast('Escribe el nombre del cliente');return}
