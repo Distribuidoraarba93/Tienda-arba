@@ -151,6 +151,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 - **v434 (10 dic):** la actualización automática también usa `bajaNueva(true)` (borra las cajas viejas). Probado con Playwright (servidor local): 431→434, 432→433 y 433→434 entran solas al abrir la app, sin tocar nada.
 
+- **10 dic, 9 am: Android con datos Telcel NO llega a GitHub Pages** (distribuidoraarba.com/sw.js se queda cargando; con wifi sí y se actualizó a 433). DNS revisado: solo 4 A de GitHub + CNAME www, sin AAAA. Plan: servir la tienda desde Firebase Hosting (ya configurado en firebase.json). Paso 1: Arturo hace `deploy --only hosting` y prueba https://distribuidora-arba.web.app/sw.js con datos Telcel. Paso 2 (si carga): conectar distribuidoraarba.com en Firebase Hosting y cambiar los A en Namecheap a los que dé Firebase (de noche, por el tiempo del certificado).
+
 ## Pendientes
 
 **Que Arturo pruebe o decida:**

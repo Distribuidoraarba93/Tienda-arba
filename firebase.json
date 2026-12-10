@@ -25,7 +25,9 @@
       "pendientes.txt",
       "CNAME",
       "**/*.py",
-      "**/*.md"
+      "**/*.md",
+      "scripts/**",
+      "HISTORIAL.md"
     ],
     "headers": [
       {
