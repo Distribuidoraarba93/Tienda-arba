@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='441'</script>
+<script>window.ARBA_APPV='442'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -914,7 +914,7 @@ body:has(#duBar) .bnav [data-bn=cats],body:has(#duBar) .bnav [data-bn=carrito],b
 body:has(#duBar) .bnav .bmst{display:grid!important}
 /* v439 (Máster, sin botones repetidos): Pendientes y Programados ya viven dentro de 📋 Pedidos (arriba); el Menú ya no repite lo que está arriba o abajo. Siguen en el HTML (ocultos) porque otros botones y avisos los usan por dentro */
 body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{display:none!important}
-#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=lock]{display:none!important}
+#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo]{display:none!important}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
 /* v336: en el carrito del Máster sale "Pasar a cotización" (para clientes no sale) */
 #aCot{display:none}body:has(#duBar) #aCot:not([hidden]){display:block;margin-top:8px}body:has(#duBar) #foot:has(#next:disabled) #aCot{display:none}
@@ -1327,7 +1327,7 @@ header .bar{position:relative}
   <button type="button" class="bmst" data-mst="prg"><span class="bi">📅</span>Programados</button>
   <button type="button" class="bmst" data-mst="cli"><span class="bi">👥</span>Clientes</button>
   <button type="button" class="bmst" data-mst="corte"><span class="bi">💵</span>Corte</button>
-  <button type="button" class="bmst" data-mst="lock"><span class="bi">🔒</span>Bloquear</button>
+  <button type="button" class="bmst" data-mst="nuevo"><span class="bi">➕</span>Producto</button>
 </nav>
 <button class="cbar" id="cbar" hidden><span class="ci">🛒<b id="cbN">0</b></span><span class="ct"><small>Tu pedido</small><b id="cbT">0 pesos</b></span><span class="cg">Ver carrito →</span></button>
 <div class="toast" id="toast"></div>
@@ -2948,14 +2948,15 @@ const libre=()=>{const F=FB(),L=window.ARBA_LOCK;return !window.ARBA_VER&&!!(F&&
 setInterval(()=>{window.ARBA_EDIT=libre()},1000);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ed=document.createElement('div');ed.id='edProd';ed.hidden=true;document.body.appendChild(ed);
-let foto=null,cur=null;
+let foto=null,cur=null,fotoOrig=null;
 const opRow=(o={})=>`<div class="edop"><input placeholder="Opción (ej. Paquete de 10)" value="${esc(o.n)}" data-on><input type="number" step="0.01" placeholder="Precio" value="${o.pr==null?'':o.pr}" data-op><input type="number" placeholder="Mayoreo desde" value="${o.my?o.my[0]:''}" data-omn><input type="number" step="0.01" placeholder="Precio mayoreo" value="${o.my?o.my[1]:''}" data-omp><input type="number" step="0.01" placeholder="🔒 Costo" value="${o._c==null?'':o._c}" data-oc><button type="button" data-oq>✕</button></div>`;
 function abrir(id){if(!libre()){T().toast('Desbloquea tu app Máster primero 🔐');return}
-  const {P,CATS}=T();const p=id?(P.find(x=>x.id===id)||(OV[id]&&{id,...OV[id]})||(window.ARBA_OCB||[]).find(x=>x.id===id)):null;cur=id||('n'+Date.now().toString(36));foto=null;
+  const {P,CATS}=T();const p=id?(P.find(x=>x.id===id)||(OV[id]&&{id,...OV[id]})||(window.ARBA_OCB||[]).find(x=>x.id===id)):null;cur=id||('n'+Date.now().toString(36));foto=null;fotoOrig=null;
   const CC=window.ARBA_COST&&window.ARBA_COST[cur]||{};const v=(p&&p.v||[]).map((o,i)=>({...o,_c:CC.v&&CC.v[i]!=null?CC.v[i]:null}));const cats=[...new Set([...CATS.filter(c=>c!=='Todos'),p&&p.cat].filter(Boolean))];
   ed.innerHTML=`<div class="edin"><div class="edh"><b>${id?'✏️ Editar producto':'➕ Producto nuevo'}</b><button type="button" data-edx>✕</button></div>
   <div class="edimg">${p&&p.img?`<img src="${esc(/^data:|^https?:/.test(p.img)?p.img:'img/'+(/\.(webp|jpe?g|png)$/i.test(p.img)?p.img:p.img+'.webp'))}" id="edPrev">`:'<div id="edPrev" class="edph">Sin foto</div>'}
-   <label class="edfile">📷 ${p&&p.img?'Cambiar foto':'Agregar foto'}<input type="file" accept="image/*" id="edFile" hidden></label></div>
+   <label class="edfile">📷 ${p&&p.img?'Cambiar foto':'Agregar foto'}<input type="file" accept="image/*" id="edFile" hidden></label>
+   <button type="button" class="edfile" data-edbg ${p&&p.img?'':'hidden'} style="background:none;margin-top:6px">✂️ Quitar fondo</button></div>
   <label>Nombre<input id="edN" value="${esc(p&&p.n)}"></label>
   <label>Categoría<select id="edC">${cats.map(c=>`<option ${p&&p.cat===c?'selected':''}>${esc(c)}</option>`).join('')}<option value="__n">+ Categoría nueva…</option></select></label>
   <label id="edCNw" hidden>Nombre de la categoría nueva<input id="edCN"></label>
@@ -2980,13 +2981,21 @@ function abrir(id){if(!libre()){T().toast('Desbloquea tu app Máster primero �
   <p class="note">Los cambios se ven en la tienda de todos tus clientes en unos segundos.</p></div>`;
   ed.hidden=false;document.body.classList.add('edon');
   ed.querySelector('#edC').onchange=e=>{ed.querySelector('#edCNw').hidden=e.target.value!=='__n'};
-  ed.querySelector('#edFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;foto=await achicar(f);const pv=ed.querySelector('#edPrev');pv.outerHTML=`<img src="${foto}" id="edPrev">`}}
+  ed.querySelector('#edFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;fotoOrig=f;{const bg=ed.querySelector('[data-edbg]');if(bg)bg.hidden=false}foto=await achicar(f);const pv=ed.querySelector('#edPrev');pv.outerHTML=`<img src="${foto}" id="edPrev">`}}
 function achicar(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const S=600,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);
   const k=Math.min(S/im.width,S/im.height)*0.94,w=im.width*k,h=im.height*k;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
   let q=0.82,u=c.toDataURL('image/webp',q);while(u.length>350000&&q>0.4){q-=0.1;u=c.toDataURL('image/webp',q)}if(!/^data:image\/webp/.test(u))u=c.toDataURL('image/jpeg',0.8);URL.revokeObjectURL(im.src);ok(u)};im.onerror=no;im.src=URL.createObjectURL(f)})}
 const cerrar=()=>{ed.hidden=true;document.body.classList.remove('edon')};
 const num=v=>v===''||v==null?null:Math.round(parseFloat(v)*100)/100;
 ed.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const F=FB(),msg=t=>T().toast(t);
+  /* v442: ✂️ Quitar fondo (como Canva): se hace en el mismo celular con @imgly/background-removal (la 1ª vez baja el modelo, mejor con wifi); queda sobre fondo blanco 600×600 */
+  if('edbg' in b.dataset){const t0=b.textContent;b.disabled=true;b.textContent='✂️ Preparando… (la 1ª vez tarda)';
+   try{let src=fotoOrig;if(!src){const im=ed.querySelector('img#edPrev');if(!im)throw new Error('sin foto');src=await (await fetch(im.src)).blob()}
+    const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+    const out=await m.removeBackground(src,{progress:(k,c,t)=>{if(t&&/fetch/.test(k))b.textContent='⬇️ Descargando '+Math.round(c/t*100)+'%';else b.textContent='✂️ Quitando fondo…'}});
+    foto=await achicar(out);const pv=ed.querySelector('#edPrev');if(pv)pv.outerHTML=`<img src="${foto}" id="edPrev">`;msg('✅ Fondo quitado. Revisa la foto y toca Guardar.')}
+   catch(er){console.warn('quitar fondo',er);msg('⚠️ No se pudo quitar el fondo. Prueba con wifi o con otra foto.')}
+   b.disabled=false;b.textContent=t0;return}
  if('edx' in b.dataset)cerrar();
  else if('oadd' in b.dataset)ed.querySelector('#edOps').insertAdjacentHTML('beforeend',opRow());
  else if('oq' in b.dataset)b.closest('.edop').remove();
@@ -4983,7 +4992,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button><button type="button" data-reps>🚚<span>Repartidores y vendedores</span></button><button type="button" data-du="inv">📦<span>Inventario</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button></div>'
    +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
-   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-usos>📊<span>Lo que más uso</span></button></div>'
+   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🚪<span>Salir a la tienda</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-usos>📊<span>Lo que más uso</span></button></div>'
    +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
    +'</div></div>';
   document.body.prepend(b);
