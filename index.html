@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='404'</script>
+<script>window.ARBA_APPV='405'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2268,7 +2268,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
     +(nvR?`<div class="pcorr">✏️ El cliente lo corrigió: ahora es el ${esc(pedN(nvR.p))}</div>`:'');
   /* v403: tarjeta compacta (Arturo: "muy reborujado"). A la vista solo lo de cada día; lo demás en ⚙️ Más opciones (se queda abierto aunque se actualice la lista) */
   const fut=r.pg&&r.pg>hoy,cnV=r.cn&&norm(String(r.cn).split(' · ')[0].trim())!==norm(String(r.n||'').trim());
-  const sgB=sg?(fut&&['camino','listo'].includes(sg[0])?`<div class="pcm" style="grid-column:1/-1">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}${r.pf?' · '+esc(r.pf):''}</div>`:`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`):'';
+  const sgB=sg?(fut&&['camino','listo'].includes(sg[0])?`<div class="pcm" style="grid-column:1/-1">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}${r.pf?' · '+esc(r.pf):''}</div>`:pedSig(r,sg)):'';
   const mas=pedRepSel(r)+regBadge(r)+(r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:'')+(r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:'')
     +(r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:'')+(r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:'')
     +`<div class="pcb"><select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}<button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button></div>`;
@@ -2281,6 +2281,15 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   <div class="pcb">${sgB}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
   <details class="pmas" data-pmas="${esc(r.id)}"${(window.ARBA_PMAS||new Set()).has(r.id)?' open':''}><summary>⚙️ Más opciones${pedRepSel(r)&&!(window.ARBA_ASIG&&window.ARBA_ASIG.de(r.id))?' · <b style="color:#ffb74d">falta repartidor</b>':''}</summary>${mas}</details></div>`}
 window.ARBA_PMAS=window.ARBA_PMAS||new Set();
+/* v405: después de aceptar, si va a domicilio y no tiene repartidor, el botón grande es "🚚 Mandar a repartidor" (abre Más opciones con la lista); ya con repartidor dice "🚚 Va en camino con (nombre)" */
+function pedSig(r,sg){const A=window.ARBA_ASIG,id=esc(r.id),bt=t=>`<button type="button" class="go" data-psig="${id}" data-to="${sg[0]}">${t}</button>`;
+  try{if(sg[0]==='camino'&&A&&r.e!=='Paso a recoger'&&['aceptado','pagado'].includes(r.s)){const c=A.de(r.id);
+    if(!c)return `<button type="button" class="go" data-pmasabre="${id}">🚚 Mandar a repartidor</button>`;
+    const R=(A.rut()||[]).find(x=>x.id===c);return bt('🚚 Va en camino'+(R&&R.n?' con '+esc(String(R.n).trim().replace(/^(repartidor(a)?|chofer|reparto)\b[\s:.\-]*/i,'').trim()||R.n):''))}}catch(e){}
+  return bt(sg[1])}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pmasabre]');if(!b)return;const id=b.dataset.pmasabre,card=b.closest('.pcd'),d=card&&card.querySelector('details.pmas');if(!d)return;
+  window.ARBA_PMAS.add(id);d.open=true;const sel=d.querySelector('select[data-prep]');if(sel){sel.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{try{sel.focus();if(sel.showPicker)sel.showPicker()}catch(er){}},350)}});
+
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.matches||!d.matches('details[data-pmas]'))return;if(d.open)window.ARBA_PMAS.add(d.dataset.pmas);else window.ARBA_PMAS.delete(d.dataset.pmas)},true);
 /* ¿Al cliente le llegan los avisos de la app? (tiene celular registrado para este pedido). Se revisa una vez y se guarda un rato. */
 function pushEstado(id){const C=window.ARBA_PUSHC||(window.ARBA_PUSHC={}),v=C[id];if(v&&(v.v||Date.now()-v.t<120000))return v.v;
