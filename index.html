@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='432'</script>
+<script>window.ARBA_APPV='433'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2631,7 +2631,7 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
    Si la app no logra conectarse, abre la copia guardada (para que funcione sin señal), pero ahora AVISA.
    Si en internet hay una versión más nueva que la que se está usando, se actualiza sola. */
 (function(){
- const V=+(window.ARBA_APPV||0);let caja=null,corriendo=false;
+ const V=+(window.ARBA_APPV||0);let caja=null,corriendo=false,corriendoDesde=0;
  function aviso(txt,boton){if(!caja){caja=document.createElement('div');caja.id='conAviso';
    caja.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10000;background:#123a7a;border:2px solid #4d8dff;color:#fff;border-radius:14px;padding:10px 12px;font:600 14px/1.35 inherit;box-shadow:0 6px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center';
    document.body.appendChild(caja)}
@@ -2647,7 +2647,7 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
  const uno=async(liga)=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
    try{const r=await fetch(liga+'?ping='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('http '+r.status);return await r.text()}finally{clearTimeout(t)}};
  function luego(ms){clearTimeout(reint);reint=setTimeout(revisar,ms)}
- async function revisar(){if(corriendo||document.hidden)return;corriendo=true;let seFue=false;
+ async function revisar(){if(document.hidden)return;if(corriendo&&!(manual&&Date.now()-corriendoDesde>15000))return;corriendo=true;corriendoDesde=Date.now();let seFue=false;
   try{let txt=null;
    for(const w of [0,2000,4000,6000]){if(w)await new Promise(z=>setTimeout(z,w));
     if(document.hidden){seFue=true;break}
@@ -2670,14 +2670,14 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
      if(manual||Date.now()-u>60000){I.c++;try{localStorage.setItem('arba-updi',JSON.stringify(I))}catch(e){}try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
        /* v409: primero se baja COMPLETA la versión nueva (sin límite de 4 s, sirve con datos lentos) y se guarda encima de la copia vieja; luego se recarga */
-       const ok=await bajaNueva();
+       if(manual)aviso('🔄 En internet está la versión '+nueva+' y tú tienes la '+V+'. Bajándola… no cierres la app');const ok=await bajaNueva(manual);
        try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
        if(ok){aviso('✅ Versión nueva lista. Abriendo…');setTimeout(()=>location.reload(),600)}
        else{aviso('📶 No se pudo bajar la versión nueva (señal débil). Se vuelve a intentar sola.',true);try{sessionStorage.removeItem('arba-forz')}catch(e){}luego(20000)}}}
-   else{quitar();if(manual){manual=false;window.ARBA_T&&window.ARBA_T.toast&&window.ARBA_T.toast('✅ Ya tienes la versión más nueva ('+V+')')}}}
+   else{quitar();if(manual){manual=false;window.ARBA_T&&window.ARBA_T.toast&&window.ARBA_T.toast(txt===''?'📶 No pude revisar la versión (señal débil). Intenta en un ratito.':'✅ Ya tienes la versión más nueva ('+V+')')}}}
   finally{corriendo=false}}
  /* v409: baja index.html completo y lo pone en las copias guardadas (todas las ligas: ./, ./index.html, ?dueno=1, ?repa=1…) */
- async function bajaNueva(){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),180000);
+ async function bajaNueva(forzar){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),180000);
   try{const r=await fetch('index.html?ping=1&_v='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)return false;const h=await r.text();
    const mv=h.match(/ARBA_APPV='(\d+)'/);if(!mv||+mv[1]<=V||h.length<100000)return false;
    if(!('caches' in window))return true;
@@ -2685,6 +2685,11 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
    for(const k of ks){const c=await caches.open(k),pon=new Set([new URL('./',location.href).href,new URL('./index.html',location.href).href]);
      (await c.keys()).forEach(q=>{try{const x=new URL(q.url);if(x.origin===location.origin&&/^\/(index\.html)?$/.test(x.pathname))pon.add(q.url)}catch(e){}});
      for(const u of pon)await c.put(u,new Response(h,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}
+   /* v433: al tocar "Buscar actualización" (sobre todo Android): la página nueva se guarda en la caja de SU versión y se borran las cajas viejas,
+      así al recargar ya no puede salir la copia vieja aunque el sw.js viejo siga activo (fotos y notificaciones no se tocan) */
+   if(forzar){const nv='arba-v'+mv[1],c=await caches.open(nv),H={headers:{'Content-Type':'text/html; charset=utf-8'}};
+     const us=new Set([new URL('./',location.href).href,new URL('./index.html',location.href).href,location.href.split('#')[0]]);for(const u of us)await c.put(u,new Response(h,H));
+     for(const k of ks)if(k!==nv)await caches.delete(k)}
    return true}catch(e){console.warn('bajaNueva',e);return false}finally{clearTimeout(t)}}
  let manual=false;window.ARBA_ACTUALIZA=()=>{manual=true;try{sessionStorage.removeItem('arba-forz')}catch(e){}fallaDesde=0;aviso('🔎 Buscando versión nueva…');revisar()};
  const ya=()=>setTimeout(revisar,2500);
