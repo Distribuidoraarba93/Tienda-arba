@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **446**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **447**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -165,7 +165,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v444 (10 dic, Máster):** abajo 🧾 Facturas (`data-mst=doc`) abre ventanita `#docW` (en `CAPAS`): 🧾 Hacer factura (factura.html?dueno=1), 📊 Facturas y ganancia (`fga`), 🧮 Cotización (`cot`), 📋 Órdenes de compra (abre Pedidos + aviso "pedido → ⚙️ Más opciones → 🧾 Orden de compra"; no hay lista de órdenes todavía). Se ocultan del Menú fga y Factura ARBA, y Cotizar de la barra de arriba. Abajo: Inicio · Clientes · Corte · Solicitudes · Facturas · Producto.
 - **v445 (10 dic, Máster):** 🧾 Facturas → 📋 Órdenes de compra ya es lista: últimos 40 pedidos (sin cancelados) con buscador por cliente o número, fecha, total y estatus; al tocar uno abre su orden (`window.ARBA_OCABRE(r)` → `abrirR`). Usa `F.lista` 5 s y se desconecta.
 - "⏳ Avisos sin contestar" en Clientes = el cliente no ha dicho sí ni no al permiso de notificaciones (`x.av` vacío); no le llegan avisos push.
-- **v446 (10 dic, Máster → 💳 Créditos):** ➕ Registrar abono y ➕ Cargo a mano ahora preguntan la fecha (`pideF`, dd/mm/aa, vacío = hoy) y los movimientos se ordenan por fecha. Para pasar el estado de cuenta de Carboneras (Excel de Arturo: total 257,352.87, 11 abonos del 24/09 al 01/12 que suman 82,000, adeudo 175,352.87; la pestaña se llama Duraplay — confirmar) + facturas A 167 (9 dic, 5,812.49) y A 169 (10 dic, 1,059.02). Falta: confirmar si el Excel ya incluye esas 2 facturas.
+- **v446 (10 dic, Máster → 💳 Créditos):** ➕ Registrar abono y ➕ Cargo a mano ahora preguntan la fecha (`pideF`, dd/mm/aa, vacío = hoy) y los movimientos se ordenan por fecha. Para pasar el estado de cuenta de Carboneras (Excel de Arturo: total 257,352.87, 11 abonos del 24/09 al 01/12 que suman 82,000, adeudo 175,352.87; la pestaña se llama Duraplay — confirmar) + facturas A 167 (9 dic, 5,812.49) y A 169 (10 dic, 1,059.02). Arturo confirmó: la pestaña Duraplay ES Carboneras y el total 257,352.87 YA incluye A 167 y A 169 (saldo 175,352.87). Arturo carga él el cargo (10/12/26, "Total de facturas al 10 dic (incluye A 167 y A 169)") y los 11 abonos.
+- **v447 (10 dic):** estado de cuenta del cliente a crédito (Mi pedido → Ver mi estado de cuenta): los montos de los abonos no se veían (la clase `ab` chocaba con `.ab` del chat, `position:fixed`); ahora `crab` (también en 💳 Créditos del Máster). Arriba de los movimientos: Total a pagar · Total pagado · Saldo (`.crres`). Cargos a mano con nota dicen "Cargo · nota" en vez de "Saldo anterior".
 
 ## Pendientes
 
