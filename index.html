@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='433'</script>
+<script>window.ARBA_APPV='434'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2670,7 +2670,7 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
      if(manual||Date.now()-u>60000){I.c++;try{localStorage.setItem('arba-updi',JSON.stringify(I))}catch(e){}try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
        /* v409: primero se baja COMPLETA la versión nueva (sin límite de 4 s, sirve con datos lentos) y se guarda encima de la copia vieja; luego se recarga */
-       if(manual)aviso('🔄 En internet está la versión '+nueva+' y tú tienes la '+V+'. Bajándola… no cierres la app');const ok=await bajaNueva(manual);
+       if(manual)aviso('🔄 En internet está la versión '+nueva+' y tú tienes la '+V+'. Bajándola… no cierres la app');const ok=await bajaNueva(true);/* v434: también en automático se borra la copia vieja (así entra sola en Android) */
        try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
        if(ok){aviso('✅ Versión nueva lista. Abriendo…');setTimeout(()=>location.reload(),600)}
        else{aviso('📶 No se pudo bajar la versión nueva (señal débil). Se vuelve a intentar sola.',true);try{sessionStorage.removeItem('arba-forz')}catch(e){}luego(20000)}}}

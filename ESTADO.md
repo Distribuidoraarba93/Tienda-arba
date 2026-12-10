@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **433**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **434**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -148,6 +148,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v432 (10 dic, Máster):** "Abrir" de los pedidos en el calendario de Programados (`data-mcab`) se trata igual que `data-pgab`: cuenta como abrir (no como atrás) y quita la vista "solo"; antes te sacaba de la página.
 
 - **v433 (10 dic, actualización en Android):** "🔄 Buscar actualización" (manual): si una revisión anterior se quedó trabada más de 15 s, se reinicia; dice qué versión hay en internet y cuál tienes; si no pudo leer la versión, lo dice (antes decía "ya tienes la más nueva"). `bajaNueva(forzar)`: guarda la página nueva en la caja `arba-vNUEVA` y borra las cajas `arba-vN` viejas, así al recargar no sale la copia vieja aunque el sw.js viejo siga activo (fotos y notificaciones no se tocan). Las que ya tienen 431/432 necesitan una vez cerrar y abrir la app para bajar esta.
+
+- **v434 (10 dic):** la actualización automática también usa `bajaNueva(true)` (borra las cajas viejas). Probado con Playwright (servidor local): 431→434, 432→433 y 433→434 entran solas al abrir la app, sin tocar nada.
 
 ## Pendientes
 
