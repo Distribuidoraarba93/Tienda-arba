@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='443'</script>
+<script>window.ARBA_APPV='444'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -914,7 +914,15 @@ body:has(#duBar) .bnav [data-bn=cats],body:has(#duBar) .bnav [data-bn=carrito],b
 body:has(#duBar) .bnav .bmst{display:grid!important}
 /* v439 (Máster, sin botones repetidos): Pendientes y Programados ya viven dentro de 📋 Pedidos (arriba); el Menú ya no repite lo que está arriba o abajo. Siguen en el HTML (ocultos) porque otros botones y avisos los usan por dentro */
 body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{display:none!important}
-#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo],#duMenu [data-du=sol]{display:none!important}
+#duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo],#duMenu [data-du=sol],#duMenu [data-du=fga],#duMenu a[href^="factura.html"],#duBar>[data-du=cot]{display:none!important}
+/* v444: 🧾 Facturas (abajo) abre una ventanita con Hacer factura, Facturas y ganancia, Cotización y Órdenes de compra */
+#docW{position:fixed;inset:0;z-index:9990;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#docW .dw{background:#0b1220;color:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #000a}
+#docW h4{margin:2px 4px 10px;font-size:18px}
+#docW .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#docW .dg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border-radius:14px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:700 15px Poppins,sans-serif}
+#docW .dg button em{font-style:normal;font-size:28px}#docW .dg button small{font-weight:500;font-size:11.5px;opacity:.75}
+#docW .dx{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:none;color:#cbd5e1;font:600 14px Poppins,sans-serif}
 /* v443: 🙋 Solicitudes abajo con número de pendientes */
 .bnav [data-mst=sol]{position:relative}.bnav #bnSol{position:absolute;top:2px;right:14%;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}.bnav #bnSol[hidden]{display:none}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
@@ -1330,6 +1338,7 @@ header .bar{position:relative}
   <button type="button" class="bmst" data-mst="cli"><span class="bi">👥</span>Clientes</button>
   <button type="button" class="bmst" data-mst="corte"><span class="bi">💵</span>Corte</button>
   <button type="button" class="bmst" data-mst="sol"><span class="bi">🙋</span>Solicitudes<b id="bnSol" hidden>0</b></button>
+  <button type="button" class="bmst" data-mst="doc"><span class="bi">🧾</span>Facturas</button>
   <button type="button" class="bmst" data-mst="nuevo"><span class="bi">➕</span>Producto</button>
 </nav>
 <button class="cbar" id="cbar" hidden><span class="ci">🛒<b id="cbN">0</b></span><span class="ct"><small>Tu pedido</small><b id="cbT">0 pesos</b></span><span class="cg">Ver carrito →</span></button>
@@ -2337,6 +2346,20 @@ function pedPend(){try{const A=window.ARBA_ASIG;if(!A||!A.rut)return '';const RW
 function pendCuenta(){try{const A=window.ARBA_ASIG,b=document.getElementById('bnPend');if(!A||!A.rut||!b)return;const RW=window._fbRows||[];let n=0;
   (A.rut()||[]).forEach(R=>Object.keys(R.e||{}).forEach(id=>{const cp=R.e[id]&&R.e[id].cp;if(!cp||cp.ok||!cp.d||A.de(id)!==R.id)return;const r=RW.find(y=>y.id===id);if(r&&r.s==='cancelado')return;n++}));
   b.hidden=!n;b.textContent=n;window._pendN=n;if(window.ARBA_PEDCHIPS)window.ARBA_PEDCHIPS()}catch(e){}}
+/* v444: 🧾 Facturas de la barra de abajo (Máster) */
+document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="doc"]');if(m){e.stopPropagation();const v=document.getElementById('docW');if(v)v.remove();
+   const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>🧾 Facturas y documentos</h4><div class="dg">'
+    +'<button type="button" data-docv="fac"><em>🧾</em>Hacer factura<small>Factura ARBA</small></button>'
+    +'<button type="button" data-docv="fga"><em>📊</em>Facturas y ganancia<small>Sube el XML de Vende</small></button>'
+    +'<button type="button" data-docv="cot"><em>🧮</em>Cotización<small>Arma y manda precios</small></button>'
+    +'<button type="button" data-docv="oc"><em>📋</em>Órdenes de compra<small>Desde cada pedido</small></button>'
+    +'</div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);return}
+  const b=e.target.closest('#docW [data-docv],#docW [data-docx]');if(!b){const w0=document.getElementById('docW');if(w0&&e.target===w0)w0.remove();return}
+  const v=b.dataset.docv;document.getElementById('docW').remove();if(!v)return;
+  if(v==='fac'){const a=document.querySelector('#duMenu a[href^="factura.html"]');location.href=a?a.getAttribute('href'):'factura.html?dueno=1'}
+  else if(v==='fga'){const x=document.querySelector('#duMenu [data-du="fga"]');if(x)x.click()}
+  else if(v==='cot'){const x=document.querySelector('#duBar [data-du="cot"]')||document.querySelector('#duMenu [data-du="cot"]');if(x)x.click()}
+  else if(v==='oc'){const x=document.querySelector('#duBar a[data-dped]');if(x)x.click();setTimeout(()=>toast('📋 Abre el pedido → ⚙️ Más opciones → 🧾 Orden de compra'),600)}},true);
 /* v440: chips en el botón 📋 Pedidos de arriba: 📌 pendientes de llevar después · 📅 programados de hoy o mañana */
 window.ARBA_PEDCHIPS=()=>{const a=document.querySelector('#duBar a[data-dped]');if(!a)return;let x=a.querySelector('.dpx');if(!x){x=document.createElement('span');x.className='dpx';a.appendChild(x)}
   const p=+window._pendN||0,g=+window._prgPronto||0;x.innerHTML=(p?'<b title="Pendientes de llevar después">📌'+p+'</b>':'')+(g?'<b class="g" title="Programados de hoy o mañana">📅'+g+'</b>':'');x.hidden=!(p||g)};
@@ -5990,6 +6013,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const CAPAS=[
   /* v390: ventanita de PIN (en lugar de huella) */
   {a:()=>!!$('#pinW'),c:()=>clk('#pinW [data-pnx]')||$('#pinW').remove()},
+  {a:()=>!!$('#docW'),c:()=>$('#docW').remove()},
   /* ❓ Guía rápida: de un tema regresa a la lista; de la lista cierra */
   {a:()=>!!$('#guiaW'),c:()=>{window.ARBA_GUIA_ATRAS?window.ARBA_GUIA_ATRAS():$('#guiaW').remove()}},
   {a:()=>!!$('#pgW'),c:()=>$('#pgW').remove()},
