@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='413'</script>
+<script>window.ARBA_APPV='414'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -880,9 +880,11 @@ body:has(#duBar) .drawer.on{z-index:62}body:has(#duBar) .modal.on{z-index:63}
 #duMenu .dmas{margin-top:12px}#duMenu .dmas>summary{cursor:pointer;list-style:none;padding:10px 12px;border-radius:12px;border:1px dashed #ffffff33;text-align:center;font:700 13.5px Poppins,system-ui;color:#c9d3e3}#duMenu .dmas>summary::-webkit-details-marker{display:none}#duMenu .dmas[open]>summary{margin-bottom:8px}html.claro #duMenu .dmas>summary{color:#1b2433;border-color:#0b152533}
 .dvia{display:flex;gap:8px;margin:0 0 10px}.dvia>button{flex:1;margin:0!important;width:auto}
 @media (max-width:560px){#duBar{gap:3px;padding:6px 5px}#duBar>a:not([hidden]),#duBar>button:not([hidden]),#duBar>b{flex:1 1 0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:5px 2px;border-radius:12px;font:600 9.5px/1.1 Poppins,system-ui;letter-spacing:-.2px}#duBar>b{font-weight:800}#duBar>*>em{margin:0;font-size:18px;line-height:1}#duBar>*>.dun{position:absolute;top:1px;right:1px;margin:0;font-size:9.5px;padding:0 4px}}
+/* v414: barra de abajo en el Máster: Inicio + Pendientes, Programados, Clientes, Corte y Bloquear (Categorías y Carrito solo clientes) */
+.bnav #bnPend{position:absolute;top:2px;right:18%;min-width:18px;height:18px;border-radius:9px;background:#ffb74d;color:#152016;font-size:11px;display:grid;place-items:center;padding:0 4px}.bnav [data-mst=pend]{position:relative}
 /* v335: barra de abajo en el Máster: Inicio, Categorías, Carrito + Clientes, Corte y Bloquear (Clips, Mi pedido y WhatsApp son para clientes) */
 .bnav .bmst{display:none!important}
-body:has(#duBar) .bnav [data-bn=clips],body:has(#duBar) .bnav [data-bn=pedido],body:has(#duBar) .bnav>a[href*="wa.me"]{display:none!important}
+body:has(#duBar) .bnav [data-bn=cats],body:has(#duBar) .bnav [data-bn=carrito],body:has(#duBar) .bnav [data-bn=clips],body:has(#duBar) .bnav [data-bn=pedido],body:has(#duBar) .bnav>a[href*="wa.me"]{display:none!important}
 body:has(#duBar) .bnav .bmst{display:grid!important}
 @media (max-width:560px){#duBar>#duAtras{flex:0 0 30px;font-size:18px;padding:0}}
 /* v336: en el carrito del Máster sale "Pasar a cotización" (para clientes no sale) */
@@ -1292,6 +1294,8 @@ header .bar{position:relative}
   <button data-bn="carrito" id="bnCart"><span class="bi">🛒</span>Carrito<b id="bnCount">0</b></button>
   <button data-bn="pedido"><span class="bi">📍</span>Mi pedido</button>
   <a href="https://wa.me/526141077999" target="_blank" rel="noopener"><span class="bi">💬</span>WhatsApp</a>
+  <button type="button" class="bmst" data-mst="pend"><span class="bi">📌</span>Pendientes<b id="bnPend" hidden>0</b></button>
+  <button type="button" class="bmst" data-mst="prg"><span class="bi">📅</span>Programados</button>
   <button type="button" class="bmst" data-mst="cli"><span class="bi">👥</span>Clientes</button>
   <button type="button" class="bmst" data-mst="corte"><span class="bi">💵</span>Corte</button>
   <button type="button" class="bmst" data-mst="lock"><span class="bi">🔒</span>Bloquear</button>
@@ -2297,6 +2301,23 @@ function pedPend(){try{const A=window.ARBA_ASIG;if(!A||!A.rut)return '';const RW
   (A.rut()||[]).forEach(R=>Object.keys(R.e||{}).forEach(id=>{const x=R.e[id],cp=x&&x.cp;if(!cp||cp.ok||!cp.d||A.de(id)!==R.id)return;const r=RW.find(y=>y.id===id);if(r&&r.s==='cancelado')return;L.push({id,p:x.p||(r&&r.p)||'',n:x.n||(r&&r.n)||'',f:cp.f,m:+cp.m||0,rn:R.n,s:r&&r.s})}));
   if(!L.length)return '';
   return `<details class="ppend" open style="margin:0 0 12px;border:2px solid #ffb74d;border-radius:14px;padding:8px 12px;background:#ffb74d14"><summary style="font-weight:800;cursor:pointer">📌 Pendiente de llevar después · ${L.length}</summary>${L.map(x=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px dashed #ffb74d55"><span style="font-size:14px"><b>${esc(pedN(x.p))} · ${esc(x.n)}</b><br>Falta: <b>${esc(x.f)}</b>${x.m?` · cobrar <b>${esc(fmt(x.m))}</b>`:''} · 🚚 ${esc(x.rn)}${x.s==='entregado'?' · lo demás ya se entregó':''}</span><button type="button" class="sec" data-pllevado="${esc(x.id)}" style="white-space:nowrap;min-height:40px;border-radius:10px;padding:0 12px">✅ Ya se lo llevé</button></div>`).join('')}</details>`}catch(e){return ''}}
+/* v414: botón 📌 Pendientes en la barra de abajo del Máster (con número) */
+function pendCuenta(){try{const A=window.ARBA_ASIG,b=document.getElementById('bnPend');if(!A||!A.rut||!b)return;const RW=window._fbRows||[];let n=0;
+  (A.rut()||[]).forEach(R=>Object.keys(R.e||{}).forEach(id=>{const cp=R.e[id]&&R.e[id].cp;if(!cp||cp.ok||!cp.d||A.de(id)!==R.id)return;const r=RW.find(y=>y.id===id);if(r&&r.s==='cancelado')return;n++}));
+  b.hidden=!n;b.textContent=n}catch(e){}}
+setInterval(pendCuenta,5000);
+document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="pend"]');if(!m)return;e.stopPropagation();
+  const a=document.querySelector('#duBar a[data-dped]');if(a)a.click();
+  setTimeout(()=>{const p=document.querySelector('.ppend');if(p){p.open=true;p.scrollIntoView({behavior:'smooth',block:'start'})}else toast('📌 No hay pendientes de llevar después 👍')},700)},true);
+/* v414: 📊 Lo que más uso (solo Máster, se guarda en este celular): cuenta los toques a los botones del Máster */
+document.addEventListener('click',e=>{try{if(!document.getElementById('duBar'))return;const b=e.target.closest('#duBar [data-du],#duBar a[data-dped],#duMenu [data-du],.bnav button,.bnav a');if(!b)return;
+  const t=(b.textContent||'').replace(/\d+/g,'').replace(/\s+/g,' ').trim().slice(0,40);if(!t)return;let U={};try{U=JSON.parse(localStorage.getItem('arba-usos')||'{}')}catch(er){}
+  if(!U._d)U._d=Date.now();U[t]=(U[t]||0)+1;localStorage.setItem('arba-usos',JSON.stringify(U))}catch(er){}},true);
+document.addEventListener('click',e=>{if(!e.target.closest('[data-usos]'))return;let U={};try{U=JSON.parse(localStorage.getItem('arba-usos')||'{}')}catch(er){}
+  const d=U._d;delete U._d;const L=Object.entries(U).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1;
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10005;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+  o.innerHTML=`<div style="background:#16213a;border:2px solid #f4b400;border-radius:20px;padding:18px 14px;max-width:440px;width:100%;color:#fff;max-height:88vh;overflow:auto"><p style="font-size:20px;font-weight:800;margin:0 0 4px">📊 Lo que más uso</p><p style="margin:0 0 12px;opacity:.75;font-size:13px">En este celular${d?' desde el '+new Date(d).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''}. Solo lo ves tú.</p>${L.length?L.map(([k,v])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${esc(k)}</span><b>${v}</b></div><div style="height:8px;border-radius:4px;background:#ffffff1a"><div style="height:8px;border-radius:4px;background:#f4b400;width:${Math.max(4,Math.round(v/mx*100))}%"></div></div></div>`).join(''):'<p>Todavía no hay datos. Usa la app normal unos días y aquí sale.</p>'}<button type="button" data-usx style="display:block;width:100%;margin-top:14px;padding:12px;border:1px solid #ffffff44;border-radius:14px;background:none;color:#fff;font-size:16px">Cerrar</button><button type="button" data-us0 style="display:block;width:100%;margin-top:8px;padding:10px;border:0;background:none;color:#ff8a80;font-size:14px">Empezar de cero</button></div>`;
+  o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('[data-usx]'))o.remove();else if(ev.target.closest('[data-us0]')&&confirm('¿Borrar el conteo y empezar de cero?')){localStorage.removeItem('arba-usos');o.remove()}});document.body.appendChild(o)});
 /* v406: ¿va completo? En la tarjeta del Máster */
 function pedCp(r){try{const A=window.ARBA_ASIG;if(!A||!A.cp||!['aceptado','pagado','camino'].includes(r.s))return '';const c=A.de(r.id);if(!c)return '';const cp=A.cp(r.id);if(!cp)return '';
   if(!cp.ok&&cp.d)return `<div class="pcm" style="color:#ffb74d;font-weight:800;opacity:1">📌 Va sin: ${esc(cp.f||'algo')} · se lo llevas después${+cp.m?`<br>💰 Hoy cobra ${esc(fmt(+cp.a))} · después ${esc(fmt(+cp.m))}`:''}</div>`;
@@ -4876,7 +4897,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
    +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
    +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
-   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button></div>'
+   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-usos>📊<span>Lo que más uso</span></button></div>'
    +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
    +'</div></div>';
   document.body.prepend(b);
