@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **440**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **441**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -159,6 +159,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v438 (10 dic):** editor de producto del Máster (✏️ Editar este producto / ➕ Producto nuevo): campo "👥 Solo para estos clientes" (`edSolo` → `solo` en `catalogo`; si tiene nombres se guarda oculto). Los clientes ahora también ven los productos ocultos hechos/cambiados desde el Máster con su "solo para" (`ARBA_OCULTOS()` en vez de solo `ARBA_OCB`), borradores solo el dueño. Arturo ya puede hacer productos por cliente sin Claude.
 - **v439 (10 dic, solo Máster, Arturo: "nada de botones repetidos"):** abajo quedan Inicio · 👥 Clientes · 💵 Corte · 🔒 Bloquear (se ocultan con CSS 📌 Pendientes y 📅 Programados: Pendientes sale arriba de 📋 Pedidos y Programados es pestaña de Pedidos). El Menú ya no repite Inventario, Cotizar (arriba), Programados, Clientes, Corte, Bloquear (abajo). NO se borraron del HTML: los botones de abajo y los avisos hacen `click()` a `#duMenu [data-du=…]`. En Pedidos → pestaña 📅 Programados hay "🗓️ Calendario y programar a mano" (`data-prgcal` → abre el panel de Programados). (El parpadeo azul de `#duBar [data-du=prg]` ya no se ve; lo reemplaza v440.)
 - **v440 (10 dic, solo Máster):** el botón 📋 Pedidos de arriba trae chips: 📌N (pendientes de llevar después, `pendCuenta` → `window._pendN`) y 📅N morado (programados de hoy o mañana, se calcula en `pedPinta` → `window._prgPronto`); `ARBA_PEDCHIPS()`. Sigue el parpadeo verde de nuevos. La pestaña 📅 Programados sale en amarillo (`.pprox`) si hay de hoy o mañana. Falta verlo en su celular (el chip 📅 se llena al abrir Pedidos una vez).
+- **v441 (10 dic, Máster, Arturo):** al abrir la app ya NO salta la huella/Face ID: sale la tienda normal con 🔐 Panel; la huella sale solo al tocar 🔐 Panel. Causa: `fbPanel()` dibuja el candado en `#pFb` al cargar (aunque el panel esté cerrado) y `pantalla()` lanzaba `bioAuto`. Ahora `bioAuto` solo si `body.dlock` o `#panel.on`; `abrirPanel` dispara `arba-auth` 120 ms después para redibujar y pedir la huella. Falta probar en iPhone (Face ID) y Android.
 
 ## Pendientes
 

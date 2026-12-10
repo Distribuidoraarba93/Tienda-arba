@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='440'</script>
+<script>window.ARBA_APPV='441'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3578,7 +3578,9 @@ function pantalla(box){const s=estado;let h='';
   else h='<p class="note">Revisando seguridad…</p>';
   box.innerHTML=`<div class="lkbox">${h}<p class="note" style="margin-top:10px"><a href="#" data-fbout>Salir de la cuenta</a></p></div>`;
   const f=box.querySelector('.lkpin');
-  if(s==='bloqueado'&&bioSi()&&bioFallos()<5&&!bioYa&&!((+LS.g('arba-pinb')||0)>Date.now())){bioYa=true;setTimeout(()=>bioAuto(box),350)}
+  /* v441: la huella / Face ID sale sola SOLO si el panel está abierto en pantalla (tocaste 🔐 Panel). Al abrir la app sale la tienda normal sin pedir nada */
+  const panVis=document.body.classList.contains('dlock')||!!(document.getElementById('panel')&&document.getElementById('panel').classList.contains('on'));
+  if(s==='bloqueado'&&panVis&&bioSi()&&bioFallos()<5&&!bioYa&&!((+LS.g('arba-pinb')||0)>Date.now())){bioYa=true;setTimeout(()=>bioAuto(box),350)}
   else if(f&&!(s==='bloqueado'&&bioSi()&&bioFallos()<5))setTimeout(()=>f.focus(),100)}
 window.ARBA_LOCK={ok:()=>ok()||estado==='pasar',
   async pinta(box){if(estado==null&&!cargando){pantalla(box);await revisar()}if(!cargando)pantalla(box)},
@@ -5050,7 +5052,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  function botonPanel(){if(document.getElementById('duPanel'))return;var b=document.createElement('button');b.type='button';b.id='duPanel';b.innerHTML='🔐 Panel<i id="duPN" hidden></i>';
   b.addEventListener('click',function(){abrirPanel('')});document.body.appendChild(b);
   var v=document.createElement('button');v.type='button';v.id='duVolver';v.textContent='← Volver a la tienda';v.addEventListener('click',function(){abrir=false;destino='';cierraPanel();revisa()});document.body.appendChild(v)}
- function abrirPanel(k){destino=k||'';if(libre()){irA(destino);return}abrir=true;revisa();location.hash='#panel-arba'}
+ function abrirPanel(k){destino=k||'';if(libre()){irA(destino);return}abrir=true;revisa();location.hash='#panel-arba';/* v441: ya con el panel en pantalla, se vuelve a dibujar el candado para que salga la huella */setTimeout(function(){window.dispatchEvent(new Event('arba-auth'))},120)}
  /* v362: sin destino ya no abre Pedidos: queda la pantalla principal con la barra del Máster (lo pendiente parpadea) */
  function irA(k){if(!k){cierraPanel();window.scrollTo(0,0);return}var b=document.querySelector('#duBar [data-du="'+k+'"]');if(b)b.click()}
  window.ARBA_ABREPANEL=abrirPanel;
