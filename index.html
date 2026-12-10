@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='457'</script>
+<script>window.ARBA_APPV='458'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -794,6 +794,8 @@ body.dcerr #duPanel{display:flex;align-items:center;gap:6px;position:fixed;botto
 body.dcerr #duPanel.pend{background:#e53935;color:#fff;border-color:#fff;animation:duParpa 1.1s infinite}
 @keyframes duParpa{0%,100%{box-shadow:0 0 0 0 #e5393599,0 6px 18px #000a;transform:scale(1)}50%{box-shadow:0 0 0 9px #e5393500,0 6px 18px #000a;transform:scale(1.06)}}
 body.dcerr.hascbar #duPanel{bottom:calc(156px + env(safe-area-inset-bottom))}
+/* v458: 🔐 Panel más chico y pegado a la barra de abajo (ya no tapa las categorías) */
+@media(max-width:760px){body.dcerr #duPanel{padding:5px 11px;font-size:12px;bottom:calc(84px + env(safe-area-inset-bottom));left:10px;gap:4px;box-shadow:0 3px 10px #0008;background:#0b1525f2}body.dcerr.hascbar #duPanel{bottom:calc(144px + env(safe-area-inset-bottom))}body.dcerr #duPanel #duPN{min-width:18px;height:18px;font-size:11px}}
 @media(min-width:761px){body.dcerr #duPanel{bottom:auto;top:12px;left:auto;right:90px}}
 #duPN{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#fff;color:#e53935;display:inline-grid;place-items:center;font-size:12.5px}
 #duVolver{display:none}
@@ -915,6 +917,10 @@ body:has(#duBar) .bnav .bmst{display:grid!important}
 /* v439 (Máster, sin botones repetidos): Pendientes y Programados ya viven dentro de 📋 Pedidos (arriba); el Menú ya no repite lo que está arriba o abajo. Siguen en el HTML (ocultos) porque otros botones y avisos los usan por dentro */
 body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{display:none!important}
 #duMenu [data-du=inv],#duMenu [data-du=cot],#duMenu [data-du=prg],#duMenu [data-du=cli],#duMenu [data-du=corte],#duMenu [data-du=nuevo],#duMenu [data-du=sol],#duMenu [data-du=fga],#duMenu a[href^="factura.html"],#duBar>[data-du=cot]{display:none!important}
+/* v458: títulos de cada sección del Máster con el mismo estilo; el texto de ayuda largo se esconde detrás de ❓ */
+body.dueno #panel [id$="Adm"]>h4:first-child{display:flex;align-items:center;gap:8px;font-size:19px!important;margin:16px 0 10px!important;padding:0 0 8px;border-bottom:1px solid #ffffff1f}
+body.dueno #panel [id$="Adm"]>h4:first-child .ayb{margin-left:auto;flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #ffffff2e;background:none;font-size:14px;line-height:1;cursor:pointer}
+body.dueno #panel p.note.ayu:not(.ver){display:none}
 /* v444: 🧾 Facturas (abajo) abre una ventanita con Hacer factura, Facturas y ganancia, Cotización y Órdenes de compra */
 #docW{position:fixed;inset:0;z-index:9990;background:#0009;display:flex;align-items:flex-end;justify-content:center}
 #docW .dw{background:#0b1220;color:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #000a}
@@ -2346,6 +2352,12 @@ function pedPend(){try{const A=window.ARBA_ASIG;if(!A||!A.rut)return '';const RW
 function pendCuenta(){try{const A=window.ARBA_ASIG,b=document.getElementById('bnPend');if(!A||!A.rut||!b)return;const RW=window._fbRows||[];let n=0;
   (A.rut()||[]).forEach(R=>Object.keys(R.e||{}).forEach(id=>{const cp=R.e[id]&&R.e[id].cp;if(!cp||cp.ok||!cp.d||A.de(id)!==R.id)return;const r=RW.find(y=>y.id===id);if(r&&r.s==='cancelado')return;n++}));
   b.hidden=!n;b.textContent=n;window._pendN=n;if(window.ARBA_PEDCHIPS)window.ARBA_PEDCHIPS()}catch(e){}}
+/* v458: ❓ en los títulos de sección del Máster para ver la ayuda */
+(function(){let pend=false;const arregla=()=>{pend=false;if(!document.body.classList.contains('dueno'))return;
+  document.querySelectorAll('#panel [id$="Adm"]>h4:first-child').forEach(h=>{if(h.dataset.ay)return;h.dataset.ay='1';const p=h.nextElementSibling;
+   if(!p||!p.matches('p.note')||p.textContent.trim().length<70)return;p.classList.add('ayu');const b=document.createElement('button');b.type='button';b.className='ayb';b.textContent='❓';b.setAttribute('aria-label','Ver ayuda');
+   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();p.classList.toggle('ver')});h.appendChild(b)})};
+ new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(arregla)}).observe(document.documentElement,{childList:true,subtree:true})})();
 /* v444: 🧾 Facturas de la barra de abajo (Máster) */
 document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="doc"]');if(m){e.stopPropagation();const v=document.getElementById('docW');if(v)v.remove();
    const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>🧾 Facturas y documentos</h4><div class="dg">'
@@ -3782,7 +3794,7 @@ const crs=document.createElement('div');crs.id='credAdm';crs.innerHTML=`<h4 styl
 <div class="negnew"><select id="crSel" hidden></select><button type="button" class="crpick" data-crpick>👥 <span id="crPickT">Escoge el cliente…</span><i>▾</i></button><input id="crIni" inputmode="decimal" placeholder="Lo que ya te debe hoy (pesos)"><button type="button" class="go" data-cr-add>+ Poner a crédito</button></div>`;
 box.appendChild(crs);
 let CRS=[],crAbre='';
-const fmtP=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' pesos';
+const fmtP=n=>{const v=Math.round((+n||0)*100)/100;/* v458: sin ".00" cuando no hay centavos */return v.toLocaleString('es-MX',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' pesos'};
 const fcr=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
 const SAL=M=>window.ARBA_SALDO?window.ARBA_SALDO(M):0;
 function pintaCr(){const $c=q=>crs.querySelector(q);const act=CRS.filter(c=>c.on!==false);
@@ -5216,7 +5228,7 @@ html.claro #bw{background:#f4f6f1;color:#111;--fc:#fff;--fi:#111;--fm:#3d4a3f;--
 #bw h2{font-size:27px;line-height:1.2;font-weight:800;margin:6px 0;text-align:center}
 #bw .fsub{color:var(--fm);font-size:17px;margin:0 0 14px;text-align:center}
 #bw .bwv{width:100%;max-height:52vh;border-radius:16px;background:#000;display:block;margin:0 auto 14px}
-#bw .bwp{display:grid;gap:10px;margin-bottom:8px}
+#bw .bwp{display:grid;gap:10px;margin-bottom:8px}.bwdocs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bwdocs .bwdoc{min-height:44px;font-size:15px;margin:0}
 #bw .bwp div{display:flex;gap:12px;align-items:center;background:var(--fc);border:2px solid var(--fl);border-radius:16px;padding:12px 14px}
 #bw .bwp i{font-style:normal;font-size:36px;line-height:1;flex:none}
 #bw .bwp span{font-size:16px;color:var(--fm)}#bw .bwp b{display:block;font-size:19px;color:var(--fi)}
@@ -5388,8 +5400,9 @@ function bPinta(paso,solo){if(!bw)return;const b=bw.querySelector('.bwb');
     ${solo?`<button type="button" class="fb v" data-bx>${L('Entendido','Got it')}</button>`:`<button type="button" class="fb v" data-bs>${L('Siguiente','Next')} ➜</button><button type="button" class="bwl" data-blang>${EN?'🇲🇽 Ver en español':'🇺🇸 View in English'}</button>`}`}
   else if(paso==='tc'){
     b.innerHTML=`<h2>${L('Antes de empezar','Before you start')}</h2><p class="fsub">${L('Para cuidarte a ti y a nosotros, lee y acepta cómo trabajamos:','To protect you and us, please read and accept how we work:')}</p>
-    <div class="bwp">${[['💰',L('Precios en pesos con IVA incluido, sujetos a cambio. Respetamos el precio que ves al mandar tu pedido.','Prices in pesos with VAT included, subject to change. We honor the price you see when you send your order.')],['🙌',L('Ver la app no te obliga a comprar. Puedes cancelar sin costo antes de que confirmemos.','Looking at the app does not oblige you to buy. You can cancel at no cost before we confirm.')],['✅',L('Tu pedido queda aceptado cuando te lo confirmamos por WhatsApp.','Your order is accepted when we confirm it on WhatsApp.')],['💳',L('Desde 500 pesos puede pedirse 35% de anticipo (te avisamos al aceptar). Si cancelas cuando ya está preparado, no se devuelve.','From 500 pesos a 35% deposit may be required (we tell you when we accept). If you cancel once it is ready, it is not refunded.')],['🔒',L('Tus datos son privados y solo los usamos para tus pedidos.','Your details are private and only used for your orders.')]].map(x=>`<div><i>${x[0]}</i><span>${x[1]}</span></div>`).join('')}</div>
-    <button type="button" class="bwdoc" data-tcl>📄 ${L('Leer términos y condiciones','Read terms and conditions')}</button><button type="button" class="bwdoc" data-avp>🔒 ${L('Leer aviso de privacidad','Read privacy notice')}</button>
+    <div class="bwp">${[['💰',L('Precios en pesos con IVA incluido, sujetos a cambio. Respetamos el precio que ves al mandar tu pedido.','Prices in pesos with VAT included, subject to change. We honor the price you see when you send your order.')],['✅',L('Tu pedido queda aceptado cuando te lo confirmamos por WhatsApp. Antes de eso puedes cancelar sin costo.','Your order is accepted when we confirm it on WhatsApp. Before that you can cancel at no cost.')],['💳',L('Desde 500 pesos puede pedirse 35% de anticipo (te avisamos al aceptar). Si cancelas cuando ya está preparado, no se devuelve.','From 500 pesos a 35% deposit may be required (we tell you when we accept). If you cancel once it is ready, it is not refunded.')]].map(x=>`<div><i>${x[0]}</i><span>${x[1]}</span></div>`).join('')}</div>
+    <p class="bwpriv" style="margin:4px 0 6px">🔒 ${L('Tus datos son privados y solo los usamos para tus pedidos.','Your details are private and only used for your orders.')}</p>
+    <div class="bwdocs"><button type="button" class="bwdoc" data-tcl>📄 ${L('Términos','Terms')}</button><button type="button" class="bwdoc" data-avp>🔒 ${L('Privacidad','Privacy')}</button></div>
     <label class="fchk"><input type="checkbox" id="bwTC"> ${L('He leído y acepto los Términos y condiciones y el Aviso de privacidad','I have read and accept the Terms and conditions and the Privacy notice')}</label>
     <button type="button" class="fb v" data-btc disabled>${L('Aceptar y continuar','Accept and continue')}</button>`}
   else{let m={};try{m=JSON.parse(LS('arba-mis')||'{}')}catch(e){}
@@ -7690,13 +7703,13 @@ document.addEventListener('click',ev=>{const w=document.getElementById('ocW');if
   if(ev.target.closest('[data-ocprc]')){const t0=document.title;document.title=w.dataset.tit||t0;window.print();setTimeout(()=>{document.title=t0},1500)}});
 /* 💳 Saldo a crédito del cliente (con su código de negocio): hasta arriba de Mi pedido */
 let CR=null,crT=0,crCod='';
-const crHtml=()=>{if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M);if(!(sal>0))return '';
+const crHtml=()=>{const numC=v=>String(num(v)).replace(/\.00$/,'');if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M);if(!(sal>0))return '';
   const ab=(CR.M||[]).filter(m=>m.t==='a').sort((a,b)=>b.f-a.f)[0];const fc=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-  const mv=(window.ARBA_CRCORTA||(a=>a.join('')))((CR.M||[]).slice().sort((a,b)=>b.f-a.f).slice(0,80).map(m=>`<div class="crmv"><span>${fc(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+e(T().pedN(m.p||'')):m.fa?'<b style="color:#f4b400">🧾 Factura '+e(m.fa)+'</b>':m.d?'Cargo':'Saldo anterior'}${m.d?' · '+e(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${num(m.m)}</b></div>`));
+  const mv=(window.ARBA_CRCORTA||(a=>a.join('')))((CR.M||[]).slice().sort((a,b)=>b.f-a.f).slice(0,80).map(m=>`<div class="crmv"><span>${fc(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+e(T().pedN(m.p||'')):m.fa?'<b style="color:#f4b400">🧾 Factura '+e(m.fa)+'</b>':m.d?'Cargo':'Saldo anterior'}${m.d?' · '+e(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${numC(m.m)}</b></div>`));
   /* v447: resumen arriba del estado de cuenta: total a pagar, total pagado y saldo */
   const tc=(CR.M||[]).filter(m=>m.t!=='a').reduce((a,m)=>a+(+m.m||0),0),ta=(CR.M||[]).filter(m=>m.t==='a').reduce((a,m)=>a+(+m.m||0),0);
-  const res=`<div class="crres"><span>Total a pagar</span><b>${num(tc)} pesos</b><span>Total pagado</span><b style="color:#7ed957">${num(ta)} pesos</b><span>Saldo pendiente</span><b style="color:#ff6b6b">${num(sal)} pesos</b></div>`;
-  return `<div class="crban"><b>💳 Saldo pendiente: ${num(sal)} pesos</b><span>${ab?'Último abono: '+num(ab.m)+' pesos el '+fc(ab.f)+'.':'Todavía no hay abonos registrados.'} ¡Gracias por tu preferencia!</span>
+  const res=`<div class="crres"><span>Total a pagar</span><b>${numC(tc)} pesos</b><span>Total pagado</span><b style="color:#7ed957">${numC(ta)} pesos</b><span>Saldo pendiente</span><b style="color:#ff6b6b">${numC(sal)} pesos</b></div>`;
+  return `<div class="crban"><b>💳 Saldo pendiente: ${numC(sal)} pesos</b><span>${ab?'Último abono: '+numC(ab.m)+' pesos el '+fc(ab.f)+'.':'Todavía no hay abonos registrados.'} ¡Gracias por tu preferencia!</span>
     <details><summary>Ver mi estado de cuenta</summary>${res}${mv}</details></div>`};
 window.ARBA_CREDH=()=>{let cod='';try{cod=localStorage.getItem('arba-cli')||''}catch(er){}if(!cod)return '';
   if(cod!==crCod||Date.now()-crT>60000){crCod=cod;crT=Date.now();(async()=>{await esperaFB();try{CR=FB()?await FB().docGet('creditos',cod):null}catch(er){CR=null}
