@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **450**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **451**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -170,6 +170,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v448 (10 dic, clientes a crédito):** se quitó "Por favor ponte al corriente con tu pago" del letrero de saldo (Arturo: muy agresivo); queda "Último abono… ¡Gracias por tu preferencia!".
 - **v449 (10 dic, clientes a crédito):** letrero más suave: "💳 Tu saldo: X pesos" en dorado (`.crban` borde/fondo #f4b400, antes rojo con ⚠️); Saldo del resumen en dorado.
 - **v450 (10 dic):** Arturo prefirió el rojo: `.crban` y el Saldo del resumen regresan a rojo; el título se queda "💳 Tu saldo: X pesos" (sin ⚠️).
+- **v451 (10 dic, 💳 Créditos):** ➕ Registrar abono y ➕ Cargo a mano abren una ventanita (`crForm`, `#crFW` en CAPAS) con monto, fecha con calendario (`input type=date`, máx. hoy, vacío/hoy = hora actual) y nota; reemplaza las 3 preguntas (`pideF` queda sin usar). Arturo ya cargó el cargo de Carboneras 257,352.87 (sin nota); faltan sus 11 abonos.
 
 ## Pendientes
 
