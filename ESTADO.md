@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **430**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **431**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -142,6 +142,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v429 (10 dic, Máster):** `window.ARBA_LIGAPED(r)` arma la liga "Sigue tu pedido"; si el pedido es de un cliente de negocio (`cn` = "Nombre · CÓDIGO") agrega `?c=CÓDIGO`, así al tocarla entra con su cuenta y precios y ve su pedido. Se usa en 💬 Confirmar por WhatsApp y en ✅ Confirmar con el cliente (Programados).
 
 - **v430 (10 dic, Máster):** `ARBA_CODTEL(r)`: si el pedido no trae `cn`, busca por su WhatsApp (10 dígitos) el pedido más nuevo de ese número que sí traiga cuenta de negocio y usa ese código en la liga Sigue tu pedido. Los clientes de negocio (`clientes`) no guardan teléfono.
+
+- **v431 (10 dic, Máster):** clientes de negocio con 📱 WhatsApp (botón en ⋯, guarda `wa` de 10 dígitos en `clientes/{código}`). `window.ARBA_NEGWA` (lista de clientes con `wa`, se carga al abrir Pedidos y en Programar/Clientes de negocio). Programar a mano: al escribir ese WhatsApp en `#mpT` pone solo su nombre y precios (`mpCli` también busca por teléfono). La liga Sigue tu pedido usa primero `wa`, luego pedidos anteriores del número.
 
 ## Pendientes
 

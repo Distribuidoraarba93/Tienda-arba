@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='430'</script>
+<script>window.ARBA_APPV='431'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2271,7 +2271,7 @@ function fbPanel(){const box=$('#pFb');if(!box)return;const F=window.ARBA_FB;con
   if(window.ARBA_LOCK&&!window.ARBA_LOCK.ok()){if(pv)pv.hidden=true;if(fbLista){fbLista();fbLista=null}window.ARBA_LOCK.pinta(box);return}
   box.innerHTML='<p class="note" style="margin:0 0 6px">Conectado como '+F.usuario()+' · <a href="#" data-fbout>Salir</a></p><div id="pLista" class="estlist"><p class="note">Cargando…</p></div>';
   if(!window._confU&&F.docVer)window._confU=F.docVer('dueno','confirmados',d=>{window.ARBA_CONF=d||{}});
-  if(fbLista)fbLista();fbLista=F.lista(rows=>{window._fbRows=rows||[];pedPinta()})}
+  if(fbLista)fbLista();fbLista=F.lista(rows=>{window._fbRows=rows||[];pedPinta()});if(!window._negwaSub&&F.negVer){window._negwaSub=1;try{F.negVer('clientes',x=>{if(x)window.ARBA_NEGWA=x.filter(c=>c.wa)})}catch(e){}}}
 /* Pedidos del dueño por secciones: qué falta, qué urge y qué ya se entregó */
 let pedTab='nue',pedTabAuto=true;window.ARBA_PEDPINTA=()=>{try{pedPinta()}catch(e){}};
 const hoyStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -2467,6 +2467,7 @@ function cliConocido(r){const t=telDe(r);if(t.length!==10)return false;const C=w
 /* v430: si el pedido no trae cuenta de negocio, se busca por su WhatsApp otro pedido de ese número que sí la traiga */
 const codDe=x=>(String(x&&x.cn||'').split(' · ')[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 window.ARBA_CODTEL=r=>{const c=codDe(r);if(c)return c;const t=String(r.tel||'').replace(/\D/g,'').slice(-10);if(t.length!==10)return '';
+  const w=(window.ARBA_NEGWA||[]).find(x=>x.wa===t);if(w)return String(w.id).toUpperCase().replace(/[^A-Z0-9]/g,'');
   const o=(window._fbRows||[]).filter(x=>codDe(x)&&String(x.tel||'').replace(/\D/g,'').slice(-10)===t).sort((a,b)=>((b.c&&b.c.toMillis?b.c.toMillis():0)-(a.c&&a.c.toMillis?a.c.toMillis():0)))[0];return o?codDe(o):''};
 window.ARBA_LIGAPED=(r,st)=>{const [pp,kk]=String(r.id||'').split('_'),cod=window.ARBA_CODTEL(r);
   return TIENDA_URL+(cod?'?c='+cod:'')+'#estatus?'+new URLSearchParams({p:r.p||pp,s:st||'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk||''}).toString()};
@@ -3752,9 +3753,9 @@ function pintaL(){const comp=LS.filter(l=>CS.filter(c=>c.l===l.id).length!==1);$
 function pintaC(){const q=(($$('#ncQ')||{}).value||'').toLowerCase().trim();$$('#ncCnt').textContent=CS.length?'('+CS.length+')':'';
   const cr=id=>(typeof CRS!=='undefined'?CRS:[]).find(x=>x.id===id&&x.on!==false);
   $$('#negCli').innerHTML=CS.length?CS.filter(c=>!q||String(c.n).toLowerCase().includes(q)).map(c=>{const l=LS.find(x=>x.id===c.l),k=cr(c.id),compar=l&&CS.filter(x=>x.l===l.id).length>1;
-    return `<div class="negrow ncard"><div><b>${esc(c.n)}${k?` <span class="ncr">💳 Debe ${fmtP(SAL(k.M))}</span>`:''}</b><span>Código <b>${c.id}</b>${compar?' · usa la lista '+esc(l.n):''}${c.nt?' · 📌 '+esc(c.nt):''}</span></div>
+    return `<div class="negrow ncard"><div><b>${esc(c.n)}${k?` <span class="ncr">💳 Debe ${fmtP(SAL(k.M))}</span>`:''}</b><span>Código <b>${c.id}</b>${compar?' · usa la lista '+esc(l.n):''}${c.nt?' · 📌 '+esc(c.nt):''}${c.wa?' · 📱 '+esc(c.wa):''}</span></div>
     <div class="ncbt"><button type="button" class="sec" data-nl-ed="${c.l}">💲 Precios</button><button type="button" class="sec" data-nc-wa="${c.id}">📤 Liga</button><button type="button" class="sec" data-nc-cr="${c.id}">💳 Crédito</button><button type="button" class="sec" data-nc-mas="${c.id}">⋯</button></div>
-    <div class="ncmas" hidden><button type="button" class="sec" data-nc-nt="${c.id}">📌 Condiciones</button><button type="button" class="sec" data-nc-del="${c.id}">🗑️ Borrar cliente</button></div></div>`}).join('')||'<p class="note">Ningún cliente con ese nombre.</p>':'<p class="note">Todavía no tienes clientes de negocio.</p>';pintaL()}
+    <div class="ncmas" hidden><button type="button" class="sec" data-nc-nt="${c.id}">📌 Condiciones</button><button type="button" class="sec" data-nc-tel="${c.id}">📱 WhatsApp</button><button type="button" class="sec" data-nc-del="${c.id}">🗑️ Borrar cliente</button></div></div>`}).join('')||'<p class="note">Ningún cliente con ese nombre.</p>':'<p class="note">Todavía no tienes clientes de negocio.</p>';pintaL()}
 function editor(l){const {P,fmt}=T();const ed=$$('#negEd');ed.hidden=false;
   const rows=[],vis=P.filter(p=>!p._solo),ocb=(window.ARBA_OCB||[]).filter(p=>!vis.some(x=>x.id===p.id));
   const add=(p,pre)=>{if(p.v)p.v.forEach((o,i)=>rows.push([p.id+':'+i,pre+p.n+' · '+o.n,(o._o||o).pr]));else rows.push([p.id,pre+p.n+(p.u?' · '+p.u:''),(p._o||p).pr])};
@@ -3786,6 +3787,10 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     if(!l||l==='__propia'){nueva={id:'L'+rid(12),n:'Precios de '+n.slice(0,50),d:0,p:{}};await F.negGuardar('listas',nueva.id,{n:nueva.n,d:0,p:{}});l=nueva.id}
     await F.negGuardar('clientes',code,{n:n.slice(0,60),l,lg:1,...(nt?{nt}:{})});$$('#ncNom').value='';$$('#ncNt').value='';
     if(nueva){T().toast('Cliente agregado. Ahora pon sus precios 👇');editor(nueva)}else T().toast('Cliente agregado: '+code)}
+  else if(b.dataset.ncTel){const c=CS.find(x=>x.id===b.dataset.ncTel);if(!c)return;const v=prompt('WhatsApp de '+c.n+' (10 números; quien te hace los pedidos). Déjalo vacío para quitarlo:',c.wa||'');if(v==null)return;
+    const t=v.replace(/\D/g,'').slice(-10);if(v.trim()&&t.length!==10){T().toast('Deben ser 10 números');return}
+    const otro=t&&CS.find(x=>x.id!==c.id&&x.wa===t);if(otro&&!confirm('Ese número ya lo tiene '+otro.n+'. ¿Ponérselo también a '+c.n+'?'))return;
+    const {id,...d}=c;if(t)d.wa=t;else delete d.wa;await F.negGuardar('clientes',c.id,d);T().toast(t?'📱 WhatsApp guardado ✅':'WhatsApp quitado')}
   else if(b.dataset.ncNt){const c=CS.find(x=>x.id===b.dataset.ncNt);const v=prompt('Condiciones que verá '+c.n+' (ej. Sin devoluciones). Déjalo vacío para quitarlas:',c.nt||'');if(v==null)return;
     const {id,...d}=c;await F.negGuardar('clientes',c.id,{...d,nt:v.trim().slice(0,120)});T().toast('Condiciones guardadas ✅')}
   else if(b.dataset.ncWa){const c=CS.find(x=>x.id===b.dataset.ncWa);const url=location.origin+location.pathname+'?c='+c.id;
@@ -3800,7 +3805,7 @@ sec.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if(b.dataset.ncDel){if(confirm('¿Borrar este cliente? Ya no verá sus precios de negocio.')&&await window.ARBA_HUELLA())await F.negBorrar('clientes',b.dataset.ncDel)}
   }catch(err){console.warn(err);T().toast('No se pudo guardar. ¿Ya publicaste las reglas nuevas de Firebase?')}});
 function iniciar(){unsub.forEach(f=>f());unsub=[];const F=FB();if(!F||!F.admin||!F.admin())return;
-  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));pintaC();try{pintaCr()}catch(er){}if(x){altas();setTimeout(alarga,2500)}}),
+  unsub.push(F.negVer('listas',x=>{LS=x||[];pintaL();pintaC()}),F.negVer('clientes',x=>{CS=(x||[]).sort((a,b)=>a.n.localeCompare(b.n));window.ARBA_NEGWA=CS.filter(c=>c.wa);pintaC();try{pintaCr()}catch(er){}if(x){altas();setTimeout(alarga,2500)}}),
     F.negVer('creditos',x=>{CRS=x||[];try{pintaCr();pintaC()}catch(er){}}))}
 /* v294: códigos de cliente LARGOS (nombre + 10 letras al azar) para que nadie los adivine.
    Los clientes que ya existían con código corto se cambian una sola vez (tú confirmas). Se copian su crédito y su empresa.
@@ -4362,8 +4367,12 @@ const prg=document.createElement('div');prg.id='prgAdm';prg.innerHTML=`<h4 style
 {let MP={};const mpQ=()=>prg.querySelector('#mpQ');
  /* v338: precio con mayoreo y, si el cliente es de negocio (Precios por negocio), con su lista */
  let MCS=[],MLS=[],mpSub=false;const mpNm=x=>T().norm(String(x||'')).trim();
- const mpSubs=()=>{if(mpSub||!FB()||!FB().negVer)return;mpSub=true;FB().negVer('clientes',x=>{MCS=x||[];const dl=prg.querySelector('#mpNL');if(dl)dl.innerHTML=MCS.map(c=>'<option value="'+esc(c.n||'')+'">').join('');mpPinta()});FB().negVer('listas',x=>{MLS=x||[];mpPinta()})};
- const mpCli=()=>{const n=mpNm((prg.querySelector('#mpN')||{}).value);return n?MCS.find(c=>mpNm(c.n)===n)||null:null};
+ const mpSubs=()=>{if(mpSub||!FB()||!FB().negVer)return;mpSub=true;FB().negVer('clientes',x=>{MCS=x||[];window.ARBA_NEGWA=MCS.filter(c=>c.wa);const dl=prg.querySelector('#mpNL');if(dl)dl.innerHTML=MCS.map(c=>'<option value="'+esc(c.n||'')+'">').join('');mpPinta()});FB().negVer('listas',x=>{MLS=x||[];mpPinta()})};
+ const mpCli=()=>{const n=mpNm((prg.querySelector('#mpN')||{}).value);const t=String((prg.querySelector('#mpT')||{}).value||'').replace(/\D/g,'').slice(-10);
+   return (n?MCS.find(c=>mpNm(c.n)===n):null)||(t.length===10?MCS.find(c=>c.wa===t):null)||null};
+ /* v431: al escribir el WhatsApp de un cliente de negocio (📱 WhatsApp en su cuenta) se pone su nombre y sus precios solos */
+ prg.addEventListener('input',e=>{if(!e.target||e.target.id!=='mpT')return;const t=e.target.value.replace(/\D/g,'').slice(-10);if(t.length!==10)return;mpSubs();const c=MCS.find(x=>x.wa===t);if(!c)return;
+   const iN=prg.querySelector('#mpN');if(iN&&mpNm(iN.value)!==mpNm(c.n)){iN.value=c.n;iN.dispatchEvent(new Event('input',{bubbles:true}));iN.dispatchEvent(new Event('change',{bubbles:true}));T().toast('🏪 Es '+c.n+': van sus precios')}});
  const mpLista=()=>{const c=mpCli();return c?MLS.find(l=>l.id===c.l)||null:null};
  const mpPr=(k,c)=>{const t=T(),it=t.item(k);if(!it)return null;let pr=it.pr==null?null:t.upI(it,c);const L=mpLista();if(!L)return pr;
   const [id,vi]=k.split(':'),p=it.p,o=vi!=null&&p.v?p.v[+vi]:null,b=o?(o._o||o):(p._o||p),my=b.my;let np=null;
