@@ -55,6 +55,7 @@ async function alDueno(k, datos) {
 // 1) Pedido nuevo → al dueño
 exports.pedidoNuevo = onDocumentCreated('pedidos_priv/{id}', async e => {
   const d = e.data && e.data.data(); if (!d) return;
+  if (d.pz) return; // v423: pedidos del pizarrón mandados a las 6 am (se avisa uno solo con el resumen)
   const ent = d.e === 'Paso a recoger' ? 'recoge' : d.e === 'Punto medio' ? 'punto medio' : 'a domicilio';
   await alDueno(d.pg ? 'prg' : 'ped', {
     title: d.pg ? '📅 Pedido programado ' + num(d.p) + ' · ' + fechaB(d.pg) : '🛒 Nuevo pedido ' + num(d.p),
@@ -306,4 +307,40 @@ exports.bitPedidos = conAuth('pedidos/{id}', async e => {
   if (!a && b) return; // pedido nuevo: ya llega como aviso
   const cam = cambios(a, b, ['f', 'c', 'vi']);
   await anota(e, 'pedidos', {cam, n: num((b || a || {}).p)});
+});
+
+// v423) 6 am (Chihuahua): lo del pizarrón que el dueño dejó programado (dueno/pzcola-FECHA) se convierte en pedidos
+// aceptados y se asigna a la ruta de cada repartidor (rutaCambio les manda el aviso). No repite lo ya mandado (dueno/pzped-FECHA).
+exports.envioPizarron = onSchedule({schedule: '0 6 * * *', timeZone: 'America/Chihuahua'}, async () => {
+  const f = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Chihuahua'});
+  const cref = db.doc('dueno/pzcola-' + f), c = (await cref.get()).data();
+  if (!c || c.s !== 'pend' || !Array.isArray(c.L)) { console.log('Sin pizarrón programado', f); return; }
+  await cref.set({s: 'mandando', ini: Date.now()}, {merge: true});
+  const pref = db.doc('dueno/pzped-' + f), ya = ((await pref.get()).data() || {}).m || {};
+  const folio = () => db.runTransaction(async tx => {
+    const r = db.doc('contador/pedidos'), d = await tx.get(r);
+    let sl = []; try { const z = await tx.get(db.doc('estado/folios')); sl = z.exists && Array.isArray(z.get('salta')) ? z.get('salta') : []; } catch (er) {}
+    let n = d.exists ? d.get('n') + 1 : 777; while (String(n).includes('666') || sl.includes(n)) n++;
+    tx.set(r, {n}, {merge: true}); return n;
+  });
+  const AB = 'abcdefghjkmnpqrstuvwxyz23456789', rk = () => Array.from({length: 8}, () => AB[Math.floor(Math.random() * 31)]).join('');
+  let ok = 0, mal = 0; const porRep = {};
+  for (const o of c.L) {
+    try {
+      if (!o || !o.key || !o.code || ya[o.key]) continue;
+      const ped = 'ARBA-' + (await folio()), k = rk(), id = ped + '_' + k, t = new Date();
+      await db.doc('pedidos/' + id).set({p: ped, s: 'aceptado', e: 'd', pc: f, f: t, c: t});
+      await db.doc('pedidos_priv/' + id).set({p: ped, n: o.n || '', tel: '', g: 'Por definir', T: o.T || '', e: 'Entrega a domicilio', i: o.i || '', k, pg: f, pz: 1, c: t});
+      const rref = db.doc('rutas/' + o.code), ru = (await rref.get()).data() || {};
+      await rref.set({ids: [...new Set([...(ru.ids || []), id])].slice(-80), e: {[id]: {p: ped, n: o.n || '', tel: '', d: '', i: o.ri || '', T: o.T || '', g: 'Por definir', a: '', u: '', pg: f, fa: Date.now()}}}, {merge: true});
+      await pref.set({m: {[o.key]: {p: ped, id, f: Date.now(), auto: 1}}}, {merge: true});
+      ok++; porRep[o.rep || o.code] = (porRep[o.rep || o.code] || 0) + 1;
+    } catch (er) { console.warn('envioPizarron', o && o.key, er); mal++; }
+  }
+  await cref.set({s: ok ? 'ok' : 'error', ok, mal, fin: Date.now()}, {merge: true});
+  await alDueno('ped', {
+    title: '⏰ Pizarrón mandado a los repartidores',
+    body: (ok + ' pedidos · ' + Object.entries(porRep).map(([r, n]) => r + ' ' + n).join(', ') + (mal ? ' · ⚠️ ' + mal + ' no se pudieron' : '')).slice(0, 200),
+    url: TIENDA + '?dueno=1#panel-arba', tag: 'pz-' + f,
+  });
 });

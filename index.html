@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='422'</script>
+<script>window.ARBA_APPV='423'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5471,6 +5471,19 @@ const gasTot=f=>Object.keys(GF).reduce((t,k)=>t+(GF[k]||0),0)+(GAS[f]||[]).reduc
 const ENV={};let envAb=false,envQuita=new Set(),envVa=false,envMsg='';
 /* v422: pedidos que el cliente ya hizo en la app para ese día (pedidos_priv con pg = fecha). Si el nombre coincide con el del pizarrón, no se manda otra vez (sin palomita; se puede mandar a mano). */
 const APP={},APPQ=new Set();
+/* v423: ⏰ Programar para las 6 am: la lista se guarda en dueno/pzcola-FECHA y el servidor (envioPizarron) crea los pedidos a las 6:00 de ese día y avisa a los repartidores */
+const COLA={};let colaVa=false;
+async function colaCarga(f,re){if(COLA[f]&&!re)return;if(!COLA[f])COLA[f]={};try{const x=await F().docGet('dueno','pzcola-'+f);COLA[f]=x||{}}catch(e){COLA[f]={_err:1}}pinta()}
+const puede6=f=>{const h=hoyY();return f>h||(f===h&&new Date().getHours()<6)};
+function envArma(o){const fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n);
+  return {key:o.key,code:rutaDe(o.rep),rep:o.rep,n:o.c.slice(0,80),i:o.it.map(x=>x[0]+'*'+envLimpio(x[1]+' a '+fm(x[2]))).join(',').slice(0,1500),ri:o.it.map(x=>x[0]+' x '+x[1]+' a '+fm(x[2])).join('\n'),T:fm(o.tot)}}
+async function colaProg(){const D=DAT[sel];if(!D||colaVa)return;const f=sel,L=envLista(D.filas||[]),E=ENV[f]||{},go=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key));if(!go.length)return;
+  if(!puede6(f)){alert('Ya pasaron las 6 am de ese día. Usa Mandar ahora.');return}
+  if(!confirm('¿Programar '+go.length+' pedido'+(go.length===1?'':'s')+' para que se manden solos a los repartidores el '+fechaTxt(f)+' a las 6 am?'))return;
+  colaVa=true;pinta();try{const c={s:'pend',f,h:6,at:Date.now(),L:go.map(envArma)};await F().docSet('dueno','pzcola-'+f,c);COLA[f]=c;envMsg='⏰ Listo: se mandan solos a las 6 am'}
+  catch(e){console.warn('cola',e);envMsg='⚠️ No se pudo programar. Revisa tu internet.'}colaVa=false;pinta()}
+async function colaQuita(){const f=sel;if(!confirm('¿Cancelar lo programado para las 6 am? No se manda nada.'))return;colaVa=true;pinta();
+  try{await F().docMerge('dueno','pzcola-'+f,{s:'cancelado',cx:Date.now()});COLA[f]={...(COLA[f]||{}),s:'cancelado'};envMsg='Cancelado. Puedes volver a programar o mandar ahora.'}catch(e){envMsg='⚠️ No se pudo cancelar. Revisa tu internet.'}colaVa=false;pinta()}
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function appCoincide(c,f){const L=APP[f];if(!L||!L.length)return null;const a=nrm(c);if(!a)return null;const a1=a.split(' ')[0];
   return L.find(x=>{const b=nrm(x.n);if(!b)return false;const b1=b.split(' ')[0];return a===b||a1===b1||(' '+b+' ').includes(' '+a+' ')||(' '+a+' ').includes(' '+b+' ')})||null}
@@ -5488,16 +5501,20 @@ function envLista(R){const M={},ord=[];R.forEach(r=>{const c=String(r[1]||'').tr
   return ord.map(k=>{const o=M[k];o.it=Object.values(o.it).filter(x=>x[0]>0);o.tot=Math.round(o.it.reduce((t,x)=>t+x[0]*x[2],0)*100)/100;return o}).filter(o=>o.it.length)}
 async function envCarga(f){if(ENV[f])return;ENV[f]={};try{const x=await F().docGet('dueno','pzped-'+f);ENV[f]=(x&&x.m)||{}}catch(e){ENV[f]={};ENV[f]._err=1}pinta()}
 const rutaDe=n=>{const RN=window.ARBA_RN||{},q=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return Object.keys(RN).find(k=>String(RN[k]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()===q)||''};
-function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}appCarga(sel);
+function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}appCarga(sel);colaCarga(sel);
   const E=ENV[sel],fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n),pend=L.filter(o=>!E[o.key]);
   let h='<div style="border:2px solid #f4b400;border-radius:12px;padding:10px;margin:12px 0"><button type="button" data-envab style="width:100%;border:0;background:transparent;color:inherit;font-weight:800;font-size:1.05em;text-align:left;padding:2px 0">📲 Mandar a la app de repartidores '+(pend.length?'('+pend.length+' por mandar)':'✅ ya mandados')+' '+(envAb?'▲':'▼')+'</button>';
   if(!envAb)return h+'</div>';
   h+='<p class="note" style="margin:6px 0">Un pedido por cliente con su precio y lo que debe cobrar, programado para el '+esc(fechaTxt(sel))+'. Sin Ruta. Quita la palomita al que no quieras mandar.</p>';
-  h+=L.map(o=>{const ya=E[o.key],rc=rutaDe(o.rep),ap=ya?null:appCoincide(o.c,sel);return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-envck="'+esc(o.key)+'"'+(ya||!rc?' disabled':'')+(!ya&&rc&&!envQuita.has(o.key)?' checked':'')+' style="width:22px;height:22px;flex:none">'
-    +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')+(ap?'<br><b style="color:#f4b400">📱 Ya lo pidió en la app: '+esc(ap.p||'')+' · '+esc(ap.n||'')+'</b> <small class="note">'+esc(String(ap.i||'').replace(/\*/g,' ').slice(0,160))+(ap.T?' · '+esc(ap.T):'')+'</small><br><small class="note">No se manda otra vez. Ponle palomita solo si es otro pedido.</small>':'')
+  h+=L.map(o=>{const ya=E[o.key],rc=rutaDe(o.rep),ap=ya?null:appCoincide(o.c,sel),cq=COLA[sel]||{},enc=!ya&&cq.s==='pend'&&(cq.L||[]).some(x=>x.key===o.key);return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-envck="'+esc(o.key)+'"'+(ya||!rc?' disabled':'')+(!ya&&rc&&!envQuita.has(o.key)?' checked':'')+' style="width:22px;height:22px;flex:none">'
+    +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':enc?' <b style="color:#f4b400">⏰ Sale a las 6 am</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')+(ap?'<br><b style="color:#f4b400">📱 Ya lo pidió en la app: '+esc(ap.p||'')+' · '+esc(ap.n||'')+'</b> <small class="note">'+esc(String(ap.i||'').replace(/\*/g,' ').slice(0,160))+(ap.T?' · '+esc(ap.T):'')+'</small><br><small class="note">No se manda otra vez. Ponle palomita solo si es otro pedido.</small>':'')
     +'<br><small class="note">'+o.it.map(x=>esc(x[0]+' '+x[1]+' a '+fm(x[2]))).join(' · ')+'</small></span></label>'}).join('');
   const n=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key)).length;
-  h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="go" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+n+' pedido'+(n===1?'':'s'))+'</button>':'');
+  const cq=COLA[sel]||{},pend=cq.s==='pend';
+  if(pend)h+='<div style="border:1px dashed #f4b400;border-radius:10px;padding:8px;margin-top:8px"><b>⏰ Programado: '+(cq.L||[]).length+' pedido'+((cq.L||[]).length===1?'':'s')+' se mandan solos el '+esc(fechaTxt(sel))+' a las 6 am</b><br><small class="note">Si cambias algo del pizarrón, cancela y vuelve a programar.</small><button type="button" class="sec" data-colano style="width:100%;margin-top:6px"'+(colaVa?' disabled':'')+'>❌ Cancelar lo programado</button></div>';
+  else if(cq.s==='ok')h+='<p class="note" style="margin:6px 0">✅ Lo programado ya se mandó a las 6 am ('+(cq.ok||0)+' pedidos)</p>';
+  if(!pend&&n&&puede6(sel))h+='<button type="button" class="go" data-colago style="width:100%;margin-top:8px"'+(colaVa?' disabled':'')+'>⏰ Programar para las 6 am ('+n+')</button>';
+  h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="'+(!pend&&puede6(sel)?'sec':'go')+'" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+(puede6(sel)?'ahora ':'')+n+' pedido'+(n===1?'':'s'))+'</button>':'');
   return h+'</div>'}
 async function envManda(){const D=DAT[sel];if(!D||envVa)return;const f=sel,L=envLista(D.filas||[]),E=ENV[f]||{},go=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key));if(!go.length)return;
   if(!confirm('¿Mandar '+go.length+' pedido'+(go.length===1?'':'s')+' a la app de los repartidores para el '+fechaTxt(f)+'?'))return;
@@ -5579,7 +5596,9 @@ document.addEventListener('click',e=>{
     guardaGas(sel).then(pinta,()=>{GAS[sel]=antes;ga.disabled=false;ga.textContent='Agregar';if(msg)msg.textContent='⚠️ No se guardó. Revisa tu internet e intenta otra vez.'});return}
   if(e.target.closest('[data-envab]')){envAb=!envAb;envMsg='';pinta();return}
   const ek=e.target.closest('[data-envck]');if(ek){ek.checked?envQuita.delete(ek.dataset.envck):envQuita.add(ek.dataset.envck);pinta();return}
-  if(e.target.closest('[data-envgo]')){envManda();return}
+  if(e.target.closest('[data-envgo]')){if(COLA[sel]&&COLA[sel].s==='pend'&&!confirm('Tienes pedidos programados para las 6 am. Si mandas ahora, cancela lo programado para que no se repitan. ¿Mandar ahora de todos modos?'))return;envManda();return}
+  if(e.target.closest('[data-colago]')){colaProg();return}
+  if(e.target.closest('[data-colano]')){colaQuita();return}
   const v=e.target.closest('[data-prodv]');if(v){vista=v.dataset.prodv;pinta();return}
   if(e.target.closest('[data-prodcopia]')){(navigator.clipboard?navigator.clipboard.writeText(PUB):Promise.reject()).then(()=>window.ARBA_T&&window.ARBA_T.toast('Código copiado. Pégalo en el chat de Claude'),()=>{const p=document.getElementById('prodPub');if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r)}alert('Mantén presionado el código para copiarlo')});return}
   if(e.target.closest('#duBar [data-du="prod"]')){caja();if(edo!=='listo'||!DIAS)carga();else{DIAS=null;DAT={};PREC=null;carga()}}});
