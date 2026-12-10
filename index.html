@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='454'</script>
+<script>window.ARBA_APPV='455'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3838,7 +3838,7 @@ crs.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   else if('crAdd' in b.dataset){const id=crs.querySelector('#crSel').value;if(!id){T().toast('Escoge el cliente');return}const c=CS.find(x=>x.id===id);
     const ini=Math.round((parseFloat(String(crs.querySelector('#crIni').value).replace(/[^\d.]/g,''))||0)*100)/100;const M=ini>0?[{t:'i',m:ini,f:Date.now(),d:'Saldo que ya traía'}]:[];
     await F.negGuardar('creditos',id,{n:c?c.n:id,on:true,M,s:ini,u:Date.now()});crs.querySelector('#crIni').value='';crs.querySelector('#crPickT').textContent='Escoge el cliente…';crs.querySelector('.crpick').classList.remove('ok');T().toast('💳 '+(c?c.n:id)+' ya está a crédito');crAbre=id}
-  else if(b.dataset.crAb){const r=await crForm('💵 Registrar abono','¿Cuánto abonó? (pesos)','¿Qué día abonó?','Nota (opcional, ej. transferencia, efectivo)');if(!r)return;const m=r.m,fa=r.f,nota=r.d;
+  else if(b.dataset.crAb){const r=await crForm('💵 Registrar abono','¿Cuánto abonó? (pesos)','¿Qué día abonó?','Nota (opcional, ej. transferencia, efectivo)');if(!r)return;/* v455: confirmar el abono con huella / Face ID / PIN */if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;const m=r.m,fa=r.f,nota=r.d;
     const sal=await G(b.dataset.crAb,M=>{M.push({t:'a',m,f:fa,...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('✅ Abono registrado. Ahora debe '+fmtP(sal))}
   else if(b.dataset.crCg){const r=await crForm('➕ Cargo a mano','¿Cuánto le sumo? (pesos)','¿De qué fecha es?','Nota (opcional)',{fac:''});if(!r)return;const m=r.m,fc=r.f,nota=r.d,fac=r.fa;
     const sal=await G(b.dataset.crCg,M=>{M.push({t:'i',m,f:fc,...(fac?{fa:fac}:{}),...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('Sumado. Ahora debe '+fmtP(sal))}
