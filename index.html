@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='449'</script>
+<script>window.ARBA_APPV='450'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7667,14 +7667,14 @@ const crHtml=()=>{if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M);if(!(s
   const mv=(CR.M||[]).slice().sort((a,b)=>b.f-a.f).slice(0,30).map(m=>`<div class="crmv"><span>${fc(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+e(T().pedN(m.p||'')):m.d?'Cargo':'Saldo anterior'}${m.d?' · '+e(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${num(m.m)}</b></div>`).join('');
   /* v447: resumen arriba del estado de cuenta: total a pagar, total pagado y saldo */
   const tc=(CR.M||[]).filter(m=>m.t!=='a').reduce((a,m)=>a+(+m.m||0),0),ta=(CR.M||[]).filter(m=>m.t==='a').reduce((a,m)=>a+(+m.m||0),0);
-  const res=`<div class="crres"><span>Total a pagar</span><b>${num(tc)} pesos</b><span>Total pagado</span><b style="color:#7ed957">${num(ta)} pesos</b><span>Saldo</span><b style="color:#f4b400">${num(sal)} pesos</b></div>`;
+  const res=`<div class="crres"><span>Total a pagar</span><b>${num(tc)} pesos</b><span>Total pagado</span><b style="color:#7ed957">${num(ta)} pesos</b><span>Saldo</span><b style="color:#ff6b6b">${num(sal)} pesos</b></div>`;
   return `<div class="crban"><b>💳 Tu saldo: ${num(sal)} pesos</b><span>${ab?'Último abono: '+num(ab.m)+' pesos el '+fc(ab.f)+'.':'Todavía no hay abonos registrados.'} ¡Gracias por tu preferencia!</span>
     <details><summary>Ver mi estado de cuenta</summary>${res}${mv}</details></div>`};
 window.ARBA_CREDH=()=>{let cod='';try{cod=localStorage.getItem('arba-cli')||''}catch(er){}if(!cod)return '';
   if(cod!==crCod||Date.now()-crT>60000){crCod=cod;crT=Date.now();(async()=>{await esperaFB();try{CR=FB()?await FB().docGet('creditos',cod):null}catch(er){CR=null}
     const b=document.getElementById('credBox');if(b)b.innerHTML=crHtml()})()}
   return '<div id="credBox">'+(cod===crCod?crHtml():'')+'</div>'};
-const crst=document.createElement('style');crst.textContent='.crban{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f4b40014;border:1.5px solid #f4b40088;display:grid;gap:4px}.crban>b{font-size:17px;color:#f4b400}.crban>span{font-size:13.5px;line-height:1.4}.crban summary{cursor:pointer;font-weight:700;font-size:13px;margin-top:4px;color:#f4b400}.crmv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #ffffff1a}.crmv span{flex:1;min-width:0}.crmv b{white-space:nowrap}.crmv b.crab{color:#7ed957}.crres{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:#0003}.crres b{text-align:right;white-space:nowrap}';document.head.appendChild(crst);
+const crst=document.createElement('style');crst.textContent='.crban{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e5393522;border:2px solid #e53935;display:grid;gap:4px}.crban>b{font-size:17px;color:#ff6b6b}.crban>span{font-size:13.5px;line-height:1.4}.crban summary{cursor:pointer;font-weight:700;font-size:13px;margin-top:4px;color:#f4b400}.crmv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #ffffff1a}.crmv span{flex:1;min-width:0}.crmv b{white-space:nowrap}.crmv b.crab{color:#7ed957}.crres{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:#0003}.crres b{text-align:right;white-space:nowrap}';document.head.appendChild(crst);
 document.addEventListener('click',ev=>{const vo=ev.target.closest('[data-verorden]');if(vo){verOrden(vo.dataset.verorden);return}const vf=ev.target.closest('[data-factver]');if(vf){verFactura(vf.dataset.factver);return}});
 document.addEventListener('click',ev=>{const f=ev.target.closest('[data-factdl]');if(f){bajar(f.dataset.factdl,f.dataset.ft);return}
   if(ev.target.closest('[data-misfact]'))misFacturas();
