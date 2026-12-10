@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='429'</script>
+<script>window.ARBA_APPV='430'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2464,7 +2464,11 @@ window.ARBA_CONOCIDO=r=>cliConocido(r);
 function cliConocido(r){const t=telDe(r);if(t.length!==10)return false;const C=window.ARBA_CONF||{};if(C[t])return true;
   return (window._fbRows||[]).some(x=>x.id!==r.id&&telDe(x)===t&&!['recibido','cancelado'].includes(x.s))}
 /* v429: liga "Sigue tu pedido": si el cliente es de negocio (cn = "Nombre · CÓDIGO") lleva también su liga (?c=CÓDIGO), así abre con sus precios y su cuenta */
-window.ARBA_LIGAPED=(r,st)=>{const [pp,kk]=String(r.id||'').split('_'),cod=(String(r.cn||'').split(' · ')[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* v430: si el pedido no trae cuenta de negocio, se busca por su WhatsApp otro pedido de ese número que sí la traiga */
+const codDe=x=>(String(x&&x.cn||'').split(' · ')[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+window.ARBA_CODTEL=r=>{const c=codDe(r);if(c)return c;const t=String(r.tel||'').replace(/\D/g,'').slice(-10);if(t.length!==10)return '';
+  const o=(window._fbRows||[]).filter(x=>codDe(x)&&String(x.tel||'').replace(/\D/g,'').slice(-10)===t).sort((a,b)=>((b.c&&b.c.toMillis?b.c.toMillis():0)-(a.c&&a.c.toMillis?a.c.toMillis():0)))[0];return o?codDe(o):''};
+window.ARBA_LIGAPED=(r,st)=>{const [pp,kk]=String(r.id||'').split('_'),cod=window.ARBA_CODTEL(r);
   return TIENDA_URL+(cod?'?c='+cod:'')+'#estatus?'+new URLSearchParams({p:r.p||pp,s:st||'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk||''}).toString()};
 function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const tel=String(r.tel||'').replace(/\D/g,'').slice(-10);
   if(tel.length!==10){toast('Este pedido no trae un WhatsApp válido del cliente');return}

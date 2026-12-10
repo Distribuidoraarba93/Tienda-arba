@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **429**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **430**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -140,6 +140,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v428 (10 dic, Máster → Programados):** el WhatsApp de "✅ Confirmar con el cliente" de los pedidos que programa Arturo ahora trae "📲 Sigue tu pedido aquí (y si quieres descarga la app)" con la liga `#estatus?p&s&e&k`: al tocarla el pedido se guarda en el celular del cliente y ve su estatus (camino para que instalen la app).
 
 - **v429 (10 dic, Máster):** `window.ARBA_LIGAPED(r)` arma la liga "Sigue tu pedido"; si el pedido es de un cliente de negocio (`cn` = "Nombre · CÓDIGO") agrega `?c=CÓDIGO`, así al tocarla entra con su cuenta y precios y ve su pedido. Se usa en 💬 Confirmar por WhatsApp y en ✅ Confirmar con el cliente (Programados).
+
+- **v430 (10 dic, Máster):** `ARBA_CODTEL(r)`: si el pedido no trae `cn`, busca por su WhatsApp (10 dígitos) el pedido más nuevo de ese número que sí traiga cuenta de negocio y usa ese código en la liga Sigue tu pedido. Los clientes de negocio (`clientes`) no guardan teléfono.
 
 ## Pendientes
 
