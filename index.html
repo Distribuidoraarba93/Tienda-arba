@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='411'</script>
+<script>window.ARBA_APPV='412'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2621,9 +2621,13 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
     luego(sinSenal?15000:8000);return}
    fallaDesde=0;clearTimeout(reint);
    const m=txt.match(/arba-v(\d+)/),nueva=m?+m[1]:0;
-   if(nueva>V){aviso('🔄 Hay una versión nueva de la app. Bajándola… no cierres la app');
+   if(nueva>V){
+     /* v412: máximo 2 intentos automáticos por versión cada 10 min; si no entra, ya no recarga sola (la app se puede seguir usando) y queda el botón */
+     let I={};try{I=JSON.parse(localStorage.getItem('arba-updi')||'{}')}catch(e){}if(I.n!==nueva||Date.now()-(I.t||0)>600000)I={n:nueva,t:Date.now(),c:0};
+     if(I.c>=2&&!manual){aviso('🔄 Hay una versión nueva ('+nueva+'). <button type="button" data-actualiza style="background:#f2c230;color:#111;border:0;border-radius:10px;padding:6px 10px;font-weight:700">Actualizar</button>');luego(120000);return}
+     aviso('🔄 Hay una versión nueva de la app. Bajándola… no cierres la app');
      let u=0;try{u=+sessionStorage.getItem('arba-forz')||0}catch(e){}
-     if(Date.now()-u>60000){try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
+     if(manual||Date.now()-u>60000){I.c++;try{localStorage.setItem('arba-updi',JSON.stringify(I))}catch(e){}try{sessionStorage.setItem('arba-forz',String(Date.now()))}catch(e){}
        /* v409: primero se baja COMPLETA la versión nueva (sin límite de 4 s, sirve con datos lentos) y se guarda encima de la copia vieja; luego se recarga */
        const ok=await bajaNueva();
        try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
@@ -2633,7 +2637,7 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
   finally{corriendo=false}}
  /* v409: baja index.html completo y lo pone en las copias guardadas (todas las ligas: ./, ./index.html, ?dueno=1, ?repa=1…) */
  async function bajaNueva(){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),180000);
-  try{const r=await fetch('index.html?ping=1&u='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)return false;const h=await r.text();
+  try{const r=await fetch('index.html?ping=1&_v='+Date.now(),{cache:'no-store',signal:ctl.signal});if(!r.ok)return false;const h=await r.text();
    const mv=h.match(/ARBA_APPV='(\d+)'/);if(!mv||+mv[1]<=V||h.length<100000)return false;
    if(!('caches' in window))return true;
    const ks=(await caches.keys()).filter(k=>/^arba-v\d+$/.test(k));
