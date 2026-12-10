@@ -1,12 +1,17 @@
-const C='arba-v417',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
+const C='arba-v418',FC='arba-fotos',NC='arba-notis';/* NC: buzón de notificaciones, no se borra al actualizar *//* las fotos van en su propia caja y no se borran al actualizar */
 const VN=C.replace('arba-v','');/* número de esta versión */
 const caja=u=>/\/img\//.test(u)?FC:C;
 const PRE=['./','./index.html','./panel.html','./productos.txt','./i18n-en.js','./manifest.json','./manifest-panel.json?v=2','./icon-192.png','./icon-512.png','./icon-dueno-192.png'];
-/* v417: la versión nueva solo se instala si la página (index) bajó COMPLETA y es de esta misma versión; si falla (datos lentos o se cortó), se queda la anterior funcionando y se reintenta solo */
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{const must=['./','./index.html'];
-  await Promise.all(PRE.map(u=>fetch(u+(u.includes('?')?'&':'?')+'_v='+Date.now(),{cache:'no-store'}).then(r=>{if(r.ok&&!r.redirected)return c.put(u,r);if(must.includes(u))throw new Error('falta '+u)}).catch(er=>{if(must.includes(u))throw er})));
-  const r=await c.match('./index.html'),t=r?await r.text():'',m=t.match(/ARBA_APPV='(\d+)'/);if(!m||m[1]!==VN){await caches.delete(C);throw new Error('index no es v'+VN)}}))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==FC&&k!==NC).map(k=>caches.delete(k)))).then(()=>clients.claim())));
+/* v418: instalar es RÁPIDO (no se espera a bajar la página de 1 MB): así una versión trabada (v413) se reemplaza aunque haya datos lentos.
+   La página se intenta guardar; si no baja o no es de esta versión, no pasa nada: se sigue abriendo la copia anterior y la nueva baja por detrás. */
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>{
+  const una=u=>fetch(u+(u.includes('?')?'&':'?')+'_v='+Date.now(),{cache:'no-store'}).then(async r=>{if(!r.ok||r.redirected)return;
+    if(u==='./'||u==='./index.html'){const t=await r.clone().text(),m=t.match(/ARBA_APPV='(\d+)'/);if(!m||m[1]!==VN)return}return c.put(u,r)}).catch(()=>{});
+  const chicas=PRE.filter(u=>u!=='./'&&u!=='./index.html');
+  /* las chicas sí se esperan (son ligeras); la página grande se baja sin detener la instalación */
+  una('./').then(()=>una('./index.html'));return Promise.all(chicas.map(una))}))});
+/* Las copias viejas solo se borran cuando la página de esta versión ya quedó guardada (si no, se quedan para poder abrir al instante) */
+self.addEventListener('activate',e=>e.waitUntil(caches.open(C).then(c=>c.match('./index.html')).then(ya=>ya?caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==FC&&k!==NC).map(k=>caches.delete(k)))):null).then(()=>clients.claim())));
 /* Si el internet está lento, no se queda trabada: después de unos segundos abre la copia guardada y la actualiza por detrás */
 const guardado=q=>{const u=new URL(q.url);if(u.origin===location.origin&&/\.txt$/.test(u.pathname))q=u.origin+u.pathname;return caches.match(q).then(r=>r||caches.match(q,{ignoreSearch:true})).then(r=>r||(q.mode==='navigate'?caches.match('./index.html'):undefined))};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);if(/\.(mp4|webm)$/i.test(u.pathname))return;
@@ -25,10 +30,16 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
   /* v417: la página SIEMPRE abre al instante con lo guardado (con datos o sin señal). Si lo guardado es de otra versión, la nueva se baja por detrás
      y la app (bajaNueva) recarga cuando ya está completa. Solo la primera vez que se instala (sin nada guardado) espera internet. */
   if(pag){const idx=/^\/(index\.html)?$/.test(u.pathname);
-    const bajar=()=>{const b=new URL(q.url);b.hash='';b.searchParams.set('_v',Date.now());return fetch(new Request(b.href,{cache:'no-store',credentials:'same-origin'})).then(r=>{if(!r.ok||r.redirected)return r;const cp=r.clone();return caches.open(C).then(x=>x.put(q,cp)).then(()=>r,()=>r)})};
-    const busca=async()=>{try{const x=await caches.open(C);const r=await x.match(q)||await x.match(q,{ignoreSearch:true})||(idx?await x.match('./index.html'):null);if(r)return r}catch(er){}try{return await guardado(q)}catch(er){return null}};
+    const bajar=()=>{const b=new URL(q.url);b.hash='';b.searchParams.set('_v',Date.now());return fetch(new Request(b.href,{cache:'no-store',credentials:'same-origin'})).then(async r=>{if(!r.ok||r.redirected)return r;
+      try{const x=await caches.open(C);if(idx){const t=await r.clone().text(),m=t.match(/ARBA_APPV='(\d+)'/);
+          if(m&&m[1]===VN){const h={headers:{'Content-Type':'text/html; charset=utf-8'}};await x.put(q,new Response(t,h));await x.put('./',new Response(t,h));await x.put('./index.html',new Response(t,h));
+            /* ya quedó la página de esta versión: se borran las copias viejas */
+            const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k!==FC&&k!==NC).map(k=>caches.delete(k)))}
+          else await x.put(q,r.clone())}
+        else await x.put(q,r.clone())}catch(er){}return r})};
+    const busca=async()=>{try{const x=await caches.open(C);const r=await x.match(q)||await x.match(q,{ignoreSearch:true})||(idx?await x.match('./index.html'):null);if(r)return r}catch(er){}try{return idx?await guardado(q):(await caches.match(q)||await caches.match(q,{ignoreSearch:true})||null)}catch(er){return null}};
     const job=(async()=>{const c=await busca();let ok=true;if(c&&idx){try{const t=await c.clone().text(),m=t.match(/ARBA_APPV='(\d+)'/);ok=!!(m&&m[1]===VN)}catch(er){}}return {c,ok}})();
-    e.respondWith(job.then(({c})=>c||bajar()).catch(()=>Response.error()));
+    e.respondWith(job.then(({c})=>c||bajar().catch(()=>caches.match('./index.html').then(x=>x||Response.error()))).catch(()=>Response.error()));
     e.waitUntil(job.then(({c,ok})=>{if(c&&(!ok||!idx))return bajar().catch(()=>{})}).catch(()=>{}));return}
   const red=fetch(pag?(()=>{const b=new URL(q.url);b.hash='';b.searchParams.set('_v',Date.now());return new Request(b.href,{cache:'no-store',credentials:'same-origin'})})():fresco?new Request(q,{cache:'no-cache'}):q).then(r=>{if(r.ok){const cp=r.clone();caches.open(caja(u.pathname)).then(c=>c.put(llave,cp))}return r});
   /* v404: aunque se muestre la copia guardada (internet lento), se termina de bajar y guardar la versión nueva */
