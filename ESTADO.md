@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **426**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **427**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -135,7 +135,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 - **v425 (10 dic, solo Máster):** (1) Pedidos sin fecha que llegan después de las 3 pm cuentan para el siguiente día de reparto (domingo → lunes) (`window.ARBA_DIAENT`); ya no salen como "Ayer · atrasado" (caso Casa Carboneras pedido a las 7 pm para hoy). (2) Producción → Mandar: la búsqueda de pedidos ya hechos en la app ahora también ve los pedidos sin fecha del panel (`_fbRows`) y compara por palabras y su inicio, nombre y negocio (`cn`): "Eli" = Elizabeth González / Eli Productora Superior; "Carboneras" = Casa Carboneras.
 
-- **v426 (10 dic):** clientes de negocio: en el editor de 💲 Precios de cada lista hay "🙈 Productos que NO le salen" (checkboxes por producto, se guarda `oc` en `listas/{id}`). En la app del cliente `aplicar(c)` quita esos productos de `P` (se guardan en `window.ARBA_OCUS` y se regresan al salir/cambiar de cliente). Para comedores (Eli, Carboneras, Luján, El Viejón, Salo): ocultar la tortilla de tienda; lo marca Arturo.
+- **v426 (10 dic):** clientes de negocio: en el editor de 💲 Precios de cada lista hay "🙈 Productos que NO le salen" (v427: renglones-botón ⬜/🙈 `data-octg` con `aria-pressed`, porque en el iPhone los checkbox no se dejaban marcar; se guarda `oc` en `listas/{id}`). En la app del cliente `aplicar(c)` quita esos productos de `P` (se guardan en `window.ARBA_OCUS` y se regresan al salir/cambiar de cliente). Para comedores (Eli, Carboneras, Luján, El Viejón, Salo): ocultar la tortilla de tienda; lo marca Arturo.
 
 ## Pendientes
 
