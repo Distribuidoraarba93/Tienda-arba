@@ -155,6 +155,15 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Pendientes
 
+**PASOS DE HOY (10 dic, en orden):**
+1. Firebase Hosting (Cloud Shell): `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba`.
+2. Probar en el Android con datos Telcel (sin wifi): https://distribuidora-arba.web.app/sw.js. Si sale texto → paso 3.
+3. Conectar distribuidoraarba.com en Firebase Hosting y cambiar los A en Namecheap (de noche). Mismo dominio = nadie reinstala. NO quitar el modo sin internet (sin él, con datos la app ni abre).
+4. Respaldo automático de Firestore (Cloud Shell): `gcloud firestore backups schedules create --database='(default)' --recurrence=daily --retention=7d --project=distribuidora-arba` y `gcloud firestore backups schedules create --database='(default)' --recurrence=weekly --day-of-week=SUN --retention=14w --project=distribuidora-arba`.
+5. Revisar verificación en 2 pasos activada en Google y Namecheap; guardar códigos de respaldo fuera del celular.
+6. "Por facturar" (clientes con crédito que piden por WhatsApp, ej. Carboneras): Arturo decidió factura semanal por cliente (PPD + complemento por abono). a) Hoja "Por facturar" (respaldo, descargable en Excel): Arturo manda cada pedido y se apunta cliente, fecha, productos, cantidad, precio; viernes/sábado se arma por cliente para Vende. b) Sección "Por facturar" en el Máster (borrador): junta pedidos de clientes con factura (incluye Programar a mano) y se marcan facturados con folio.
+7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
+
 **Que Arturo pruebe o decida:**
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
