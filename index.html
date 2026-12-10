@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='439'</script>
+<script>window.ARBA_APPV='440'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -684,6 +684,14 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .ptabs i,.psec h4 i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0003;font-size:11.5px;margin-left:2px}
 .psec h4{margin:12px 0 6px;font-size:15px}
 .pdia{margin:14px 0 6px;padding:7px 12px;border-radius:10px;background:#16223a;border-left:4px solid #7ed957;font-weight:700;font-size:14px}.pdia i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0004;font-size:11.5px;margin-left:4px}.pdia.pdhoy{border-left-color:#f4b400;background:#2a2410}.pdia.pdatr{border-left-color:#e53935;background:#3a1416}
+/* v440 (Máster): chips en 📋 Pedidos y pestaña Programados en amarillo si hay de hoy o mañana */
+#duBar a[data-dped]{position:relative}
+#duBar a[data-dped] .dpx{position:absolute;top:3px;left:3px;display:flex;gap:2px;font-style:normal;pointer-events:none}
+#duBar a[data-dped] .dpx[hidden]{display:none}
+#duBar a[data-dped] .dpx b{font-size:10px;line-height:15px;padding:0 4px;border-radius:8px;background:#ffb74d;color:#152016;font-weight:800}
+#duBar a[data-dped] .dpx b.g{background:#9b7bff;color:#fff}
+.ptabs button.pprox{border-color:#f4b400!important;box-shadow:inset 0 -3px 0 #f4b400}
+.ptabs button.pprox b{color:#f4b400}
 /* v437 (Máster): encabezados de día más grandes y con color: amarillo hoy, rojo atrasado, morado días que vienen, verde entregados */
 .pdia,.pgdia{font-size:17px!important;font-weight:800;padding:10px 14px!important;letter-spacing:.2px}
 .pdia i,.pgdia b{font-size:13px!important}
@@ -2325,7 +2333,10 @@ function pedPend(){try{const A=window.ARBA_ASIG;if(!A||!A.rut)return '';const RW
 /* v414: botón 📌 Pendientes en la barra de abajo del Máster (con número) */
 function pendCuenta(){try{const A=window.ARBA_ASIG,b=document.getElementById('bnPend');if(!A||!A.rut||!b)return;const RW=window._fbRows||[];let n=0;
   (A.rut()||[]).forEach(R=>Object.keys(R.e||{}).forEach(id=>{const cp=R.e[id]&&R.e[id].cp;if(!cp||cp.ok||!cp.d||A.de(id)!==R.id)return;const r=RW.find(y=>y.id===id);if(r&&r.s==='cancelado')return;n++}));
-  b.hidden=!n;b.textContent=n}catch(e){}}
+  b.hidden=!n;b.textContent=n;window._pendN=n;if(window.ARBA_PEDCHIPS)window.ARBA_PEDCHIPS()}catch(e){}}
+/* v440: chips en el botón 📋 Pedidos de arriba: 📌 pendientes de llevar después · 📅 programados de hoy o mañana */
+window.ARBA_PEDCHIPS=()=>{const a=document.querySelector('#duBar a[data-dped]');if(!a)return;let x=a.querySelector('.dpx');if(!x){x=document.createElement('span');x.className='dpx';a.appendChild(x)}
+  const p=+window._pendN||0,g=+window._prgPronto||0;x.innerHTML=(p?'<b title="Pendientes de llevar después">📌'+p+'</b>':'')+(g?'<b class="g" title="Programados de hoy o mañana">📅'+g+'</b>':'');x.hidden=!(p||g)};
 setInterval(pendCuenta,5000);
 document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="pend"]');if(!m)return;e.stopPropagation();
   const a=document.querySelector('#duBar a[data-dped]');if(a)a.click();
@@ -2446,8 +2457,11 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
     return ks.map(k=>`<div class="pdia${k&&k<hoy&&!desc?' pdatr':''}${k===hoy?' pdhoy':''}${k&&k>hoy&&!desc?' pdfut':''}">${diaNom(k)}${k&&k<hoy&&!desc?' · atrasado':''} <i>${G[k].length}</i></div>`+G[k].map(tarjeta).join('')).join('')};
   const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?porDia(a,cl==='fin'):`<p class="note">${vac}</p>`}</div>`;
   if(pedTab==='pend'||(pedTabAuto&&pedTab==='nue'&&!por.length))pedTab=por.length?'nue':prep.length?'ace':cam.length?'cam':'nue';if(pedTabAuto&&por.length)pedTab='nue';
+  /* v440: programados de hoy o mañana → pestaña en amarillo y chip 📅 en el botón 📋 Pedidos */
+  const mnn=(()=>{const d=new Date(hoy+'T12:00:00');d.setDate(d.getDate()+1);return ymdP(d)})();const pronto=prg.filter(r=>{const k=diaDe(r);return k&&k<=mnn}).length;
+  window._prgPronto=pronto;if(window.ARBA_PEDCHIPS)window.ARBA_PEDCHIPS();
   const TB=[['nue','🆕',por.length,'Nuevos'],['ace','✅',prep.length,'Aceptados'],['cam','🚚',cam.length,'En camino'],['prg','📅',prg.length,'Programados'],['fin','🏁',fin.length,'Entregados']];
-  L.innerHTML=pedPend()+`<div class="ptabs ptabs5">${TB.map(([k,ic,n,t])=>`<button type="button" data-ptab="${k}" class="${pedTab===k?'on':''}${k==='nue'&&n?' pnew':''}"><b>${ic} ${n}</b><span>${t}</span></button>`).join('')}</div>`+
+  L.innerHTML=pedPend()+`<div class="ptabs ptabs5">${TB.map(([k,ic,n,t])=>`<button type="button" data-ptab="${k}" class="${pedTab===k?'on':''}${k==='nue'&&n?' pnew':''}${k==='prg'&&pronto?' pprox':''}"><b>${ic} ${n}</b><span>${t}</span></button>`).join('')}</div>`+
    (pedTab==='nue'?sec('🆕 Nuevos: por aceptar','por',por,'🎉 No hay pedidos nuevos.')
    :pedTab==='ace'?sec('✅ Aceptados: confirma por WhatsApp, asigna repartidor y prepara','prep',prep,'No hay pedidos aceptados.')
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
