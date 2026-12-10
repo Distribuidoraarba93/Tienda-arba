@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='428'</script>
+<script>window.ARBA_APPV='429'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2463,9 +2463,12 @@ function telDe(r){return String(r.tel||'').replace(/\D/g,'').slice(-10)}
 window.ARBA_CONOCIDO=r=>cliConocido(r);
 function cliConocido(r){const t=telDe(r);if(t.length!==10)return false;const C=window.ARBA_CONF||{};if(C[t])return true;
   return (window._fbRows||[]).some(x=>x.id!==r.id&&telDe(x)===t&&!['recibido','cancelado'].includes(x.s))}
+/* v429: liga "Sigue tu pedido": si el cliente es de negocio (cn = "Nombre · CÓDIGO") lleva también su liga (?c=CÓDIGO), así abre con sus precios y su cuenta */
+window.ARBA_LIGAPED=(r,st)=>{const [pp,kk]=String(r.id||'').split('_'),cod=(String(r.cn||'').split(' · ')[1]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  return TIENDA_URL+(cod?'?c='+cod:'')+'#estatus?'+new URLSearchParams({p:r.p||pp,s:st||'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk||''}).toString()};
 function pedConfirmaWA(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const tel=String(r.tel||'').replace(/\D/g,'').slice(-10);
   if(tel.length!==10){toast('Este pedido no trae un WhatsApp válido del cliente');return}
-  const [pp,kk]=String(r.id).split('_');const liga=TIENDA_URL+'#estatus?'+new URLSearchParams({p:r.p||pp,s:'aceptado',e:r.e==='Paso a recoger'?'r':'d',k:r.k||kk}).toString();
+  const liga=window.ARBA_LIGAPED(r);
   const nom=String(r.n||'').trim().split(/\s+/)[0]||'';
   const m=['Hola'+(nom?' '+nom:'')+' 👋 Tu pedido '+pedN(r.p||'')+' ya está confirmado ✅','💰 Total: '+(r.T||'')+(r.g?' ('+r.g+')':''),...(r.a&&antDe(r)?['💳 Para empezar a prepararlo te pedimos un anticipo de '+r.a+' (35%) por transferencia o link de pago. El resto lo pagas al recibir.']:[]),'📍 Síguelo aquí: '+liga].join('\n');
   const a=document.createElement('a');a.href='https://wa.me/52'+tel+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
@@ -4483,7 +4486,7 @@ prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[da
   const tel='52'+String(x.tel||'').replace(/\D/g,'').slice(-10),fol=T().pedN(x.p||'');
   if(b.dataset.pgab){location.hash='#panel-arba?'+new URLSearchParams(Object.fromEntries(Object.entries({p:x.p,n:x.n,t:x.tel,g:x.g,T:x.T,a:x.a,e:x.e,i:x.i,k:x.k}).filter(([k,v])=>v))).toString();const bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0;return}
   if(b.dataset.pgw){window.open('https://wa.me/'+tel+'?text='+encodeURIComponent('Hola '+(x.n||'')+' 👋 Te escribimos de Distribuidora ARBA sobre tu pedido '+fol+' para el '+pgB(x.pg)+'.'),'_blank');return}
-  const msg='Hola '+(x.n||'')+' 👋 Te confirmamos tu pedido '+fol+' de Distribuidora ARBA para el '+pgB(x.pg)+', de '+(x.pf||'')+'.\n🛒 '+resumen(x.i)+'\nTotal: '+(x.T||'')+'\n📲 Sigue tu pedido aquí (y si quieres descarga la app): '+(()=>{const [pp,kk]=String(x.id||'').split('_');return (window.ARBA_T&&window.ARBA_T.TIENDA_URL||'https://distribuidoraarba.com/')+'#estatus?'+new URLSearchParams({p:x.p||pp,s:'aceptado',e:x.e==='Paso a recoger'?'r':'d',k:x.k||kk||''}).toString()})()+'\n¿Sigue todo igual? Contéstanos y lo preparamos 🙌';
+  const msg='Hola '+(x.n||'')+' 👋 Te confirmamos tu pedido '+fol+' de Distribuidora ARBA para el '+pgB(x.pg)+', de '+(x.pf||'')+'.\n🛒 '+resumen(x.i)+'\nTotal: '+(x.T||'')+'\n📲 Sigue tu pedido aquí (y si quieres descarga la app): '+window.ARBA_LIGAPED(x)+'\n¿Sigue todo igual? Contéstanos y lo preparamos 🙌';
   /* v410: si el cliente lo pidió en la app, NO se abre WhatsApp: se confirma y le llega el aviso en la app (Arturo). Solo los que programaste tú (no usan la app) van por WhatsApp */
   const porApp=!/Lo programé yo/.test(x.no||'');
   if(!porApp)window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
