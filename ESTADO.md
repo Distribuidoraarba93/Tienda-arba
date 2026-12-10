@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 9 dic 2026, 4:50 pm · versión de la app **402**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **422**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -128,6 +128,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v419 (9 dic, Máster):** Programados compactos: juntados por día ("Mañana · jueves 10 de dic 2", hoy/mañana en amarillo, atrasados marcados), tarjeta con folio · cliente (📞 si no usa la app) y total, productos, icono de entrega, 📍 Ver ubicación (ya no la liga larga), 👤 repartidor y si va completo/falta, notas sin "Lo programé yo" ni "Editado…". Solo los que faltan confirmar salen en amarillo con "✅ Confirmar"; botones chicos 💬 y Abrir. Se conservan `data-pgok/pgw/pgab` y `.prgc[data-pgid]` (menú al dejar presionado).
 - **v420 (9 dic, Máster):** Repartidores (Entregas) en una línea: nombre, avisos, modo fácil y "⋯" que abre Mandar app/Aviso/Quitar celular/Borrar (`window.__repAb`). Arturo, Brenda, Susana y Toño son VENDEDORES dados de alta como repartidores (para su liga), no borrar. Entregas: "Sin repartidor" separado en para hoy y para otro día (este plegado). Tarjetas de Pedidos: programados sin "hace X", repartidor y avisos en una sola línea (`.pcl`), avisos corto (🔔 Con avisos / 🔕 Sin avisos).
 - **v421 (9 dic, Máster):** la lista de repartidores ya no sale en Entregas: se abre desde ☰ Menú → Día a día → "🚚 Repartidores y vendedores" (`data-reps`, pone `#entAdm.solorep`). En ⋯ hay botón para marcar vendedor (`rutas.v`, 🛍️). Los vendedores siguen pudiendo llevar pedidos (salen en las listas para asignar) pero en la lista de rutas de Entregas solo aparecen si tienen pedidos. `asignar` conserva `v` al reescribir la ruta.
+
+- **v422 (10 dic, Máster → Producción → 📲 Mandar a la app de repartidores):** revisa los pedidos que el cliente ya hizo en la app para ese día (`prgVer`, `pg` = fecha, sin cancelados). Si el nombre coincide con el del pizarrón (`appCoincide`), sale "📱 Ya lo pidió en la app" con folio y productos, y queda SIN palomita para no duplicarlo (se puede mandar a mano). Pendiente: confirmar con Arturo con Eli el 10 dic.
 
 ## Pendientes
 

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='421'</script>
+<script>window.ARBA_APPV='422'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5469,6 +5469,18 @@ const gasTot=f=>Object.keys(GF).reduce((t,k)=>t+(GF[k]||0),0)+(GAS[f]||[]).reduc
    Crea un pedido real por cliente (con folio), aceptado y programado para ese día, y lo asigna a la ruta del repartidor.
    Lo enviado se anota en dueno/pzped-FECHA para no mandarlo dos veces. */
 const ENV={};let envAb=false,envQuita=new Set(),envVa=false,envMsg='';
+/* v422: pedidos que el cliente ya hizo en la app para ese día (pedidos_priv con pg = fecha). Si el nombre coincide con el del pizarrón, no se manda otra vez (sin palomita; se puede mandar a mano). */
+const APP={},APPQ=new Set();
+const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function appCoincide(c,f){const L=APP[f];if(!L||!L.length)return null;const a=nrm(c);if(!a)return null;const a1=a.split(' ')[0];
+  return L.find(x=>{const b=nrm(x.n);if(!b)return false;const b1=b.split(' ')[0];return a===b||a1===b1||(' '+b+' ').includes(' '+a+' ')||(' '+a+' ').includes(' '+b+' ')})||null}
+function appCarga(f){if(APP[f]||!F()||!F().prgVer)return;APP[f]=[];let un=null,hecho=false;
+  const fin=async L=>{if(hecho)return;hecho=true;try{un&&un()}catch(e){}
+    const M=Object.values(ENV[f]||{}).map(v=>v&&v.id).filter(Boolean),R=(L||[]).filter(x=>x.pg===f&&!M.includes(x.id));
+    await Promise.all(R.map(async x=>{try{const d=await F().docGet('pedidos',x.id);x.s=d?d.s:''}catch(e){x.s=''}}));
+    APP[f]=R.filter(x=>!/cancel/i.test(x.s||''));
+    envLista((DAT[f]&&DAT[f].filas)||[]).forEach(o=>{if(!APPQ.has(f+'|'+o.key)&&appCoincide(o.c,f)){APPQ.add(f+'|'+o.key);envQuita.add(o.key)}});pinta()};
+  try{un=F().prgVer(f,fin)}catch(e){fin(null)}setTimeout(()=>fin(null),15000)}
 const hoyY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const envLimpio=t=>String(t||'').replace(/[,*:]/g,' ').replace(/\s+/g,' ').trim();
 function envLista(R){const M={},ord=[];R.forEach(r=>{const c=String(r[1]||'').trim();if(!c||/^ruta\b/i.test(c)||/^arturo$/i.test(c))return;const key=r[0]+'|'+c;
@@ -5476,13 +5488,13 @@ function envLista(R){const M={},ord=[];R.forEach(r=>{const c=String(r[1]||'').tr
   return ord.map(k=>{const o=M[k];o.it=Object.values(o.it).filter(x=>x[0]>0);o.tot=Math.round(o.it.reduce((t,x)=>t+x[0]*x[2],0)*100)/100;return o}).filter(o=>o.it.length)}
 async function envCarga(f){if(ENV[f])return;ENV[f]={};try{const x=await F().docGet('dueno','pzped-'+f);ENV[f]=(x&&x.m)||{}}catch(e){ENV[f]={};ENV[f]._err=1}pinta()}
 const rutaDe=n=>{const RN=window.ARBA_RN||{},q=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return Object.keys(RN).find(k=>String(RN[k]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()===q)||''};
-function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}
+function envHTML(R){if(sel<hoyY())return '';const L=envLista(R);if(!L.length)return '';if(!ENV[sel]){envCarga(sel);return '<p class="note">Cargando…</p>'}appCarga(sel);
   const E=ENV[sel],fm=n=>window.ARBA_T?window.ARBA_T.fmt(n):pe(n),pend=L.filter(o=>!E[o.key]);
   let h='<div style="border:2px solid #f4b400;border-radius:12px;padding:10px;margin:12px 0"><button type="button" data-envab style="width:100%;border:0;background:transparent;color:inherit;font-weight:800;font-size:1.05em;text-align:left;padding:2px 0">📲 Mandar a la app de repartidores '+(pend.length?'('+pend.length+' por mandar)':'✅ ya mandados')+' '+(envAb?'▲':'▼')+'</button>';
   if(!envAb)return h+'</div>';
   h+='<p class="note" style="margin:6px 0">Un pedido por cliente con su precio y lo que debe cobrar, programado para el '+esc(fechaTxt(sel))+'. Sin Ruta. Quita la palomita al que no quieras mandar.</p>';
-  h+=L.map(o=>{const ya=E[o.key],rc=rutaDe(o.rep);return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-envck="'+esc(o.key)+'"'+(ya||!rc?' disabled':'')+(!ya&&rc&&!envQuita.has(o.key)?' checked':'')+' style="width:22px;height:22px;flex:none">'
-    +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')
+  h+=L.map(o=>{const ya=E[o.key],rc=rutaDe(o.rep),ap=ya?null:appCoincide(o.c,sel);return '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><input type="checkbox" data-envck="'+esc(o.key)+'"'+(ya||!rc?' disabled':'')+(!ya&&rc&&!envQuita.has(o.key)?' checked':'')+' style="width:22px;height:22px;flex:none">'
+    +'<span style="min-width:0"><b>🚚 '+esc(o.rep)+' → '+esc(o.c)+'</b> · '+esc(fm(o.tot))+(ya?' <b style="color:#7ed957">✅ Mandado ('+esc(ya.p||'')+')</b>':!rc?' <b style="color:#ff8a80">⚠️ No encontré la ruta de '+esc(o.rep)+'</b>':'')+(ap?'<br><b style="color:#f4b400">📱 Ya lo pidió en la app: '+esc(ap.p||'')+' · '+esc(ap.n||'')+'</b> <small class="note">'+esc(String(ap.i||'').replace(/\*/g,' ').slice(0,160))+(ap.T?' · '+esc(ap.T):'')+'</small><br><small class="note">No se manda otra vez. Ponle palomita solo si es otro pedido.</small>':'')
     +'<br><small class="note">'+o.it.map(x=>esc(x[0]+' '+x[1]+' a '+fm(x[2]))).join(' · ')+'</small></span></label>'}).join('');
   const n=L.filter(o=>!E[o.key]&&rutaDe(o.rep)&&!envQuita.has(o.key)).length;
   h+=(envMsg?'<p class="note" style="margin:6px 0">'+esc(envMsg)+'</p>':'')+(n?'<button type="button" class="go" data-envgo style="width:100%;margin-top:8px"'+(envVa?' disabled':'')+'>'+(envVa?'Mandando…':'📲 Mandar '+n+' pedido'+(n===1?'':'s'))+'</button>':'');
