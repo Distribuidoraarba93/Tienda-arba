@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='418'</script>
+<script>window.ARBA_APPV='419'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -606,7 +606,12 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 .prgc .pd{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .prgc .pd b{font-size:16px}.prgc .pd em{font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:#4f8cff;color:#fff;white-space:nowrap}
 .prgc.ok .pd em{background:#2e8b2e}.prgc.hoy .pd em{background:#e53935}
-.prgc small{opacity:.85;font-size:12.5px}.prgc .rb{display:grid;grid-template-columns:1fr auto;gap:8px}.prgc .rb button{padding:10px 12px;border-radius:10px}
+.prgc small{opacity:.85;font-size:12.5px}.prgc .rb{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pgdia{margin:14px 0 4px;padding:6px 10px;border-radius:10px;background:#ffffff0d;font-weight:800;font-size:14px}.pgdia.pr{background:#f4b40022;color:#f4b400}.pgdia b{margin-left:6px;background:#0b1220;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.prgc.prgk{gap:4px;padding:10px 12px;margin:6px 0;border-color:#ffffff22;background:#ffffff08}.prgc.prgk.falta{border-color:#f4b400;background:#f4b40012}
+.prgk .pk1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.prgk .pk1 b{font-size:15px}.prgk .pk1>span{font-weight:800;color:#f4b400;white-space:nowrap}
+.prgk .pkf{font-size:12.5px;font-weight:800;color:#f4b400}.prgk .pk2{font-size:13.5px;line-height:1.35}.prgk .pk3{font-size:12.5px;opacity:.85;line-height:1.4}.prgk .pgu{color:#7ed957;font-weight:700}
+.prgk .pkb{display:flex;gap:8px;margin-top:4px}.prgk .pkb button{min-height:38px;padding:0 14px;border-radius:10px;font-size:14px}.prgk .pkb .go{flex:1}.prgk .pkb [data-pgab]{margin-left:auto}.prgc .rb button{padding:10px 12px;border-radius:10px}
 @keyframes parpaAz{0%,100%{box-shadow:0 0 0 0 #4f8cff00}50%{box-shadow:0 0 0 4px #4f8cffaa;background:#4f8cff44}}
 #duBar .parpa-az{animation:parpaAz 1.2s infinite}
 
@@ -4441,10 +4446,19 @@ function prgPinta(){const L=prg.querySelector('#prgL');if(!PRG){L.innerHTML='<p 
   const V=PRG.filter(x=>!['cancelado','entregado'].includes(PST[x.id]));const pend=V.filter(x=>!x.pc);badge('prgN',pend.length);
   const b=document.querySelector('#duBar [data-du="prg"]');if(b)b.classList.toggle('parpa-az',pend.some(x=>diasA(x.pg)<=2));
   if(!V.length){L.innerHTML='<p class="note">No hay pedidos programados por ahora.</p>';return}
-  L.innerHTML=V.map(x=>{const n=diasA(x.pg),cu=n<=0?'Hoy':n===1?'Mañana':'Faltan '+n+' días';
-    return `<div class="prgc${x.pc?' ok':''}${n<=1&&!x.pc?' hoy':''}" data-pgid="${esc(x.id)}"><div class="pd"><b>📅 ${esc(pgB(x.pg))}</b><em>${x.pc?'✅ Confirmado':cu}</em></div>
-    <div><b>${esc(T().pedN(x.p||''))}</b> · ${esc(x.n||'')} · ${esc(x.T||'')}</div><small>🕒 ${esc(x.pf||'')} · ${esc(x.e||'')}${x.d?' · '+esc(x.d):''}</small><small>🛒 ${esc(resumen(x.i))}</small>${x.no?`<small>📝 ${esc(x.no)}</small>`:''}
-    <div class="rb">${x.pc?`<button type="button" class="sec" data-pgw="${esc(x.id)}">💬 Escribirle</button>`:`<button type="button" class="go" data-pgok="${esc(x.id)}">✅ Confirmar con el cliente</button>`}<button type="button" class="sec" data-pgab="${esc(x.id)}">Abrir</button></div></div>`}).join('')}
+  /* v419: Programados compactos y juntados por día (Arturo). Se quitan el ruido ("Lo programé yo", "Editado…") y la liga larga de Maps */
+  const ENT=e=>/recoger/i.test(e||'')?'🏠 Recoger':/punto/i.test(e||'')?'📍 Punto medio':'🚚 Domicilio';
+  const limpia=t=>String(t||'').replace(/✏️\s*Editado[^·]*(·\s*)?/g,'').replace(/Lo programé yo \(no usa la app\)\s*(·\s*)?/g,'').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
+  const ubi=d=>{const t=String(d||'').trim();if(!t)return '';const m=t.match(/https?:\/\/\S+/);if(m){const resto=t.replace(m[0],'').replace(/^[\s·,]+|[\s·,]+$/g,'');return (resto?esc(resto)+' · ':'')+`<a href="${esc(m[0])}" target="_blank" rel="noopener" class="pgu">📍 Ver ubicación</a>`}return '📍 '+esc(t)};
+  const rep=x=>{try{const A=window.ARBA_ASIG;if(!A||!A.de)return '';const c=A.de(x.id);if(!c)return /recoger/i.test(x.e||'')?'':'<span style="color:#ffb74d">👤 Sin repartidor</span>';const R=(A.rut()||[]).find(r=>r.id===c),cp=A.cp&&A.cp(x.id);return '👤 '+esc(R&&R.n||'')+(cp&&!cp.ok?(cp.d?' · <span style="color:#ffb74d">📌 va sin '+esc(cp.f)+'</span>':' · <span style="color:#ff5252">⚠️ falta '+esc(cp.f)+'</span>'):cp&&cp.ok?' · ✅ completo':'')}catch(e){return ''}};
+  const dia=v=>{const n=diasA(v);return (n<0?'⚠️ Atrasado · ':n===0?'Hoy · ':n===1?'Mañana · ':'')+pgB(v)};
+  const W=V.slice().sort((a,b)=>a.pg<b.pg?-1:a.pg>b.pg?1:String(a.p).localeCompare(String(b.p)));
+  let ult='';L.innerHTML=W.map(x=>{const hd=x.pg!==ult?`<div class="pgdia${diasA(x.pg)<=1?' pr':''}">📅 ${esc(dia(x.pg))} <b>${W.filter(y=>y.pg===x.pg).length}</b></div>`:'';ult=x.pg;
+    const yo=/Lo programé yo/.test(x.no||''),nt=limpia(x.no);
+    return hd+`<div class="prgc prgk${x.pc?' ok':' falta'}" data-pgid="${esc(x.id)}"><div class="pk1"><b>${esc(T().pedN(x.p||''))} · ${esc(x.n||'')}${yo?' <span title="No usa la app">📞</span>':''}</b><span>${esc(x.T||'')}</span></div>
+    ${x.pc?'':'<div class="pkf">⏳ Falta confirmar con el cliente</div>'}<div class="pk2">🛒 ${esc(resumen(x.i))}</div>
+    <div class="pk3">${ENT(x.e)}${x.pf&&!/^6 am a 3 pm$/.test(x.pf)?' · 🕒 '+esc(x.pf):''}${x.d?' · '+ubi(x.d):''}${rep(x)?' · '+rep(x):''}</div>${nt?`<div class="pk3">📝 ${esc(nt)}</div>`:''}
+    <div class="pkb">${x.pc?'':`<button type="button" class="go" data-pgok="${esc(x.id)}">✅ Confirmar</button>`}<button type="button" class="sec" data-pgw="${esc(x.id)}" aria-label="Escribirle por WhatsApp">💬</button><button type="button" class="sec" data-pgab="${esc(x.id)}">Abrir</button></div></div>`}).join('')}
 prg.addEventListener('click',async e=>{const b=e.target.closest('[data-pgok],[data-pgw],[data-pgab]');if(!b)return;const x=(PRG||[]).find(r=>r.id===(b.dataset.pgok||b.dataset.pgw||b.dataset.pgab));if(!x)return;
   const tel='52'+String(x.tel||'').replace(/\D/g,'').slice(-10),fol=T().pedN(x.p||'');
   if(b.dataset.pgab){location.hash='#panel-arba?'+new URLSearchParams(Object.fromEntries(Object.entries({p:x.p,n:x.n,t:x.tel,g:x.g,T:x.T,a:x.a,e:x.e,i:x.i,k:x.k}).filter(([k,v])=>v))).toString();const bx=document.querySelector('#panel .box');if(bx)bx.scrollTop=0;return}
