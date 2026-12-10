@@ -107,6 +107,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v400 (9 dic, reparto):** el botón Salir de la app de reparto ahora pide confirmación (borraba `arba-repa` y luego pedía código). Arturo reportó que a un repartidor la app "se cerraba" y pedía código; la actualización sola NO borra el código. Para dar acceso otra vez: Máster → Entregas → 📤 Mandar app.
 - **v401 (9 dic, reparto):** se quitó el botón Salir de la app de reparto (Arturo). Solo sale cuando el Máster usa "ver como repartidor" (`ARBA_VER`). Para sacar a alguien: Entregas → 🔒 Quitar celular.
 - **v402 (9 dic, Máster → Pedidos):** botón 🗑️ Borrar en cada pedido (confirmación + huella/PIN). `F.borraPedido`: borra `pedidos` y `pedidos_priv` y lo quita de `rutas` (ids y e). No regresa inventario.
+- **v403 (9 dic, solo Máster):** tarjeta de pedido compacta (Arturo: "muy reborujado"). A la vista: folio + estatus, nombre (sin repetir ni código), productos, total · pago · entrega, repartidor/visto, avisos (corto), hace cuánto, botón del siguiente paso (si es programado sale solo como texto "se activa el…"), 💬 WhatsApp y Abrir. En ⚙️ Más opciones (`details.pmas`, queda abierto al actualizar con `ARBA_PMAS`): repartidor + cobro, registro, dirección, notas, vendedor/liga, selector de estatus, Orden de compra y Borrar. Si falta repartidor lo dice en el título. La fecha de programados ya no se repite (va en el encabezado del día).
 
 ## Pendientes
 

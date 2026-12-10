@@ -693,6 +693,7 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .pcb .sec{padding:0 14px;min-height:40px;border-radius:10px}
 .pcb select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;padding:0 8px;font-size:13.5px}
 .pcb .sec{order:2}.pcb select{order:1}
+.pmas{margin-top:4px;border-top:1px dashed var(--line);padding-top:6px}.pmas>summary{cursor:pointer;font-size:13.5px;font-weight:700;opacity:.85;padding:6px 0;list-style:none}.pmas>summary::-webkit-details-marker{display:none}.pmas[open]>summary{opacity:1;color:#f4b400}.pmas .pcb{grid-template-columns:1fr 1fr}.pmas .pcb select{grid-column:1/-1}
 
 .dirsg{display:grid;gap:6px;margin:-2px 0 4px}
 .dirb{display:flex;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 14px Poppins,sans-serif}
@@ -2265,21 +2266,28 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   const nvT='Reemplaza al pedido '+pedN(r.p),nvR=RW.find(x=>{if(x.p===r.p)return false;const t=String(x.no||''),k=t.indexOf(nvT);return k>=0&&!/[\d-]/.test(t.charAt(k+nvT.length))});
   const corr=(coP?`<div class="pcorr">✏️ Corrige al pedido ${esc(pedN(coP))}${coR&&coR.s!=='cancelado'?` <button type="button" data-pcan="${esc(coR.id)}">❌ Cancelar el ${esc(pedN(coP))}</button>`:coR?' · ya cancelado ✅':''}</div>`:'')
     +(nvR?`<div class="pcorr">✏️ El cliente lo corrigió: ahora es el ${esc(pedN(nvR.p))}</div>`:'');
+  /* v403: tarjeta compacta (Arturo: "muy reborujado"). A la vista solo lo de cada día; lo demás en ⚙️ Más opciones (se queda abierto aunque se actualice la lista) */
+  const fut=r.pg&&r.pg>hoy,cnV=r.cn&&norm(String(r.cn).split(' · ')[0].trim())!==norm(String(r.n||'').trim());
+  const sgB=sg?(fut&&['camino','listo'].includes(sg[0])?`<div class="pcm" style="grid-column:1/-1">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}${r.pf?' · '+esc(r.pf):''}</div>`:`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`):'';
+  const mas=pedRepSel(r)+regBadge(r)+(r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:'')+(r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:'')
+    +(r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:'')+(r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:'')
+    +`<div class="pcb"><select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}<button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button></div>`;
   return `<div class="pcd ${cl}${tarde?' tarde':''}"><div class="pct"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
-  <div class="pcn">${esc(r.n||'')}${r.cn?' · <small>🏪 '+esc(r.cn)+'</small>':''}</div>${regBadge(r)}${pushBadge(r)}${corr}
-  ${prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
-  <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>${totChk(r)}${antBadge(r)}
-  ${r.d?`<div class="pcm">📍 ${esc(r.d)}</div>`:''}${r.no?`<div class="pcm">📝 ${esc(r.no)}</div>`:''}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}
-  ${r.v?`<div class="pcm" style="color:#7ed957;font-weight:700">🤝 Vendedor: ${esc(r.v)}</div>`:''}${r.rf?`<div class="pcm" style="color:#7ed957;font-weight:700">🚚 Liga de ${esc((window.ARBA_RN||{})[r.rf]||r.rf)}</div>`:''}
-  <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>${pedRepSel(r)}${pedVisto(r)}
-  <div class="pcb">${sg?(r.pg&&r.pg>hoy&&['camino','listo'].includes(sg[0])/* v381: programado para otro día: no se marca en camino/listo hasta ese día (el selector de estatus sigue libre) */?`<button type="button" class="go" disabled style="opacity:.55">📅 ${sg[0]==='listo'?'Listo para recoger':'Va en camino'} se activa el ${esc(new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}</button>`:`<button type="button" class="go" data-psig="${esc(r.id)}" data-to="${sg[0]}">${sg[1]}</button>`):''}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button><button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button>${r.s!=='cancelado'?`<button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}
-  <select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select></div></div>`}
+  <div class="pcn">${esc(r.n||'')}${cnV?' · <small>🏪 '+esc(String(r.cn).split(' · ')[0])+'</small>':''}</div>${corr}${totChk(r)}${antBadge(r)}
+  ${fut?'':prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
+  <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
+  ${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}${pedVisto(r)}${pushBadge(r)}
+  <div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>
+  <div class="pcb">${sgB}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
+  <details class="pmas" data-pmas="${esc(r.id)}"${(window.ARBA_PMAS||new Set()).has(r.id)?' open':''}><summary>⚙️ Más opciones${pedRepSel(r)&&!(window.ARBA_ASIG&&window.ARBA_ASIG.de(r.id))?' · <b style="color:#ffb74d">falta repartidor</b>':''}</summary>${mas}</details></div>`}
+window.ARBA_PMAS=window.ARBA_PMAS||new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.matches||!d.matches('details[data-pmas]'))return;if(d.open)window.ARBA_PMAS.add(d.dataset.pmas);else window.ARBA_PMAS.delete(d.dataset.pmas)},true);
 /* ¿Al cliente le llegan los avisos de la app? (tiene celular registrado para este pedido). Se revisa una vez y se guarda un rato. */
 function pushEstado(id){const C=window.ARBA_PUSHC||(window.ARBA_PUSHC={}),v=C[id];if(v&&(v.v||Date.now()-v.t<120000))return v.v;
   if(!v||!v.c){const F=window.ARBA_FB;if(F&&F.pushDe&&F.admin&&F.admin()){C[id]={v:v?v.v:undefined,t:v?v.t:0,c:1};F.pushDe(id).then(x=>{C[id]={v:x,t:Date.now()};clearTimeout(window._pbT);window._pbT=setTimeout(()=>{try{window.ARBA_PEDPINTA&&window.ARBA_PEDPINTA()}catch(e){}try{window.ARBA_MARCAENV&&window.ARBA_MARCAENV()}catch(e){}},300)},()=>{C[id]={v:undefined,t:0}})}}
   return v?v.v:undefined}
 function pushBadge(r){if(['entregado','cancelado'].includes(r.s))return '';const v=pushEstado(r.id);if(v===undefined)return '';
-  return v?'<div class="pcm" style="color:#7ed957;font-weight:700">🔔 Le llegan los avisos de la app</div>':'<div class="pcm" style="color:#ffb74d;font-weight:700">🔕 No tiene avisos de la app: los estatus van por WhatsApp</div>'}
+  return v?'<div class="pcm" style="color:#7ed957;font-weight:700">🔔 Le llegan los avisos de la app</div>':'<div class="pcm" style="color:#ffb74d;font-weight:700">🔕 Sin avisos de la app · estatus por WhatsApp</div>'}
 /* Elegir repartidor desde el mismo pedido (solo a domicilio o punto medio, ya aceptado) */
 function pedVisto(r){const A=window.ARBA_ASIG;if(!A||!['aceptado','pagado','camino'].includes(r.s))return '';const c=A.de(r.id);if(!c)return '';const R=A.rut().find(x=>x.id===c),n=R?R.n:'El repartidor';
   const vm=r.vi&&r.vi.toMillis?r.vi.toMillis():0;
