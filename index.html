@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='435'</script>
+<script>window.ARBA_APPV='436'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -7455,6 +7455,8 @@ async function sumaCredito(r){const cod=codDe(r);if(!cod)return;const cr=await F
   if(v==null)return;const m=r2(parseFloat(String(v).replace(/[^\d.]/g,''))||0);if(!(m>0)){T().toast('No se sumó nada al saldo');return}
   const sal=await credGuarda(cod,M=>{const o=M.filter(x=>!(x.t==='c'&&x.id===r.id));o.push({t:'c',m,f:Date.now(),id:r.id,p:r.p||''});return o});
   T().toast('💳 Sumado. Saldo de '+(cr.n||'tu cliente')+': '+num(sal)+' pesos');publicaOrden(r).catch(()=>{})}
+/* v436: vuelve a publicar la hoja del cliente con un renglón ya armado (lo usa ✏️ Editar productos) */
+window.ARBA_OCPUBR=r=>publicaOrden(r);
 window.ARBA_OCPUB=async id=>{const r=(window._fbRows||[]).find(x=>x.id===id);if(r)await publicaOrden(r)};
 
 function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
@@ -8574,7 +8576,11 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
    if(E.iv&&window.ARBA_INVPED)await window.ARBA_INVPED(E.id,false).catch(er=>console.warn('inv-',er));
    await F.docMerge('pedidos_priv',E.id,{i,T:T().fmt(tt),oc,no});
    if(E.iv&&window.ARBA_INVPED)await window.ARBA_INVPED(E.id,true).catch(er=>console.warn('inv+',er));
-   w.hidden=true;E=null;T().toast('✅ Pedido actualizado · '+T().fmt(tt))}
+   /* v436: si la hoja del cliente ya estaba publicada (pedido aceptado en adelante), se vuelve a publicar con lo editado */
+   let pubOk=false;try{const id=E.id,r0=(window._fbRows||[]).find(y=>y.id===id);let pub=null;if(!r0){try{pub=await F.docGet('pedidos',id)}catch(er){}}
+    const r={...(r0||{...E.x,...(pub||{}),c:E.x.c}),id,i,T:T().fmt(tt),oc,no};
+    if(['aceptado','pagado','camino','listo','entregado'].includes(r.s)&&window.ARBA_OCPUBR){await window.ARBA_OCPUBR(r);pubOk=true}}catch(er){console.warn('ocpub',er)}
+   w.hidden=true;E=null;T().toast('✅ Pedido actualizado · '+T().fmt(tt)+(pubOk?' · su hoja ya se actualizó':''))}
   catch(er){console.warn(er);T().toast('No se pudo guardar. Revisa tu internet.');b.disabled=false;b.textContent='💾 Guardar cambios'}});
  /* v435: botón ✏️ visible en Pedidos (⚙️ Más opciones) y en Programados. Solo el dueño (body.dueno); colaboradores no */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-edped]');if(!b)return;e.preventDefault();e.stopPropagation();if(!document.body.classList.contains('dueno'))return;if(window.ARBA_EDPED)window.ARBA_EDPED(b.dataset.edped)});
