@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **455**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **456**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -175,6 +175,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v453 (10 dic, 💳 Créditos):** los cargos llevan "🧾 Factura (folio)" (`fa` en el movimiento, en mayúsculas). En ➕ Cargo a mano y en ✏️ (se esconde si es abono). Máster: "🧾 Factura A 170 · nota"; cliente: "🧾 Factura A 170" en dorado en su estado de cuenta.
 - **v454 (10 dic, 💳 Créditos):** ✏️ editar y 🗑️ borrar un movimiento piden huella/Face ID (o PIN si el aparato no tiene) con `ARBA_HUELLA()`. Registrar abono y cargo NO la piden.
 - **v455 (10 dic):** ➕ Registrar abono también pide huella/Face ID/PIN al tocar Guardar (después de llenar la ventanita). Cargo a mano sigue sin pedirla.
+- **v456 (10 dic):** movimientos de crédito (Máster 💳 Créditos y estado de cuenta del cliente): solo los 5 más recientes; el resto en "▸ Ver todos los movimientos (N)" (`window.ARBA_CRCORTA`, `<details class="crmas">`). Carboneras ya quedó en 175,352.87 (cargo + 11 abonos correctos).
 
 ## Pendientes
 
