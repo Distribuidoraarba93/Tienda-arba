@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='458'</script>
+<script>window.ARBA_APPV='459'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2358,9 +2358,50 @@ function pendCuenta(){try{const A=window.ARBA_ASIG,b=document.getElementById('bn
    if(!p||!p.matches('p.note')||p.textContent.trim().length<70)return;p.classList.add('ayu');const b=document.createElement('button');b.type='button';b.className='ayb';b.textContent='❓';b.setAttribute('aria-label','Ver ayuda');
    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();p.classList.toggle('ver')});h.appendChild(b)})};
  new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(arregla)}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* v459: 📋 Por facturar (Máster). Junta los pedidos que faltan de facturar por cliente: los que pidieron factura en la app (campo fa)
+   y los de los clientes marcados "siempre factura" (dueno/facturan). Se marcan facturados con su folio (pedidos_priv.fz) y se puede copiar la lista de productos para Vende o bajar un Excel */
+window.ARBA_PORFAC=async()=>{const F=window.ARBA_FB,T=window.ARBA_T;if(!F||!F.ultimos||!F.admin||!F.admin()||(window.ARBA_LOCK&&!window.ARBA_LOCK.ok())){toast('Entra a tu Máster primero 🔐');return}
+  const v0=document.getElementById('docW');if(v0)v0.remove();const w=document.createElement('div');w.id='docW';
+  w.innerHTML='<div class="dw" style="max-height:88vh;overflow:auto"><h4>📋 Por facturar</h4><div id="pfTab" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px"><button type="button" class="go" data-pft="p">Pendientes</button><button type="button" class="sec" data-pft="f">Ya facturados</button></div><div id="pfL"><p class="note">Cargando pedidos…</p></div><div id="pfB" style="position:sticky;bottom:0;background:#0b1220;padding:8px 0 0"></div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);
+  const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' pesos';
+  const nom=r=>String(r.cn?String(r.cn).split(' · ')[0]:(r.n||'Sin nombre')).trim();const kc=r=>nom(r).toLowerCase();
+  const fch=r=>{const m=r.c&&r.c.toMillis?r.c.toMillis():0;return m?new Date(m).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''};
+  let rows=[],siempre={},tab='p';const sel=new Set();
+  try{const [R,S]=await Promise.all([F.ultimos(300),F.docGet('dueno','facturan').catch(()=>null)]);rows=R||[];siempre=(S&&S.L)||{}}catch(er){document.getElementById('pfL').innerHTML='<p class="note">⚠️ No se pudieron cargar los pedidos.</p>';return}
+  const vale=r=>r.s!=='cancelado'&&r.s!=='recibido'&&(r.fa||siempre[kc(r)]);
+  const pinta=()=>{const L=document.getElementById('pfL'),B=document.getElementById('pfB');if(!L)return;
+    const R=rows.filter(vale).filter(r=>tab==='f'?!!r.fz:!r.fz);const g={};R.forEach(r=>{(g[kc(r)]=g[kc(r)]||{n:nom(r),r:[]}).r.push(r)});
+    const ks=Object.keys(g).sort((a,b)=>g[a].n.localeCompare(g[b].n));
+    L.innerHTML=(ks.length?ks.map(k=>{const G=g[k],tt=G.r.reduce((a,r)=>a+(+(r.T!=null?r.T:r.t)||0),0);
+      return '<div style="margin:0 0 12px;border:1px solid #2a3b55;border-radius:12px;padding:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:15.5px">'+esc(G.n)+'</b><span style="font-size:12.5px;opacity:.85">'+G.r.length+' pedido'+(G.r.length>1?'s':'')+' · '+fmt(tt)+'</span></div>'
+       +G.r.map(r=>'<label style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14;font-size:14px">'+(tab==='p'?'<input type="checkbox" data-pfs="'+esc(r.id)+'" '+(sel.has(r.id)?'checked':'')+' style="width:20px;height:20px">':'')+'<span style="flex:1"><b>'+esc(T&&T.pedN?T.pedN(r.p||''):r.p||'')+'</b> · '+fch(r)+(r.fz?' · 🧾 '+esc(r.fz.fo):'')+(r.fa?' · pidió factura':'')+'</span><b style="white-space:nowrap">'+fmt(r.T!=null?r.T:r.t)+'</b></label>').join('')
+       +(tab==='p'?'<button type="button" class="sec" data-pfall="'+esc(k)+'" style="margin-top:6px;padding:6px 10px;font-size:13px">Seleccionar todos de '+esc(G.n)+'</button>':'')+'</div>'}).join(''):'<p class="note">'+(tab==='p'?'✅ No hay pedidos pendientes de facturar.':'Todavía no hay pedidos marcados como facturados.')+'</p>')
+     +'<details style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;color:#f4b400">⚙️ Clientes que siempre facturan</summary><p class="note" style="margin:6px 0">Sus pedidos entran aquí aunque no hayan marcado "Necesito factura".</p>'
+     +[...new Set(rows.filter(r=>r.s!=='cancelado').map(nom))].sort((a,b)=>a.localeCompare(b)).map(n=>'<label style="display:flex;gap:10px;align-items:center;padding:5px 0;font-size:14px"><input type="checkbox" data-pfsi="'+esc(n.toLowerCase())+'" '+(siempre[n.toLowerCase()]?'checked':'')+' style="width:18px;height:18px">'+esc(n)+'</label>').join('')+'</details>';
+    if(tab==='p'&&sel.size){const S=rows.filter(r=>sel.has(r.id)),tt=S.reduce((a,r)=>a+(+(r.T!=null?r.T:r.t)||0),0);
+     B.innerHTML='<div style="font-size:13.5px;margin:0 0 6px"><b>'+sel.size+'</b> seleccionado'+(sel.size>1?'s':'')+' · <b>'+fmt(tt)+'</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="sec" data-pfcp>📋 Copiar productos</button><button type="button" class="go" data-pfok>🧾 Ya lo facturé</button></div><button type="button" class="sec" data-pfx style="width:100%;margin-top:8px">⬇️ Bajar Excel</button>'}
+    else B.innerHTML=tab==='p'&&rows.filter(vale).some(r=>!r.fz)?'<button type="button" class="sec" data-pfx style="width:100%">⬇️ Bajar Excel de todo lo pendiente</button>':''};
+  const lineas=async S=>{const out=[];for(const r of S){let L=[];try{L=await window.ARBA_RENG(r)}catch(er){}out.push({r,L})}return out};
+  w.addEventListener('click',async e=>{const t=e.target;
+    const tb=t.closest('[data-pft]');if(tb){tab=tb.dataset.pft;sel.clear();w.querySelectorAll('[data-pft]').forEach(x=>x.className=x===tb?'go':'sec');pinta();return}
+    const cb=t.closest('[data-pfs]');if(cb){cb.checked?sel.add(cb.dataset.pfs):sel.delete(cb.dataset.pfs);pinta();return}
+    const al=t.closest('[data-pfall]');if(al){rows.filter(vale).filter(r=>!r.fz&&kc(r)===al.dataset.pfall).forEach(r=>sel.add(r.id));pinta();return}
+    const si=t.closest('[data-pfsi]');if(si){const k=si.dataset.pfsi,on=si.checked;siempre[k]=on;try{await F.docMerge('dueno','facturan',{L:{[k]:on}})}catch(er){toast('⚠️ No se guardó')}pinta();return}
+    if(t.closest('[data-pfcp]')){const S=rows.filter(r=>sel.has(r.id)),X=await lineas(S),ag={};X.forEach(({L})=>L.forEach(l=>{const k=l.d+'|'+(l.pr==null?'':l.pr);(ag[k]=ag[k]||{d:l.d,u:l.u,pr:l.pr,c:0}).c+=+l.c||0}));
+      const txt='Pedidos: '+S.map(r=>T.pedN(r.p||'')).join(', ')+'\n'+Object.values(ag).map(a=>a.c+' '+(a.u||'')+' · '+a.d+(a.pr!=null?' · '+fmt(a.pr)+' c/u':'')).join('\n');
+      try{await navigator.clipboard.writeText(txt);toast('📋 Productos copiados. Pégalos donde quieras.')}catch(er){prompt('Copia la lista:',txt)}return}
+    if(t.closest('[data-pfx]')){const S=sel.size?rows.filter(r=>sel.has(r.id)):rows.filter(vale).filter(r=>!r.fz),X=await lineas(S),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+      const csv=['Cliente,Pedido,Fecha,Producto,Cantidad,Unidad,Precio,Importe'].concat(...X.map(({r,L})=>L.map(l=>[nom(r),T.pedN(r.p||''),fch(r),l.d,l.c,l.u,l.pr,l.pr!=null?Math.round(l.pr*l.c*100)/100:''].map(q).join(',')))).join('\r\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Por facturar '+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();toast('⬇️ Excel listo');return}
+    if(t.closest('[data-pfok]')){const fo=(prompt('¿Qué folio le tocó a la factura? (ej. A 170)','')||'').trim().toUpperCase().slice(0,20);if(!fo)return;
+      const ids=[...sel];let ok=0;for(const id of ids){try{await F.docMerge('pedidos_priv',id,{fz:{fo,f:Date.now()}});const r=rows.find(x=>x.id===id);if(r)r.fz={fo,f:Date.now()};ok++}catch(er){}}
+      sel.clear();pinta();toast(ok===ids.length?'🧾 '+ok+' pedido(s) marcados con la factura '+fo:'⚠️ Solo se marcaron '+ok+' de '+ids.length)}});
+  pinta()};
 /* v444: 🧾 Facturas de la barra de abajo (Máster) */
 document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="doc"]');if(m){e.stopPropagation();const v=document.getElementById('docW');if(v)v.remove();
    const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>🧾 Facturas y documentos</h4><div class="dg">'
+    +'<button type="button" data-docv="pf" style="grid-column:1/-1"><em>📋</em>Por facturar<small>Pedidos que faltan de facturar, por cliente</small></button>'
     +'<button type="button" data-docv="fac"><em>🧾</em>Hacer factura<small>Factura ARBA</small></button>'
     +'<button type="button" data-docv="fga"><em>📊</em>Facturas y ganancia<small>Sube el XML de Vende</small></button>'
     +'<button type="button" data-docv="cot"><em>🧮</em>Cotización<small>Arma y manda precios</small></button>'
@@ -2373,6 +2414,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst=
   if(v==='fac'){const a=document.querySelector('#duMenu a[href^="factura.html"]');location.href=a?a.getAttribute('href'):'factura.html?dueno=1'}
   else if(v==='fga'){const x=document.querySelector('#duMenu [data-du="fga"]');if(x)x.click()}
   else if(v==='cot'){const x=document.querySelector('#duBar [data-du="cot"]')||document.querySelector('#duMenu [data-du="cot"]');if(x)x.click()}
+  else if(v==='pf'){window.ARBA_PORFAC&&window.ARBA_PORFAC()}
   else if(v==='oc'){const F=window.ARBA_FB,T=window.ARBA_T;if(!F||!F.lista||!F.admin||!F.admin()||(window.ARBA_LOCK&&!window.ARBA_LOCK.ok())){toast('Entra a tu Máster primero 🔐');return}
    const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>📋 Órdenes de compra</h4><input id="ocLB" placeholder="🔎 Buscar cliente o número" autocomplete="off" style="width:100%;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:15px Poppins,sans-serif;box-sizing:border-box"><div id="ocLL" style="max-height:58vh;overflow:auto"><p class="note">Cargando…</p></div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);
    const est={recibido:'🆕 Nuevo',aceptado:'✅ Aceptado',pagado:'💵 Pagado',camino:'🚚 En camino',listo:'📦 Listo',entregado:'🏁 Entregado'};
@@ -2952,6 +2994,9 @@ window.ARBA_FB={ADMIN,
     return st.getDownloadURL(r)},
   async borraArchivo(ruta){const st=await import(BASE+'firebase-storage.js');await st.deleteObject(st.ref(st.getStorage(app),ruta))},
   patSuma(id,k){return fs.updateDoc(fs.doc(db,'pstats',id),{[k]:fs.increment(1)})},
+  /* v459: últimos N pedidos de una vez (para Por facturar) */
+  async ultimos(n){const [a,b]=await Promise.all([fs.getDocs(fs.query(fs.collection(db,'pedidos_priv'),fs.orderBy('c','desc'),fs.limit(n))),fs.getDocs(fs.query(fs.collection(db,'pedidos'),fs.orderBy('c','desc'),fs.limit(n+40)))]);
+    const pub={};b.docs.forEach(d=>{const x=d.data();pub[d.id]={s:x.s,t:x.t}});return a.docs.map(d=>{const x=d.data();return {...x,...(pub[d.id]||{}),id:d.id,c:x.c}})},
   lista(cb){let pub={},priv=[];const pinta=()=>cb(priv.map(r=>({...r,...(pub[r.id]||{}),id:r.id,c:r.c})));
     const a=fs.onSnapshot(fs.query(fs.collection(db,'pedidos_priv'),fs.orderBy('c','desc'),fs.limit(40)),q=>{priv=q.docs.map(d=>({id:d.id,...d.data()}));pinta()},()=>cb([]));
     const b=fs.onSnapshot(fs.query(fs.collection(db,'pedidos'),fs.orderBy('c','desc'),fs.limit(60)),q=>{pub={};q.docs.forEach(d=>{const x=d.data();pub[d.id]={s:x.s,t:x.t,...(x.vi?{vi:x.vi}:{}),...(x.rp?{rp:x.rp}:{}),...(x.f?{f:x.f}:{})}});pinta()},()=>{});
@@ -7587,7 +7632,7 @@ function texto(){const r=R,f=fiscal(r.fa),t=calc(LIN);
     'Forma de pago: '+(r.g||''),'',H.join('\t'),...rows,'',`Subtotal sin IVA\t${t.base}`,`IVA\t${t.iva}`,`Total\t${t.tot}`].join('\n')}
 
 async function abrir(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(r)abrirR(r)}
-window.ARBA_OCABRE=r=>abrirR(r);
+window.ARBA_OCABRE=r=>abrirR(r);window.ARBA_RENG=r=>renglones(r);
 async function abrirR(r){R=r;const fin=['entregado','cancelado'].includes(r.s);
   let w=document.getElementById('ocW');if(!w){w=document.createElement('div');w.id='ocW';document.body.appendChild(w)}
   w.innerHTML=`<div class="ocBar"><button type="button" class="ocPdf" data-ocpdf>🖨️ Guardar PDF / Imprimir</button><button type="button" class="ocCp" data-occp>📋 Copiar para CONTPAQi</button><button type="button" data-ocsv>💾 Guardar precios</button>${r.fe?'<button type="button" data-ocverf>👁️ Ver factura</button>':''}<button type="button" data-ocfac>📎 ${r.fe?'Cambiar factura / foto':'Subir factura o foto de la orden'}</button><input type="file" id="ocFile" accept=".pdf,.xml,application/pdf,text/xml,application/xml,image/*" multiple hidden><button type="button" data-ocx>✕ Cerrar</button>${fin?'':'<button type="button" class="ocEnt" data-ocent>✅ Marcar como entregado</button>'}</div><div class="ocHoja" id="ocHoja"><p>Cargando la orden…</p></div>`;

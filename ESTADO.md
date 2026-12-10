@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **458**
+Actualizado: 10 dic 2026, 12:40 am · versión de la app **459**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -178,6 +178,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v456 (10 dic):** movimientos de crédito (Máster 💳 Créditos y estado de cuenta del cliente): solo los 5 más recientes; el resto en "▸ Ver todos los movimientos (N)" (`window.ARBA_CRCORTA`, `<details class="crmas">`). Carboneras ya quedó en 175,352.87 (cargo + 11 abonos correctos).
 - **v457 (10 dic):** letrero del cliente: "💳 Saldo pendiente: X pesos" y en el resumen "Saldo pendiente" (Arturo: para que quede claro).
 - **v458 (10 dic, limpieza, Arturo dijo sí a todo menos el letrero de Los 2 Carnales):** (2) 🔐 Panel más chico y pegado a la barra de abajo en celular; (3) en créditos los montos sin ".00" si no hay centavos (`fmtP` en Máster, `numC` en el estado de cuenta del cliente; órdenes y facturas siguen con 2 decimales); (4) "Antes de empezar" con 3 puntos (precios, confirmación/cancelación, anticipo con todas sus condiciones) + renglón de privacidad + botones Términos · Privacidad lado a lado; (5) títulos de sección del Máster (`[id$=Adm]>h4:first-child`) iguales: 19 px, línea abajo; (6) el texto de ayuda largo (`p.note` ≥70 letras justo después del título) se esconde y sale con ❓ (MutationObserver, `.ayu`/`.ver`). El letrero "¡Felices fiestas! Te desean Los 2 Carnales" se queda ASÍ (Arturo: sí debe ir Los 2 Carnales, no cambiarlo).
+- **v459 (10 dic, Máster):** 🧾 Facturas → 📋 Por facturar (`ARBA_PORFAC`): últimos 300 pedidos (`F.ultimos`), sin cancelados ni nuevos, que pidieron factura en la app (`fa`) o de clientes marcados "siempre factura" (`dueno/facturan` {L:{nombre:true}}, se marcan ahí mismo en ⚙️). Agrupa por cliente con total; seleccionas → 📋 Copiar productos (junta cantidades por producto y precio, para Vende) · 🧾 Ya lo facturé (pide folio → `pedidos_priv.fz={fo,f}`) · ⬇️ Bajar Excel (CSV con cliente, pedido, fecha, producto, cantidad, unidad, precio, importe). Pestaña Ya facturados. Usa `ARBA_RENG` (=renglones de la orden). Esto cubre el paso 6 (hoja + sección); OJO: los pedidos de WhatsApp tienen que estar en la app (Programar a mano / pizarrón) para salir aquí.
 
 ## Pendientes
 
