@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='414'</script>
+<script>window.ARBA_APPV='415'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -476,6 +476,7 @@ html.claro .box .go[data-edit]{border-color:#0b152530!important;color:#1b2433!im
 .solc div{display:grid;gap:2px}.solc span{font-size:12px;opacity:.8}.solc i{font-size:13px}.solc button{padding:8px 12px;border-radius:10px}
 @keyframes parpaAm{0%,100%{background:#f4b400;color:#111;box-shadow:0 0 0 0 #f4b400aa}50%{background:#3a2e05;color:#f4b400;box-shadow:0 0 12px 3px #f4b400aa}}@keyframes parpaRo{0%,100%{background:#e53935;color:#fff;box-shadow:0 0 0 0 #e53935aa}50%{background:#3a0b0b;color:#ff8a80;box-shadow:0 0 14px 4px #e53935aa}}
 @keyframes parpaVe{0%,100%{background:#2e7d32;color:#fff;box-shadow:0 0 0 0 #7ed957aa}50%{background:#0d2a12;color:#7ed957;box-shadow:0 0 14px 4px #7ed957aa}}#duBar [data-dped].parpa-ve{animation:parpaVe 1s ease-in-out infinite;border-color:#7ed957!important}#duBar [data-dped].parpa-ve .dun{background:#111;color:#fff}
+/* v415: Inventario y Cotizar van en el ☰ Menú (Arturo), ya no en la barra de arriba */#duBar>[data-du=cot],#duBar>[data-du=inv]{display:none!important}
 #duBar [data-du=inv].parpa-am{animation:parpaAm 1.2s ease-in-out infinite;border-color:#f4b400!important}#duBar [data-du=inv].parpa-ro{animation:parpaRo .9s ease-in-out infinite;border-color:#e53935!important}#duBar [data-du=inv].parpa-am .dun,#duBar [data-du=inv].parpa-ro .dun{background:#111;color:#fff}
 #duBar .dun{display:inline-block;margin-left:5px;background:#f4b400;color:#152016;font:800 11px Poppins,system-ui;font-style:normal;border-radius:999px;padding:1px 6px}
 
@@ -4381,7 +4382,7 @@ const qDe=k=>{const v=INV.q&&INV.q[FK(k)];return v==null?null:+v},mDe=k=>{const 
 const estDe=k=>{const q=qDe(k);if(q==null)return '';if(q<=0)return 'ag';return q<=(mDe(k)!=null?mDe(k):5)?'po':'ok'};
 function cuenta(){let po=0,ag=0,con=0;claves().forEach(x=>{const e=estDe(x.k);if(e)con++;if(e==='po')po++;if(e==='ag')ag++});return {po,ag,con}}
 /* Botón de Inventario parpadeando: amarillo si algo se está acabando, rojo si algo ya se agotó */
-function botonInv(){const b=document.querySelector('#duBar [data-du="inv"]');if(!b)return;const c=cuenta();b.classList.toggle('parpa-ro',c.ag>0);b.classList.toggle('parpa-am',!c.ag&&c.po>0);
+function botonInv(){const bs=document.querySelectorAll('#duBar [data-du="inv"]');if(!bs.length)return;const c=cuenta();bs.forEach(b=>{b.classList.toggle('parpa-ro',c.ag>0);b.classList.toggle('parpa-am',!c.ag&&c.po>0)});const b=bs[0];
   b.title=c.ag?c.ag+' agotados'+(c.po?' y '+c.po+' por acabarse':''):c.po?c.po+' por acabarse':''}
 window.addEventListener('arba-cost',()=>{try{pinta()}catch(e){}});
 function badge(id,n){const e=document.getElementById(id);if(e){e.hidden=!n;e.textContent=n}}
@@ -4895,7 +4896,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<button type="button" data-du="neg" hidden></button><button type="button" data-du="cre" hidden></button><button type="button" data-du="cal" hidden></button>'
    +'<div id="duMenu" hidden><div class="dmw">'
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
-   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button></div>'
+   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button><button type="button" data-du="inv">📦<span>Inventario</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button></div>'
    +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
    +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🔒<span>Bloquear</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-usos>📊<span>Lo que más uso</span></button></div>'
    +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
