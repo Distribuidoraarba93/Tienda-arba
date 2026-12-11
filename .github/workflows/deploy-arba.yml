@@ -1,0 +1,16 @@
+# Publica la tienda en Firebase Hosting cada vez que hay cambios en main (solo hosting; servidor y reglas se siguen subiendo a mano)
+name: Publicar en Firebase
+on:
+  push:
+    branches: [main]
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DISTRIBUIDORA_ARBA }}
+          channelId: live
+          projectId: distribuidora-arba
