@@ -238,6 +238,22 @@ service cloud.firestore {
       allow update: if esAdmin() || (resource.data.s != 'revisado' && corteOk(id));
     }
 
+    // v464: 📸 foto de la nota firmada. El repartidor solo crea el aviso de un pedido de SU ruta; solo tú lo ves, lo marcas revisado o lo borras
+    match /notas_foto/{id} {
+      allow read, update, delete: if esAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['r', 'id', 'p', 'n', 'ruta', 'e', 'f'])
+        && request.resource.data.e == 'nuevo'
+        && request.resource.data.f == request.time
+        && request.resource.data.r is string && request.resource.data.r.size() < 40
+        && request.resource.data.id is string && request.resource.data.id.size() < 60
+        && request.resource.data.p is string && request.resource.data.p.size() <= 20
+        && request.resource.data.n is string && request.resource.data.n.size() <= 80
+        && request.resource.data.ruta is string && request.resource.data.ruta.size() < 200
+        && request.resource.data.ruta.matches('notas/' + request.resource.data.r + '/' + request.resource.data.id + '[.][0-9]+[.]jpg')
+        && exists(/databases/$(database)/documents/rutas/$(request.resource.data.r))
+        && request.resource.data.id in get(/databases/$(database)/documents/rutas/$(request.resource.data.r)).data.ids;
+    }
+
     match /solicitudes/{id} {
       allow get: if true;
       allow list, delete: if esAdmin();

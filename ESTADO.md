@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 11 dic 2026, 9:00 am · versión de la app **463**
+Actualizado: 11 dic 2026, 9:00 am · versión de la app **464**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -183,6 +183,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v461 (11 dic, Máster):** botón 📅 Calendario en la barra de arriba (junto a Pedidos, `data-prgcal`): abre Programados y calendario. Se agregó `.github/workflows/deploy-arba.yml` (publica hosting solo en cada push a main; usa el secreto `FIREBASE_SERVICE_ACCOUNT_DISTRIBUIDORA_ARBA` que crea `firebase init hosting:github`).
 - **v462 (11 dic, reparto):** PUBLICADO pedidos por día para todos los repartidores (`DIA_PUB=true`).
 - **v463 (11 dic, reparto):** pedidos por día más claros: botón con título corto (HOY, MAÑANA, día de la semana, ⚠️ ATRASADO) y fecha chica abajo, sin mayúsculas raras; orden: primero los días con pendientes (atrasados, HOY, lo antes posible, siguientes) y al final los ya entregados.
+- **v464 (11 dic, reparto + Máster, repartidor en BORRADOR `NOTAF_PUB=false`):** 📸 foto de la nota firmada. Botón en pedidos entregados y en los que van como nota (crédito); la foto se achica (~150 KB, máx 1 MB) y sube a Storage `notas/<ruta>/<pedido>.<hora>.jpg` + aviso en `notas_foto` (e:'nuevo'). En el Máster sale la pastilla "📸 N notas firmadas por revisar" → hoja con foto, 💳 Cargar a su crédito (usa `ARBA_SUMACR` = sumaCredito del pedido) o ✓ Ya la revisé. **REQUIERE subir reglas** (firestore.rules + storage.rules; storage usa firestore.exists/get, al subir pide permiso: contestar Y). Pendiente: borrar fotos solas a los 3 meses (regla de ciclo de vida del bucket solo para `notas/`).
 
 ## Pendientes
 
@@ -196,6 +197,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
 **Que Arturo pruebe o decida:**
+- v464: subir reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only firestore:rules,storage --project distribuidora-arba`), probar 📸 en Vista de repartidor y decir si se publica (`NOTAF_PUB=true`).
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).

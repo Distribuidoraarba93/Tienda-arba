@@ -13,6 +13,17 @@ service firebase.storage {
         && request.resource.size < 40 * 1024 * 1024
         && request.resource.contentType.matches('video/.*');
     }
+    // v464: 📸 fotos de notas firmadas. El repartidor sube la foto de un pedido de SU ruta (máx 1 MB, solo JPG); solo tú las ves o borras
+    match /notas/{r}/{archivo} {
+      allow read, delete: if request.auth != null
+        && request.auth.token.email == 'arturo.arba93@gmail.com'
+        && request.auth.token.email_verified == true;
+      allow create: if request.resource.size < 1024 * 1024
+        && request.resource.contentType == 'image/jpeg'
+        && archivo.matches('[^./]+[.][0-9]+[.]jpg')
+        && firestore.exists(/databases/(default)/documents/rutas/$(r))
+        && archivo.split('[.]')[0] in firestore.get(/databases/(default)/documents/rutas/$(r)).data.ids;
+    }
     // Todo lo demás cerrado
     match /{todo=**} {
       allow read, write: if false;
