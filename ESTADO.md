@@ -186,7 +186,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 **⚠️ DESDE AHORA cada versión se publica con:** `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba` (el git push solo ya no basta para distribuidoraarba.com).
 
 **PASOS QUE SIGUEN (en orden):**
-1. Probar que abre con candado y se actualiza: Android con datos, iPhone con datos Telcel, laptop.
+1. ✅ Probado 11 dic: abre en Android con datos y en iPhone con 5G Telcel (Safari). Falta solo ver que las apps instaladas se actualicen solas a la siguiente versión.
 2. Después: www → Firebase (agregar www.distribuidoraarba.com en Hosting y cambiar el CNAME), repositorio privado y despliegue automático.
 6. "Por facturar" (clientes con crédito que piden por WhatsApp, ej. Carboneras): Arturo decidió factura semanal por cliente (PPD + complemento por abono). a) Hoja "Por facturar" (respaldo, descargable en Excel): Arturo manda cada pedido y se apunta cliente, fecha, productos, cantidad, precio; viernes/sábado se arma por cliente para Vende. b) Sección "Por facturar" en el Máster (borrador): junta pedidos de clientes con factura (incluye Programar a mano) y se marcan facturados con folio.
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
