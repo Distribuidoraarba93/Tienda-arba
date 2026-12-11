@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 11 dic 2026, 9:00 am · versión de la app **464**
+Actualizado: 11 dic 2026, 9:00 am · versión de la app **465**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -184,6 +184,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v462 (11 dic, reparto):** PUBLICADO pedidos por día para todos los repartidores (`DIA_PUB=true`).
 - **v463 (11 dic, reparto):** pedidos por día más claros: botón con título corto (HOY, MAÑANA, día de la semana, ⚠️ ATRASADO) y fecha chica abajo, sin mayúsculas raras; orden: primero los días con pendientes (atrasados, HOY, lo antes posible, siguientes) y al final los ya entregados.
 - **v464 (11 dic, reparto + Máster, repartidor en BORRADOR `NOTAF_PUB=false`):** 📸 foto de la nota firmada. Botón en pedidos entregados y en los que van como nota (crédito); la foto se achica (~150 KB, máx 1 MB) y sube a Storage `notas/<ruta>/<pedido>.<hora>.jpg` + aviso en `notas_foto` (e:'nuevo'). En el Máster sale la pastilla "📸 N notas firmadas por revisar" → hoja con foto, 💳 Cargar a su crédito (usa `ARBA_SUMACR` = sumaCredito del pedido) o ✓ Ya la revisé. **REQUIERE subir reglas** (firestore.rules + storage.rules; storage usa firestore.exists/get, al subir pide permiso: contestar Y). Pendiente: borrar fotos solas a los 3 meses (regla de ciclo de vida del bucket solo para `notas/`).
+- **v465 (11 dic, Máster):** el botón grande de Pedidos ignora un segundo toque en 2.5 s (al aceptar, el mismo botón cambia a "va en camino" y el doble toque lo mandaba en camino; pasó con el #790 de Carboneras).
 
 ## Pendientes
 

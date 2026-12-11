@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='464'</script>
+<script>window.ARBA_APPV='465'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2571,7 +2571,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rein
 document.addEventListener('click',e=>{const c=e.target.closest('[data-prgcal]');if(!c)return;e.stopPropagation();const m=document.querySelector('#duMenu [data-du="prg"]');if(m)m.click()},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ptab]');if(t){pedTab=t.dataset.ptab;pedTabAuto=false;try{pedPinta()}catch(er){console.warn(er);toast('⚠️ No se pudo abrir esa pestaña: '+(er&&er.message||er))}return}
   const cf=e.target.closest('[data-pconf]');if(cf){pedConfirmaWA(cf.dataset.pconf);return}
-  const b=e.target.closest('[data-psig]');if(b){const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado'){const r=(window._fbRows||[]).find(x=>x.id===b.dataset.psig);if(r&&cliConocido(r)&&pushEstado(r.id)===true&&!(r.a&&antDe(r)))toast('✅ Aceptado. Cliente conocido: le llega el aviso en la app, sin WhatsApp');else pedConfirmaWA(b.dataset.psig)}}});
+  const b=e.target.closest('[data-psig]');if(b){/* v465: evita el doble toque (al aceptar, el mismo botón cambia a "va en camino" y un segundo toque lo mandaba en camino) */const tq=window._psigT||(window._psigT={}),ah=Date.now();if(ah-(tq[b.dataset.psig]||0)<2500)return;tq[b.dataset.psig]=ah;const sel=document.querySelector('[data-fbst="'+CSS.escape(b.dataset.psig)+'"]');if(!sel)return;sel.value=b.dataset.to;b.disabled=true;sel.dispatchEvent(new Event('change',{bubbles:true}));if(b.dataset.to==='aceptado'){const r=(window._fbRows||[]).find(x=>x.id===b.dataset.psig);if(r&&cliConocido(r)&&pushEstado(r.id)===true&&!(r.a&&antDe(r)))toast('✅ Aceptado. Cliente conocido: le llega el aviso en la app, sin WhatsApp');else pedConfirmaWA(b.dataset.psig)}}});
 /* Al aceptar: se abre tu WhatsApp en el chat del cliente con la confirmación y la liga de su estatus. Tú solo le das Enviar. */
 /* v384: cliente conocido = ya se le confirmó antes por WhatsApp (se guarda en dueno/confirmados) o tiene otro pedido aceptado reciente.
    A un cliente conocido con avisos de la app y sin anticipo pendiente, "Aceptar pedido" ya no abre WhatsApp: le llega el aviso en la app. El primer pedido siempre va por WhatsApp. */
