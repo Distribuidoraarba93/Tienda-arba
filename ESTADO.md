@@ -182,11 +182,11 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Pendientes
 
-**HECHO 11 dic (madrugada):** 1) Firebase Hosting desplegado (distribuidora-arba.web.app abre con datos Telcel). 3) distribuidoraarba.com agregado en Firebase Hosting; Namecheap: un solo A @ 199.36.158.100 + TXT @ hosting-site=distribuidora-arba (se quitaron los 4 A de GitHub; CNAME www → github.io y TXT spf del correo se quedan). Firebase quedó en "Certificado de creación" (12:53 am). 4) Respaldos de Firestore programados (diario 7 días, domingo 14 semanas). 5) 2FA activo en Google y Namecheap (TOTP).
+**HECHO 11 dic (madrugada):** 1) Firebase Hosting desplegado (distribuidora-arba.web.app abre con datos Telcel). 3) distribuidoraarba.com agregado en Firebase Hosting; Namecheap: un solo A @ 199.36.158.100 + TXT @ hosting-site=distribuidora-arba (se quitaron los 4 A de GitHub; CNAME www → github.io y TXT spf del correo se quedan). **CONECTADO** en Firebase (confirmado 11 dic, 8:35 am). 4) Respaldos de Firestore programados (diario 7 días, domingo 14 semanas). 5) 2FA activo en Google y Namecheap (TOTP).
 **⚠️ DESDE AHORA cada versión se publica con:** `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba` (el git push solo ya no basta para distribuidoraarba.com).
 
 **PASOS QUE SIGUEN (en orden):**
-1. Confirmar en Firebase → Hosting que distribuidoraarba.com dice "Conectado" y que abre con candado (Android con datos, iPhone, laptop).
+1. Probar que abre con candado y se actualiza: Android con datos, iPhone con datos Telcel, laptop.
 2. Después: www → Firebase (agregar www.distribuidoraarba.com en Hosting y cambiar el CNAME), repositorio privado y despliegue automático.
 6. "Por facturar" (clientes con crédito que piden por WhatsApp, ej. Carboneras): Arturo decidió factura semanal por cliente (PPD + complemento por abono). a) Hoja "Por facturar" (respaldo, descargable en Excel): Arturo manda cada pedido y se apunta cliente, fecha, productos, cantidad, precio; viernes/sábado se arma por cliente para Vende. b) Sección "Por facturar" en el Máster (borrador): junta pedidos de clientes con factura (incluye Programar a mano) y se marcan facturados con folio.
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
