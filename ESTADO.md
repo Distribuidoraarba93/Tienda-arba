@@ -185,7 +185,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 ## Pendientes
 
 **HECHO 11 dic (madrugada):** 1) Firebase Hosting desplegado (distribuidora-arba.web.app abre con datos Telcel). 3) distribuidoraarba.com agregado en Firebase Hosting; Namecheap: un solo A @ 199.36.158.100 + TXT @ hosting-site=distribuidora-arba (se quitaron los 4 A de GitHub; CNAME www → github.io y TXT spf del correo se quedan). **CONECTADO** en Firebase (confirmado 11 dic, 8:35 am). 4) Respaldos de Firestore programados (diario 7 días, domingo 14 semanas). 5) 2FA activo en Google y Namecheap (TOTP).
-**⚠️ DESDE AHORA cada versión se publica con:** `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba` (el git push solo ya no basta para distribuidoraarba.com).
+**✅ PUBLICACIÓN AUTOMÁTICA (11 dic):** cada push a main publica solo en Firebase Hosting (GitHub Actions `deploy-arba.yml`, firebase-tools 13.35.1 fijo, secreto `FIREBASE_SERVICE_ACCOUNT_DISTRIBUIDORA_ARBA` = cuenta de servicio `github-deploy@distribuidora-arba` con Hosting Admin). Revisar con `gh run list -w "Publicar en Firebase"`. A mano, si falla: `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba`. Servidor y reglas siguen a mano.
 
 **PASOS QUE SIGUEN (en orden):**
 1. ✅ Probado 11 dic: abre en Android con datos y en iPhone con 5G Telcel (Safari). Falta solo ver que las apps instaladas se actualicen solas a la siguiente versión.
