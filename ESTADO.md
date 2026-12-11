@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 11 dic 2026, 9:00 am · versión de la app **461**
+Actualizado: 11 dic 2026, 9:00 am · versión de la app **462**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -181,6 +181,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v459 (10 dic, Máster):** 🧾 Facturas → 📋 Por facturar (`ARBA_PORFAC`): últimos 300 pedidos (`F.ultimos`), sin cancelados ni nuevos, que pidieron factura en la app (`fa`) o de clientes marcados "siempre factura" (`dueno/facturan` {L:{nombre:true}}, se marcan ahí mismo en ⚙️). Agrupa por cliente con total; seleccionas → 📋 Copiar productos (junta cantidades por producto y precio, para Vende) · 🧾 Ya lo facturé (pide folio → `pedidos_priv.fz={fo,f}`) · ⬇️ Bajar Excel (CSV con cliente, pedido, fecha, producto, cantidad, unidad, precio, importe). Pestaña Ya facturados. Usa `ARBA_RENG` (=renglones de la orden). Esto cubre el paso 6 (hoja + sección); OJO: los pedidos de WhatsApp tienen que estar en la app (Programar a mano / pizarrón) para salir aquí.
 - **v460 (11 dic, reparto, BORRADOR `DIA_PUB=false`):** pedidos por día: arriba botones de día (atrasados, ⚡ lo antes posible, HOY, mañana…, días pasados ya entregados al final) y dentro dos pestañas ⏳ Por entregar / ✅ Entregados (`rPorDia`, `rDia`, `rSub`). Abre en HOY si tiene pendientes. Solo lo ven el Máster en Vista de repartidor (`ARBA_VER`), rutas Arturo/prueba o `?diaprueba=1`. Modo fácil igual. Para publicar: `DIA_PUB=true`.
 - **v461 (11 dic, Máster):** botón 📅 Calendario en la barra de arriba (junto a Pedidos, `data-prgcal`): abre Programados y calendario. Se agregó `.github/workflows/deploy-arba.yml` (publica hosting solo en cada push a main; usa el secreto `FIREBASE_SERVICE_ACCOUNT_DISTRIBUIDORA_ARBA` que crea `firebase init hosting:github`).
+- **v462 (11 dic, reparto):** PUBLICADO pedidos por día para todos los repartidores (`DIA_PUB=true`).
 
 ## Pendientes
 
@@ -194,7 +195,6 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
 **Que Arturo pruebe o decida:**
-- v460: revisar pedidos por día en Vista de repartidor y decir si se publica (`DIA_PUB=true`).
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
 - Hacer el pedido de prueba completo (lanzamiento). 🧹 Empezar de cero ya se hizo (8 dic).

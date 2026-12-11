@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='461'</script>
+<script>window.ARBA_APPV='462'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3291,7 +3291,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     L.innerHTML=rSalirBtn(pend)+miCorte(ids)+`<p class="note"><b>${pend.length}</b> pendientes · <b>${hech.length}</b> entregados</p>${pend.map(card).join('')||'<p class="note">🎉 No tienes pedidos pendientes.</p>'}${hech.length?'<h4 style="margin:16px 0 6px">✅ Entregados</h4>'+hech.slice(-15).map(card).join(''):''}`}
   /* v460 (BORRADOR DIA_PUB=false): pedidos por día. Arriba botones de día (atrasados, lo antes posible, hoy, mañana...); al tocar uno salen solo sus pedidos,
      con dos pestañas: ⏳ Por entregar y ✅ Entregados. Mientras sea borrador solo lo ve el Máster en "Vista de repartidor", rutas de prueba (Arturo/prueba) o ?diaprueba=1 */
-  const DIA_PUB=false;let rDia='',rSub='p';
+  const DIA_PUB=true;let rDia='',rSub='p';
   try{const q=new URLSearchParams(location.search).get('diaprueba');if(q==='1')localStorage.setItem('arba-diaprueba','1');if(q==='0')localStorage.removeItem('arba-diaprueba')}catch(e){}
   const rDiaVe=()=>{if(DIA_PUB||window.ARBA_VER)return true;try{if(localStorage.getItem('arba-diaprueba')==='1')return true}catch(e){}return /arturo|prueba/i.test(ruta&&ruta.n||'')};
   const rGk=id=>{const k=ruta.e[id]&&ruta.e[id].pg;return k&&/^\d{4}-\d\d-\d\d$/.test(k)?k:'ya'};
