@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 10 dic 2026, 12:40 am · versión de la app **459**
+Actualizado: 11 dic 2026, 1:00 am · versión de la app **459**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -182,12 +182,12 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Pendientes
 
-**PASOS DE HOY (10 dic, en orden):**
-1. Firebase Hosting (Cloud Shell): `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba`.
-2. Probar en el Android con datos Telcel (sin wifi): https://distribuidora-arba.web.app/sw.js. Si sale texto → paso 3.
-3. Conectar distribuidoraarba.com en Firebase Hosting y cambiar los A en Namecheap (de noche). Mismo dominio = nadie reinstala. NO quitar el modo sin internet (sin él, con datos la app ni abre).
-4. Respaldo automático de Firestore (Cloud Shell): `gcloud firestore backups schedules create --database='(default)' --recurrence=daily --retention=7d --project=distribuidora-arba` y `gcloud firestore backups schedules create --database='(default)' --recurrence=weekly --day-of-week=SUN --retention=14w --project=distribuidora-arba`.
-5. Revisar verificación en 2 pasos activada en Google y Namecheap; guardar códigos de respaldo fuera del celular.
+**HECHO 11 dic (madrugada):** 1) Firebase Hosting desplegado (distribuidora-arba.web.app abre con datos Telcel). 3) distribuidoraarba.com agregado en Firebase Hosting; Namecheap: un solo A @ 199.36.158.100 + TXT @ hosting-site=distribuidora-arba (se quitaron los 4 A de GitHub; CNAME www → github.io y TXT spf del correo se quedan). Firebase quedó en "Certificado de creación" (12:53 am). 4) Respaldos de Firestore programados (diario 7 días, domingo 14 semanas). 5) 2FA activo en Google y Namecheap (TOTP).
+**⚠️ DESDE AHORA cada versión se publica con:** `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba` (el git push solo ya no basta para distribuidoraarba.com).
+
+**PASOS QUE SIGUEN (en orden):**
+1. Confirmar en Firebase → Hosting que distribuidoraarba.com dice "Conectado" y que abre con candado (Android con datos, iPhone, laptop).
+2. Después: www → Firebase (agregar www.distribuidoraarba.com en Hosting y cambiar el CNAME), repositorio privado y despliegue automático.
 6. "Por facturar" (clientes con crédito que piden por WhatsApp, ej. Carboneras): Arturo decidió factura semanal por cliente (PPD + complemento por abono). a) Hoja "Por facturar" (respaldo, descargable en Excel): Arturo manda cada pedido y se apunta cliente, fecha, productos, cantidad, precio; viernes/sábado se arma por cliente para Vende. b) Sección "Por facturar" en el Máster (borrador): junta pedidos de clientes con factura (incluye Programar a mano) y se marcan facturados con folio.
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
