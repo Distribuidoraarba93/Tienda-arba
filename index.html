@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='465'</script>
+<script>window.ARBA_APPV='466'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5241,7 +5241,7 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
  window.ARBA_PNSET=function(k,v){PN[k]=v;pinta()};
  function vigila(){var F=window.ARBA_FB;if(vig||!F||!F.admin||!F.admin()||!F.lista)return;vig=[];
   var hoy=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  try{vig.push(F.lista(function(r){PN.p=(r||[]).filter(function(x){return x.s==='recibido'}).length;pinta()}))}catch(e){}
+  try{vig.push(F.lista(function(r){PN.p=(r||[]).filter(function(x){return x.s==='recibido'}).length;if(r&&(!window._fbRows||!window._fbRows.length))window._fbRows=r;pinta()}))}catch(e){}
   try{if(F.prgVer)vig.push(F.prgVer(hoy(),function(L){PN.g=(L||[]).filter(function(x){return !x.pc}).length;pinta()}))}catch(e){}
   try{if(F.solVer)vig.push(F.solVer(function(L){PN.s=(L||[]).filter(function(x){return x.s==='pendiente'}).length;pinta()}))}catch(e){}
   try{if(F.notasVer)vig.push(F.notasVer(function(L){window.ARBA_NOTAS=L||[];if(window.ARBA_NOTASPINTA)window.ARBA_NOTASPINTA()}))}catch(e){}}
@@ -8131,6 +8131,8 @@ async function leeXml(txt){if(!listo)await carga();
   pintaEd();const d=caja().querySelector('#fgaEd');d.scrollIntoView({behavior:'smooth',block:'start'});
   if(!tfd)T().toast('Ojo: este XML no trae timbre. ¿Es una prefactura?')}
 
+/* v466: "Hacer factura" (factura.html) manda aquí su XML: se carga y abre directo ¿A qué pedido la subo? */
+window.ARBA_FGAXML=async txt=>{await leeXml(txt);setTimeout(mandar,400)};
 /* El XML se guarda aparte (privado, dueno/fx_UUID) para poder ver la factura y mandarla al cliente después */
 const XML={};let ABI=new Set();
 function guardaXml(id){if(!XML[id])return Promise.resolve();return FB().docSet('dueno','fx_'+id,{x:XML[id],f:Date.now()}).catch(er=>console.warn('fx',er))}
@@ -9034,6 +9036,12 @@ if(document.readyState!=='loading')ini();else document.addEventListener('DOMCont
 })();
 </script>
 
+<script>
+/* v466: viene de "Hacer factura" con 📲 Mandar a su app: abre Facturas y ganancia con ese XML y la lista de pedidos */
+(function(){var t0=Date.now(),iv=setInterval(function(){var x;try{x=sessionStorage.getItem('arba-fac-xml')}catch(e){}if(!x||Date.now()-t0>25000){clearInterval(iv);return}
+  var F=window.ARBA_FB,m=document.querySelector('#duMenu [data-du="fga"]');if(!F||!F.admin||!F.admin()||!m||!window.ARBA_FGAXML)return;
+  clearInterval(iv);try{sessionStorage.removeItem('arba-fac-xml')}catch(e){}m.click();setTimeout(function(){window.ARBA_FGAXML(x).catch(function(er){console.warn(er);if(window.ARBA_T)window.ARBA_T.toast('No se pudo leer el XML. Súbelo en 📊 Facturas y ganancia.')})},900)},400)})();
+</script>
 <script>
 /* v464: 📸 Notas firmadas por revisar (solo Máster). La lista llega de vigila() -> window.ARBA_NOTAS */
 (function(){var F=function(){return window.ARBA_FB},T=function(){return window.ARBA_T},urls={};

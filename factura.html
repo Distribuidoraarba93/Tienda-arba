@@ -76,10 +76,11 @@ table.c .d small{color:var(--mu);font-size:6.8pt}
 <div class="bar" id="bar" hidden>
   <a href="./?dueno=1" style="color:#0b6b35;font-weight:700;text-decoration:none">← Máster</a><b>🧾 Factura con diseño ARBA</b>
   <label>📄 Subir XML de Vende<input type="file" id="xml" accept=".xml,text/xml" hidden></label>
+  <button id="app" disabled>📲 Mandar a su app</button>
   <button id="com" disabled>📤 Compartir PDF (WhatsApp)</button>
   <button id="baj" class="sec2" disabled>⬇️ Descargar PDF</button>
   <button id="imp" class="sec2" disabled>🖨️ Imprimir</button>
-  <small>Sube el XML timbrado que te da CONTPAQi Vende. Se arma aquí en tu celular o compu; no se sube a ningún lado. Con «Compartir» se lo mandas directo por WhatsApp.</small>
+  <small>Sube el XML timbrado que te da CONTPAQi Vende. Se arma aquí en tu celular o compu; no se sube a ningún lado. Con «Mandar a su app» se sube a su pedido y la ve en 🧾 Mis facturas; con «Compartir» se la mandas por WhatsApp.</small>
 </div>
 <div id="out"></div>
 <script>
@@ -164,7 +165,7 @@ function render(xmlTxt){
  </div>`;
  if(window.arbaQR)document.getElementById('qr').innerHTML=window.arbaQR(qrUrl);
  const fit=()=>{const h=out.querySelector('.hoja');if(h)h.style.zoom=Math.min(1,(window.innerWidth-8)/816)};fit();window.onresize=fit;
- ['imp','com','baj'].forEach(i=>document.getElementById(i).disabled=false);XMLTXT=xmlTxt;NOMBRE=('Factura '+(folio||uuid.slice(0,8))+' '+(a(re,'Nombre')||'')).replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ .-]/g,'').replace(/\s+/g,' ').trim().slice(0,60)+'.pdf';
+ ['imp','com','baj','app'].forEach(i=>document.getElementById(i).disabled=false);XMLTXT=xmlTxt;NOMBRE=('Factura '+(folio||uuid.slice(0,8))+' '+(a(re,'Nombre')||'')).replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ .-]/g,'').replace(/\s+/g,' ').trim().slice(0,60)+'.pdf';
  document.title='Factura '+(folio||uuid.slice(0,8))+' · '+(a(re,'Nombre')||'');
 }
 document.getElementById('xml').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>render(r.result);r.readAsText(f)});
@@ -177,7 +178,9 @@ async function compartir(soloBajar){
   else{const u=URL.createObjectURL(file);const l=document.createElement('a');l.href=u;l.download=NOMBRE;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
  }catch(e){alert('No pude armar el PDF: '+(e&&e.message||e))}finally{btn.textContent=t0;btn.disabled=false}}
 
-document.getElementById('com').addEventListener('click',()=>compartir(false));document.getElementById('baj').addEventListener('click',()=>compartir(true));
+document.getElementById('com').addEventListener('click',()=>compartir(false));
+/* v466: pasa el XML al Máster → 📊 Facturas y ganancia → ¿A qué pedido la subo? */
+document.getElementById('app').addEventListener('click',()=>{if(!XMLTXT)return;try{sessionStorage.setItem('arba-fac-xml',XMLTXT)}catch(e){alert('No se pudo pasar la factura. Súbela en 📊 Facturas y ganancia.');return}location.href='./?dueno=1'});document.getElementById('baj').addEventListener('click',()=>compartir(true));
 window.__render=render;window.__hacerPdf=()=>window.ARBA_FPDF(XMLTXT);
 })();
 </script>
