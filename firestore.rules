@@ -23,8 +23,10 @@ service cloud.firestore {
       allow delete: if esAdmin();
       // Tú cambias todo; el repartidor solo puede marcar "en camino" o "entregado" en pedidos que le asignaste
       allow update: if esAdmin() || (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'f', 'r', 't'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'f', 'r', 't', 'pp'])
         && request.resource.data.s in ['camino', 'entregado']
+        // v470: al entregar puede marcar que el cliente quedó a deber (pp = pago pendiente)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pp']) || (request.resource.data.pp is bool && request.resource.data.s == 'entregado'))
         // (5 dic) Un pedido cancelado o ya entregado no se puede volver a marcar
         && resource.data.s in ['recibido', 'aceptado', 'pagado', 'camino']
         && (!('t' in request.resource.data) || (request.resource.data.t is string && request.resource.data.t.size() <= 60))

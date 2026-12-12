@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='469'</script>
+<script>window.ARBA_APPV='470'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2182,13 +2182,18 @@ const EST_ORDEN={recibido:1,aceptado:2,pagado:3,camino:4,listo:4,entregado:5,can
    t = paga antes (transferencia, link): Recibido → Aceptado → Pagado → En camino → Entregado
    e = paga al recibir (efectivo, terminal): Recibido → Aceptado → En camino → Entregado y pagado
    c = crédito (cliente autorizado): Recibido → Aceptado → En camino → Entregado → 💳 Pago a crédito (vence según su plazo) */
-const PAG_PUB=false;
+const PAG_PUB=true;
 const pagVer=()=>PAG_PUB||document.body.classList.contains('dueno')||/[?&]pagoprueba=1/.test(location.search);window.ARBA_PAGVER=pagVer;
 const gKind=g=>/cr[eé]dito/i.test(g||'')?'c':/transfer|link/i.test(g||'')?'t':/efectivo|terminal|tarjeta/i.test(g||'')?'e':'';
 /* Vencimiento de crédito: los abonos pagan primero lo más viejo; regresa el cargo más viejo sin pagar {f, vence, m} */
 window.ARBA_VENC=(M,pl)=>{const L=(M||[]).slice().sort((a,b)=>(+a.f||0)-(+b.f||0));let ab=L.filter(m=>m.t==='a').reduce((a,m)=>a+(+m.m||0),0);
   for(const m of L){if(m.t==='a')continue;const v=+m.m||0;if(ab>=v-0.005){ab-=v;continue}return {f:+m.f,vence:+m.f+(+pl||15)*864e5,m:Math.round((v-Math.max(0,ab))*100)/100}}return null};
-function estPasos(o,rec){const k=pagVer()?o.g:'',cam=rec?['listo','Listo para recoger','Ya puedes pasar por él.']:['camino','Va en camino','Tu pedido ya va para allá. 🚚'],
+function estPasos(o,rec){const S=estPasos0(o,rec);
+  /* v470: el repartidor marcó que no le pagaron: el último paso queda "pago pendiente" */
+  if(pagVer()&&o.pp&&o.s==='entregado'&&o.g!=='c'){const L=S.P.length-1;S.P=S.P.slice();S.P[L]=['pend',(rec?'Recogido':'Entregado')+' · pago pendiente','Recibiste tu pedido. Queda pendiente tu pago; cuando lo hagas, aquí cambia a pagado. ¡Gracias!'];
+    S.lb=S.lb.slice();S.lb[L]='Por pagar';S.ic=S.ic.slice();S.ic[L]='⏳'}
+  return S}
+function estPasos0(o,rec){const k=pagVer()?o.g:'',cam=rec?['listo','Listo para recoger','Ya puedes pasar por él.']:['camino','Va en camino','Tu pedido ya va para allá. 🚚'],
   r1=['recibido','Pedido recibido','Ya nos llegó tu pedido.'],r2=['aceptado','Pedido aceptado','Lo estamos preparando.'],cl=rec?'Listo':'En camino',fl=rec?'Recogido':'Entregado';
   if(k==='e')return {P:[r1,r2,cam,['entregado',rec?'Recogido y pagado':'Entregado y pagado',(rec?'Pagas al recoger':'Pagas al recibir')+'. ¡Gracias por tu compra!']],
     ic:['📝','✅',rec?'📦':'🚚','🎉'],lb:['Recibido','Aceptado',cl,fl],lv:{recibido:1,aceptado:2,pagado:2,camino:3,listo:3,entregado:4}};
@@ -2294,7 +2299,7 @@ const vig={};
 function vigilar(){const F=window.ARBA_FB;if(!F||!F.escuchar)return;const al=estTodos();
   Object.keys(al).forEach(p=>{const o=al[p];if(!o||!o.k||vig[p]||o.s==='entregado'||o.s==='cancelado'||Date.now()-(o.c||o.f||0)>7*864e5)return;
     if(!o.pu&&F.pushListo&&F.pushListo())F.pushActivar({rol:'cliente',p:p+'_'+o.k},Promise.resolve('granted')).then(()=>{const a=estTodos();if(a[p]){a[p].pu=1;try{localStorage.setItem('arba-pedidos',JSON.stringify(a))}catch(e){}}}).catch(()=>{});
-    vig[p]=F.escuchar(p+'_'+o.k,d=>{if(!d||!EST_ORDEN[d.s])return;const a2=estTodos(),x=a2[p]||{};x.s=d.s;if(d.t)x.t=d.t;if(d.rl)x.rl=1;else delete x.rl;if(d.vs)x.vs=d.vs;else delete x.vs;if(d.vm){x.vm=d.vm;x.va=d.va}else{delete x.vm;delete x.va}a2[p]=x;try{localStorage.setItem('arba-pedidos',JSON.stringify(a2))}catch(e){}
+    vig[p]=F.escuchar(p+'_'+o.k,d=>{if(!d||!EST_ORDEN[d.s])return;const a2=estTodos(),x=a2[p]||{};x.s=d.s;if(d.pp)x.pp=1;else delete x.pp;if(d.t)x.t=d.t;if(d.rl)x.rl=1;else delete x.rl;if(d.vs)x.vs=d.vs;else delete x.vs;if(d.vm){x.vm=d.vm;x.va=d.va}else{delete x.vm;delete x.va}a2[p]=x;try{localStorage.setItem('arba-pedidos',JSON.stringify(a2))}catch(e){}
       avisar(p,d.s);if(d.s==='entregado'||d.s==='cancelado'){try{vig[p]()}catch(e){}}})})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-notif]');if(!b)return;
   const prP=Notification.requestPermission();const F0=window.ARBA_FB;if(F0&&F0.pushActivar){Object.entries(estTodos()).forEach(([p,o])=>{if(o&&o.k&&!['entregado','cancelado'].includes(o.s))F0.pushActivar({rol:'cliente',p:p+'_'+o.k},prP).then(()=>{const a=estTodos();if(a[p]){a[p].pu=1;try{localStorage.setItem('arba-pedidos',JSON.stringify(a))}catch(e){}}}).catch(()=>{})})}
@@ -2326,7 +2331,7 @@ let estUnsub=null,estAbierto='';
 function estVivo(p){estAbierto=p||'';if(estUnsub){try{estUnsub()}catch(e){}estUnsub=null}
   const o=p&&estTodos()[p];if(!o||!o.k)return;const F=window.ARBA_FB;if(!F){window.addEventListener('arba-fb',()=>{if(estAbierto===p)estVivo(p)},{once:true});return}
   estUnsub=F.escuchar(p+'_'+o.k,d=>{if(!d||!EST_ORDEN[d.s])return;const al=estTodos(),x=al[p]||{};
-    x.s=d.s;if(d.e)x.e=d.e;if(d.fx)x.fx=1;if(d.rl)x.rl=1;else delete x.rl;if(d.vs)x.vs=d.vs;else delete x.vs;if(d.vm){x.vm=d.vm;x.va=d.va}else{delete x.vm;delete x.va}if(d.t)x.t=d.t;else delete x.t;x.f=d.f&&d.f.toMillis?d.f.toMillis():Date.now();al[p]=x;
+    x.s=d.s;if(d.pp)x.pp=1;else delete x.pp;if(d.e)x.e=d.e;if(d.fx)x.fx=1;if(d.rl)x.rl=1;else delete x.rl;if(d.vs)x.vs=d.vs;else delete x.vs;if(d.vm){x.vm=d.vm;x.va=d.va}else{delete x.vm;delete x.va}if(d.t)x.t=d.t;else delete x.t;x.f=d.f&&d.f.toMillis?d.f.toMillis():Date.now();al[p]=x;
     try{localStorage.setItem('arba-pedidos',JSON.stringify(al))}catch(e){}
     if(estAbierto===p&&$('#estado').classList.contains('on')){const otros=Object.keys(al).length>1;$('#estBox').innerHTML=estHtml(p)+(otros?'<p style="margin-top:14px"><button class="sec" style="padding:0 14px" data-estver="*">Ver mis otros pedidos</button></p>':'')+'<p style="margin-top:14px"><button type="button" class="sec" style="padding:0 14px" data-misfact>🧾 Mis facturas</button></p>'}})}
 function estFbCambia(p,st){const s=EST_DE[st];if(!s||!pK||!/^ARBA-[\d-]+$/.test(p||''))return;const F=window.ARBA_FB;if(!F||!F.admin())return;
@@ -2367,6 +2372,7 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
     +`<div class="pcb"><select data-fbst="${esc(r.id)}" aria-label="Cambiar estatus">${Object.keys(EST_NOM).map(k=>`<option value="${k}"${k===r.s?' selected':''}>${EST_NOM[k]}</option>`).join('')}</select>${pedCpBtn(r)}${r.s!=='cancelado'?`<button type="button" class="sec" data-edped="${esc(r.id)}">✏️ Editar productos</button><button type="button" class="sec" data-oc="${esc(r.id)}">🧾 Orden de compra</button>`:''}<button type="button" class="sec" data-pborra="${esc(r.id)}" style="border-color:#e53935;color:#ff8a80">🗑️ Borrar</button></div>`;
   return `<div class="pcd ${cl}${tarde?' tarde':''}"><div class="pct"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
   <div class="pcn">${esc(r.n||'')}${cnV?' · <small>🏪 '+esc(String(r.cn).split(' · ')[0])+'</small>':''}</div>${corr}${totChk(r)}${antBadge(r)}
+  ${r.pp&&r.s==='entregado'?`<div class="pcm" style="color:#ffb74d;font-weight:800;opacity:1">⏳ Entregado · el cliente quedó a deber el pago <button type="button" class="sec" data-ppok="${esc(r.id)}" style="margin-left:6px;padding:2px 10px">✅ Ya me pagó</button></div>`:''}
   ${pedMin(r)}${fut?'':prog}<div class="pci">🛒 ${esc(resu(r.i))||'—'}</div>
   <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
   ${pedCp(r)}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}<div class="pcl">${pedVisto(r)}${pushBadge(r)}</div>
@@ -2374,6 +2380,9 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   <div class="pcb">${sgB}<button type="button" class="sec pvpb" data-vped="${esc(r.id)}" style="grid-column:1/-1">📋 Ver pedido</button>${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
   <details class="pmas" data-pmas="${esc(r.id)}"${(window.ARBA_PMAS||new Set()).has(r.id)?' open':''}><summary>⚙️ Más opciones${pedRepSel(r)&&!(window.ARBA_ASIG&&window.ARBA_ASIG.de(r.id))?' · <b style="color:#ffb74d">falta repartidor</b>':''}</summary>${mas}</details></div>`}
 window.ARBA_PMAS=window.ARBA_PMAS||new Set();
+/* v470: quitar el pago pendiente cuando el cliente ya pagó */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ppok]');if(!b)return;const F=window.ARBA_FB;if(!F)return;b.disabled=true;
+  F.cambiar(b.dataset.ppok,{pp:false}).then(()=>toast('✅ Listo, ya quedó pagado'),()=>{b.disabled=false;toast('No se pudo guardar')})});
 /* v468: 📋 Ver pedido: hoja limpia solo para leer lo que pidió (fotos, cantidades, precios, entrega, notas, factura). Solo Máster */
 const vpNum=t=>parseFloat(String(t||'').replace(/,/g,'').replace(/[^\d.]/g,''))||0;
 function verPedido(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
@@ -2994,7 +3003,9 @@ window.ARBA_FB={ADMIN,
   corteGuardar(id,d){return fs.setDoc(fs.doc(db,'cortes',id),{...d,f:fs.serverTimestamp()})},
   cortesDia(dia,cb){return fs.onSnapshot(fs.query(fs.collection(db,'cortes'),fs.where('d','==',dia)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   corteRevisar(id){return fs.updateDoc(fs.doc(db,'cortes',id),{s:'revisado',f:fs.serverTimestamp()})},
-  async repaMarca(id,s,code,t){const d={s,r:code,f:fs.serverTimestamp()};if(t)d.t=String(t).slice(0,60);
+  async repaMarca(id,s,code,t,ext){const d={s,r:code,f:fs.serverTimestamp(),...(ext||{})};if(t)d.t=String(t).slice(0,60);
+    /* v470: ext = {pp:true} (pago pendiente). Si las reglas nuevas no están subidas, se marca sin pp */
+    if(ext&&'pp' in ext){try{await fs.updateDoc(fs.doc(db,'pedidos',id),d);return}catch(e){delete d.pp}}
     try{await fs.updateDoc(fs.doc(db,'pedidos',id),d)}catch(e){if(!d.t)throw e;delete d.t;await fs.updateDoc(fs.doc(db,'pedidos',id),d)}},
   FK,
   /* Bitácora (solo el Máster de Arturo la lee): los más nuevos primero; 'antes' = f del último que ya se vio */
@@ -3583,7 +3594,12 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
       d.innerHTML='<p>¿En cuánto llegas más o menos?</p><div>'+['10 min','20 min','30 min','45 min','1 hora'].map(x=>`<button type="button" class="go" data-rs="camino" data-id="${id}" data-rt="${x}">${x}</button>`).join('')+`<button type="button" class="sec" data-rs="camino" data-id="${id}" data-rt="">No sé</button></div>`;
       cont.insertAdjacentElement('afterend',d);return}
     if(b.dataset.rs){if(b.dataset.rs==='entregado'&&!(await rConf('¿Ya entregaste el pedido '+T().pedN(ruta.e[b.dataset.id].p)+'?','✅ Sí, ya lo entregué','Todavía no')))return;
-      b.disabled=true;try{await FB().repaMarca(b.dataset.id,b.dataset.rs,RC,b.dataset.rt||'');T().toast(b.dataset.rs==='entregado'?'¡Entregado! ✅':b.dataset.rt?'En camino 🚚 Al cliente le avisamos que llegas en '+b.dataset.rt:'Marcado en camino 🚚')}catch(er){console.warn(er);T().toast(/permission/i.test(er&&er.code||'')?'Este pedido ya está cancelado o entregado. Si tienes duda, pregúntale a la distribuidora.':'No se pudo marcar. Revisa tu internet.');b.disabled=false}}});
+      /* v470: si le tocaba cobrar (efectivo, tarjeta, paga al recibir, depósito), pregunta si le pagaron. Si no: pago pendiente + aviso a la distribuidora */
+      let ext=null;if(b.dataset.rs==='entregado'){const x=ruta.e[b.dataset.id]||{},c=x.co||{},g=String(x.g||'');
+        const cobra=c.t?['efectivo','tarjeta','recibir','deposito'].includes(c.t):(/efectivo|tarjeta|terminal/i.test(g)&&!/link|cr[eé]dito/i.test(g));
+        if(cobra){const tot=c.m?c.m+' pesos':(x.T||'');const pg=await rConf('💵 ¿Te pagó el cliente?'+(tot?'\n'+tot:''),'💵 Sí, me pagó','⏳ No, quedó pendiente');
+          if(!pg){ext={pp:true};FB().solNueva({r:RC,n:(ruta.n||'').slice(0,40),t:'aviso',k:('pago:'+b.dataset.id).slice(0,60),pn:('⏳ No pagó: '+T().pedN(x.p)+' · '+(x.n||'')).slice(0,120),q:0,nota:('Se entregó y quedó pendiente el pago'+(tot?' ('+tot+')':'')+'.').slice(0,300)}).catch(er=>console.warn(er))}}}
+      b.disabled=true;try{await FB().repaMarca(b.dataset.id,b.dataset.rs,RC,b.dataset.rt||'',ext);if(ext)T().toast('Listo. Le avisamos a la distribuidora que quedó pendiente el pago.');else T().toast(b.dataset.rs==='entregado'?'¡Entregado! ✅':b.dataset.rt?'En camino 🚚 Al cliente le avisamos que llegas en '+b.dataset.rt:'Marcado en camino 🚚')}catch(er){console.warn(er);T().toast(/permission/i.test(er&&er.code||'')?'Este pedido ya está cancelado o entregado. Si tienes duda, pregúntale a la distribuidora.':'No se pudo marcar. Revisa tu internet.');b.disabled=false}}});
   return}
 
 /* ---------- PANEL DEL DUEÑO: 🚚 Entregas ---------- */
