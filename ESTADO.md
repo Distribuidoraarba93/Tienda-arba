@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 11 dic 2026, 9:00 am · versión de la app **466**
+Actualizado: 11 dic 2026, 9:00 am · versión de la app **467**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -186,6 +186,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v464 (11 dic, reparto + Máster, repartidor en BORRADOR `NOTAF_PUB=false`):** 📸 foto de la nota firmada. Botón en pedidos entregados y en los que van como nota (crédito); la foto se achica (~150 KB, máx 1 MB) y sube a Storage `notas/<ruta>/<pedido>.<hora>.jpg` + aviso en `notas_foto` (e:'nuevo'). En el Máster sale la pastilla "📸 N notas firmadas por revisar" → hoja con foto, 💳 Cargar a su crédito (usa `ARBA_SUMACR` = sumaCredito del pedido) o ✓ Ya la revisé. **REQUIERE subir reglas** (firestore.rules + storage.rules; storage usa firestore.exists/get, al subir pide permiso: contestar Y). Pendiente: borrar fotos solas a los 3 meses (regla de ciclo de vida del bucket solo para `notas/`).
 - **v465 (11 dic, Máster):** el botón grande de Pedidos ignora un segundo toque en 2.5 s (al aceptar, el mismo botón cambia a "va en camino" y el doble toque lo mandaba en camino; pasó con el #790 de Carboneras).
 - **v466 (11 dic, Máster):** en 🧾 Hacer factura (factura.html) botón 📲 Mandar a su app: guarda el XML en sessionStorage `arba-fac-xml`, regresa al Máster, abre 📊 Facturas y ganancia con ese XML (`ARBA_FGAXML`) y directo la lista ¿A qué pedido la subo?. vigila() llena `_fbRows` si está vacío para que salga la lista de pedidos.
+- **v467 (12 dic, Máster):** candado del panel: con huella/Face ID activa ya NO se ve el PIN (solo el botón de huella). El PIN sale hasta que la huella falla 5 veces (`bioFallos()>=5`) o si el aparato no tiene huella. El cuadro "Usar PIN" de abajo es del celular, no de la app.
 
 ## Pendientes
 

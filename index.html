@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='466'</script>
+<script>window.ARBA_APPV='467'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3719,7 +3719,9 @@ function pantalla(box){const s=estado;let h='';
   else if(s==='pin-nuevo')h=`<h4>🔢 Crea el PIN de este celular</h4>${kp('lkP1','PIN de 6 números')}${kp('lkP2','Repite el PIN')}<button class="go" data-lk="pin" style="width:100%;margin-top:8px">Guardar PIN</button>`;
   else if(s==='bloqueado'){const esp=(+LS.g('arba-pinb')||0)-Date.now();
    const bOk=bioSi()&&bioFallos()<5;
-   h=`<h4>🔒 Panel bloqueado</h4><p class="note">${bOk?'Pon tu huella o tu cara, o escribe tu PIN.':bioSi()?'La huella no te reconoció 5 veces. Escribe tu PIN.':'Escribe tu PIN.'}</p>${bOk?'<button class="go" data-lk="bio" style="width:100%;margin-bottom:8px">👆 Usar huella / Face ID</button>':''}
+   /* v467: con huella activa NO se ve el PIN; solo sale cuando la huella falla 5 veces */
+   if(bOk)h=`<h4>🔒 Panel bloqueado</h4><p class="note">Pon tu huella o tu cara para entrar.</p><button class="go" data-lk="bio" style="width:100%;margin-bottom:8px">👆 Usar huella / Face ID</button>`;
+   else h=`<h4>🔒 Panel bloqueado</h4><p class="note">${bioSi()?'La huella no te reconoció 5 veces. Escribe tu PIN.':'Escribe tu PIN.'}</p>
    ${esp>0?`<p class="note" style="color:#ff8a80">Muchos intentos. Espera ${Math.ceil(esp/60000)} min.</p>`:kp('lkP','Tu PIN')+'<button class="go" data-lk="abrir" style="width:100%;margin-top:8px">Desbloquear</button>'}`}
   else if(s==='sin-reglas')h=`<p class="note" style="color:#ffd60a">⚠️ La seguridad extra todavía no está activa: falta publicar las reglas nuevas de Firebase. Mientras, tu panel sigue protegido por tu cuenta de Google.</p><button class="go" data-lk="pasar" style="width:100%">Continuar</button>`;
   else if(s==='error')h=`<p class="note">No pudimos revisar la seguridad. Revisa tu internet.</p><button class="sec" data-lk="recheck" style="width:100%">Reintentar</button>`;
@@ -3782,7 +3784,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-lk]'
     LS.s('arba-pin',await H(DEV+p1));marca();estado='bloqueado';ofrecerBio()}
   else if(a==='abrir'){const p=$b('#lkP').value;if((await H(DEV+p))===LS.g('arba-pin')){LS.d('arba-pinf');LS.d('arba-biof');marca();if(!bioSi()&&!LS.g('arba-bion'))ofrecerBio();else refrescar()}
     else{const n=fallos()+1;LS.s('arba-pinf',n);if(n>=5){LS.s('arba-pinb',Date.now()+5*60000);LS.d('arba-pinf')}msg('PIN incorrecto');pantalla(box)}}
-  else if(a==='bio'){try{await bioUsar();LS.d('arba-biof');LS.d('arba-pinf');marca();refrescar()}catch(er){const n=bioFallos()+1;LS.s('arba-biof',n);msg(n>=5?'La huella no te reconoció 5 veces. Entra con tu PIN.':'No te reconoció. Intenta otra vez o usa tu PIN.');pantalla(box)}}
+  else if(a==='bio'){try{await bioUsar();LS.d('arba-biof');LS.d('arba-pinf');marca();refrescar()}catch(er){const n=bioFallos()+1;LS.s('arba-biof',n);msg(n>=5?'La huella no te reconoció 5 veces. Entra con tu PIN.':'No te reconoció. Intenta otra vez.');pantalla(box)}}
   else if(a==='pasar'){estado='pasar';refrescar()}
  }catch(err){console.warn(err);msg(a==='bio'?'No se pudo con la huella, usa tu PIN':'No se pudo. Revisa tu internet e intenta otra vez.')}});
 async function ofrecerBio(){if(window.PublicKeyCredential&&!LS.g('arba-bio')){try{if(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()){if(confirm('¿Quieres entrar con tu huella o Face ID? Así ya no escribes el PIN cada vez.')){await bioCrear();LS.d('arba-biof');T().toast('Listo 👆 La próxima vez entras con tu huella o Face ID')}else LS.s('arba-bion','1')}}catch(e){}}refrescar()}
