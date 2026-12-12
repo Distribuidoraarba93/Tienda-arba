@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='467'</script>
+<script>window.ARBA_APPV='468'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -881,6 +881,15 @@ body.encat .amigos,body.dueno .amigos .x{display:none!important}
 .price s,.pprice s,.rel-p s,s{color:var(--mute)!important;opacity:.85}
 .ctag.nof,.tag.nof,.pchip.nof{background:#25a244!important;background-image:none!important;color:#fff!important}
 /* En tu panel y en la app de reparto, los botones de confirmar (aceptar, entregado) siguen en verde */
+/* v468: hoja del pedido simple y 📋 Ver pedido */#pPriv.pmin:not(.pver) .pxo{display:none!important}#pPriv:not(.pmin) #pMasB{display:none}
+#vpW{position:fixed;inset:0;z-index:2147482000;background:#0b1220;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}#vpW .vpb{max-width:560px;margin:0 auto;padding:16px 16px 40px}#vpW .vpback{color:#9ecbff;text-decoration:none;font-weight:700}
+#vpW .vph{display:flex;justify-content:space-between;align-items:center;gap:8px}#vpW .vph b{font:800 24px Poppins,system-ui}#vpW .vpn{font:700 18px Poppins,system-ui;margin:4px 0 6px}#vpW .vpn small{display:block;font-weight:600;opacity:.8;font-size:13px}
+#vpW h5{margin:18px 0 8px;font:800 15px Poppins,system-ui;color:#f4b400}#vpW .vpl{display:grid;gap:8px}#vpW .vpi{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;background:#16233a;border-radius:12px;padding:8px}
+#vpW .vpi img,#vpW .vpi i{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:26px}#vpW .vpi b{display:block;font:700 15px/1.25 Poppins,system-ui}#vpW .vpi small{opacity:.75;font-size:13px}
+#vpW .vpi em{font:800 18px Poppins,system-ui;font-style:normal;text-align:right;color:#f4b400}#vpW .vpi em span{display:block;font:700 13px Poppins,system-ui;color:#fff;opacity:.85}
+#vpW .vptot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:#f4b400;color:#152016}#vpW .vptot b{font:800 20px Poppins,system-ui}#vpW .vpant{margin-top:8px;color:#ffb74d;font-weight:700}
+#vpW .vpr{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}#vpW .vpr span{font-size:20px}#vpW .vpr small{display:block;opacity:.7;font-size:12.5px}#vpW .vpr b{font-weight:600;font-size:15px;word-break:break-word}#vpW .vpr a{color:#9ecbff;margin-left:6px}
+.pcb .pvpb{border-color:#4f8cff!important;color:#9ecbff!important;font-weight:700}
 /* (5 dic) Pedido abierto desde la app: sin lo de pegar mensaje; fotitos de lo que pidió */#pPriv.pdapp .pman{display:none!important}#pFotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:2px 0 4px}#pFotos .pf{position:relative;background:#fff;border-radius:12px;padding:4px 4px 5px;text-align:center}#pFotos .pf img,#pFotos .pf .pfx{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:8px}#pFotos .pf .pfx{display:grid;place-items:center;font-size:30px;background:#eef1f5}#pFotos .pf b{position:absolute;top:3px;right:3px;background:#f4b400;color:#152016;border-radius:999px;padding:1px 7px;font:800 14px Poppins,system-ui}#pFotos .pf small{display:block;color:#1b2433;font:600 10.5px/1.2 Poppins,system-ui;margin-top:3px;max-height:2.4em;overflow:hidden}
 .pcd .go,#pQuick .go,#repaW .go{background:#25a244!important;color:#fff!important}
 .hist button:not(.hv) .hring{background:conic-gradient(#7ed957,#f4b400,#7ed957)}
@@ -1384,9 +1393,9 @@ header .bar{position:relative}
       <button class="sec" data-st="cancel">Cancelar pedido</button>
       <button class="sec" data-reset style="grid-column:1/-1">Limpiar para otro pedido</button>
     </div>
-    <label>Tus datos bancarios (solo tú los ves, no salen en la tienda)<textarea id="pBanco" placeholder="Banco: …&#10;CLABE: …&#10;A nombre de: …"></textarea></label>
-    <button type="button" class="go" id="pBguarda" style="width:100%;margin-top:6px">💾 Guardar datos bancarios</button>
-    <p class="note" id="pBst"></p>
+    <label class="pxo">Tus datos bancarios (solo tú los ves, no salen en la tienda)<textarea id="pBanco" placeholder="Banco: …&#10;CLABE: …&#10;A nombre de: …"></textarea></label>
+    <button type="button" class="go pxo" id="pBguarda" style="width:100%;margin-top:6px">💾 Guardar datos bancarios</button>
+    <p class="note pxo" id="pBst"></p>
     </div>
   </div></div></div>
 <div class="modal" id="estado" role="dialog" aria-modal="true" aria-label="Estatus de tu pedido"><div class="box pbox"><button class="x" data-closee aria-label="Cerrar">×</button><div class="tx" id="estBox"></div></div></div>
@@ -1821,7 +1830,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.pay){pago=t.dataset.pay;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));$('#tarBox').hidden=pago!=='Tarjeta'}
   else if(t.dataset.tar){tar=t.dataset.tar;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
   else if(t.dataset.st)aviso(t.dataset.st);
-  else if('reset' in t.dataset){['pMsg','pPed','pTel','pNom','pLink','pTiempo'].forEach(id=>$('#'+id).value='');$('#pChk').textContent='';pK='';pp='';pe='';pT='';pA='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));{const pv=$('#pPriv'),f=$('#pFotos');if(pv)pv.classList.remove('pdapp');if(f){f.hidden=true;f.innerHTML=''}}toast('Listo para otro pedido')}
+  else if('reset' in t.dataset){['pMsg','pPed','pTel','pNom','pLink','pTiempo'].forEach(id=>$('#'+id).value='');$('#pChk').textContent='';pK='';pp='';pe='';pT='';pA='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));{const pv=$('#pPriv'),f=$('#pFotos');if(pv)pv.classList.remove('pdapp','pmin','pver');if(f){f.hidden=true;f.innerHTML=''}}toast('Listo para otro pedido')}
   else if(t.dataset.t){$('#pTiempo').value=t.dataset.t;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
   else if('closee' in t.dataset)estCerrar();
   else if(t.dataset.estver)estAbrir(t.dataset.estver);
@@ -2156,7 +2165,7 @@ function marcaEnv(){const p=$('#pPed').value.trim(),tel=digits($('#pTel').value)
 function pFotosPinta(){try{const f=$('#pFotos'),pv=$('#pPriv');if(!f)return;const L=(pI||[]).map(([k,n])=>{const it=item(k);return {n,it}});
   if(pv)pv.classList.toggle('pdapp',L.length>0);if(!L.length){f.hidden=true;f.innerHTML='';return}
   f.innerHTML=L.map(({n,it})=>`<div class="pf">${it&&it.p.img?`<img src="${esc(SRC(it.p.img))}" alt="" loading="lazy">`:'<div class="pfx">🛒</div>'}<b>×${esc(n)}</b><small>${esc(it?it.name:'Producto')}</small></div>`).join('');f.hidden=false}catch(e){console.warn('pFotos',e)}}
-function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSearchParams(location.hash.split('?')[1]||'');closeAll();history.replaceState(null,'',location.pathname+location.search+'#panel-arba');if(qs.get('p')){$('#pPed').value=qs.get('p');$('#pNom').value=qs.get('n')||'';$('#pTel').value=qs.get('t')||'';pp=qs.get('g')||'';pT=qs.get('T')||'';pA=qs.get('a')||'';pe=qs.get('e')||'';pK=(qs.get('k')||'').replace(/[^a-z0-9]/g,'');window.ARBA_PK=pK;pI=(qs.get('i')||'').split(',').filter(Boolean).map(s=>{const [k,n]=s.split('*');return [k,+n||1]});$('#pInv').hidden=true;$('#pInv').style.display='none';$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));$('#pResumen').textContent='Pedido '+qs.get('p')+(qs.get('n')?' · '+qs.get('n'):'')+(pT?' · '+pT:'')+(pp?' · '+pp:'');$('#pQuick').hidden=false;$('#pQuick').style.display='grid';setTimeout(marcaEnv,0);pFotosPinta()}else{$('#pQuick').hidden=true;$('#pQuick').style.display='none';const pv0=$('#pPriv');if(pv0)pv0.classList.remove('pdapp')}$('#panel').classList.add('on');$('#veil').classList.add('on');initBanco();if(qs.get('p'))setTimeout(()=>{const q=$('#pQuick');if(!q||q.hidden)return;/* En el Máster: al abrir un pedido se ve SOLO ese pedido (botones y datos bancarios), sin Patrocinios, Ventas, etc. */const pv=$('#pPriv'),fin=$('#pBst'),tx=$('#panel .tx');if(window.ARBA_SOLO&&pv&&fin&&tx&&fin.parentElement===pv&&q.parentElement===pv){document.querySelectorAll('.dsolo-x').forEach(e=>e.classList.remove('dsolo-x'));let t=$('#soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedido';Array.from(tx.children).forEach(c=>{if(c!==pv&&c!==t)c.classList.add('dsolo-x')});let v=false;Array.from(pv.children).forEach(c=>{if(c===q)v=true;if(!v)c.classList.add('dsolo-x');if(c===fin)v=false});$('#panel').classList.add('solo','conTit');const bx=$('#panel .box');if(bx)bx.scrollTop=0}else q.scrollIntoView({block:'start'})},400)}}
+function route(){if(location.hash.indexOf('#panel-arba')===0){const qs=new URLSearchParams(location.hash.split('?')[1]||'');closeAll();history.replaceState(null,'',location.pathname+location.search+'#panel-arba');if(qs.get('p')){$('#pPed').value=qs.get('p');$('#pNom').value=qs.get('n')||'';$('#pTel').value=qs.get('t')||'';pp=qs.get('g')||'';pT=qs.get('T')||'';pA=qs.get('a')||'';pe=qs.get('e')||'';pK=(qs.get('k')||'').replace(/[^a-z0-9]/g,'');window.ARBA_PK=pK;pI=(qs.get('i')||'').split(',').filter(Boolean).map(s=>{const [k,n]=s.split('*');return [k,+n||1]});$('#pInv').hidden=true;$('#pInv').style.display='none';$('#pTiempo').value='';$('#pLink').value='';document.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('on'));$('#pResumen').textContent='Pedido '+qs.get('p')+(qs.get('n')?' · '+qs.get('n'):'')+(pT?' · '+pT:'')+(pp?' · '+pp:'');$('#pQuick').hidden=false;$('#pQuick').style.display='grid';setTimeout(marcaEnv,0);pFotosPinta();try{pSimple(qs)}catch(e){console.warn('pSimple',e)}}else{$('#pQuick').hidden=true;$('#pQuick').style.display='none';const pv0=$('#pPriv');if(pv0)pv0.classList.remove('pdapp','pmin','pver')}$('#panel').classList.add('on');$('#veil').classList.add('on');initBanco();if(qs.get('p'))setTimeout(()=>{const q=$('#pQuick');if(!q||q.hidden)return;/* En el Máster: al abrir un pedido se ve SOLO ese pedido (botones y datos bancarios), sin Patrocinios, Ventas, etc. */const pv=$('#pPriv'),fin=$('#pBst'),tx=$('#panel .tx');if(window.ARBA_SOLO&&pv&&fin&&tx&&fin.parentElement===pv&&q.parentElement===pv){document.querySelectorAll('.dsolo-x').forEach(e=>e.classList.remove('dsolo-x'));let t=$('#soloTit');if(!t){t=document.createElement('h4');t.id='soloTit';t.style.margin='4px 0 6px';tx.insertBefore(t,tx.firstChild)}t.textContent='📋 Pedido';Array.from(tx.children).forEach(c=>{if(c!==pv&&c!==t)c.classList.add('dsolo-x')});let v=false;Array.from(pv.children).forEach(c=>{if(c===q)v=true;if(!v)c.classList.add('dsolo-x');if(c===fin)v=false});$('#panel').classList.add('solo','conTit');const bx=$('#panel .box');if(bx)bx.scrollTop=0}else q.scrollIntoView({block:'start'})},400)}}
 /* ===== ESTATUS DEL PEDIDO =====
    El dueño manda desde el panel un link con el estatus; el cliente lo abre y ve en qué va su pedido.
    Los pedidos del cliente se guardan en su celular (arba-pedidos) para que los vuelva a ver con "📍 Mi pedido". */
@@ -2337,9 +2346,61 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
   <div class="pcm"><b>${esc(r.T||'')}</b> · ${esc(r.g||'')} · ${ent}${r.fa?(r.fe?' · 🧾 Factura subida ✅':' · 🧾 Pide factura'):''}</div>
   ${pedCp(r)}${r.rp?`<div class="pcm" style="color:#7ed957">🚚 Repartidor contestó: ${esc(r.rp)}</div>`:''}<div class="pcl">${pedVisto(r)}${pushBadge(r)}</div>
   ${fut?'':`<div class="pcw">${tarde?'⏰ ':'🕒 '}${ms?hace(ms):''}</div>`}
-  <div class="pcb">${sgB}${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
+  <div class="pcb">${sgB}<button type="button" class="sec pvpb" data-vped="${esc(r.id)}" style="grid-column:1/-1">📋 Ver pedido</button>${['aceptado','pagado'].includes(r.s)?(r.wc?`<button type="button" class="sec" disabled style="opacity:.7">✅ Confirmación enviada</button>`:`<button type="button" class="sec" data-pconf="${esc(r.id)}">💬 Confirmar por WhatsApp</button>`):''}<button type="button" class="sec" data-fbabre="${esc(r.id)}">Abrir</button></div>
   <details class="pmas" data-pmas="${esc(r.id)}"${(window.ARBA_PMAS||new Set()).has(r.id)?' open':''}><summary>⚙️ Más opciones${pedRepSel(r)&&!(window.ARBA_ASIG&&window.ARBA_ASIG.de(r.id))?' · <b style="color:#ffb74d">falta repartidor</b>':''}</summary>${mas}</details></div>`}
 window.ARBA_PMAS=window.ARBA_PMAS||new Set();
+/* v468: 📋 Ver pedido: hoja limpia solo para leer lo que pidió (fotos, cantidades, precios, entrega, notas, factura). Solo Máster */
+const vpNum=t=>parseFloat(String(t||'').replace(/,/g,'').replace(/[^\d.]/g,''))||0;
+function verPedido(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
+  const L=(r.i||'').split(',').filter(Boolean).map(x=>{const [k,c]=x.split('*');const it=item(k);return {k,c:+c||1,it}});
+  let sum=0,cot=false;L.forEach(l=>{if(!l.it||l.it.pr==null){cot=true;return}l.u=upI(l.it,l.c);sum+=l.u*l.c});
+  const Tn=vpNum(r.T),conPr=!cot&&Tn>0&&Math.abs(sum-Tn)<0.06;
+  const [cl,nom]=ESTC[r.s]||ESTC.recibido,ent=r.e==='Paso a recoger'?'🏠 Pasa a recoger':r.e==='Punto medio'?'📍 Punto medio':'🚚 A domicilio';
+  const dia=r.pg?new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}):'';
+  const fila=(ic,t,v)=>v?`<div class="vpr"><span>${ic}</span><div><small>${t}</small><b>${v}</b></div></div>`:'';
+  const tel=String(r.tel||'').replace(/\D/g,'');
+  const w=document.createElement('div');w.id='vpW';
+  w.innerHTML=`<div class="vpb"><p style="margin:0 0 8px"><a href="#" data-vpx class="vpback">← Regresar</a></p>
+   <div class="vph"><b>${esc(pedN(r.p||''))}</b><span class="pst ${cl}">${nom}</span></div>
+   <div class="vpn">${esc(r.n||'')}${r.cn?'<small>🏪 '+esc(String(r.cn).split(' · ')[0])+'</small>':''}</div>
+   <h5>🛒 Lo que pidió (${L.reduce((a,l)=>a+l.c,0)} pzas)</h5>
+   <div class="vpl">${L.map(l=>`<div class="vpi">${l.it&&l.it.p.img?`<img src="${esc(SRC(l.it.p.img))}" alt="" loading="lazy">`:'<i>🛒</i>'}<div><b>${esc(l.it?l.it.name:'Producto ('+l.k+')')}</b>${conPr?`<small>${l.c} × ${esc(fmt(l.u))}</small>`:(l.it&&l.it.pr==null?'<small>Por cotizar</small>':'')}</div><em>×${l.c}${conPr?`<span>${esc(fmt(Math.round(l.u*l.c*100)/100))}</span>`:''}</em></div>`).join('')||'<p class="note">Sin productos</p>'}</div>
+   ${conPr?'':`<p class="note">${cot?'Lleva productos por cotizar.':'Precio especial de cliente:'} el total es el del pedido.</p>`}
+   <div class="vptot"><span>Total</span><b>${esc(r.T||'—')}</b></div>
+   ${r.a&&antDe(r)?`<div class="vpant">💳 Anticipo 35%: <b>${esc(r.a)}</b></div>`:''}
+   <h5>📦 Entrega y pago</h5>
+   ${fila('🚚','Entrega',ent.replace(/^\S+\s/,''))}${fila('📅','Día',dia?esc(dia)+(r.pf?' · '+esc(r.pf):''):'')}
+   ${r.d?fila('📍','Dirección',esc(r.d)+` <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.d)}" target="_blank" rel="noopener">Ver en mapa</a>`):''}
+   ${fila('💰','Pago',esc(r.g||''))}
+   <h5>👤 Cliente</h5>
+   ${fila('👤','Nombre',esc(r.n||''))}${tel?fila('📱','WhatsApp',`<a href="https://wa.me/52${tel.slice(-10)}" target="_blank" rel="noopener">${esc(r.tel)}</a>`):''}
+   ${r.no?fila('📝','Notas',esc(r.no)):''}${r.fa?fila('🧾','Factura',esc(r.fa)):''}
+   ${r.v?fila('🤝','Vendedor',esc(r.v)):''}
+   <button type="button" class="go" data-vpab="${esc(r.id)}" style="width:100%;margin-top:14px">Abrir para trabajarlo</button>
+   <button type="button" class="sec" data-vpx style="width:100%;margin-top:8px">Cerrar</button></div>`;
+  document.body.appendChild(w)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-vped]');if(a){e.preventDefault();verPedido(a.dataset.vped);return}
+  if(e.target.closest('[data-vpx]')){e.preventDefault();const w=document.querySelector('#vpW');if(w)w.remove();return}
+  const b=e.target.closest('[data-vpab]');if(b){const w=document.querySelector('#vpW');if(w)w.remove();const t=document.createElement('button');t.dataset.fbabre=b.dataset.vpab;t.hidden=true;document.body.appendChild(t);t.click();t.remove()}});
+/* v468: hoja del pedido más limpia: solo los botones que tocan según el pago y el estatus; lo demás en ⚙️ Más opciones. El tiempo de entrega se llena solo. */
+function pSimple(qs){const pv=$('#pPriv');if(!pv)return;const p=qs.get('p'),r=(window._fbRows||[]).find(x=>x.p===p),g=String(qs.get('g')||(r&&r.g)||''),s=r?r.s:'';
+  pv.classList.add('pmin');pv.classList.remove('pver');
+  const tr=/transfer/i.test(g),lk=/link/i.test(g),tj=/tarjeta|terminal/i.test(g),nada=!tr&&!lk&&!tj&&!/efectivo/i.test(g),rec=(qs.get('e')||'')==='Paso a recoger';
+  const ver={ok:false,cancel:false,verif:false,no:false,trans:tr||nada,link:lk||nada,terminal:tj||nada,pago:(tr||lk)&&s!=='entregado'&&s!=='cancelado',
+    camino:!r||(!rec&&['aceptado','pagado'].includes(s)),listo:!r||(rec&&['aceptado','pagado'].includes(s)),entregado:!r||['camino','listo'].includes(s),factura:!!(r&&r.fa)};
+  pv.querySelectorAll('.pbtns [data-st]').forEach(b=>b.classList.toggle('pxo',!ver[b.dataset.st]));
+  pv.querySelectorAll('.pbtns [data-reset]').forEach(b=>b.classList.add('pxo'));
+  const lb=$('#pLink')&&$('#pLink').closest('label');if(lb)lb.classList.toggle('pxo',!(lk||nada));
+  let mb=$('#pMasB');if(!mb){mb=document.createElement('button');mb.type='button';mb.id='pMasB';mb.className='sec';mb.style.gridColumn='1/-1';pv.querySelector('.pbtns').appendChild(mb)}
+  mb.textContent='⚙️ Más opciones';
+  /* Tiempo de entrega automático (solo pedidos nuevos y si está vacío) */
+  const tm=$('#pTiempo');if(tm&&!tm.value.trim()&&r&&r.s==='recibido'){let t='';
+    if(r.pg){const hoy=hoyStr();t=r.pg===hoy?'hoy':'el '+new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'});if(r.pf)t+=', '+r.pf}
+    else{const esp=(pI||[]).some(([k])=>{const it=item(k);return it&&ANTIC(it.p)}),d=new Date(),h=d.getHours();let n=esp?(h<20?1:2):(h<14?0:1);
+      const f=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);if(f.getDay()===0){f.setDate(f.getDate()+1);n++}
+      t=n===0?'hoy':n===1?'mañana de 6 am a 3 pm':'el '+f.toLocaleDateString('es-MX',{weekday:'long'})+' de 6 am a 3 pm'}
+    tm.value=t}}
+document.addEventListener('click',e=>{if(!e.target.closest('#pMasB'))return;const pv=$('#pPriv');if(!pv)return;const on=pv.classList.toggle('pver');e.target.closest('#pMasB').textContent=on?'▲ Menos opciones':'⚙️ Más opciones'});
 /* v411: a domicilio abajo del mínimo: tú decides si se lleva */
 function pedMin(r){try{if(['Paso a recoger','Punto medio'].includes(r.e)||['entregado','cancelado'].includes(r.s))return '';const t=parseFloat(String(r.T||'').replace(/,/g,'').replace(/[^\d.]/g,''));if(!t||t>=130)return '';
   return `<div class="pcm" style="color:#ffb74d;font-weight:800;opacity:1">⚠️ A domicilio abajo del mínimo (130 pesos): tú decides si se lleva</div>`}catch(e){return ''}}
@@ -6126,7 +6187,8 @@ const L=[
   {id:'facAdm',a:()=>vis('#facAdm'),c:()=>clk('#facAdm [data-facadmx]')},
   {id:'fgaW',a:()=>vis('#fgaW'),c:()=>clk('#fgaW [data-fgawx]')},
   {id:'pzW',a:()=>!!$('#pzW'),c:()=>clk('#pzW [data-pzx]')},
-  {id:'edPed',a:()=>vis('#edPed'),c:()=>clk('#edPed [data-epx]')}];
+  {id:'edPed',a:()=>vis('#edPed'),c:()=>clk('#edPed [data-epx]')},
+  {id:'vpW',a:()=>!!$('#vpW'),c:()=>clk('#vpW [data-vpx]')||$('#vpW').remove()}];
 const P=[];let salta=0;
 const enPanel=()=>location.hash.indexOf('#panel-arba')===0;
 const k=id=>L.find(x=>x.id===id);
@@ -6160,6 +6222,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const CAPAS=[
   /* v390: ventanita de PIN (en lugar de huella) */
   {a:()=>!!$('#pinW'),c:()=>clk('#pinW [data-pnx]')||$('#pinW').remove()},
+  {a:()=>!!$('#vpW'),c:()=>$('#vpW').remove()},
   {a:()=>!!$('#docW'),c:()=>$('#docW').remove()},
   {a:()=>!!$('#crFW'),c:()=>{const w=$('#crFW');if(w._cierra)w._cierra();else w.remove()}},
   /* ❓ Guía rápida: de un tema regresa a la lista; de la lista cierra */

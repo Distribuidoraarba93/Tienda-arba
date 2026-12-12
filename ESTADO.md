@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 11 dic 2026, 9:00 am · versión de la app **467**
+Actualizado: 11 dic 2026, 9:00 am · versión de la app **468**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -187,6 +187,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v465 (11 dic, Máster):** el botón grande de Pedidos ignora un segundo toque en 2.5 s (al aceptar, el mismo botón cambia a "va en camino" y el doble toque lo mandaba en camino; pasó con el #790 de Carboneras).
 - **v466 (11 dic, Máster):** en 🧾 Hacer factura (factura.html) botón 📲 Mandar a su app: guarda el XML en sessionStorage `arba-fac-xml`, regresa al Máster, abre 📊 Facturas y ganancia con ese XML (`ARBA_FGAXML`) y directo la lista ¿A qué pedido la subo?. vigila() llena `_fbRows` si está vacío para que salga la lista de pedidos.
 - **v467 (12 dic, Máster):** candado del panel: con huella/Face ID activa ya NO se ve el PIN (solo el botón de huella). El PIN sale hasta que la huella falla 5 veces (`bioFallos()>=5`) o si el aparato no tiene huella. El cuadro "Usar PIN" de abajo es del celular, no de la app.
+- **v468 (12 dic, Máster):** 📋 Ver pedido en cada tarjeta (`#vpW`, en `L` y `CAPAS`): fotos, cantidad, precio por pieza y subtotal (solo si la suma cuadra con el total; si no, "precio especial"), total, anticipo, entrega, día, dirección con mapa, pago, cliente, notas, factura. Hoja del pedido simple (`pSimple`, clase `pmin` en `#pPriv`): solo botones según pago y estatus; sin duplicados de Aceptar/Cancelar; lo demás y datos bancarios en ⚙️ Más opciones (`#pMasB`, clase `pxo`). Tiempo de entrega se llena solo en pedidos nuevos (programado: su día; especiales con `ANTIC`: siguiente día de reparto; lo demás: hoy antes de 2 pm; domingo se brinca).
 
 ## Pendientes
 
