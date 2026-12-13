@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 12 dic 2026, 6:15 pm · versión de la app **471**
+Actualizado: 12 dic 2026, 6:15 pm · versión de la app **472**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -191,6 +191,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v469 (12 dic, BORRADOR `PAG_PUB=false`, lo ve Máster o `?pagoprueba=1`):** pasos del pedido según cómo paga (`estPasos`, `o.g` guardado en `arba-pedidos` al pedir: t transferencia/link, e efectivo/terminal, c crédito). Efectivo: Recibido → Aceptado → En camino → Entregado y pagado. Transferencia: igual que antes + botón "📎 Ya pagué: mandar mi comprobante" (WhatsApp; Arturo le pone Pagado). Crédito: … → Entregado → 💳 Pago a crédito (vence según plazo). Botón "💳 A crédito" al pedir solo si `creditos/{código}` está on (`ARBA_CRCHK`, evento `arba-cr`); a crédito no lleva anticipo. 💳 Créditos (Máster, ya publicado): plazo por cliente `pl` (botón Cambiar, sin plazo = 15), vencimiento FIFO (`ARBA_VENC`), vencidos en rojo y arriba. Estado de cuenta del cliente: "Próximo pago … antes del …" (borrador). Sin cambios de reglas ni servidor. PUBLICADO en v470 (`PAG_PUB=true`).
 - **v470 (12 dic):** pasos por forma de pago PUBLICADOS. Reparto: al tocar Entregado, si le tocaba cobrar (`co.t` efectivo/tarjeta/recibir/depósito, o sin cobro y pago en efectivo/terminal) pregunta "¿Te pagó?"; si no: `pp:true` en `pedidos` + solicitud `t:'aviso'` "⏳ No pagó" (te llega aviso). Máster: tarjeta "⏳ quedó a deber" + botón ✅ Ya me pagó (`pp:false`). Cliente: último paso "Entregado · pago pendiente" (no en crédito). Reglas de Firestore con `pp` SUBIDAS por Arturo el 12 dic, 9:45 am (Deploy complete). Storage rules (v464) siguen sin subir. Crédito: Arturo quiere por ahora solo Carboneras (revisar en 💳 Créditos que sea el único).
 - **v471 (12 dic):** factura Diplas F128727. León 7x7, 8x8 y Dart 16MJ32 ya estaban; Arturo pidió NO bajar precios (se quedan). Tapa Dart 32RL caja 10/50 ya estaba en borrador (ai2, sin cambio). Nuevo en **borrador**: Cuchillo mediano blanco Inix (x28, 15%, clave SAT de la factura); costo en lote `2026-12-12a`. Falta foto.
+- **v472 (12 dic):** ai2 ahora dice "de unicel" en nombre y descripción (Arturo).
 
 ## Pendientes
 
