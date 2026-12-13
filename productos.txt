@@ -1109,6 +1109,15 @@ foto: spork
 dibujo: palillo
 descripción: Cuchara y tenedor en una sola pieza, de plástico desechable.
 
+Cuchillo mediano blanco Inix
+id: x28
+sat: 52151503
+borrador: sí
+precio: 247.59 pesos
+presentación: Caja con 1,000 piezas
+dibujo: palillo
+descripción: Cuchillo mediano de plástico blanco desechable.
+
 Tenedores desechables
 id: dp20
 sat: 52151503
