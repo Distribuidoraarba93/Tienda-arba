@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='474'</script>
+<script>window.ARBA_APPV='475'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9307,7 +9307,7 @@ function semanaHTML(){const t=T(),hoy=new Date().getDay();
 const CB={base:[['t1:0','Normal'],['t2','Mantequilla'],['t7:0','Integral'],['t6','Burrito'],['t3:1','Buñuelo grande']],
           lado:[['f1','Frijol 800 g'],['r1:0','Pay individual'],['r3','Buñuelos listos'],['a52','Valentina']],
           extra:[['','Nada más'],['r1:1','Pay grande'],['f1','Otro frijol'],['t3:0','Buñuelo chico']]};
-let cb={b:'t1:0',n:2,l:'f1',x:''};
+let cb={b:'t1:0',n:1,l:'f1',x:''};
 const vale=k=>{if(!k)return true;const it=T().item(k);return !!(it&&it.pr!=null&&!ago(it.p.id))};
 function ops(lista,sel,camp){return lista.filter(([k])=>vale(k)).map(([k,nom])=>{const pr=k?kPr(k):null,im=k?kImg(k):'';
   return `<button type="button" class="mop${sel===k?' on':''}" data-mcb="${camp}" data-k="${k}">${im?`<img src="${im}" alt="" loading="lazy">`:'<span style="display:block;font-size:34px;padding:18px 0">✋</span>'}${esc(nom)}${pr!=null?`<small>${T().fmt(pr)}</small>`:''}</button>`}).join('')}
