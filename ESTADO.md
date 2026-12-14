@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 14 dic 2026, 1 am · versión de la app **477**
+Actualizado: 14 dic 2026, 1 am · versión de la app **478**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -197,6 +197,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v475 (14 dic, borrador):** Arma tu combo empieza en 1 paquete (antes 2), para que el cliente no pida de más sin querer (Arturo).
 - **v476 (14 dic, PUBLICADO):** t5 montado sube: jumbo 8 pesos, jumbo chica 8 pesos, chica 5.50 pesos (descripción, clip y traducción al inglés también). A los clientes de negocio con precio especial en su lista les sale el normal tachado + su precio (`negBase`, ya existía). Pendiente: Arturo revisa en 💲 Precios que cada lista tenga sus precios especiales de montado (si no, les sale el nuevo). t15 (paquete 20 de Maravilla) no se tocó.
 - **v477 (14 dic, borrador):** Menú ARBA abre solo en el índice; al tocar una sección se ve solo esa (`ver(n)`, secciones con `hidden`, `#menW.sub`). Botón de arriba "← Índice" y atrás del celular regresan al índice (entrada nueva en `CAPAS` antes de la de `#menW`); otra vez atrás cierra. Se quitó el contador "N de M". Probado con Playwright.
+- **v478 (14 dic, borrador):** índice del Menú en dos bloques: "🫓 Tortillería Los 2 Carnales" (verde: Nuevos, Semana ARBA, Arma tu combo, Tortillas, Repostería, Combos; lista `TORT`) y "📦 Desechables y más" (lo demás). En cada producto de la lista hay botón ➕ amarillo (`data-madd`, agrega 1 con `add`, respeta mínimos y agotados) o "Elegir" si tiene opciones o es por cotizar (abre el producto). Probado con Playwright. Siguientes ideas que Arturo vio: botón Compartir menú por WhatsApp y terminar promos/precio de combo.
 
 ## Pendientes
 

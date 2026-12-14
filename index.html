@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='477'</script>
+<script>window.ARBA_APPV='478'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9224,10 +9224,19 @@ body.menon{overflow:hidden}
 #menW h2.mh{font-style:italic;font-weight:800;font-size:26px;color:var(--mi);margin:6px 0 10px;text-transform:uppercase;letter-spacing:.3px;line-height:1.05}
 #menW h2.mh::after{content:'';display:block;width:56px;height:4px;border-radius:9px;background:#f4b400;margin-top:6px}
 #menW .mhero{display:block;width:100%;max-width:340px;margin:0 auto 12px;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 10px 24px #0006}
-#menW .mrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--ml);background:none;text-align:left;color:var(--mi);font-family:inherit}
-#menW .mrow .mn{flex:1;min-width:0}#menW .mrow .mn b{display:block;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.2px}#menW .mrow .mn small{display:block;font-size:11.5px;color:var(--mm);margin-top:1px}
-#menW .mrow .mp{font-weight:800;font-size:14px;color:#f4b400;white-space:nowrap;text-align:right}#menW .mrow .mp small{display:block;font-weight:600;font-size:10.5px;color:#7ed957}
-#menW .mrow img{width:48px;height:48px;object-fit:cover;border-radius:12px;flex:none;background:#fff}
+#menW .mrow{display:flex;align-items:center;gap:8px;width:100%;border-bottom:1px solid var(--ml)}
+#menW .mrb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 0;border:0;background:none;text-align:left;color:var(--mi);font-family:inherit}
+#menW .mmas{flex:none;min-width:44px;height:44px;border:0;border-radius:50%;background:#f4b400;color:#152016;font:800 18px Poppins,sans-serif;display:grid;place-items:center}
+#menW .mmas.mesc{border-radius:99px;font-size:12px;padding:0 10px;background:transparent;color:#f4b400;border:2px solid #f4b400}
+#menW .mmas.ok{background:#7ed957}
+#menW .mgr{margin:16px 0 8px;padding:12px;border-radius:16px;text-align:left}
+#menW .mgr h3{margin:0 0 10px;font-weight:800;font-style:italic;font-size:19px;color:#fff;line-height:1.15}
+#menW .mgr h3 small{display:block;font-style:normal;font-weight:500;font-size:12px;opacity:.85;margin-top:2px}
+#menW .mgr.gt{background:linear-gradient(150deg,#0b6b35,#0a4a26)}#menW .mgr.gt .mind button{background:#00000033;border-color:#7ed95755;color:#fff}
+#menW .mgr.gd{background:var(--bg,#0d1828);border:1px solid var(--ml)}
+#menW .mrb .mn{flex:1;min-width:0}#menW .mrb .mn b{display:block;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.2px}#menW .mrb .mn small{display:block;font-size:11.5px;color:var(--mm);margin-top:1px}
+#menW .mrb .mp{font-weight:800;font-size:14px;color:#f4b400;white-space:nowrap;text-align:right}#menW .mrb .mp small{display:block;font-weight:600;font-size:10.5px;color:#7ed957}
+#menW .mrb img{width:48px;height:48px;object-fit:cover;border-radius:12px;flex:none;background:#fff}
 #menW .mtag{display:inline-block;background:#0b6b35;color:#fff;font-size:9.5px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:5px;vertical-align:middle;text-transform:uppercase}
 #menW .mpill{display:inline-block;border:0;border-radius:99px;background:#0b6b35;color:#fff;font:700 12px Poppins,sans-serif;padding:7px 14px;margin-top:12px}
 /* portada */
@@ -9333,10 +9342,14 @@ function bannersHTML(){const t=T();const L=t.P.filter(p=>p.img&&!ago(p.id)&&p.ta
 function catHTML(c){const t=T(),L=t.P.filter(p=>p.cat===c);if(!L.length)return '';
  const h=L.find(p=>p.img&&!ago(p.id));
  const rows=L.map(p=>{const m=t.minPr(p);let my='';if(p.my)my=`mayoreo ${t.fmt(p.my[1])}`;else if(p.v&&p.v.some(o=>o.my)){const o=p.v.find(o=>o.my);my=`mayoreo ${t.fmt(o.my[1])}`}
-   return `<button type="button" class="mrow" data-open="${p.id}">${img(p)?`<img src="${img(p)}" alt="" loading="lazy">`:''}<span class="mn"><b>${esc(p.n)}${p.tag?`<span class="mtag">${esc(p.tag)}</span>`:''}${ago(p.id)?'<span class="mtag" style="background:#999">Agotado</span>':''}</b>${p.u?`<small>${esc(p.u)}</small>`:''}</span><span class="mp">${precioTxt(p)}${my?`<small>${my}</small>`:''}</span></button>`}).join('');
+   /* v478: ➕ agrega directo; si tiene opciones o es por cotizar, abre el producto para escoger */
+   const ag=ago(p.id),dir=!ag&&!p.v&&m!=null;
+   const mas=ag?'':`<button type="button" class="mmas${dir?'':' mesc'}" ${dir?`data-madd="${p.id}" aria-label="Agregar ${esc(p.n)}"`:`data-open="${p.id}" aria-label="Escoger ${esc(p.n)}"`}>${dir?'➕':'Elegir'}</button>`;
+   return `<div class="mrow"><button type="button" class="mrb" data-open="${p.id}">${img(p)?`<img src="${img(p)}" alt="" loading="lazy">`:''}<span class="mn"><b>${esc(p.n)}${p.tag?`<span class="mtag">${esc(p.tag)}</span>`:''}${ag?'<span class="mtag" style="background:#999">Agotado</span>':''}</b>${p.u?`<small>${esc(p.u)}</small>`:''}</span><span class="mp">${precioTxt(p)}${my?`<small>${my}</small>`:''}</span></button>${mas}</div>`}).join('');
  return {h:`<h2 class="mh">${esc(c)}</h2>${h?`<img class="mhero" src="${img(h)}" alt="" loading="lazy">`:''}${rows}`,ic:L.length}}
 
 let PAGS=[];
+const TORT=['nue','sem','cmb','cTortillas','cRepostería','cCombos'];
 function arma(){const t=T(),CATS=(t.CATS||[]).filter(c=>c!=='Todos');PAGS=[];
  const ban=bannersHTML();
  PAGS.push({id:'ind',ic:'📖',n:'Índice',side:'Menú'});
@@ -9348,7 +9361,8 @@ function arma(){const t=T(),CATS=(t.CATS||[]).filter(c=>c!=='Todos');PAGS=[];
  CATS.forEach(c=>{const x=catHTML(c);if(x)PAGS.push({id:'c'+c,ic:IC[c]||'📦',n:c,side:c,h:x.h,cuenta:x.ic})});
  const M=PAGS.length;
  PAGS[0].h=`<img class="mlogo" src="img/logo.webp?v=2" alt="Distribuidora ARBA"><h1>MENÚ</h1><p>Distribuidora ARBA · Tortillería Los 2 Carnales<br>Pide por la app o al WhatsApp 614 107 7999</p>
-  <div class="mind">${PAGS.slice(1).map((p,i)=>`<button type="button" data-mgo="${i+1}"><i>${p.ic}</i>${esc(p.n)}<small>›</small></button>`).join('')}</div>`;
+  ${[['gt','🫓 Tortillería Los 2 Carnales','Tortillas, combos y promos'],['gd','📦 Desechables y más','Para tu negocio y tu casa']].map(([g,tt,sb])=>{const B=PAGS.map((p,i)=>({p,i})).filter(({p,i})=>i>0&&(TORT.includes(p.id)?'gt':'gd')===g);
+   return B.length?`<div class="mgr ${g}"><h3>${tt}<small>${sb}</small></h3><div class="mind">${B.map(({p,i})=>`<button type="button" data-mgo="${i}"><i>${p.ic}</i>${esc(p.n)}<small>›</small></button>`).join('')}</div></div>`:''}).join('')}`;
  return PAGS.map((p,i)=>`<section class="mpg${i===0?' port':''}" id="mpg${i}"${i?' hidden':''}><div class="mside"><span>${esc(p.side)}</span></div>${p.h}${i>0?'<div><button type="button" class="mpill" data-mgo="0">← IR AL ÍNDICE</button></div>':''}</section>`).join('')}
 
 function abre(){const t=T();if(!t||!t.P){alert('La tienda todavía está cargando');return}estilo();
@@ -9370,6 +9384,7 @@ document.addEventListener('click',e=>{
  const w=e.target.closest('#menW');if(!w)return;
  const b=e.target.closest('button');if(!b)return;
  if('mx' in b.dataset){if(w.classList.contains('sub'))ver(0);else cierra();return}
+ if(b.dataset.madd){const t=T();t.add(b.dataset.madd,1);b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='➕'},1200);try{t.toast('✅ Agregado al carrito')}catch(er){}return}
  if('mcar' in b.dataset){try{T().openDrawer()}catch(er){}return}
  if(b.dataset.mgo!=null){ver(b.dataset.mgo);return}
  if(b.dataset.mcb){cb[b.dataset.mcb]=b.dataset.k;repintaCombo();return}
