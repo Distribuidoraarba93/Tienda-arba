@@ -159,10 +159,10 @@ mínimo: 10
 paso: 5
 foto: tortilla-montado
 dibujo: tortilla
-descripción: Tortillas de harina grandes para montados. Jumbo de 35 a 38 cm (6 pesos la pieza), chica de 28 a 30 cm (4 pesos con 50 centavos la pieza) y jumbo chica de 28 a 30 cm, más gruesa (7 pesos la pieza). Tortillería Los 2 Carnales.
-opción: Jumbo · 35 a 38 cm | 6 pesos
-opción: Chica · 28 a 30 cm | 4.5 pesos
-opción: Jumbo chica · 28 a 30 cm, más gruesa | 7 pesos
+descripción: Tortillas de harina grandes para montados. Jumbo de 35 a 38 cm (8 pesos la pieza), chica de 28 a 30 cm (5 pesos con 50 centavos la pieza) y jumbo chica de 28 a 30 cm, más gruesa (8 pesos la pieza). Tortillería Los 2 Carnales.
+opción: Jumbo · 35 a 38 cm | 8 pesos
+opción: Chica · 28 a 30 cm | 5.5 pesos
+opción: Jumbo chica · 28 a 30 cm, más gruesa | 8 pesos
 
 Tortillas de harina integrales
 id: t7

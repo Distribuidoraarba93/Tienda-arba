@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 14 dic 2026, 1 am · versión de la app **475**
+Actualizado: 14 dic 2026, 1 am · versión de la app **476**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -195,6 +195,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v473 (13 dic, BORRADOR `MENU_PUB=false`):** 🎬 Menú ARBA estilo Cinépolis (Arturo mandó fotos del menú de Cinépolis VIP). Ventana `#menW` (en `CAPAS`, atrás la cierra; `ARBA_MENU_ABRE/CIERRA`), botón `#menEnt` arriba de Categorías solo para Máster o `?menuprueba=1`; nunca abre solo. Páginas con "N de M": índice, Lo nuevo (banners de productos con etiqueta Nuevo/Navidad), Semana ARBA (lun mantequilla, mar buñuelo, mié Combo Burrero, jue integral, vie taco 50, sáb pay grande; EJEMPLOS con precios reales de hoy, sin descuentos), Arma tu combo (tortillas × paquetes + acompañante + extra; total = suma de precios reales; agrega cada producto al carrito) y una página por categoría (foto grande + lista con precio y mayoreo; tocar abre el producto). Probado con Playwright. Falta: que Arturo lo vea y decida días/promos y si el combo lleva precio especial; publicar con `MENU_PUB=true`.
 - **v474 (14 dic, sigue BORRADOR):** el Menú ARBA ahora entra por un círculo "📖 Menú" al inicio de la fila de clips (`#hist`, con etiqueta morada BORRADOR solo mientras `MENU_PUB=false`); se quitó la barra de arriba de Categorías. Colores cambiados a los de la tienda: fondo azul oscuro, verde de la marca (franja lateral, contador, botones), precios en amarillo, Semana ARBA en morado (promos) y Arma tu combo en verde. Usa las variables `--card/--ink/--line` para que también se vea en modo claro. Arturo está indeciso: plan sugerido = dejarlo de botón extra, enseñarlo a 2-3 clientes con `?menuprueba=1` y luego decidir.
 - **v475 (14 dic, borrador):** Arma tu combo empieza en 1 paquete (antes 2), para que el cliente no pida de más sin querer (Arturo).
+- **v476 (14 dic, PUBLICADO):** t5 montado sube: jumbo 8 pesos, jumbo chica 8 pesos, chica 5.50 pesos (descripción, clip y traducción al inglés también). A los clientes de negocio con precio especial en su lista les sale el normal tachado + su precio (`negBase`, ya existía). Pendiente: Arturo revisa en 💲 Precios que cada lista tenga sus precios especiales de montado (si no, les sale el nuevo). t15 (paquete 20 de Maravilla) no se tocó.
 
 ## Pendientes
 
