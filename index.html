@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='476'</script>
+<script>window.ARBA_APPV='477'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6292,6 +6292,7 @@ const CAPAS=[
   {a:()=>on('#modal'),c:()=>{$('#modal').classList.remove('on');veil()}},
   {a:()=>on('#drawer'),c:()=>{$('#drawer').classList.remove('on');veil()}},
   /* v473: 🎬 Menú ARBA (borrador) */
+  {a:()=>{const w=$('#menW');return !!(w&&w.classList.contains('sub'))},c:()=>{window.ARBA_MENU_VER&&window.ARBA_MENU_VER(0)}},
   {a:()=>!!$('#menW'),c:()=>{window.ARBA_MENU_CIERRA?window.ARBA_MENU_CIERRA():$('#menW').remove()}},
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
   {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
@@ -9214,8 +9215,9 @@ body.menon{overflow:hidden}
 #menW .mback{background:#0b6b35;color:#fff}#menW .mtop b{flex:1;font-size:14px;text-align:center}
 #menW .mcar{background:#f4b400;color:#152016}
 #menW .mbor{background:#7c3aed;color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;margin-left:4px;vertical-align:middle}
-#menW .msc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:10px 10px calc(20px + env(safe-area-inset-bottom))}
-#menW .mpg{position:relative;scroll-snap-align:start;background:var(--mk);color:var(--mi);border:1px solid var(--ml);margin:0 0 12px;border-radius:20px;padding:18px 46px 18px 14px;min-height:60vh;overflow:hidden}
+#menW .msc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(20px + env(safe-area-inset-bottom))}
+#menW .mpg[hidden]{display:none!important}
+#menW .mpg{position:relative;background:var(--mk);color:var(--mi);border:1px solid var(--ml);margin:0 0 12px;border-radius:20px;padding:18px 46px 18px 14px;min-height:60vh;overflow:hidden}
 #menW .mside{position:absolute;top:0;right:0;bottom:0;width:34px;background:linear-gradient(#0b6b35,#0a4a26);display:flex;align-items:flex-start;justify-content:center;padding-top:16px}
 #menW .mside span{writing-mode:vertical-rl;color:#fff;font-weight:600;font-size:16px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 #menW .mnum{position:sticky;top:8px;z-index:3;display:inline-block;margin:-6px 0 6px -4px;background:#0b6b35e6;color:#fff;font-weight:700;font-size:18px;padding:4px 14px;border-radius:99px;border:1px solid #7ed95766;backdrop-filter:blur(4px)}
@@ -9346,24 +9348,30 @@ function arma(){const t=T(),CATS=(t.CATS||[]).filter(c=>c!=='Todos');PAGS=[];
  CATS.forEach(c=>{const x=catHTML(c);if(x)PAGS.push({id:'c'+c,ic:IC[c]||'📦',n:c,side:c,h:x.h,cuenta:x.ic})});
  const M=PAGS.length;
  PAGS[0].h=`<img class="mlogo" src="img/logo.webp?v=2" alt="Distribuidora ARBA"><h1>MENÚ</h1><p>Distribuidora ARBA · Tortillería Los 2 Carnales<br>Pide por la app o al WhatsApp 614 107 7999</p>
-  <div class="mind">${PAGS.slice(1).map((p,i)=>`<button type="button" data-mgo="${i+1}"><i>${p.ic}</i>${esc(p.n)}<small>${i+2}</small></button>`).join('')}</div>`;
- return PAGS.map((p,i)=>`<section class="mpg${i===0?' port':''}" id="mpg${i}"><span class="mnum">${i+1} de ${M}</span><div class="mside"><span>${esc(p.side)}</span></div>${p.h}${i>0?'<div><button type="button" class="mpill" data-mgo="0">IR AL ÍNDICE</button></div>':''}</section>`).join('')}
+  <div class="mind">${PAGS.slice(1).map((p,i)=>`<button type="button" data-mgo="${i+1}"><i>${p.ic}</i>${esc(p.n)}<small>›</small></button>`).join('')}</div>`;
+ return PAGS.map((p,i)=>`<section class="mpg${i===0?' port':''}" id="mpg${i}"${i?' hidden':''}><div class="mside"><span>${esc(p.side)}</span></div>${p.h}${i>0?'<div><button type="button" class="mpill" data-mgo="0">← IR AL ÍNDICE</button></div>':''}</section>`).join('')}
 
 function abre(){const t=T();if(!t||!t.P){alert('La tienda todavía está cargando');return}estilo();
  let w=document.getElementById('menW');if(w)w.remove();w=document.createElement('div');w.id='menW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Menú');
  w.innerHTML=`<div class="mtop"><button type="button" class="mback" data-mx>← Regresar</button><b>Menú ARBA${MENU_PUB?'':'<span class="mbor">🙈 Borrador</span>'}</b><button type="button" class="mcar" data-mcar>🛒</button></div><div class="msc">${arma()}</div>`;
  document.body.appendChild(w);document.body.classList.add('menon')}
 function cierra(){const w=document.getElementById('menW');if(w)w.remove();document.body.classList.remove('menon')}
-window.ARBA_MENU_ABRE=abre;window.ARBA_MENU_CIERRA=cierra;
+/* v477: el menú abre en el índice; al tocar una sección sale solo esa (ya no 17 hojas seguidas). Atrás / "← Índice" regresa al índice. */
+function ver(n){const w=document.getElementById('menW');if(!w)return;n=+n||0;
+ w.querySelectorAll('.mpg').forEach((s,i)=>{s.hidden=i!==n});w.classList.toggle('sub',n>0);w.dataset.pg=n;
+ const bk=w.querySelector('.mback');if(bk)bk.textContent=n>0?'← Índice':'← Regresar';
+ const t=w.querySelector('.mtop b');if(t)t.firstChild.textContent=n>0&&PAGS[n]?PAGS[n].n:'Menú ARBA';
+ const sc=w.querySelector('.msc');if(sc)sc.scrollTop=0}
+window.ARBA_MENU_ABRE=abre;window.ARBA_MENU_CIERRA=cierra;window.ARBA_MENU_VER=ver;
 const repintaCombo=()=>{const b=document.getElementById('menCb');if(b)b.outerHTML=comboHTML()};
 
 document.addEventListener('click',e=>{
  const en=e.target.closest('#menEnt');if(en){abre();return}
  const w=e.target.closest('#menW');if(!w)return;
  const b=e.target.closest('button');if(!b)return;
- if('mx' in b.dataset){cierra();return}
+ if('mx' in b.dataset){if(w.classList.contains('sub'))ver(0);else cierra();return}
  if('mcar' in b.dataset){try{T().openDrawer()}catch(er){}return}
- if(b.dataset.mgo!=null){const s=document.getElementById('mpg'+b.dataset.mgo);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.mgo!=null){ver(b.dataset.mgo);return}
  if(b.dataset.mcb){cb[b.dataset.mcb]=b.dataset.k;repintaCombo();return}
  if(b.dataset.mcbn){cb.n=Math.max(1,Math.min(20,cb.n+(+b.dataset.mcbn)));repintaCombo();return}
  if('mcbadd' in b.dataset){const t=T();[[cb.b,cb.n],[cb.l,1],[cb.x,1]].forEach(([k,n])=>{if(k&&vale(k))t.add(k,n)});t.toast('🎁 Combo agregado al carrito');return}
