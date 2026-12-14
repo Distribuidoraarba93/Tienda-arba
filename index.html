@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='472'</script>
+<script>window.ARBA_APPV='473'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6291,6 +6291,8 @@ const CAPAS=[
   {a:()=>on('#ab'),c:()=>{clk('#abX')||$('#ab').classList.remove('on')}},
   {a:()=>on('#modal'),c:()=>{$('#modal').classList.remove('on');veil()}},
   {a:()=>on('#drawer'),c:()=>{$('#drawer').classList.remove('on');veil()}},
+  /* v473: 🎬 Menú ARBA (borrador) */
+  {a:()=>!!$('#menW'),c:()=>{window.ARBA_MENU_CIERRA?window.ARBA_MENU_CIERRA():$('#menW').remove()}},
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
   {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
   /* App de reparto: desde Precios u otra pestaña, atrás regresa a Entregas (no se sale de la app) */
@@ -9190,5 +9192,189 @@ if(document.readyState!=='loading')ini();else document.addEventListener('DOMCont
 #notaHoja .nhH{display:flex;justify-content:space-between;align-items:center;font-size:18px}#notaHoja .nhA{opacity:.8;margin:6px 0 10px}#notaHoja .nhI{border:1px solid #ffffff25;border-radius:14px;padding:10px;margin-bottom:12px}
 #notaHoja .nhF{display:block;min-height:120px;background:#ffffff10;border-radius:10px;overflow:hidden;text-align:center}#notaHoja .nhF span{display:block;padding:40px 0;opacity:.8}#notaHoja .nhF img{width:100%;display:block}
 #notaHoja .nhT{display:flex;flex-direction:column;gap:2px;margin:8px 0}#notaHoja .nhT b{font-size:18px}#notaHoja .nhW{color:#ffb74d;font-weight:700}#notaHoja .nhB{display:flex;gap:8px}#notaHoja .nhB button{flex:1;padding:12px;font-weight:800}</style>
+<script>
+/* v473 (BORRADOR MENU_PUB=false): 🎬 Menú estilo Cinépolis. Páginas con contador "N de M": portada e índice, Nuevos (banners grandes),
+   Semana ARBA (promo por día, con los precios reales de hoy), Arma tu combo (suma precios reales; el precio de combo lo decide Arturo)
+   y una página por categoría (foto grande + lista con precios). Solo lo ve el Máster (botón arriba de Categorías) o la tienda con ?menuprueba=1.
+   Nunca se abre solo. Ventana #menW en CAPAS (atrás del celular la cierra). Para publicar: MENU_PUB=true. */
+(function(){
+const MENU_PUB=false;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+try{const u=new URLSearchParams(location.search);if(u.get('menuprueba')==='1')LS('arba-menuprueba','1');if(u.get('menuprueba')==='0')LS('arba-menuprueba',null)}catch(e){}
+const puede=()=>MENU_PUB||(window.ARBA_YO&&window.ARBA_YO())||LS('arba-menuprueba')==='1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=`
+#menEnt{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(120deg,#1b1240,#0b1f4d);color:#fff;font:700 15px Poppins,sans-serif;text-align:left;box-shadow:0 6px 18px #0b1f4d55}
+#menEnt i{font-style:normal;font-size:26px}#menEnt small{display:block;font-weight:500;font-size:11.5px;opacity:.8}#menEnt em{margin-left:auto;font-style:normal;background:#f4b400;color:#152016;border-radius:99px;padding:4px 10px;font-size:12px}
+body.menon{overflow:hidden}
+#menW{position:fixed;inset:0;z-index:45;background:#111;display:flex;flex-direction:column;font-family:Poppins,sans-serif}
+#menW .mtop{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#111;color:#fff}
+#menW .mtop button{border:0;border-radius:99px;font:700 14px Poppins,sans-serif;padding:8px 12px}
+#menW .mback{background:#fff;color:#111}#menW .mtop b{flex:1;font-size:14px;text-align:center;opacity:.9}
+#menW .mcar{background:#f4b400;color:#152016}
+#menW .mbor{background:#7c3aed;color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;margin-left:4px;vertical-align:middle}
+#menW .msc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:0 8px calc(20px + env(safe-area-inset-bottom))}
+#menW .mpg{position:relative;scroll-snap-align:start;background:#efefef;color:#4a4a4a;margin:0 0 10px;border-radius:4px;padding:18px 46px 18px 16px;min-height:60vh;overflow:hidden}
+#menW .mside{position:absolute;top:0;right:0;bottom:0;width:34px;background:#6b6b6b;display:flex;align-items:flex-start;justify-content:center;padding-top:16px}
+#menW .mside span{writing-mode:vertical-rl;color:#fff;font-weight:500;font-size:17px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+#menW .mnum{position:sticky;top:8px;z-index:3;display:inline-block;margin:-6px 0 6px -6px;background:#9e9e9ecc;color:#fff;font-weight:700;font-size:20px;padding:4px 16px;border-radius:99px;backdrop-filter:blur(4px)}
+#menW h2.mh{font-style:italic;font-weight:800;font-size:26px;color:#555;margin:6px 0 10px;text-transform:uppercase;letter-spacing:.3px;line-height:1.05}
+#menW .mhero{display:block;width:100%;max-width:340px;margin:0 auto 10px;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 10px 14px #0002)}
+#menW .mrow{display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;border:0;border-bottom:1px solid #d6d6d6;background:none;text-align:left;color:#555;font-family:inherit}
+#menW .mrow .mn{flex:1;min-width:0}#menW .mrow .mn b{display:block;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.2px}#menW .mrow .mn small{display:block;font-size:11.5px;color:#777;margin-top:1px}
+#menW .mrow .mp{font-weight:700;font-size:14px;color:#333;white-space:nowrap;text-align:right}#menW .mrow .mp small{display:block;font-weight:500;font-size:10.5px;color:#8a7440}
+#menW .mrow img{width:46px;height:46px;object-fit:contain;mix-blend-mode:multiply;flex:none}
+#menW .mtag{display:inline-block;background:#b59a5a;color:#fff;font-size:9.5px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:5px;vertical-align:middle;text-transform:uppercase}
+#menW .mgold{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#b59a5a;color:#fff;font-weight:800;font-style:italic;font-size:13px;text-align:center;line-height:1.05;flex:none}
+#menW .mpill{display:inline-block;border:0;border-radius:99px;background:#b59a5a;color:#fff;font:700 12px Poppins,sans-serif;padding:6px 12px;margin-top:10px}
+/* portada */
+#menW .mpg.port{background:#fff;text-align:center;padding:24px 46px 24px 16px}
+#menW .port img.mlogo{width:150px;height:auto;margin:8px auto 4px;display:block}
+#menW .port h1{font-weight:800;font-style:italic;font-size:30px;color:#0b1f4d;margin:4px 0}
+#menW .port p{font-size:13px;color:#666;margin:4px 0 14px}
+#menW .mind{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+#menW .mind button{border:1px solid #ddd;background:#f6f6f6;border-radius:12px;padding:10px;font:600 13px Poppins,sans-serif;color:#333;display:flex;gap:8px;align-items:center}
+#menW .mind button i{font-style:normal;font-size:20px}#menW .mind button small{margin-left:auto;color:#999;font-weight:500}
+/* banners */
+#menW .mban{position:relative;display:block;width:100%;border:0;border-radius:22px;overflow:hidden;background:#0d0d0d;color:#fff;text-align:center;padding:20px 14px 0;margin:0 0 12px;font-family:inherit}
+#menW .mban .ring{position:absolute;top:-34px;right:-34px;width:110px;height:110px;border-radius:50%;border:2px solid #f4b400}
+#menW .mban .ring b{position:absolute;top:52px;left:6px;transform:rotate(38deg);font-size:13px;letter-spacing:2px;color:#fff}
+#menW .mban h3{font-style:italic;font-weight:300;font-size:15px;letter-spacing:2px;margin:6px 0 0;text-transform:uppercase;opacity:.9}
+#menW .mban h4{font-weight:800;font-size:28px;line-height:1.05;margin:2px 0 4px;color:#f4b400;text-transform:uppercase}
+#menW .mban p{font-size:12.5px;opacity:.8;margin:0 6px}
+#menW .mban img{display:block;width:78%;max-width:300px;margin:8px auto 0;aspect-ratio:1/1;object-fit:cover;border-radius:16px 16px 0 0}
+#menW .mban .mbpr{position:absolute;left:12px;bottom:12px;background:#f4b400;color:#152016;font-weight:800;border-radius:99px;padding:6px 12px;font-size:14px}
+/* semana */
+#menW .msem{background:linear-gradient(160deg,#2a1763,#0b1f4d 55%,#0a1838);border-radius:22px;color:#fff;padding:18px 14px;text-align:center}
+#menW .msem h3{font-style:italic;font-weight:800;font-size:30px;line-height:1;margin:0 0 4px}
+#menW .msem .sub{font-size:11.5px;opacity:.8;margin:0 0 6px}
+#menW .mdia{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#fff;padding:12px 2px;border-bottom:1px solid #ffffff22;text-align:left;font-family:inherit}
+#menW .mdia img{width:76px;height:76px;object-fit:cover;border-radius:14px;flex:none;background:#fff}
+#menW .mdia .mdt{flex:1;min-width:0}#menW .mdia small{display:block;font-size:11px;letter-spacing:1px;opacity:.85;text-transform:uppercase}
+#menW .mdia b{display:block;font-weight:700;font-size:19px;text-transform:uppercase;line-height:1.05}
+#menW .mdia em{display:block;font-style:normal;font-size:11px;opacity:.75;margin-top:2px}
+#menW .mdia .mpr{display:block;font-weight:300;font-style:italic;font-size:24px;line-height:1.1;margin-top:2px;color:#f4b400}
+#menW .mdia.hoy{background:#ffffff14;border-radius:14px;padding:12px 8px}
+#menW .mdia.hoy small::after{content:' · HOY';color:#f4b400;font-weight:700}
+#menW .mfine{font-size:10px;opacity:.65;margin:10px 0 0;line-height:1.3}
+/* combo */
+#menW .mcb{background:linear-gradient(160deg,#0b1f4d,#123a8a);border-radius:22px;color:#fff;padding:18px 14px}
+#menW .mcb h3{font-weight:300;font-size:13px;letter-spacing:3px;margin:0;text-transform:uppercase}
+#menW .mcb h4{font-weight:800;font-size:40px;line-height:.95;margin:2px 0 10px}#menW .mcb h4 span{background:linear-gradient(90deg,#ff6b6b,#f4b400);-webkit-background-clip:text;background-clip:text;color:transparent}
+#menW .mcb .paso{margin:12px 0 6px;color:#f4b400;font-weight:700;font-size:14px}
+#menW .mops{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#menW .mop{flex:none;width:104px;border:2px solid #ffffff33;border-radius:14px;background:#ffffff10;color:#fff;padding:6px;font:600 11.5px Poppins,sans-serif;text-align:center}
+#menW .mop img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#fff;margin-bottom:4px}
+#menW .mop small{display:block;color:#f4b400;font-weight:700;margin-top:2px}
+#menW .mop.on{border-color:#f4b400;background:#f4b40026}
+#menW .mqty{display:flex;align-items:center;gap:10px}#menW .mqty button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#0b1f4d;font:800 20px Poppins,sans-serif}#menW .mqty b{font-size:20px;min-width:30px;text-align:center}
+#menW .mtot{margin-top:14px;background:#ffffff14;border-radius:14px;padding:10px 12px;font-size:13px}
+#menW .mtot b{font-size:22px;color:#f4b400}
+#menW .madd{width:100%;margin-top:10px;border:0;border-radius:14px;background:#f4b400;color:#152016;font:800 16px Poppins,sans-serif;padding:14px}
+@media(min-width:761px){#menW .msc{max-width:760px;margin:0 auto;width:100%}}
+`;
+let ESTI=null;
+function estilo(){if(ESTI)return;ESTI=document.createElement('style');ESTI.textContent=css;document.head.appendChild(ESTI)}
+const T=()=>window.ARBA_T;
+const prod=id=>{const t=T();return t&&t.P.find(p=>p.id===id)};
+const img=p=>p&&p.img?(/^data:|^https?:/.test(p.img)?p.img:'img/'+(/\.(webp|jpe?g|png)$/i.test(p.img)?p.img:p.img+'.webp')):'';
+const precioTxt=p=>{const t=T(),m=t.minPr(p);if(m==null)return 'Cotizar';return (p.v&&p.v.length>1&&p.v.some(o=>o.pr!==m)?'desde ':'')+t.fmt(m)};
+const kPr=k=>{const it=T().item(k);return it&&it.pr!=null?it.pr:null};
+const kNom=k=>{const it=T().item(k);return it?it.name:''};
+const kImg=k=>{const it=T().item(k);if(!it)return '';const o=it.p.v&&it.vi!=null?it.p.v[it.vi]:null;return o&&o.img?img({img:o.img}):img(it.p)};
+const ago=id=>{try{return T().agot(id)}catch(e){return false}};
+
+/* ---- Semana ARBA (ejemplo con precios reales de hoy). d = día de la semana (1 lunes … 6 sábado) ---- */
+const SEM=[
+ {d:1,dia:'Lunes de',t:'Mantequilla',id:'t2',may:1},
+ {d:2,dia:'Martes de',t:'Buñuelo',id:'t3',k:'t3:1'},
+ {d:3,dia:'Miércoles',t:'Burrero',id:'k1'},
+ {d:4,dia:'Jueves',t:'Integral',id:'t7',k:'t7:0',may:1},
+ {d:5,dia:'Viernes',t:'Taquero',id:'t4',k:'t4:2'},
+ {d:6,dia:'Sábado de',t:'Pay casero',id:'r1',k:'r1:1'}];
+function semanaHTML(){const t=T(),hoy=new Date().getDay();
+ const L=SEM.map(s=>{const p=prod(s.id);if(!p||ago(s.id))return '';let pr='',det='';
+   if(s.may&&p.my){pr=t.fmt(p.my[1]);det='Desde '+p.my[0]+' paquetes, cada uno'}
+   else if(s.may&&s.k&&p.v){const o=p.v[+s.k.split(':')[1]];if(o&&o.my){pr=t.fmt(o.my[1]);det='Desde '+o.my[0]+' paquetes, cada uno'}else{pr=o&&o.pr!=null?t.fmt(o.pr):'';det=o?o.n:''}}
+   else if(s.k){pr=kPr(s.k)!=null?t.fmt(kPr(s.k)):'';det=kNom(s.k).replace(p.n,'').trim()}
+   else{pr=precioTxt(p);det=p.an&&t.minPr(p)<p.an?'Antes '+t.fmt(p.an):''}
+   return `<button type="button" class="mdia${s.d===hoy?' hoy':''}" data-open="${p.id}">${img(p)?`<img src="${img(p)}" alt="" loading="lazy">`:''}<span class="mdt"><small>${s.dia}</small><b>${esc(s.t)}</b>${det?`<em>${esc(det)}</em>`:''}<span class="mpr">${pr}</span></span></button>`}).join('');
+ return `<div class="msem"><h3>SEMANA<br>ARBA</h3><p class="sub">Una promo para cada día de reparto</p>${L}
+  <p class="mfine">🙈 Borrador: son ejemplos con tus precios de hoy (mayoreo, combos y paquetes). Tú escoges qué día va cada producto y si lleva descuento. Los especiales se piden con un día de anticipación.</p></div>`}
+
+/* ---- Arma tu combo: el precio es la suma real; el precio de combo lo decide Arturo ---- */
+const CB={base:[['t1:0','Normal'],['t2','Mantequilla'],['t7:0','Integral'],['t6','Burrito'],['t3:1','Buñuelo grande']],
+          lado:[['f1','Frijol 800 g'],['r1:0','Pay individual'],['r3','Buñuelos listos'],['a52','Valentina']],
+          extra:[['','Nada más'],['r1:1','Pay grande'],['f1','Otro frijol'],['t3:0','Buñuelo chico']]};
+let cb={b:'t1:0',n:2,l:'f1',x:''};
+const vale=k=>{if(!k)return true;const it=T().item(k);return !!(it&&it.pr!=null&&!ago(it.p.id))};
+function ops(lista,sel,camp){return lista.filter(([k])=>vale(k)).map(([k,nom])=>{const pr=k?kPr(k):null,im=k?kImg(k):'';
+  return `<button type="button" class="mop${sel===k?' on':''}" data-mcb="${camp}" data-k="${k}">${im?`<img src="${im}" alt="" loading="lazy">`:'<span style="display:block;font-size:34px;padding:18px 0">✋</span>'}${esc(nom)}${pr!=null?`<small>${T().fmt(pr)}</small>`:''}</button>`}).join('')}
+function comboHTML(){const t=T();
+ ['b','l'].forEach(c=>{const L=c==='b'?CB.base:CB.lado;if(!vale(cb[c])){const f=L.find(([k])=>vale(k));cb[c]=f?f[0]:''}});if(!vale(cb.x))cb.x='';
+ const tot=(kPr(cb.b)||0)*cb.n+(kPr(cb.l)||0)+(cb.x?kPr(cb.x)||0:0);
+ return `<div class="mcb" id="menCb"><h3>¡Elige tu antojo!</h3><h4>ARMA TU<br><span>COMBO</span></h4>
+  <div class="paso">1 · Tus tortillas</div><div class="mops">${ops(CB.base,cb.b,'b')}</div>
+  <div class="paso">¿Cuántos paquetes?</div><div class="mqty"><button type="button" data-mcbn="-1" aria-label="Menos">−</button><b>${cb.n}</b><button type="button" data-mcbn="1" aria-label="Más">+</button></div>
+  <div class="paso">2 · Para acompañar</div><div class="mops">${ops(CB.lado,cb.l,'l')}</div>
+  <div class="paso">3 · ¿Algo más?</div><div class="mops">${ops(CB.extra,cb.x,'x')}</div>
+  <div class="mtot">Tu combo: <b>${t.fmt(tot)}</b><br><small>🙈 Borrador: es la suma de tus precios de hoy (el mayoreo se aplica solo en el carrito). Tú decides si el combo lleva precio especial.</small></div>
+  <button type="button" class="madd" data-mcbadd>🛒 Agregar mi combo</button></div>`}
+
+/* ---- Banners de productos nuevos ---- */
+function bannersHTML(){const t=T();const L=t.P.filter(p=>p.img&&!ago(p.id)&&p.tag&&/nuev|navid|temporada/i.test(p.tag)).slice(0,5);
+ if(!L.length)return '';
+ return L.map(p=>`<button type="button" class="mban" data-open="${p.id}"><span class="ring"><b>NUEVO</b></span><h3>${esc(p.tag)}</h3><h4>${esc(p.n)}</h4><p>${esc((p.u||'').slice(0,70))}</p><img src="${img(p)}" alt="" loading="lazy"><span class="mbpr">${precioTxt(p)}</span></button>`).join('')}
+
+/* ---- Una página por categoría ---- */
+function catHTML(c){const t=T(),L=t.P.filter(p=>p.cat===c);if(!L.length)return '';
+ const h=L.find(p=>p.img&&!ago(p.id));
+ const rows=L.map(p=>{const m=t.minPr(p);let my='';if(p.my)my=`mayoreo ${t.fmt(p.my[1])}`;else if(p.v&&p.v.some(o=>o.my)){const o=p.v.find(o=>o.my);my=`mayoreo ${t.fmt(o.my[1])}`}
+   return `<button type="button" class="mrow" data-open="${p.id}">${img(p)?`<img src="${img(p)}" alt="" loading="lazy">`:''}<span class="mn"><b>${esc(p.n)}${p.tag?`<span class="mtag">${esc(p.tag)}</span>`:''}${ago(p.id)?'<span class="mtag" style="background:#999">Agotado</span>':''}</b>${p.u?`<small>${esc(p.u)}</small>`:''}</span><span class="mp">${precioTxt(p)}${my?`<small>${my}</small>`:''}</span></button>`}).join('');
+ return {h:`<h2 class="mh">${esc(c)}</h2>${h?`<img class="mhero" src="${img(h)}" alt="" loading="lazy">`:''}${rows}`,ic:L.length}}
+
+let PAGS=[];
+function arma(){const t=T(),CATS=(t.CATS||[]).filter(c=>c!=='Todos');PAGS=[];
+ const ban=bannersHTML();
+ PAGS.push({id:'ind',ic:'📖',n:'Índice',side:'Menú'});
+ if(ban)PAGS.push({id:'nue',ic:'✨',n:'Nuevos',side:'Nuevos',h:`<h2 class="mh">Lo nuevo</h2>${ban}`});
+ PAGS.push({id:'sem',ic:'📅',n:'Semana ARBA',side:'Promos',h:semanaHTML()});
+ PAGS.push({id:'cmb',ic:'🎁',n:'Arma tu combo',side:'Combos',h:comboHTML()});
+ const IC={'Combos':'🎁','Tortillas':'🫓','Contenedores':'🍱','Vasos':'🥤','Bowls y envases':'🥣','Servilletas y empaque':'🧻','Higiene y varios':'🧤','Abarrotes':'🛒','Bebidas':'🧃','Limpieza':'🧽','Botanas':'🍿','Dulces':'🍭','Repostería':'🧁'};
+ const orden=['Tortillas','Repostería','Combos'];CATS.sort((a,b)=>{const r=x=>{const i=orden.indexOf(x);return i<0?9:i};return r(a)-r(b)});
+ CATS.forEach(c=>{const x=catHTML(c);if(x)PAGS.push({id:'c'+c,ic:IC[c]||'📦',n:c,side:c,h:x.h,cuenta:x.ic})});
+ const M=PAGS.length;
+ PAGS[0].h=`<img class="mlogo" src="img/logo.webp?v=2" alt="Distribuidora ARBA"><h1>MENÚ</h1><p>Distribuidora ARBA · Tortillería Los 2 Carnales<br>Pide por la app o al WhatsApp 614 107 7999</p>
+  <div class="mind">${PAGS.slice(1).map((p,i)=>`<button type="button" data-mgo="${i+1}"><i>${p.ic}</i>${esc(p.n)}<small>${i+2}</small></button>`).join('')}</div>`;
+ return PAGS.map((p,i)=>`<section class="mpg${i===0?' port':''}" id="mpg${i}"><span class="mnum">${i+1} de ${M}</span><div class="mside"><span>${esc(p.side)}</span></div>${p.h}${i>0?'<div><button type="button" class="mpill" data-mgo="0">IR AL ÍNDICE</button></div>':''}</section>`).join('')}
+
+function abre(){const t=T();if(!t||!t.P){alert('La tienda todavía está cargando');return}estilo();
+ let w=document.getElementById('menW');if(w)w.remove();w=document.createElement('div');w.id='menW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Menú');
+ w.innerHTML=`<div class="mtop"><button type="button" class="mback" data-mx>← Regresar</button><b>Menú ARBA${MENU_PUB?'':'<span class="mbor">🙈 Borrador</span>'}</b><button type="button" class="mcar" data-mcar>🛒</button></div><div class="msc">${arma()}</div>`;
+ document.body.appendChild(w);document.body.classList.add('menon')}
+function cierra(){const w=document.getElementById('menW');if(w)w.remove();document.body.classList.remove('menon')}
+window.ARBA_MENU_ABRE=abre;window.ARBA_MENU_CIERRA=cierra;
+const repintaCombo=()=>{const b=document.getElementById('menCb');if(b)b.outerHTML=comboHTML()};
+
+document.addEventListener('click',e=>{
+ const en=e.target.closest('#menEnt');if(en){abre();return}
+ const w=e.target.closest('#menW');if(!w)return;
+ const b=e.target.closest('button');if(!b)return;
+ if('mx' in b.dataset){cierra();return}
+ if('mcar' in b.dataset){try{T().openDrawer()}catch(er){}return}
+ if(b.dataset.mgo!=null){const s=document.getElementById('mpg'+b.dataset.mgo);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.mcb){cb[b.dataset.mcb]=b.dataset.k;repintaCombo();return}
+ if(b.dataset.mcbn){cb.n=Math.max(1,Math.min(20,cb.n+(+b.dataset.mcbn)));repintaCombo();return}
+ if('mcbadd' in b.dataset){const t=T();[[cb.b,cb.n],[cb.l,1],[cb.x,1]].forEach(([k,n])=>{if(k&&vale(k))t.add(k,n)});t.toast('🎁 Combo agregado al carrito');return}
+});
+/* Botón de entrada: solo Máster (o ?menuprueba=1), arriba de Categorías. Nunca abre nada solo. */
+function pon(){const h=document.getElementById('catHome');if(!h)return;const ya=document.getElementById('menEnt');
+ if(!puede()){if(ya)ya.remove();return}if(ya)return;estilo();
+ const b=document.createElement('button');b.type='button';b.id='menEnt';b.innerHTML=`<i>🎬</i><span>Menú ARBA<small>${MENU_PUB?'Promos, combos y todo el catálogo':'Borrador · solo lo ves tú'}</small></span><em>Ver</em>`;
+ h.insertBefore(b,h.firstChild)}
+if(document.readyState!=='loading')setTimeout(pon,300);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,300));
+setTimeout(pon,2500);addEventListener('arba-auth',()=>setTimeout(pon,200));
+})();
+</script>
 </body>
 </html>
