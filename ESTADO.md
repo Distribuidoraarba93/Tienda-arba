@@ -217,7 +217,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
 **Que Arturo pruebe o decida:**
-- v484 🎁 Premios: SUBIR servidor y reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only functions,firestore:rules --project distribuidora-arba`). Probar con un pedido real hecho en la app (Entregado → elegir en 🎡 Premios → ver 🎁 en su siguiente pedido). Decidir probabilidades y publicar (`PREMIOS_PUB=true`); al publicar, agregar aviso push "🎁 Elige tu premio" y que el descuento se aplique (hoy el Máster lo respeta a mano).
+- v484 🎁 Premios: servidor y reglas SUBIDOS por Arturo (15 dic, 7:35 am). Probar con un pedido real hecho en la app (Entregado → elegir en 🎡 Premios → ver 🎁 en su siguiente pedido). Decidir probabilidades y publicar (`PREMIOS_PUB=true`); al publicar, agregar aviso push "🎁 Elige tu premio" y que el descuento se aplique (hoy el Máster lo respeta a mano).
 - v464: subir reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only firestore:rules,storage --project distribuidora-arba`), probar 📸 en Vista de repartidor y decir si se publica (`NOTAF_PUB=true`).
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
