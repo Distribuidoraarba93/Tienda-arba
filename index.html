@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='481'</script>
+<script>window.ARBA_APPV='482'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9444,7 +9444,7 @@ window.ARBA_DESC_CALC=calcula;
    Invita a pedir con anticipación (los especiales se piden un día antes) y abre el Combo Navideño (k2). Se quita solo después del 25 de diciembre.
    Solo Máster o ?menuprueba=1 mientras sea borrador. Para publicar: RELOJ_PUB=true. */
 (function(){
-const RELOJ_PUB=false;
+const RELOJ_PUB=true;
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const puede=()=>RELOJ_PUB||(window.ARBA_YO&&window.ARBA_YO())||LS('arba-menuprueba')==='1';
 const css=`#navR{position:relative;overflow:hidden;margin:0 0 12px;padding:22px 14px 26px;border-radius:20px;border:3px solid #f4c542;background:radial-gradient(circle at 85% 20%,#e0393955,transparent 45%),linear-gradient(160deg,#c62828,#8e1414 60%,#5c0b0b);color:#fff;font-family:Poppins,sans-serif;box-shadow:0 8px 22px #0007,inset 0 0 30px #0004}

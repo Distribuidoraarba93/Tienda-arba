@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 14 dic 2026, 1 am · versión de la app **481**
+Actualizado: 14 dic 2026, 1 am · versión de la app **482**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -201,6 +201,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v479 (14 dic, BORRADOR `DESC_PUB=false`):** 🎉 descuento por pedido variado (Arturo). Grupos: Tortillas (cat Tortillas y Combos), Acompañantes (Repostería, f1, a52), Desechables (Contenedores, Vasos, Bowls, Servilletas, Higiene), Limpieza y abarrotes (lo demás). 2 grupos = 3 %, 3+ = 5 %, calculado SOLO sobre lo que no es tortilla/combo (decisión de Arturo: la tortilla casi no deja a mayoreo). No aplica con liga de negocio (`ARBA_NEG`). Caja morada `#descV` arriba del carrito (Máster o `?menuprueba=1`), con aviso de qué agregar para subir. **Todavía no cambia el total ni el pedido**: al publicar, conectar `ARBA_DESC_CALC()` al submit (`tot`, mensaje de WhatsApp, `T` del pendiente, `ARBA_COLPEND`) y a lo que el Máster cobra. Probado con Playwright.
 - **v480 (14 dic, BORRADOR `RELOJ_PUB=false`):** 🎄 reloj de Navidad (`#navR`) arriba de la fila de clips: días, horas, min y seg para el 25 de dic con la hora del celular, copos animados (se apagan con reducir movimiento), mensaje de pedir con anticipación y botón al Combo Navideño (k2). Solo en diciembre; se quita solo el 26. Máster o `?menuprueba=1`.
 - **v481 (14 dic, borrador):** reloj de Navidad más navideño (Arturo): tarjeta roja con borde dorado, series de luces de colores que parpadean, árbol 🎄 que se mece, cuadros de números como regalos verdes con listón dorado y moño 🎀, nieve abajo y botón dorado.
+- **v482 (14 dic, PUBLICADO):** reloj de Navidad para todos los clientes (`RELOJ_PUB=true`). Se quita solo el 26 de dic.
 
 ## Pendientes
 
