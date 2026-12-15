@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **486**
+Actualizado: 15 dic 2026, 7:45 am · versión de la app **487**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -206,6 +206,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v484 (15 dic, BORRADOR `PREMIOS_PUB=false`, REQUIERE subir servidor y reglas):** 🎁 Premios de verdad. Solo pedidos hechos en la app (no pizarrón `pz`, no "Lo programé yo", con WhatsApp). Al quedar Entregado el servidor pone `pr:'elige'` en `pedidos`; en 🎡 Premios el cliente escoge UNA vez 🎡 ruleta o 🎟️ sello (regla: solo puede cambiar `pr` de 'elige' a 'ruleta'/'sello'). El servidor (`premiosEstatus`) sortea (`prz`, `prt`; probabilidades en `PREMIOS` de functions/index.js, mismo orden que `PR` de la app) o suma el sello en `sellos/{tel}` (`sl` en el pedido; a los 10 premio "Paquete de 10 gratis" y vuelve a 0). Premios ganados quedan en `sellos/{tel}.pend` y `premioAlPedido` los pega como `pm` al siguiente pedido de ese WhatsApp: en el Máster sale "🎁 Premio que ganó: …" en la tarjeta. Premios: 5 pesos menos, paquete de 10, 10 pesos menos, paquete de 6 (antes pay individual), 2× sigue participando. Círculo con número rojo de premios por elegir. Sin pedidos por elegir: "Girar (prueba)" no se guarda. Probado con Playwright (backend simulado). Sin aviso push todavía.
 - **v485 (15 dic, reparto):** el repartidor ya NO ve inventario (ni "📦 Hay N" ni "❌ Agotado"): `stockTag` regresa vacío y ya no se baja el doc `inventario` a su celular. Solo pide con 🙋 Ocupo esto y Arturo le da el tiempo de entrega. Máster sin cambios.
 - **v486 (15 dic, reparto):** se quitó el botón ⚠️ Se está acabando; en cada producto solo queda 🙋 Ocupo esto (ancho completo). Avisos viejos siguen saliendo en Solicitudes del Máster.
+- **v487 (15 dic, reparto):** pantalla principal más limpia: pestañas 📦 Mis pedidos · 🛒 Productos (antes Precios; adentro botón `data-rtienda` para ver la tienda de clientes) · 🙋 Ocupo. Botón grande Ver tienda (`.rfprod`) solo en modo fácil. Pestaña 💵 Corte oculta (`hidden`): se abre tocando el renglón "💵 Mi corte de hoy" (`data-rcorte`, sale siempre aunque no haya entregas, sin .00); en el corte hay "← Regresar a mis pedidos" (`data-rback`). 📤 Compartir mi liga pasó hasta abajo, más chico. Guía actualizada.
 
 ## Pendientes
 
