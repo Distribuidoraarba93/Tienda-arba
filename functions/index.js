@@ -55,6 +55,7 @@ async function alDueno(k, datos) {
 // 1) Pedido nuevo → al dueño
 exports.pedidoNuevo = onDocumentCreated('pedidos_priv/{id}', async e => {
   const d = e.data && e.data.data(); if (!d) return;
+  await premioAlPedido(e.params.id, d).catch(er => console.warn('premio pedido', er));
   if (d.pz) return; // v423: pedidos del pizarrón mandados a las 6 am (se avisa uno solo con el resumen)
   const ent = d.e === 'Paso a recoger' ? 'recoge' : d.e === 'Punto medio' ? 'punto medio' : 'a domicilio';
   await alDueno(d.pg ? 'prg' : 'ped', {
@@ -89,6 +90,7 @@ exports.pedidoEstatus = onDocumentUpdated('pedidos/{id}', async e => {
     });
     await alDueno('rep', {title: '💬 El repartidor contestó · ' + num(b.p), body: b.rp, url: TIENDA + '?dueno=1#panel-arba', tag: 'rp-' + b.p});
   }
+  await premiosEstatus(e.params.id, a, b).catch(er => console.warn('premios', er));
   if (a.s === b.s || !EST[b.s]) return;
   const [t, m] = EST[b.s];
   await enviar(await tokens({rol: 'cliente', p: e.params.id}), {
@@ -344,3 +346,44 @@ exports.envioPizarron = onSchedule({schedule: '0 6 * * *', timeZone: 'America/Ch
     url: TIENDA + '?dueno=1#panel-arba', tag: 'pz-' + f,
   });
 });
+
+/* v484 (BORRADOR en la app): 🎁 Premios. Solo pedidos que el cliente hizo en la app (no pizarrón `pz`, no "Lo programé yo", con WhatsApp).
+   1) Al quedar Entregado: el pedido queda con pr:'elige' (el cliente escoge 🎡 ruleta o 🎟️ sello, una sola vez).
+   2) El cliente pone pr:'ruleta' o 'sello' (las reglas solo dejan eso). Aquí se sortea / se suma el sello en sellos/{tel} y se guarda en el pedido:
+      prz = índice del premio de la ruleta, prt = texto; sl = sellos que lleva (0 a 10).
+   3) Los premios ganados quedan en sellos/{tel}.pend y se pegan (pm) al siguiente pedido de ese WhatsApp para que el Máster los respete. */
+const PREMIOS = [ // mismo orden que la ruleta de la app (PR en index.html). w = qué tan seguido sale
+  {t: '5 pesos menos', w: 20}, {t: 'Paquete de 10 gratis', w: 12}, {t: 'Sigue participando', w: 25},
+  {t: '10 pesos menos', w: 10}, {t: 'Paquete de 6 gratis', w: 8}, {t: 'Sigue participando', w: 25}];
+const telDe = d => String(d.tel || '').replace(/\D/g, '').slice(-10);
+const porApp = d => !d.pz && !/Lo programé yo/.test(d.no || '') && telDe(d).length === 10;
+function sortea() { const tot = PREMIOS.reduce((x, p) => x + p.w, 0); let r = Math.random() * tot; for (let i = 0; i < PREMIOS.length; i++) { r -= PREMIOS[i].w; if (r < 0) return i; } return PREMIOS.length - 1; }
+async function premiosEstatus(id, a, b) {
+  if (b.s === 'entregado' && a.s !== 'entregado' && !b.pr) {
+    const d = (await db.doc('pedidos_priv/' + id).get()).data();
+    if (d && porApp(d)) await db.doc('pedidos/' + id).update({pr: 'elige'});
+    return;
+  }
+  if (a.pr !== 'elige' || !['ruleta', 'sello'].includes(b.pr)) return;
+  const d = (await db.doc('pedidos_priv/' + id).get()).data(); if (!d || !porApp(d)) return;
+  const tel = telDe(d), ref = db.doc('sellos/' + tel), pref = db.doc('pedidos/' + id);
+  await db.runTransaction(async tx => {
+    const ps = await tx.get(pref); if (!ps.exists || ps.get('prt') != null || ps.get('sl') != null) return; // ya se resolvió
+    const s = (await tx.get(ref)).data() || {n: 0, pend: []}; const pend = s.pend || []; let n = s.n || 0; const up = {};
+    if (b.pr === 'ruleta') {
+      const i = sortea(), t = PREMIOS[i].t; up.prz = i; up.prt = t;
+      if (!/Sigue/.test(t)) pend.push({t, de: b.p || id, f: Date.now()});
+    } else {
+      n += 1; up.sl = n;
+      if (n >= 10) { pend.push({t: 'Paquete de 10 gratis (tarjeta de sellos completa)', de: b.p || id, f: Date.now()}); n = 0; }
+    }
+    tx.set(ref, {n, pend, f: Date.now(), nom: d.n || ''}, {merge: true}); tx.update(pref, up);
+  });
+}
+async function premioAlPedido(id, d) {
+  if (!porApp(d)) return; const ref = db.doc('sellos/' + telDe(d));
+  await db.runTransaction(async tx => {
+    const s = await tx.get(ref); const pend = (s.exists && s.get('pend')) || []; if (!pend.length) return;
+    tx.set(db.doc('pedidos_priv/' + id), {pm: pend.map(x => x.t)}, {merge: true}); tx.update(ref, {pend: []});
+  });
+}

@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 12:30 am · versión de la app **483**
+Actualizado: 15 dic 2026, 12:30 am · versión de la app **484**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -203,6 +203,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v481 (14 dic, borrador):** reloj de Navidad más navideño (Arturo): tarjeta roja con borde dorado, series de luces de colores que parpadean, árbol 🎄 que se mece, cuadros de números como regalos verdes con listón dorado y moño 🎀, nieve abajo y botón dorado.
 - **v482 (14 dic, PUBLICADO):** reloj de Navidad para todos los clientes (`RELOJ_PUB=true`). Se quita solo el 26 de dic.
 - **v483 (15 dic, BORRADOR `PREMIOS_PUB=false`):** 🎡 Premios: círculo en la fila de clips (después de 📖 Menú), solo Máster o `?menuprueba=1`. Ventana `#premW` (en `CAPAS`) con ruleta (5 pesos menos, paquete gratis, 10 pesos menos, pay individual, 2× sigue participando; pesos de probabilidad en `PR[].w`) y 🎟️ tarjeta de 10 sellos (cuenta pedidos entregados guardados en el celular). SOLO DEMO: el premio queda en `arba-premio` del celular, no llega al pedido ni al Máster; "Volver a girar (prueba)". Clases `prz*` (`.pcard`/`.psc` ya existían). Probado con Playwright.
+- **v484 (15 dic, BORRADOR `PREMIOS_PUB=false`, REQUIERE subir servidor y reglas):** 🎁 Premios de verdad. Solo pedidos hechos en la app (no pizarrón `pz`, no "Lo programé yo", con WhatsApp). Al quedar Entregado el servidor pone `pr:'elige'` en `pedidos`; en 🎡 Premios el cliente escoge UNA vez 🎡 ruleta o 🎟️ sello (regla: solo puede cambiar `pr` de 'elige' a 'ruleta'/'sello'). El servidor (`premiosEstatus`) sortea (`prz`, `prt`; probabilidades en `PREMIOS` de functions/index.js, mismo orden que `PR` de la app) o suma el sello en `sellos/{tel}` (`sl` en el pedido; a los 10 premio "Paquete de 10 gratis" y vuelve a 0). Premios ganados quedan en `sellos/{tel}.pend` y `premioAlPedido` los pega como `pm` al siguiente pedido de ese WhatsApp: en el Máster sale "🎁 Premio que ganó: …" en la tarjeta. Premios: 5 pesos menos, paquete de 10, 10 pesos menos, paquete de 6 (antes pay individual), 2× sigue participando. Círculo con número rojo de premios por elegir. Sin pedidos por elegir: "Girar (prueba)" no se guarda. Probado con Playwright (backend simulado). Sin aviso push todavía.
 
 ## Pendientes
 
@@ -216,7 +217,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
 **Que Arturo pruebe o decida:**
-- v483 🎡 Premios: que Arturo decida premios y qué tan seguido sale cada uno. Para hacerlo real: guardar el premio en el pedido, mostrarlo en el Máster para respetarlo, y contar sellos por cliente en el servidor (reglas/servidor).
+- v484 🎁 Premios: SUBIR servidor y reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only functions,firestore:rules --project distribuidora-arba`). Probar con un pedido real hecho en la app (Entregado → elegir en 🎡 Premios → ver 🎁 en su siguiente pedido). Decidir probabilidades y publicar (`PREMIOS_PUB=true`); al publicar, agregar aviso push "🎁 Elige tu premio" y que el descuento se aplique (hoy el Máster lo respeta a mano).
 - v464: subir reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only firestore:rules,storage --project distribuidora-arba`), probar 📸 en Vista de repartidor y decir si se publica (`NOTAF_PUB=true`).
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).
