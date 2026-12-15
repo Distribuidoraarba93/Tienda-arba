@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='495'</script>
+<script>window.ARBA_APPV='496'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -5029,12 +5029,15 @@ async function cuenta(){const L=await lee(),v=visto(),n=L.filter(x=>x.f>v).lengt
 /* Le avisa al sw.js hasta dónde ya se vio, para que cuente bien el número del ícono */
 const guardaVisto=f=>{try{caches.open('arba-notis').then(c=>c.put('./__visto.json',new Response(JSON.stringify({v:f}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}};
 const KS={'':'Todas',ped:'🛒 Pedidos',prg:'📅 Programados',rep:'🚚 Repartidores'};
+/* v496: textos más limpios (sin .00, sin "0 pesos" de depósitos/gastos, "1 pza") y separadas por día */
+const lim=t=>String(t==null?'':t).replace(/(\d)\.00(?= pesos)/g,'$1').replace(/(^|[^\d.])1 pzas\b/g,'$11 pza').split(' · ').filter(z=>!/^(Depósitos|Gastos) 0 pesos$/.test(z.trim())).join(' · ');
+const grupo=f=>{const h=new Date();h.setHours(0,0,0,0);const d=new Date(f);d.setHours(0,0,0,0);const n=Math.round((h-d)/864e5);return n<=0?'Hoy':n===1?'Ayer':n<7?'Esta semana':'Antes'};
 async function abre(re,fx){const M=esMaster()&&!!MN,L0=await lee(),L=M&&filtro?L0.filter(x=>x.k===filtro):L0;const pv=document.getElementById('notPan'),v=re&&pv?(+pv.dataset.v||visto()):visto();if(!re){const ah=Date.now();try{localStorage.setItem('arba-notis-v',String(ah))}catch(e){}guardaVisto(ah)}cuenta();
   let w=document.getElementById('notPan');if(w)w.remove();w=document.createElement('div');w.id='notPan';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.dataset.v=v;if(M)w.dataset.m='1';
   w.innerHTML='<div class="npbox"><div class="nphd"><b>🔔 Notificaciones</b><button type="button" data-npx aria-label="Cerrar">✕</button></div>'
    +(M?'':'<button type="button" class="sec" data-coms style="width:100%;margin:0 0 10px">📢 Comunicados y 📅 calendario</button>')
    +(M?'<div class="opts npf" role="group">'+Object.keys(KS).map(k=>'<button type="button" data-npf="'+k+'" class="'+(filtro===k?'on':'')+'">'+KS[k]+'</button>').join('')+'</div>':'')
-   +(L.length?'<div class="nplst">'+L.map((x,i)=>'<button type="button" class="npit'+(x.f>v?' nuevo':'')+(fx&&x.f===fx?' tocada':'')+'" data-npi="'+i+'">'+(fx&&x.f===fx?'<em>👆 La que tocaste</em>':'')+'<b>'+esc(x.t)+'</b>'+(x.b?'<span>'+esc(x.b)+'</span>':'')+'<small>'+esc(hace(x.f))+(x.f>v?' · nueva':'')+'</small></button>').join('')+'</div>'
+   +(L.length?'<div class="nplst">'+L.map((x,i)=>{const g=grupo(x.f),hd=i===0||grupo(L[i-1].f)!==g?'<h6 class="npgr">'+g+'</h6>':'';return hd+'<button type="button" class="npit'+(x.f>v?' nuevo':'')+(fx&&x.f===fx?' tocada':'')+'" data-npi="'+i+'">'+(fx&&x.f===fx?'<em>👆 La que tocaste</em>':'')+'<b>'+esc(lim(x.t))+'</b>'+(x.b?'<span>'+esc(lim(x.b))+'</span>':'')+'<small>'+esc(hace(x.f))+(x.f>v?' · nueva':'')+'</small></button>'}).join('')+'</div>'
      :'<p class="note" style="padding:14px">Todavía no te ha llegado ninguna notificación en este celular. Cuando llegue una, aquí se queda guardada.</p>')
    +(M?'<p class="note" style="margin:8px 4px 0;font-size:12px">Tu Máster guarda las de los últimos 30 días, iguales en tus dos celulares. Las más viejas se borran solas.</p>':'')+'</div>';
   const old=document.getElementById('notPan');if(old&&old!==w)old.remove();document.body.appendChild(w);document.documentElement.style.overflow='hidden';
@@ -5061,7 +5064,7 @@ const st=document.createElement('style');st.textContent=`
 #notPan .nphd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
 #notPan .nphd button{background:none;border:0;color:inherit;font-size:20px;padding:4px 8px}
 #notPan .nplst{display:grid;gap:8px}
-#notPan .npf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#notPan .npf button{font-size:13px;padding:6px 10px}
+#notPan .npf{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}#notPan .npf::-webkit-scrollbar{display:none}#notPan .npf button{font-size:13px;padding:6px 10px;flex:none;white-space:nowrap}#notPan .npgr{margin:12px 4px 6px;font:800 12px Poppins,system-ui;letter-spacing:.6px;text-transform:uppercase;opacity:.65}#notPan .npgr:first-child{margin-top:2px}
 #notPan .npit{display:grid;gap:3px;text-align:left;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;font:inherit}
 #notPan .npit.nuevo{border-color:#f4b400;background:#f4b40014}
 #notPan .npit.tocada{border-color:#22c55e;background:#22c55e1f;box-shadow:0 0 0 2px #22c55e55}
