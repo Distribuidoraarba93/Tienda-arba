@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='484'</script>
+<script>window.ARBA_APPV='485'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3331,7 +3331,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   const FKr=k=>'k'+String(k).replace(/[^A-Za-z0-9]/g,'_');let INV=null,invSub=null;
   const hay=k=>{if(!INV||!INV.q)return null;const v=INV.q[FKr(k)];return v==null?null:+v};
   const minDe=k=>{const m=INV&&INV.m&&INV.m[FKr(k)];return m!=null?+m:5};
-  const stockTag=k=>{const h=hay(k);if(h==null)return '';const c=h<=0?'ag':h<=minDe(k)?'po':'ok';return `<span class="rst ${c}">${h<=0?'❌ Agotado':'📦 Hay '+h}</span>`};
+  /* v485: el repartidor ya no ve inventario (Arturo 15 dic) */const stockTag=k=>'';
   const SKEY='arba-sols-'+RC;const misSol=()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){return []}};
   /* (5 dic) Confirmación propia (antes salía "distribuidoraarba.com dice…" del navegador y se veía rara). Regresa una promesa: true = sí */
   const rConf=(msg,si,no)=>new Promise(res=>{const o=document.createElement('div');o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px';
@@ -3455,7 +3455,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     const sb=e.target.closest('[data-rcs]');if(!sb)return;const id=sb.dataset.rcs,t=(document.querySelector('[data-rct="'+id+'"]')||{}).value||'';
     if(!t.trim()){T().toast('Escribe tu respuesta');return}sb.disabled=true;sb.textContent='Enviando…';
     try{await FB().repaResp(id,RC,t);RSP[id]=t.trim().slice(0,200);delete RAB[id];T().toast('📨 Respuesta enviada al cliente');pinta()}catch(er){console.warn(er);sb.disabled=false;sb.textContent='📨 Enviar';T().toast('No se pudo enviar. Revisa tu internet.')}});
-  function vigila(){const F=FB();if(!F)return;F.repaRuta(RC,r=>{ruta=r;cotVig(r);if(r&&r.ik&&!invSub&&F.docVer)invSub=F.docVer('inventario',r.ik,d=>{INV=d;if(!document.getElementById('rPre').hidden)precios()});(r&&r.ids||[]).forEach(id=>{if(!subs[id])subs[id]=F.escuchar(id,d=>{st[id]=d&&d.s;RSP[id]=d&&d.rp||'';FT[id]=d&&d.f&&d.f.toMillis?d.f.toMillis():0;if(d&&d.vi)VIS[id]=1;pinta()})});pinta()})}
+  function vigila(){const F=FB();if(!F)return;F.repaRuta(RC,r=>{ruta=r;cotVig(r);if(false&&r&&r.ik&&!invSub&&F.docVer)invSub=F.docVer('inventario',r.ik,d=>{INV=d;if(!document.getElementById('rPre').hidden)precios()});(r&&r.ids||[]).forEach(id=>{if(!subs[id])subs[id]=F.escuchar(id,d=>{st[id]=d&&d.s;RSP[id]=d&&d.rp||'';FT[id]=d&&d.f&&d.f.toMillis?d.f.toMillis():0;if(d&&d.vi)VIS[id]=1;pinta()})});pinta()})}
   if(FB()&&FB().repaRuta)vigila();else window.addEventListener('arba-fb',vigila,{once:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ruta)pinta()});
   const precios=()=>{const {P,fmt,norm}=T();const q=(norm?norm(document.getElementById('rQ').value):document.getElementById('rQ').value.toLowerCase()).trim();
