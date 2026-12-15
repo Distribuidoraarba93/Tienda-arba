@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='485'</script>
+<script>window.ARBA_APPV='486'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -559,7 +559,7 @@ body.rfacil #repaW .rtabs,body.rfacil #rInst{display:none!important}
 #repaW .rtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#repaW .rtabs button{padding:10px;border-radius:12px;border:1px solid #ffffff30;background:#152036;color:#fff;font:700 14px Poppins,system-ui}#repaW .rtabs button.on{background:#f4b400;color:#152016;border-color:#f4b400}
  body.rfacil #repaW .rshare{font-size:19px;padding:16px}#repaW .rfprod,body.rfacil #repaW .rfprod{display:block;width:100%;margin:12px 0 0;padding:18px;border-radius:16px;border:3px solid #f4b400;background:#2a2410;color:#fff;font:800 22px Poppins,system-ui;box-shadow:0 0 14px #f4b40055}#repaW .rshare{width:100%;margin:10px 0 0;padding:12px;border-radius:12px;font:800 15px Poppins,system-ui}#repaW .rshare small{font-weight:600;opacity:.8}
 #repaW .rst{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:middle}#repaW .rst.ok{background:#7ed95726;color:#7ed957}#repaW .rst.po{background:#f4b40030;color:#f4b400}#repaW .rst.ag{background:#ff6b6b30;color:#ff6b6b}
-#repaW .rsb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}#repaW .rsb button{padding:8px 6px;border-radius:10px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 12.5px Poppins,system-ui}
+#repaW .rsb{display:grid;grid-template-columns:1fr;gap:6px;margin:6px 0 8px}#repaW .rsb button{padding:8px 6px;border-radius:10px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:700 12.5px Poppins,system-ui}
 #repaW .rfb{position:fixed;inset:0;background:#000a;z-index:80;display:flex;align-items:flex-end;justify-content:center}#repaW .rfc{background:#152036;width:100%;max-width:600px;border-radius:18px 18px 0 0;padding:16px;display:grid;gap:10px}
 #repaW .rfc label{display:grid;gap:4px;font-size:13px;font-weight:600}#repaW .rfc input,#repaW .rfc textarea{padding:10px;border-radius:10px;border:1px solid #ffffff30;background:#0b1220;color:#fff;font:15px Poppins,system-ui}
 #repaW #rQ{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #ffffff30;background:#152036;color:#fff;font:15px Poppins,system-ui;margin-bottom:6px}
@@ -3460,7 +3460,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ruta)pinta()});
   const precios=()=>{const {P,fmt,norm}=T();const q=(norm?norm(document.getElementById('rQ').value):document.getElementById('rQ').value.toLowerCase()).trim();
     const L=P.filter(p=>!q||(norm?norm(p.n+' '+p.u+' '+p.cat+' '+(p.v||[]).map(o=>o.n).join(' ')):(p.n+' '+p.u).toLowerCase()).includes(q)).slice(0,60);
-    const btns=(k,n)=>`<div class="rsb"><button type="button" data-ocupo="${esc(k)}" data-pn="${esc(n)}">🙋 Ocupo esto</button><button type="button" data-seacaba="${esc(k)}" data-pn="${esc(n)}">⚠️ Se está acabando</button></div>`;
+    const btns=(k,n)=>`<div class="rsb"><button type="button" data-ocupo="${esc(k)}" data-pn="${esc(n)}">🙋 Ocupo esto</button></div>`;
     document.getElementById('rPL').innerHTML=L.map(p=>`<div class="rc"><b>${esc(p.n)}</b>${p.v?'':' '+stockTag(p.id)}<br><small>${esc(p.u)} · ${esc(p.cat)}</small>${p.v?p.v.map((o,i)=>`<div class="rpr"><span>${esc(o.n)} ${stockTag(p.id+':'+i)}</span><b>${o.pr==null?'cotizar':fmt(o.pr)}</b></div>${o.my?`<div class="rpr"><small>mayoreo desde ${o.my[0]}</small><small>${fmt(o.my[1])}</small></div>`:''}${btns(p.id+':'+i,p.n+' · '+o.n)}`).join(''):`<div class="rpr"><span>Precio</span><b>${p.pr==null?'cotizar':fmt(p.pr)}</b></div>${p.my?`<div class="rpr"><small>mayoreo desde ${p.my[0]}</small><small>${fmt(p.my[1])}</small></div>`:''}${btns(p.id,p.n)}`}</div>`).join('')||'<p class="note">No encontré ese producto.</p>'};
   const SOLST={pendiente:'⏳ Pendiente',listo:'✅ Listo'};
   async function solPinta(){const box=document.getElementById('rSol'),L=misSol();
