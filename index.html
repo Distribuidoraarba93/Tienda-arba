@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='493'</script>
+<script>window.ARBA_APPV='494'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3348,7 +3348,10 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   const cobTxt=x=>{const c=x.co||{};/* (5 dic) Comentario de Arturo y lo que ya pagó el cliente */const nt=c.nt?`<span class="rcnt" style="display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:#f4b40022;border:2px solid #f4b400;font-weight:800;font-size:1.05em">📝 Nota de la distribuidora: ${esc(c.nt)}</span>`:'';if(!c.t)return `💰 <b>${esc(x.T)}</b> · ${esc(x.g||'')}${x.a?` · Anticipo ${esc(x.a)}`:''}`+nt;const lleva=['efectivo','tarjeta','recibir','deposito'].includes(c.t);return `<b class="rcob">${COBN[c.t]||esc(c.t)}${lleva?': '+esc(c.m?c.m+' pesos':x.T):''}</b>${c.pa?`<span style="display:block;margin-top:4px">Ya pagó ${esc(c.pa)} pesos de ${esc(x.T)}</span>`:''}`+nt};
   const st={},VIS={},FT={},visVa=new Set();
   /* Mi corte de hoy: lo que ya entregó hoy y cuánto efectivo trae */
-  const miCorte=ids=>{const hoy=new Date().toDateString(),num=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};let ef=0,n=0,no=0;
+  /* v494: si ya mandó (o ya revisaste) el corte de hoy, el renglón ya no sale */
+  let CORM=null,corMK='',corMU=null;const hoyK=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const corMira=()=>{const k=hoyK();if(corMK===k)return;const F=FB();if(!F||!F.docVer)return;corMK=k;CORM=null;if(corMU)try{corMU()}catch(e){}corMU=F.docVer('cortes',RC+'_'+k,d=>{const a=CORM&&CORM.s;CORM=d||null;if((CORM&&CORM.s)!==a)try{pinta()}catch(e){}})};
+  const miCorte=ids=>{corMira();if(CORM&&(CORM.s==='enviado'||CORM.s==='revisado'))return '';const hoy=new Date().toDateString(),num=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};let ef=0,n=0,no=0;
     ids.forEach(id=>{if(st[id]!=='entregado'||!FT[id]||new Date(FT[id]).toDateString()!==hoy)return;const x=xc(ruta.e[id]||{}),c=x.co||{},t=c.t||(/tarjeta/i.test(x.g||'')?'tarjeta':/transfer/i.test(x.g||'')?'transfer':'efectivo');n++;if(t==='nota')no++;if(['efectivo','recibir','deposito'].includes(t))ef+=c.m?num(c.m):num(x.T)});
     return `<button type="button" class="rcob rcorb" data-rcorte>💵 Mi corte de hoy: ${n?n+' entregado'+(n===1?'':'s')+' · traigo '+(Math.round(ef*100)/100).toLocaleString('es-MX',{maximumFractionDigits:2})+' pesos en efectivo'+(no?' · '+no+' nota'+(no===1?'':'s'):''):'todavía no entregas'}<span>Ver mi corte ›</span></button>`};let ruta=null;const subs={};let fi=0;
   /* Visto: cuando el pedido aparece en su pantalla (app abierta y visible) se anota la hora. No se le muestra nada al repartidor. */
@@ -3426,16 +3429,19 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
   function rPorDia(pend,hech,card){
     const hoyMs=Date.now(),hechR=hech.filter(id=>{const k=rGk(id);return k==='ya'?(FT[id]&&hoyMs-FT[id]<3*864e5):rDd(k)>=-7}).slice(-40);
     const G={};pend.forEach(id=>{const k=rGk(id);(G[k]=G[k]||{p:[],e:[]}).p.push(id)});hechR.forEach(id=>{const k=rGk(id);(G[k]=G[k]||{p:[],e:[]}).e.push(id)});
-    const K=Object.keys(G);if(!K.length)return '<p class="note">🎉 No tienes pedidos.</p>';
+    /* v494: los días ya entregados se ocultan; solo quedan los que tienen pendientes y HOY (con lo entregado hoy) */
+    {const hk=hoyK();if(G.ya&&!G.ya.p.length){const e=G.ya.e.filter(id=>FT[id]&&new Date(FT[id]).toDateString()===new Date().toDateString());if(e.length)(G[hk]=G[hk]||{p:[],e:[]}).e.push(...e);delete G.ya}
+      Object.keys(G).forEach(k=>{if(k!=='ya'&&k!==hk&&!G[k].p.length)delete G[k]});if(!G[hk])G[hk]={p:[],e:[]}}
+    const K=Object.keys(G);
     const ord=k=>{const p=G[k].p.length,d=k==='ya'?0:rDd(k);if(p)return k==='ya'?[2,0]:d<0?[0,d]:d===0?[1,0]:[3,d];return k==='ya'?[5,0]:d===0?[4,0]:d>0?[6,d]:[7,-d]};
     K.sort((a,b)=>{const x=ord(a),y=ord(b);return x[0]-y[0]||x[1]-y[1]});
     if(!G[rDia]){const kh=K.find(k=>k!=='ya'&&rDd(k)===0);rDia=(kh&&G[kh].p.length?kh:'')||K.find(k=>G[k].p.length)||kh||K[0];rSub='p'}
     const lab=k=>{if(k==='ya')return ['⚡ Lo antes posible','','ya'];const d=rDd(k),f=rDnom(k);return d===0?['📅 HOY',f,'hoy']:d===1?['📅 MAÑANA',f,'fut']:d>1?['📅 '+rDsem(k),f.replace(/^\S+ /,''),'fut']:G[k].p.length?['⚠️ ATRASADO',f,'atr']:[rDsem(k),f.replace(/^\S+ /,''),'fin']};
-    const chips=K.map(k=>{const [t,f,c]=lab(k),g=G[k];return `<button type="button" class="rdch ${c}${k===rDia?' on':''}" data-rdia="${esc(k)}"><b>${esc(t)}</b>${f?`<span class="rdf">${esc(f)}</span>`:''}<small>${g.p.length?g.p.length+' por entregar':'✅ Todo entregado'}</small></button>`}).join('');
+    const chips=K.map(k=>{const [t,f,c]=lab(k),g=G[k];return `<button type="button" class="rdch ${c}${k===rDia?' on':''}" data-rdia="${esc(k)}"><b>${esc(t)}</b>${f?`<span class="rdf">${esc(f)}</span>`:''}<small>${g.p.length?g.p.length+' por entregar':g.e.length?'✅ Todo entregado':'Sin pedidos'}</small></button>`}).join('');
     const g=G[rDia],[t0,f0]=lab(rDia),tt=t0+(f0?' · '+f0:''),lst=rSub==='e'?g.e:g.p;
     return `<p class="rdtit">👇 Toca el día que quieres ver</p><div class="rdrow">${chips}</div><h3 class="rdsel">${esc(tt)}</h3>`
       +`<div class="rdsub"><button type="button" data-rsub="p" class="${rSub==='p'?'on':''}">⏳ Por entregar <b>${g.p.length}</b></button><button type="button" data-rsub="e" class="${rSub==='e'?'on':''}">✅ Entregados <b>${g.e.length}</b></button></div>`
-      +(lst.length?lst.map(card).join(''):rSub==='p'?`<div class="rdvac">🎉 Ya entregaste todo de este día${g.e.length?'<button type="button" class="sec" data-rsub="e">Ver los entregados</button>':''}</div>`:'<div class="rdvac">Todavía no entregas ninguno de este día.</div>')}
+      +(lst.length?lst.map(card).join(''):!g.p.length&&!g.e.length?'<div class="rdvac">🎉 No tienes pedidos para hoy.</div>':rSub==='p'?`<div class="rdvac">🎉 Ya entregaste todo de este día${g.e.length?'<button type="button" class="sec" data-rsub="e">Ver los entregados</button>':''}</div>`:'<div class="rdvac">Todavía no entregas ninguno de este día.</div>')}
   document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#repaW [data-rdia]');if(d){rDia=d.dataset.rdia;rSub='p';pinta();const t=document.querySelector('#repaW .rdsel');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return}
     const b=e.target.closest&&e.target.closest('#repaW [data-rsub]');if(b){rSub=b.dataset.rsub;pinta();return}
     const nf=e.target.closest&&e.target.closest('#repaW [data-rnf]');if(nf)rNotaFoto(nf.dataset.rnf)});
