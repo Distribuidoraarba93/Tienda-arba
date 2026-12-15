@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='494'</script>
+<script>window.ARBA_APPV='495'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -16,6 +16,8 @@ window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arb
 /* v491 lista de Ocupo */#rOL{position:fixed;left:0;right:0;bottom:0;z-index:70;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0b1220ee}#rOL[hidden],body.rtienda #rOL{display:none!important}#rOL button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:14px 16px;border:0;border-radius:14px;background:#f4b400;color:#152016;font:800 16px Poppins,system-ui}#rOL button span{font-size:14px}#repaW:has(#rOL:not([hidden])){padding-bottom:84px}.rolst{margin:10px 0;max-height:46vh;overflow:auto}.roli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff18}.roli span{font-weight:700;font-size:14px}.rolq{display:flex;align-items:center;gap:6px;flex:none}.rolq button{width:34px;height:34px;border-radius:10px;border:1px solid #ffffff30;background:#0b1220;color:inherit;font:800 16px Poppins,system-ui}.rolq b{min-width:26px;text-align:center}
 
 /* v493: en la app de reparto (sus pedidos) no sale el cartel navideño */body.repa:not(.rtienda) #navR,body:has(#repaW):not(.rtienda) #navR{display:none!important}
+
+/* v495 menú Máster */#duMenu .dm1{margin-top:12px}
 </style>
 <style>/* v380 (solo Máster): respuesta inmediata al tocar botones y la lista de productos solo dibuja lo que se ve en pantalla */body.dueno :is(button,a,[role=button]):not(:disabled):active{opacity:.6}/* v387: se quitó content-visibility (sospecha de pantalla en blanco en iPhone) */</style>
 <meta name="color-scheme" content="only dark">
@@ -5301,10 +5303,10 @@ window.addEventListener('arba-auth',()=>setTimeout(()=>{arranca();adm()},400));s
    +'<button type="button" data-du="neg" hidden></button><button type="button" data-du="cre" hidden></button><button type="button" data-du="cal" hidden></button>'
    +'<div id="duMenu" hidden><div class="dmw">'
    +'<button type="button" class="dmtienda" data-du="tienda">🛒 Ver mi tienda</button>'
-   +'<h5>Día a día</h5><div class="dmg"><button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button><button type="button" data-reps>🚚<span>Repartidores y vendedores</span></button><button type="button" data-du="inv">📦<span>Inventario</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button></div>'
-   +'<h5>Clientes y ventas</h5><div class="dmg"><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button></div>'
-   +'<h5>Productos y cuenta</h5><div class="dmg"><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button><button type="button" data-du="lock">🚪<span>Salir a la tienda</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button><button type="button" data-usos>📊<span>Lo que más uso</span></button></div>'
-   +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="pat">📣<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a></div></details>'
+   /* v495: menú en una sola cuadrícula (sin títulos con un solo botón); los ocultos por CSS siguen aquí porque otros botones les hacen click() */
+   +'<div class="dmg dm1"><button type="button" data-reps>🚚<span>Repartidores y vendedores</span></button><button type="button" data-du="ven">📊<span>Ventas</span></button><button type="button" data-du="av">📢<span>Comunicado</span></button><button type="button" data-du="aj">⚙️<span>Ajustes</span></button>'
+   +'<button type="button" data-du="corte">💵<span>Corte y notas</span></button><button type="button" data-du="sol">🙋<span>Solicitudes</span><i id="solN" class="dun" hidden></i></button><button type="button" data-du="inv">📦<span>Inventario</span></button><button type="button" data-du="cot">🧮<span>Cotizar</span></button><button type="button" data-du="cli">👥<span>Clientes, precios y créditos</span></button><button type="button" data-du="fga">🧾<span>Facturas y ganancia</span></button><button type="button" data-du="prg">📅<span>Programados y calendario</span><i id="prgN" class="dun" hidden></i></button><button type="button" data-du="nuevo">➕<span>Producto nuevo</span></button></div>'
+   +'<details class="dmas"><summary>➕ Más opciones</summary><div class="dmg"><button type="button" data-usos>⭐<span>Lo que más uso</span></button><button type="button" data-du="pat">🤝<span>Patrocinios</span></button><button type="button" data-du="seg">🛡️<span>Seguridad</span></button><button type="button" data-du="bit">📜<span>Bitácora</span></button><button type="button" data-du="pap">🗑️<span>Papelera</span></button><a href="https://app.notion.com/p/422faa6e112f817bab99d3f245360198" target="_blank" rel="noopener">🗂️<span>Notion</span></a><button type="button" data-du="lock">🔒<span>Bloquear Máster</span></button><a href="factura.html?dueno=1">🧾<span>Factura ARBA</span></a></div></details>'
    +'</div></div>';
   document.body.prepend(b);
   /* Menú: todo lo del Máster en un solo botón, acomodado por grupos */
