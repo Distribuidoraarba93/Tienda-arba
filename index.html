@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='478'</script>
+<script>window.ARBA_APPV='479'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9399,6 +9399,44 @@ function pon(){const h=document.getElementById('hist');if(!h)return;const ya=doc
  h.insertBefore(b,h.firstChild)}
 if(document.readyState!=='loading')setTimeout(pon,300);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,300));
 setTimeout(pon,2500);addEventListener('arba-auth',()=>setTimeout(pon,200));
+})();
+</script>
+<script>
+/* v479 (BORRADOR DESC_PUB=false): 🎉 Descuento por pedido variado. Grupos: 🫓 Tortillas (Tortillas y Combos), 🥣 Acompañantes (Repostería, frijol, salsa),
+   📦 Desechables, 🧽 Limpieza y abarrotes (Limpieza, Abarrotes, Bebidas, Botanas, Dulces). 2 grupos = 3 %, 3 o más = 5 %.
+   El descuento NUNCA toca la tortilla ni los combos (Arturo: casi no deja ganancia a mayoreo); se calcula solo sobre lo demás.
+   No aplica a clientes con liga de negocio (ya tienen su precio). En borrador solo se MUESTRA en el carrito (Máster o ?menuprueba=1);
+   todavía no cambia el total del pedido. Al publicar hay que conectarlo al total del pedido (submit, mensaje, Máster). */
+(function(){
+const DESC_PUB=false;
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const puede=()=>DESC_PUB||(window.ARBA_YO&&window.ARBA_YO())||LS('arba-menuprueba')==='1';
+const GR={T:'🫓 tortillas',A:'🥣 frijol, buñuelos o pay',D:'📦 desechables',L:'🧽 limpieza o abarrotes'};
+const D_=['Contenedores','Vasos','Bowls y envases','Servilletas y empaque','Higiene y varios'];
+function grupo(p){if(!p)return '';if(p.cat==='Tortillas'||p.cat==='Combos')return 'T';
+ if(p.cat==='Repostería'||p.id==='f1'||p.id==='a52'||/frijol/i.test(p.n||''))return 'A';
+ if(D_.includes(p.cat))return 'D';return 'L'}
+function calcula(){const T=window.ARBA_T;if(!T)return null;let c={};try{c=JSON.parse(LS('arba-cart')||'{}')}catch(e){}
+ const G=new Set();let base=0;
+ Object.keys(c).forEach(k=>{const n=c[k];if(!(n>0))return;const it=T.item(k);if(!it)return;const g=grupo(it.p);if(!g)return;G.add(g);
+   if(g!=='T'&&it.pr!=null)base+=T.upI(it,n)*n});
+ const pct=G.size>=3?5:G.size===2?3:0;return {G,pct,base:Math.round(base*100)/100,aho:Math.round(base*pct)/100}}
+const fmtC=v=>{const T=window.ARBA_T;return T?T.fmt(v):v+' pesos'};
+function pinta(){const it=document.getElementById('items');if(!it)return;let b=document.getElementById('descV');
+ if(!puede()||window.ARBA_NEG){if(b)b.remove();return}
+ const r=calcula();if(!r||!r.G.size){if(b)b.remove();return}
+ const falta=Object.keys(GR).filter(g=>!r.G.has(g)&&g!=='T').map(g=>GR[g]);
+ let h='';
+ if(r.pct&&r.aho>0)h=`<b>🎉 Pedido variado: ${r.pct} % de descuento</b><span>Te ahorras <b>${fmtC(r.aho)}</b> en todo lo que no es tortilla.</span>`+(r.pct<5&&falta.length?`<span>Agrega ${falta.join(' o ')} y sube a 5 %.</span>`:'');
+ else h=`<b>🎁 ¿Quieres descuento?</b><span>Arma un pedido variado: agrega ${falta.join(', ')} y te descontamos 3 % (5 % si llevas de 3 tipos). La tortilla se queda a su precio.</span>`;
+ h+=DESC_PUB?'':'<small>🙈 Borrador: solo lo ves tú y todavía no se descuenta del total.</small>';
+ if(!b){b=document.createElement('div');b.id='descV';b.style.cssText='margin:8px 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#6d28d9,#3b1a86);color:#fff;font-size:13px;line-height:1.35;display:grid;gap:3px'}
+ if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h;b.querySelectorAll('small').forEach(s=>s.style.opacity='.8')}
+ if(it.firstElementChild!==b)it.insertBefore(b,it.firstChild)}
+let t=0;const mo=new MutationObserver(()=>{if(t)return;t=setTimeout(()=>{t=0;try{pinta()}catch(e){}},30)});
+function arranca(){const it=document.getElementById('items');if(!it){setTimeout(arranca,500);return}mo.observe(it,{childList:true});pinta()}
+if(document.readyState!=='loading')arranca();else document.addEventListener('DOMContentLoaded',arranca);
+window.ARBA_DESC_CALC=calcula;
 })();
 </script>
 </body>
