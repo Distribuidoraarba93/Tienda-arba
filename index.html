@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='491'</script>
+<script>window.ARBA_APPV='492'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3469,7 +3469,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     document.getElementById('rPL').innerHTML=L.map(p=>`<div class="rc"><b>${esc(p.n)}</b>${p.v?'':' '+stockTag(p.id)}<br><small>${esc(p.u)} · ${esc(p.cat)}</small>${p.v?p.v.map((o,i)=>`<div class="rpr"><span>${esc(o.n)} ${stockTag(p.id+':'+i)}</span><b>${o.pr==null?'cotizar':fmt(o.pr)}</b></div>${o.my?`<div class="rpr"><small>mayoreo desde ${o.my[0]}</small><small>${fmt(o.my[1])}</small></div>`:''}${btns(p.id+':'+i,p.n+' · '+o.n)}`).join(''):`<div class="rpr"><span>Precio</span><b>${p.pr==null?'cotizar':fmt(p.pr)}</b></div>${p.my?`<div class="rpr"><small>mayoreo desde ${p.my[0]}</small><small>${fmt(p.my[1])}</small></div>`:''}${btns(p.id,p.n)}`}</div>`).join('')||'<p class="note">No encontré ese producto.</p>'};
   const SOLST={pendiente:'⏳ Pendiente',listo:'✅ Listo'};
   async function solPinta(){const box=document.getElementById('rSol'),L=misSol();
-    box.innerHTML=cotHtml()+`<div class="rc"><b>🙋 ¿Ocupas algo?</b><p class="note" style="margin:6px 0">Búscalo en <b>🔎 Precios</b> y toca <b>“Ocupo esto”</b>. Si no está en la lista, pídelo aquí:</p><button type="button" class="go" style="width:100%;padding:12px;border-radius:12px" data-ocupo="" data-pn="">✍️ Pedir otra cosa</button></div><h4 style="margin:14px 0 6px">Mis solicitudes</h4><div id="rSolL">${L.length?'<p class="note">Cargando…</p>':'<p class="note">Todavía no has pedido nada.</p>'}</div>`;
+    box.innerHTML=cotHtml()+`<div class="rc"><b>🙋 ¿Ocupas algo?</b><p class="note" style="margin:6px 0">Búscalo en <b>🛒 Productos</b> y toca <b>“Ocupo esto”</b>: se va juntando en tu lista y al final la mandas toda junta. Si no está, agrégalo aquí:</p><button type="button" class="go" style="width:100%;padding:12px;border-radius:12px" data-ocupo="" data-pn="">✍️ Pedir otra cosa</button></div><h4 style="margin:14px 0 6px">Mis solicitudes</h4><div id="rSolL">${L.length?'<p class="note">Cargando…</p>':'<p class="note">Todavía no has pedido nada.</p>'}</div>`;
     if(!L.length)return;const F=FB();const rows=await Promise.all(L.slice(-20).reverse().map(async x=>{let d=null;try{d=await F.docGet('solicitudes',x.id)}catch(e){}return {...x,s:d?d.s:(x.s||'pendiente'),rsp:d&&d.rsp||'',rr:d&&d.rr||''}}));
     const el=document.getElementById('rSolL');if(el)el.innerHTML=rows.map(x=>`<div class="rpr"><span>${x.t==='aviso'?'⚠️ Se acaba':'🙋'} ${esc(x.pn)}${x.q?' · '+x.q:''}</span><b>${SOLST[x.s]||x.s}</b></div>${x.rsp?`<div class="rrsp">📨 Distribuidora ARBA: ${esc(x.rsp)}</div>`+rrHtml(x):''}`).join('')}
   /* v389 (BORRADOR RR_PUB=false): el repartidor contesta la respuesta de la distribuidora ("Gracias, voy por ellos"). Mientras sea borrador solo sale en rutas de prueba (nombre con Arturo o prueba) o con ?rrprueba=1 */
@@ -3482,7 +3482,7 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     const id=b.dataset.rrs,inp=document.getElementById('rrTx-'+id),t=b.dataset.rrt||(inp?inp.value:'');if(!String(t).trim()){T().toast('Escribe tu respuesta');if(inp)inp.focus();return}
     b.disabled=true;try{await FB().solRR(id,t);T().toast('📨 Le llegó a la distribuidora');solPinta()}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo enviar. Revisa tu internet.')}});
   /* v317: desde la tienda del repartidor, lo que escoge se manda como "Ocupo" (no es pedido). Se junta en pocas solicitudes para no llenarte de avisos */
-  window.ARBA_REPA_OCUPO=async(lineas,para,nota,nP)=>{const nPr=nP||lineas.length;const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
+  window.ARBA_REPA_OCUPO=async(lineas,para,nota,nP)=>{para=String(para||'').replace(/^\s*para\s+/i,'').trim();const nPr=nP||lineas.length;const F=FB();if(!F||!F.solNueva)throw new Error('sin');const pre=(para?'Para '+para+'. ':'')+(nota?nota+'. ':'');
     const grupos=[];let cur=[];const cabe=L=>(pre+L.join(' · ')).length<=300;lineas.forEach(l=>{if(cur.length&&!cabe([...cur,l])){grupos.push(cur);cur=[]}cur.push(l.slice(0,280))});if(cur.length)grupos.push(cur);
     const nom=(ruta&&ruta.n||'').slice(0,40),L=misSol();
     for(let i=0;i<grupos.length;i++){const g=grupos[i],pn=(para?'Para '+para:'Varios')+' · '+nPr+(nPr===1?' producto':' productos')+(grupos.length>1?' ('+(i+1)+'/'+grupos.length+')':'');

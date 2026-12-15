@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **491**
+Actualizado: 15 dic 2026, 7:45 am · versión de la app **492**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -211,6 +211,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v489 (15 dic, reparto + Máster):** corte ya mandado queda bloqueado para el repartidor (campos sin editar, sin Guardar/Mandar; dice "avísale a la distribuidora"). En Máster → Entregas → 💵 Cortes, junto a ✅ Marcar revisado, "🔓 Dejar que lo corrija" (`corteAbrir`: `s:'abierto'`); la pantalla del repartidor se refresca sola. Sin cambios en reglas.
 - **v490 (15 dic, Máster):** Solicitudes → Abrir de un "🙋 Ocupo esto" de un solo producto ya muestra el producto con foto y cantidad (antes "No pude leer los productos"; `solParse` usa `x.k`/`x.q` si la nota no trae lista). "Mensaje completo" solo si hay nota; "1 pza" en singular.
 - **v491 (15 dic, reparto + Máster):** "🙋 Ocupo esto" ya no manda al momento: agrega a una lista (localStorage `arba-olist-RUTA`, cantidad, junta repetidos). Barra amarilla abajo "🙋 Mi lista: N · Ver y enviar" (`#rOL`): − / + / ✕, nota general y "📤 Enviar todo" (una sola solicitud con `ARBA_REPA_OCUPO`). "✍️ Pedir otra cosa" también va a la lista. Máster: `solParse` separa por ` · ` solo antes de "N × " (nombres con opción como "Contenedor · 7x7" ya se leen bien). SIN PROBAR en celular.
+- **v492 (15 dic, reparto):** texto de 🙋 Ocupo dice 🛒 Productos (no Precios) y explica la lista; "Para quién" ya no sale "Para Para mi" (quita el "para" que escriben).
 
 ## Pendientes
 
