@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 14 dic 2026, 1 am · versión de la app **482**
+Actualizado: 15 dic 2026, 12:30 am · versión de la app **483**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -202,6 +202,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v480 (14 dic, BORRADOR `RELOJ_PUB=false`):** 🎄 reloj de Navidad (`#navR`) arriba de la fila de clips: días, horas, min y seg para el 25 de dic con la hora del celular, copos animados (se apagan con reducir movimiento), mensaje de pedir con anticipación y botón al Combo Navideño (k2). Solo en diciembre; se quita solo el 26. Máster o `?menuprueba=1`.
 - **v481 (14 dic, borrador):** reloj de Navidad más navideño (Arturo): tarjeta roja con borde dorado, series de luces de colores que parpadean, árbol 🎄 que se mece, cuadros de números como regalos verdes con listón dorado y moño 🎀, nieve abajo y botón dorado.
 - **v482 (14 dic, PUBLICADO):** reloj de Navidad para todos los clientes (`RELOJ_PUB=true`). Se quita solo el 26 de dic.
+- **v483 (15 dic, BORRADOR `PREMIOS_PUB=false`):** 🎡 Premios: círculo en la fila de clips (después de 📖 Menú), solo Máster o `?menuprueba=1`. Ventana `#premW` (en `CAPAS`) con ruleta (5 pesos menos, paquete gratis, 10 pesos menos, pay individual, 2× sigue participando; pesos de probabilidad en `PR[].w`) y 🎟️ tarjeta de 10 sellos (cuenta pedidos entregados guardados en el celular). SOLO DEMO: el premio queda en `arba-premio` del celular, no llega al pedido ni al Máster; "Volver a girar (prueba)". Clases `prz*` (`.pcard`/`.psc` ya existían). Probado con Playwright.
 
 ## Pendientes
 
@@ -215,6 +216,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 7. Revisar facturas pasadas de Carboneras contra sus pedidos para ver productos que no se facturaron (Arturo manda XML/PDF de Vende).
 
 **Que Arturo pruebe o decida:**
+- v483 🎡 Premios: que Arturo decida premios y qué tan seguido sale cada uno. Para hacerlo real: guardar el premio en el pedido, mostrarlo en el Máster para respetarlo, y contar sellos por cliente en el servidor (reglas/servidor).
 - v464: subir reglas (`cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only firestore:rules,storage --project distribuidora-arba`), probar 📸 en Vista de repartidor y decir si se publica (`NOTAF_PUB=true`).
 - v396: abrir Entregas en el Máster una vez (para que se llene la fecha de los pedidos ya asignados) y revisar en la app de reparto el #777. Probar v397/v398: pedido programado bloqueado, pedir permiso y autorizar.
 - v389: reglas + servidor YA SUBIDOS (8 dic, 10:33 pm). Falta probar contestar desde su ruta de pruebas y decidir si se publica (`RR_PUB=true`).

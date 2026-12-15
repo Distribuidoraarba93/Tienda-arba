@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='482'</script>
+<script>window.ARBA_APPV='483'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -6294,6 +6294,8 @@ const CAPAS=[
   /* v473: 🎬 Menú ARBA (borrador) */
   {a:()=>{const w=$('#menW');return !!(w&&w.classList.contains('sub'))},c:()=>{window.ARBA_MENU_VER&&window.ARBA_MENU_VER(0)}},
   {a:()=>!!$('#menW'),c:()=>{window.ARBA_MENU_CIERRA?window.ARBA_MENU_CIERRA():$('#menW').remove()}},
+  /* v483: 🎡 Premios (borrador) */
+  {a:()=>!!$('#premW'),c:()=>{window.ARBA_PREM_CIERRA?window.ARBA_PREM_CIERRA():$('#premW').remove()}},
   {a:()=>on('#estado'),c:()=>{clk('#estado [data-closee]')||$('#estado').classList.remove('on');veil()}},
   {a:()=>on('#panel'),c:()=>{clk('#panel [data-closep]')||$('#panel').classList.remove('on');veil()}},
   /* App de reparto: desde Precios u otra pestaña, atrás regresa a Entregas (no se sale de la app) */
@@ -9490,6 +9492,87 @@ function tic(){const w=document.getElementById('navR');if(!w){clearInterval(TM);
  set('navMsg',d<=0?'🎅 ¡Feliz Navidad! Gracias por comprar con nosotros 💛':D>=2?'Aparta tus tortillas, buñuelos y frijol para la cena. Los especiales se piden con un día de anticipación.':'¡Ya casi! Haz hoy tu pedido para la cena, antes de las 8 pm.')}
 if(document.readyState!=='loading')setTimeout(pon,400);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,400));
 setTimeout(pon,2600);addEventListener('arba-auth',()=>setTimeout(pon,200));
+})();
+</script>
+<script>
+/* v483 (BORRADOR PREMIOS_PUB=false): 🎡 Ruleta de premios + 🎟️ tarjeta de sellos. Círculo "🎡 Premios" en la fila de clips (después de 📖 Menú).
+   Solo Máster o ?menuprueba=1 mientras sea borrador. Ventana #premW en CAPAS (atrás del celular la cierra). Nunca abre sola.
+   EN BORRADOR ES SOLO DEMOSTRACIÓN: el premio se guarda en el celular (arba-premio) y NO se descuenta ni llega al Máster.
+   Sellos = pedidos entregados que el celular tiene guardados (arba-pedidos), máximo 10. Premios y probabilidades (W) los decide Arturo.
+   Para hacerlo real falta: guardar el premio en el pedido, que el Máster lo vea y lo respete, y contar sellos en el servidor. */
+(function(){
+const PREMIOS_PUB=false;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const puede=()=>PREMIOS_PUB||(window.ARBA_YO&&window.ARBA_YO())||LS('arba-menuprueba')==='1';
+const PR=[
+ {t:'5 pesos menos',c:'#f4b400',x:'#3a2a00',w:20},
+ {t:'Paquete gratis',c:'#0b6b35',x:'#ffffff',w:12},
+ {t:'Sigue participando',c:'#2b3f5e',x:'#ffffff',w:25},
+ {t:'10 pesos menos',c:'#e53935',x:'#ffffff',w:10},
+ {t:'Pay individual',c:'#7c3aed',x:'#ffffff',w:8},
+ {t:'Sigue participando',c:'#2b3f5e',x:'#ffffff',w:25}];
+const css=`#premEnt .hring{background:conic-gradient(#7c3aed,#f4b400,#e53935,#0b6b35,#7c3aed)}
+#premEnt .prIc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3b1a86,#0b1525);border:3px solid var(--bg,#0d1828);font-size:30px;line-height:1;position:relative}
+#premEnt .prIc i{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);font:800 8.5px Poppins,sans-serif;font-style:normal;background:#7c3aed;color:#fff;border-radius:99px;padding:1px 6px;white-space:nowrap}
+#premW{position:fixed;inset:0;z-index:45;background:var(--bg,#0d1828);color:var(--ink,#eef2f8);display:flex;flex-direction:column;font-family:Poppins,sans-serif}
+#premW .przT{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:#0b1525;color:#fff;border-bottom:2px solid #7c3aed}
+#premW .przT button{border:0;border-radius:99px;font:700 14px Poppins,sans-serif;padding:8px 12px;background:#0b6b35;color:#fff}
+#premW .przT b{flex:1;text-align:center;font-size:14px}#premW .przB{background:#7c3aed;color:#fff;font-size:11px;padding:3px 8px;border-radius:99px;margin-left:4px}
+#premW .przS{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+#premW .przC{background:var(--card,#14233a);border:1px solid var(--line,#24385a);border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}
+#premW h3{margin:0 0 2px;font-size:18px}#premW .przM{margin:0 0 12px;font-size:13px;color:var(--mute,#9fb0c8)}
+#premW .przW{position:relative;width:min(280px,76vw);aspect-ratio:1;margin:0 auto}
+#premW .przW canvas{width:100%;height:100%;border-radius:50%;transition:transform 4.2s cubic-bezier(.17,.67,.2,1);box-shadow:0 0 0 5px #f4b400,0 8px 20px #0007}
+#premW .przW .przF{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #fff;filter:drop-shadow(0 2px 3px #000a);z-index:2}
+#premW .przW .przO{position:absolute;inset:41%;border-radius:50%;background:#0b1525;border:3px solid #f4b400;display:grid;place-items:center;font-size:20px}
+#premW .przG{margin-top:14px;width:100%;border:0;border-radius:14px;background:#f4b400;color:#152016;font:800 16px Poppins,sans-serif;padding:13px}
+#premW .przR{margin:12px 0 0;min-height:22px;font-weight:800;font-size:16px;color:#7ed957}
+#premW .przN{font-size:11.5px;color:var(--mute,#9fb0c8);margin-top:8px}
+#premW .przSel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
+#premW .przSel span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line,#3a5078);font-size:20px}
+#premW .przSel span.on{background:#0b6b35;border:2px solid #7ed957}#premW .przSel span.reg{border-color:#f4b400}
+#premW .przX{border:0;background:none;color:var(--mute,#9fb0c8);font:600 12px Poppins,sans-serif;text-decoration:underline;margin-top:6px}`;
+let ES=null,rot=0;
+function estilo(){if(!ES){ES=document.createElement('style');ES.textContent=css;document.head.appendChild(ES)}}
+function sellos(){let A={};try{A=JSON.parse(LS('arba-pedidos')||'{}')}catch(e){}return Math.min(10,Object.keys(A).filter(k=>A[k]&&A[k].s==='entregado').length)}
+function ganado(){try{return JSON.parse(LS('arba-premio')||'null')}catch(e){return null}}
+function dibuja(cv){const g=cv.getContext('2d'),R=cv.width/2,n=PR.length,a=2*Math.PI/n;
+ PR.forEach((p,i)=>{g.beginPath();g.moveTo(R,R);g.arc(R,R,R-2,i*a-Math.PI/2,(i+1)*a-Math.PI/2);g.closePath();g.fillStyle=p.c;g.fill();g.strokeStyle='#0b1525';g.lineWidth=5;g.stroke();
+  g.save();g.translate(R,R);g.rotate(i*a+a/2-Math.PI/2);g.fillStyle=p.x;g.font='800 30px Poppins,sans-serif';g.textAlign='right';g.textBaseline='middle';
+  const w=p.t.split(' ');const l1=w[0],l2=w.slice(1).join(' ');g.fillText(l1,R-28,-17);g.fillText(l2,R-28,17);g.restore()})}
+function txtPremio(p){return !p?'':p.t==='Sigue participando'?'😅 Sigue participando. ¡Suerte en tu próximo pedido!':'🎉 Ganaste: '+p.t+' en tu próximo pedido'}
+function arma(){const g=ganado(),s=sellos();
+ return `<div class="przC"><h3>🎡 Gira y gana</h3><p class="przM">Una vuelta por cada pedido. El premio se usa en tu siguiente pedido.</p>
+ <div class="przW"><div class="przF"></div><canvas id="premCv" width="600" height="600" aria-label="Ruleta de premios"></canvas><div class="przO">🫓</div></div>
+ <button type="button" class="przG" data-pgira>${g?'Ya giraste':'🎡 Girar ruleta'}</button>
+ <p class="przR" id="premRes">${g?txtPremio(PR[g.i]):''}</p>
+ ${PREMIOS_PUB?'':'<p class="przN">🙈 Borrador: es solo de prueba, el premio no se guarda en el pedido.</p><button type="button" class="przX" data-przRet>Volver a girar (prueba)</button>'}</div>
+ <div class="przC"><h3>🎟️ Tu tarjeta de sellos</h3><p class="przM">Por cada pedido entregado te ponemos un sello. Junta 10 y te regalamos un paquete de tortillas.</p>
+ <div class="przSel">${Array.from({length:10},(_,i)=>`<span class="${i<s?'on':''}${i===9?' reg':''}">${i<s?'✅':i===9?'🎁':''}</span>`).join('')}</div>
+ <p class="przM" style="margin:8px 0 0">${s>=10?'🎉 ¡Completaste tu tarjeta! Tu paquete gratis va en tu siguiente pedido.':'Llevas '+s+' de 10 sellos'}</p></div>`}
+function abre(){estilo();let w=document.getElementById('premW');if(w)w.remove();w=document.createElement('div');w.id='premW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Premios');
+ w.innerHTML=`<div class="przT"><button type="button" data-px>← Regresar</button><b>Premios ARBA${PREMIOS_PUB?'':'<span class="przB">🙈 Borrador</span>'}</b><span style="width:90px"></span></div><div class="przS">${arma()}</div>`;
+ document.body.appendChild(w);rot=0;const cv=document.getElementById('premCv');if(cv){dibuja(cv);const g=ganado();if(g){rot=360-(g.i*360/PR.length+180/PR.length);cv.style.transition='none';cv.style.transform='rotate('+rot+'deg)'}}}
+function cierra(){const w=document.getElementById('premW');if(w)w.remove()}
+window.ARBA_PREM_ABRE=abre;window.ARBA_PREM_CIERRA=cierra;
+function sortea(){const tot=PR.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot;for(let i=0;i<PR.length;i++){r-=PR[i].w;if(r<0)return i}return PR.length-1}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#premEnt')){abre();return}
+ const w=e.target.closest('#premW');if(!w)return;const b=e.target.closest('button');if(!b)return;
+ if('px' in b.dataset){cierra();return}
+ if('przRet' in b.dataset){LS('arba-premio',null);abre();return}
+ if('pgira' in b.dataset){if(ganado()||b.dataset.girando)return;b.dataset.girando='1';b.textContent='Girando…';
+  const i=sortea(),cv=document.getElementById('premCv');cv.style.transition='';
+  rot+=360*5+(360-(i*360/PR.length+180/PR.length))-(rot%360);cv.style.transform='rotate('+rot+'deg)';
+  setTimeout(()=>{LS('arba-premio',JSON.stringify({i,f:Date.now()}));const r=document.getElementById('premRes');if(r)r.textContent=txtPremio(PR[i]);b.textContent='Ya giraste';delete b.dataset.girando},4300)}
+});
+function pon(){const h=document.getElementById('hist');if(!h)return;const ya=document.getElementById('premEnt');
+ if(!puede()){if(ya)ya.remove();return}if(ya)return;estilo();
+ const b=document.createElement('button');b.type='button';b.id='premEnt';b.setAttribute('aria-label','Premios');
+ b.innerHTML=`<span class="hring"><span class="prIc">🎡${PREMIOS_PUB?'':'<i>BORRADOR</i>'}</span></span>Premios`;
+ const m=document.getElementById('menEnt');if(m&&m.parentNode===h)h.insertBefore(b,m.nextSibling);else h.insertBefore(b,h.firstChild)}
+if(document.readyState!=='loading')setTimeout(pon,350);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,350));
+setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
 </body>
