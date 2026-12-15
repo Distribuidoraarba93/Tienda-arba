@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **487**
+Actualizado: 15 dic 2026, 7:45 am · versión de la app **488**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -207,6 +207,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v485 (15 dic, reparto):** el repartidor ya NO ve inventario (ni "📦 Hay N" ni "❌ Agotado"): `stockTag` regresa vacío y ya no se baja el doc `inventario` a su celular. Solo pide con 🙋 Ocupo esto y Arturo le da el tiempo de entrega. Máster sin cambios.
 - **v486 (15 dic, reparto):** se quitó el botón ⚠️ Se está acabando; en cada producto solo queda 🙋 Ocupo esto (ancho completo). Avisos viejos siguen saliendo en Solicitudes del Máster.
 - **v487 (15 dic, reparto):** pantalla principal más limpia: pestañas 📦 Mis pedidos · 🛒 Productos (antes Precios; adentro botón `data-rtienda` para ver la tienda de clientes) · 🙋 Ocupo. Botón grande Ver tienda (`.rfprod`) solo en modo fácil. Pestaña 💵 Corte oculta (`hidden`): se abre tocando el renglón "💵 Mi corte de hoy" (`data-rcorte`, sale siempre aunque no haya entregas, sin .00); en el corte hay "← Regresar a mis pedidos" (`data-rback`). 📤 Compartir mi liga pasó hasta abajo, más chico. Guía actualizada.
+- **v488 (15 dic, reparto):** 📤 Compartir mi liga solo sale en Mis pedidos (no en Corte, Productos ni Ocupo) y es botón discreto (borde verde, sin fondo).
 
 ## Pendientes
 
