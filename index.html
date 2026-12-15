@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='488'</script>
+<script>window.ARBA_APPV='489'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -3006,6 +3006,7 @@ window.ARBA_FB={ADMIN,
   corteGuardar(id,d){return fs.setDoc(fs.doc(db,'cortes',id),{...d,f:fs.serverTimestamp()})},
   cortesDia(dia,cb){return fs.onSnapshot(fs.query(fs.collection(db,'cortes'),fs.where('d','==',dia)),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>cb(null))},
   corteRevisar(id){return fs.updateDoc(fs.doc(db,'cortes',id),{s:'revisado',f:fs.serverTimestamp()})},
+  corteAbrir(id){return fs.updateDoc(fs.doc(db,'cortes',id),{s:'abierto'})},
   async repaMarca(id,s,code,t,ext){const d={s,r:code,f:fs.serverTimestamp(),...(ext||{})};if(t)d.t=String(t).slice(0,60);
     /* v470: ext = {pp:true} (pago pendiente). Si las reglas nuevas no están subidas, se marca sin pp */
     if(ext&&'pp' in ext){try{await fs.updateDoc(fs.doc(db,'pedidos',id),d);return}catch(e){delete d.pp}}
@@ -3509,26 +3510,26 @@ if(RC&&!(new URLSearchParams(location.search).get('dueno'))){
     const txt=ent.length?ent.length+' entregas · '+pz(tot)+' · '+Object.entries(por).map(([k,v])=>k+' '+pz(v)).join(' · '):'Sin entregas marcadas hoy';
     return {txt,tot,ef:(por['Efectivo']||0)+(por['Al recibir']||0),nt:por['Nota (crédito)']||0,dp:(por['Depósito']||0)+(por['Transferencia']||0)}}
   function corPinta(){const box=document.getElementById('rCor');if(!box)return;const F=FB(),dia=hoyD();
-    if(corDia!==dia){corDia=dia;if(corSub)corSub();COR=undefined;GAS=null;corSub=F&&F.docVer?F.docVer('cortes',RC+'_'+dia,d=>{const pr=COR===undefined;COR=d||null;if(pr||(COR&&COR.s==='revisado'))corForma()}):null}
+    if(corDia!==dia){corDia=dia;if(corSub)corSub();COR=undefined;GAS=null;corSub=F&&F.docVer?F.docVer('cortes',RC+'_'+dia,d=>{const pr=COR===undefined,ps=COR&&COR.s;COR=d||null;if(pr||(COR&&COR.s==='revisado')||(COR&&ps&&COR.s!==ps))corForma()}):null}
     if(COR!==undefined)corForma();else box.innerHTML='<p class="note">Cargando tu corte…</p>'}
-  function corForma(){const box=document.getElementById('rCor');if(!box||box.hidden&&COR===undefined)return;const c=COR||{},a=autoRes(),rev=c.s==='revisado',env=c.s==='enviado';
+  function corForma(){const box=document.getElementById('rCor');if(!box||box.hidden&&COR===undefined)return;const c=COR||{},a=autoRes(),rev=c.s==='revisado',env=c.s==='enviado',lk=rev||env;
     if(!GAS)GAS=(c.g||[]).map(x=>({t:x.t||'',m:x.m||0}));const val=(k,d)=>c[k]!=null?c[k]:d;
-    const inp=(id,lb,v,ph)=>`<label>${lb}<input id="${id}" inputmode="decimal" value="${v?esc(String(v)):''}" placeholder="${ph||'0'}"${rev?' disabled':''}></label>`;
-    const txa=(id,lb,v,ph)=>`<label>${lb}<textarea id="${id}" maxlength="300" rows="2" placeholder="${ph||''}"${rev?' disabled':''}>${esc(v||'')}</textarea></label>`;
+    const inp=(id,lb,v,ph)=>`<label>${lb}<input id="${id}" inputmode="decimal" value="${v?esc(String(v)):''}" placeholder="${ph||'0'}"${lk?' disabled':''}></label>`;
+    const txa=(id,lb,v,ph)=>`<label>${lb}<textarea id="${id}" maxlength="300" rows="2" placeholder="${ph||''}"${lk?' disabled':''}>${esc(v||'')}</textarea></label>`;
     box.innerHTML=`<button type="button" class="rvtb" data-rback>← Regresar a mis pedidos</button><div class="rc rcor"><b>💵 Mi corte de hoy</b><small style="display:block;opacity:.75">${esc(new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}))}</small>
-      ${rev?'<p class="rok">✅ La distribuidora ya revisó tu corte.</p>':env?'<p class="renv">📤 Ya lo mandaste. Si corriges algo, vuelve a mandarlo.</p>':''}
+      ${rev?'<p class="rok">✅ La distribuidora ya revisó tu corte.</p>':env?'<p class="renv">📤 Ya mandaste tu corte. Si hay que corregir algo, avísale a la distribuidora.</p>':''}
       <div class="rauto">🤖 <b>Según tus entregas:</b> ${esc(a.txt)}</div>
-      <label>🛣️ Ruta<input id="cRu" maxlength="40" value="${esc(val('ru',''))}" placeholder="Ej. Norte"${rev?' disabled':''}></label>
+      <label>🛣️ Ruta<input id="cRu" maxlength="40" value="${esc(val('ru',''))}" placeholder="Ej. Norte"${lk?' disabled':''}></label>
       <div class="rg2">${inp('cEfe','💵 Efectivo que traes',val('efe',a.ef||''))}${inp('cDep','🏦 Depósitos / transferencias',val('dep',a.dp||''))}${inp('cNts','📝 Notas (crédito)',val('nts',a.nt||''))}${inp('cFia','🤝 Fiados',val('fia',''))}</div>
       ${txa('cFiaT','¿Quién quedó a deber?',val('fiaT',''),'Ej. Panchito 150, Doña Mary 80')}
       <div class="rg2">${inp('cDevm','↩️ Devoluciones (pesos)',val('devm',''))}</div>
       ${txa('cDev','¿Qué se devolvió?',val('dev',''),'Ej. 2 paquetes de burrito, venían rotos')}
       ${txa('cSob','📦 Lo que sobró',val('sob',''),'Ej. 5 paquetes de taco, 1 bolsa de vasos')}
-      <div class="rgas"><b>⛽ Gastos</b>${GAS.map((g,i)=>`<div class="rgl"><input data-gt="${i}" maxlength="60" value="${esc(g.t)}" placeholder="¿En qué?"${rev?' disabled':''}><input data-gm="${i}" inputmode="decimal" value="${g.m||''}" placeholder="0"${rev?' disabled':''}>${rev?'':`<button type="button" data-gx="${i}" aria-label="Quitar">✕</button>`}</div>`).join('')}
-        ${rev?'':`<div class="rgq">${['⛽ Gasolina','🍔 Comida','🛣️ Caseta','🔧 Refacción','➕ Otro'].map(t=>`<button type="button" data-gadd="${esc(t.replace(/^\S+\s/,''))}">${t}</button>`).join('')}</div>`}</div>
+      <div class="rgas"><b>⛽ Gastos</b>${GAS.map((g,i)=>`<div class="rgl"><input data-gt="${i}" maxlength="60" value="${esc(g.t)}" placeholder="¿En qué?"${lk?' disabled':''}><input data-gm="${i}" inputmode="decimal" value="${g.m||''}" placeholder="0"${lk?' disabled':''}>${lk?'':`<button type="button" data-gx="${i}" aria-label="Quitar">✕</button>`}</div>`).join('')}
+        ${lk?'':`<div class="rgq">${['⛽ Gasolina','🍔 Comida','🛣️ Caseta','🔧 Refacción','➕ Otro'].map(t=>`<button type="button" data-gadd="${esc(t.replace(/^\S+\s/,''))}">${t}</button>`).join('')}</div>`}</div>
       ${txa('cObs','💬 Comentarios',val('obs',''),'Algo que deba saber la distribuidora')}
       <div class="rtot" id="cTot"></div>
-      ${rev?'':'<div class="rb"><button type="button" class="sec" data-cgua>💾 Guardar</button><button type="button" class="go" data-cenv>📤 Mandar corte a la distribuidora</button></div>'}</div>`;
+      ${lk?'':'<div class="rb"><button type="button" class="sec" data-cgua>💾 Guardar</button><button type="button" class="go" data-cenv>📤 Mandar corte a la distribuidora</button></div>'}</div>`;
     corTot()}
   function corLee(){const v=id=>{const x=document.getElementById(id);return x?x.value:''};document.querySelectorAll('[data-gt]').forEach(x=>{const g=GAS[+x.dataset.gt];if(g)g.t=x.value.slice(0,60)});document.querySelectorAll('[data-gm]').forEach(x=>{const g=GAS[+x.dataset.gm];if(g)g.m=num(x.value)});
     return {ru:v('cRu').trim().slice(0,40),efe:num(v('cEfe')),dep:num(v('cDep')),nts:num(v('cNts')),fia:num(v('cFia')),fiaT:v('cFiaT').trim().slice(0,300),devm:num(v('cDevm')),dev:v('cDev').trim().slice(0,300),sob:v('cSob').trim().slice(0,300),obs:v('cObs').trim().slice(0,300)}}
@@ -3755,7 +3756,7 @@ function corPintaM(){const box=sec.querySelector('#entCor');if(!box)return;const
       <div class="cgr"><span>💵 Efectivo</span><b>${pzL(c.efe)}</b><span>🏦 Depósitos</span><b>${pzL(c.dep)}</b><span>📝 Notas</span><b>${pzL(c.nts)}</b><span>🤝 Fiados</span><b>${pzL(c.fia)}</b><span>↩️ Devoluciones</span><b>${pzL(c.devm)}</b><span>⛽ Gastos</span><b>${pzL(g)}</b><span><b>Te entrega</b></span><b class="big">${pzL((+c.efe||0)-g)}</b></div>
       ${c.fiaT?`<small>🤝 ${esc(c.fiaT)}</small>`:''}${c.dev?`<small>↩️ ${esc(c.dev)}</small>`:''}${c.sob?`<small>📦 Sobró: ${esc(c.sob)}</small>`:''}
       ${(c.g||[]).length?`<small>⛽ ${(c.g||[]).map(x=>esc(x.t)+' '+pzL(x.m)).join(' · ')}</small>`:''}${c.obs?`<small>💬 ${esc(c.obs)}</small>`:''}
-      ${c.s==='enviado'?`<button type="button" class="go" data-correv="${c.id}" style="width:100%;margin-top:6px">✅ Marcar revisado</button>`:''}</div>`}).join(''):'<p class="note">Nadie ha hecho su corte este día.</p>'}
+      ${c.s==='enviado'?`<button type="button" class="go" data-correv="${c.id}" style="width:100%;margin-top:6px">✅ Marcar revisado</button><button type="button" class="sec" data-corab="${c.id}" style="width:100%;margin-top:6px">🔓 Dejar que lo corrija</button>`:''}</div>`}).join(''):'<p class="note">Nadie ha hecho su corte este día.</p>'}
     ${sinCorte.length&&L.length!==0||sinCorte.length&&CDIA===ymdL(new Date())?`<p class="note">Sin corte: ${sinCorte.map(r=>esc(r.n)).join(', ')}</p>`:''}</details>`}
 function crPinta(){const box=sec.querySelector('#entCot');if(!box)return;const L=CRL.slice(0,20);if(!L.length){box.innerHTML='';return}
   const ST={enviada:'⏳ Esperando que la confirme',confirmada:'✅ Orden de compra',rechazada:'❌ No la aceptó'};const nC=L.filter(x=>x.s==='confirmada'&&x.f&&x.f.toDate&&x.f.toDate().toDateString()===new Date().toDateString()).length;
@@ -3763,6 +3764,7 @@ function crPinta(){const box=sec.querySelector('#entCot');if(!box)return;const L
     ${L.map(x=>`<div class="ept c-${x.s==='confirmada'?'v':x.s==='rechazada'?'r':'a'}"><div class="eph"><b>${esc(x.fo||'')} · ${esc(x.cl||'Sin nombre')}</b><em>${esc(pzL(x.t))}</em></div><small>🚚 ${esc(x.n||'')} · ${ST[x.s]||x.s}${x.rn?' · '+esc(x.rn):''}</small></div>`).join('')}
     <p class="note">Se mandan desde 🧮 Cotizar → 🚚 Mandar a repartidor.</p></details>`}
 sec.addEventListener('change',e=>{if(e.target.id==='corDia')corDiaVer(e.target.value)});
+sec.addEventListener('click',async e=>{const b=e.target.closest('[data-corab]');if(!b)return;b.disabled=true;try{await FB().corteAbrir(b.dataset.corab);T().toast('🔓 Ya puede corregir su corte y volver a mandarlo')}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo. Revisa tu internet.')}});
 sec.addEventListener('click',async e=>{const b=e.target.closest('[data-correv]');if(!b)return;b.disabled=true;try{await FB().corteRevisar(b.dataset.correv);T().toast('✅ Corte revisado')}catch(er){console.warn(er);b.disabled=false;T().toast('No se pudo. ¿Ya subiste las reglas nuevas?')}});
 window.addEventListener('arba-auth',()=>setTimeout(iniciar,150));
 })();
