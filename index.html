@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='497'</script>
+<script>window.ARBA_APPV='498'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2394,6 +2394,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ppok]');if
   F.cambiar(b.dataset.ppok,{pp:false}).then(()=>toast('✅ Listo, ya quedó pagado'),()=>{b.disabled=false;toast('No se pudo guardar')})});
 /* v468: 📋 Ver pedido: hoja limpia solo para leer lo que pidió (fotos, cantidades, precios, entrega, notas, factura). Solo Máster */
 const vpNum=t=>parseFloat(String(t||'').replace(/,/g,'').replace(/[^\d.]/g,''))||0;
+window.ARBA_VERPED=id=>verPedido(id);
 function verPedido(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
   const L=(r.i||'').split(',').filter(Boolean).map(x=>{const [k,c]=x.split('*');const it=item(k);return {k,c:+c||1,it}});
   let sum=0,cot=false;L.forEach(l=>{if(!l.it||l.it.pr==null){cot=true;return}l.u=upI(l.it,l.c);sum+=l.u*l.c});
@@ -5047,6 +5048,9 @@ async function abre(re,fx){if(!re&&!fx)todas=false;const M=esMaster()&&!!MN,L0=a
   const cierra=()=>{w.remove();document.documentElement.style.overflow=''};
   if(fx){const tc=w.querySelector('.npit.tocada');if(tc)setTimeout(()=>tc.scrollIntoView({block:'center'}),60)}
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-npx]'))return cierra();if(e.target.closest('[data-npold]')){todas=true;return abre(true)}const fb=e.target.closest('[data-npf]');if(fb){filtro=fb.dataset.npf;return abre(true)}const it=e.target.closest('[data-npi]');if(!it)return;const x=L[+it.dataset.npi];if(!x)return;cierra();
+    /* v498: si la notificación trae #número, abre ese pedido directo */
+    if(M){const m=/#(\d+)/.exec(x.t||'');if(m&&window.ARBA_VERPED){const r=(window._fbRows||[]).find(z=>z.p==='ARBA-'+m[1]);if(r){window.ARBA_VERPED(r.id);return}
+      const T=window.ARBA_T;if(T&&T.toast)setTimeout(()=>T.toast('No encontré el pedido #'+m[1]+' en tu lista. Puede que ya esté entregado, cancelado o se haya reemplazado.'),400)}}
     if(M&&x.k){const b=document.querySelector(x.k==='rep'?'#duBar [data-du="sol"]':x.k==='prg'?'#duBar [data-du="prg"]':'#duBar [data-dped]');if(b){b.click();return}}
     let u='';try{u=new URL(x.u||'./',location.href)}catch(er){}
     if(u&&u.origin===location.origin&&(u.pathname+u.search)!==(location.pathname+location.search))location.href=u.href;else if(u&&u.origin===location.origin&&u.hash){if(location.hash===u.hash)location.hash='';location.hash=u.hash}else if(u&&u.origin!==location.origin)window.open(u.href,'_blank','noopener');})}
