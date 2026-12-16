@@ -2726,14 +2726,14 @@ presentación: Bolsa con 20 paletas
 dibujo: caja
 descripción: Surtido de paletas Vero Mix Dulce Club (Chupadedo, Manita, Tarrito, Cupido y Pintazul), bolsa chica con 20 piezas.
 
-Chocolate de avellana 46 piezas
+Muibon Roll 46 piezas
 id: b25
 sat: 50161800
-borrador: sí
 precio: 162.68 pesos
-presentación: 46 piezas de 21 g
+presentación: Caja con 46 piezas de 21 g · 966 g
+foto: muibon-roll-46
 dibujo: caja
-descripción: Chocolate con avellana en piezas individuales de 21 g, caja con 46 piezas.
+descripción: Barquillo Muibon Roll relleno de crema sabor avellana, con cubierta sabor chocolate y cacahuates. Caja con 46 piezas.
 
 ==================== Repostería ====================
 
