@@ -1631,7 +1631,7 @@ descripción: Salsa Valentina de 1 litro, la clásica para papitas y botanas.
 
 Sopa Maruchan
 id: a53
-precio: 226.5 pesos
+precio: 228.85 pesos
 presentación: Caja con 12 piezas
 foto: maruchan
 dibujo: caja
@@ -2239,6 +2239,16 @@ presentación: Pieza
 dibujo: servilleta
 descripción: Toalla de microfibra de 40x40 cm para limpiar.
 
+Microdyn para verduras grande
+id: l21
+sat: 12164000
+borrador: sí
+precio: 408.25 pesos
+presentación: Presentación grande (confirmar tamaño)
+foto: microdyn
+dibujo: caja
+descripción: Desinfectante Microdyn para frutas y verduras, presentación grande.
+
 ==================== Botanas ====================
 
 Botana Sabrisurtido
@@ -2716,6 +2726,15 @@ precio: 52.44 pesos
 presentación: Bolsa con 20 paletas
 dibujo: caja
 descripción: Surtido de paletas Vero Mix Dulce Club (Chupadedo, Manita, Tarrito, Cupido y Pintazul), bolsa chica con 20 piezas.
+
+Chocolate de avellana 46 piezas
+id: b25
+sat: 50161800
+borrador: sí
+precio: 162.68 pesos
+presentación: 46 piezas de 21 g
+dibujo: caja
+descripción: Chocolate con avellana en piezas individuales de 21 g, caja con 46 piezas.
 
 ==================== Repostería ====================
 
