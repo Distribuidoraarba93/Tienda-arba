@@ -1504,7 +1504,7 @@ descripción: Mayonesa Heinz en sobres individuales, prácticos para comida para
 Mole almendrado
 id: a36
 foto: mole-almendrado
-precio: 114 pesos
+precio: 121 pesos
 presentación: 1/2 litro
 dibujo: botella
 descripción: Mole almendrado de 1/2 litro, listo para preparar con caldo. Sabor tradicional.
