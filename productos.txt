@@ -2239,15 +2239,15 @@ presentación: Pieza
 dibujo: servilleta
 descripción: Toalla de microfibra de 40x40 cm para limpiar.
 
-Microdyn para verduras grande
+Microdyn para verduras 2.39 litros
 id: l21
 sat: 12164000
 borrador: sí
 precio: 408.25 pesos
-presentación: Presentación grande (confirmar tamaño)
+presentación: Botella de 2.39 litros
 foto: microdyn
 dibujo: caja
-descripción: Desinfectante Microdyn para frutas y verduras, presentación grande.
+descripción: Desinfectante Microdyn para frutas y verduras, botella de 2.39 litros.
 
 ==================== Botanas ====================
 
