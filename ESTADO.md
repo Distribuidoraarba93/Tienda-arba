@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **496**
+Actualizado: 15 dic 2026, 7:45 am · versión de la app **497**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -216,6 +216,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v494 (15 dic, reparto):** en Mis pedidos solo salen los días con pendientes y HOY (siempre); días ya entregados se ocultan y lo "⚡ Lo antes posible" entregado hoy pasa a HOY. Sin nada: "🎉 No tienes pedidos para hoy". El renglón 💵 Mi corte de hoy se oculta si el corte de hoy está enviado o revisado (`CORM`, se vuelve a ver si el Máster lo abre con 🔓).
 - **v495 (15 dic, Máster):** Menú en una sola cuadrícula sin títulos: 🛒 Ver mi tienda arriba; luego 🚚 Repartidores · 📊 Ventas · 📢 Comunicado · ⚙️ Ajustes. En ➕ Más opciones: ⭐ Lo que más uso, 🤝 Patrocinios, Seguridad, Bitácora, Papelera, Notion y 🔒 Bloquear Máster (antes "🚪 Salir a la tienda", mismo `data-du=lock`). Los botones ocultos por CSS siguen en el HTML.
 - **v496 (15 dic, 🔔 Notificaciones):** se limpian al mostrarse (`lim`): sin ".00", sin "Depósitos/Gastos 0 pesos", "1 pza"; separadas por día (Hoy · Ayer · Esta semana · Antes); filtros en un renglón deslizable. Los textos que manda el servidor no se tocaron. No se agregó "marcar todas como vistas": abrir la campanita ya las marca.
+- **v497 (15 dic, 🔔):** de entrada solo últimos 3 días + botón "Ver anteriores (N)" (se reinicia al volver a abrir; si se abre tocando una notificación se ven todas). Un solo aviso por pedido (`junta` por #número, deja el más nuevo y dice "N avisos de este pedido"). Solo pantalla; no se borra nada.
 
 ## Pendientes
 
