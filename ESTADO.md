@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **498**
+Actualizado: 15 dic 2026, 7:45 am · versión de la app **499**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -218,6 +218,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v496 (15 dic, 🔔 Notificaciones):** se limpian al mostrarse (`lim`): sin ".00", sin "Depósitos/Gastos 0 pesos", "1 pza"; separadas por día (Hoy · Ayer · Esta semana · Antes); filtros en un renglón deslizable. Los textos que manda el servidor no se tocaron. No se agregó "marcar todas como vistas": abrir la campanita ya las marca.
 - **v497 (15 dic, 🔔):** de entrada solo últimos 3 días + botón "Ver anteriores (N)" (se reinicia al volver a abrir; si se abre tocando una notificación se ven todas). Un solo aviso por pedido (`junta` por #número, deja el más nuevo y dice "N avisos de este pedido"). Solo pantalla; no se borra nada.
 - **v498 (16 dic, 🔔):** tocar una notificación con #número abre ese pedido directo (`ARBA_VERPED`, busca `p==='ARBA-N'` en `_fbRows`); si no está en la lista avisa que puede estar entregado/cancelado/reemplazado y abre Pedidos.
+- **v499 (16 dic, BORRADOR premios):** sellos de la tarjeta con el logo Los 2 Carnales (`img/logo-2c.webp`, círculo blanco con borde verde). Arturo decidió dejar las probabilidades como están (20/12/25/10/8/25).
 
 ## Pendientes
 

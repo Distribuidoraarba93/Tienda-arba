@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='498'</script>
+<script>window.ARBA_APPV='499'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9583,7 +9583,7 @@ const css=`#premEnt .hring{background:conic-gradient(#7c3aed,#f4b400,#e53935,#0b
 #premW .przN{font-size:11.5px;color:var(--mute,#9fb0c8);margin-top:8px}
 #premW .przSel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
 #premW .przSel span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line,#3a5078);font-size:20px}
-#premW .przSel span.on{background:#0b6b35;border:2px solid #7ed957}#premW .przSel span.reg{border-color:#f4b400}`;
+#premW .przSel span{overflow:hidden}#premW .przSel span.on{background:#fff;border:3px solid #7ed957}#premW .przSel span.on img{width:100%;height:100%;object-fit:cover;display:block}#premW .przSel span.reg{border-color:#f4b400}`;
 let ES=null,rot=0,PEND=[],SL=null,PRUEBA=null,ocupado=false;
 function estilo(){if(!ES){ES=document.createElement('style');ES.textContent=css;document.head.appendChild(ES)}}
 const FB=()=>window.ARBA_FB;
@@ -9614,7 +9614,7 @@ function arma(){const s=Math.max(0,Math.min(10,SL||0)),hay=PEND.length,x=PEND[0]
  <p class="przR" id="premRes"></p>
  ${!hay&&!PREMIOS_PUB?'<button type="button" class="przG" data-pprueba>🎡 Girar (prueba)</button><p class="przN">🙈 Borrador: la vuelta de prueba no se guarda.</p>':''}</div>
  <div class="przC"><h3>🎟️ Tu tarjeta de sellos</h3><p class="przM">Junta 10 sellos y te regalamos un paquete de 10 tortillas.</p>
- <div class="przSel">${Array.from({length:10},(_,i)=>`<span class="${i<s?'on':''}${i===9?' reg':''}">${i<s?'✅':i===9?'🎁':''}</span>`).join('')}</div>
+ <div class="przSel">${Array.from({length:10},(_,i)=>`<span class="${i<s?'on':''}${i===9?' reg':''}">${i<s?'<img src="img/logo-2c.webp" alt="Sello">':i===9?'🎁':''}</span>`).join('')}</div>
  <p class="przM" id="premSl" style="margin:8px 0 0">${s>=10?'🎉 ¡Completaste tu tarjeta! Tu paquete gratis va en tu siguiente pedido.':'Llevas '+s+' de 10 sellos'}</p></div>`}
 function pinta(){const w=document.getElementById('premW');if(!w)return;const sc=w.querySelector('.przS');sc.innerHTML=arma();rot=0;const cv=document.getElementById('premCv');if(cv)dibuja(cv)}
 function abre(){estilo();let w=document.getElementById('premW');if(w)w.remove();w=document.createElement('div');w.id='premW';w.setAttribute('role','dialog');w.setAttribute('aria-label','Premios');
