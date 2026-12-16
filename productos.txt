@@ -1501,7 +1501,7 @@ foto: mayonesa-heinz
 dibujo: caja
 descripción: Mayonesa Heinz en sobres individuales, prácticos para comida para llevar.
 
-Mole almendrado
+Mole almendrado de medio litro
 id: a36
 foto: mole-almendrado
 precio: 121 pesos
