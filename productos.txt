@@ -807,7 +807,7 @@ descripción: Rollo de papel aluminio grueso de 45 cm, resistente para cocina, a
 Papel aluminio precortado Mega Max
 id: x13
 sat: 48102108
-precio: 225.09 pesos
+precio: 231.69 pesos
 presentación: Caja con 500 hojas · 30 x 27.3 cm
 foto: aluminio-precortado
 dibujo: papel

@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 15 dic 2026, 7:45 am · versión de la app **499**
+Actualizado: 16 dic 2026, 9:50 am · versión de la app **500**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -49,6 +49,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - Se timbra en Vende; `factura.html` solo arma la representación impresa/PDF con diseño ARBA. Al subir la factura a un pedido (📎) arma el PDF y el cliente lo ve en 🧾 Mis facturas.
 
 ## Últimos cambios
+
+- **v500 (16 dic):** factura Diplas F128839. Aluminio precortado Mega Max (x13): precio subido a 18% sobre el costo nuevo (Arturo lo autorizó) y costo actualizado en lote cifrado `2026-12-16a`. León 7x7 y negro 8x8 sin cambio.
 
 - **v349 (5 dic):** "✅ Confirmar · va en camino" en vez de "Ya pagó"; anticipo 35% por cliente (en pedidos de 500 pesos o más).
 - **v350 (5 dic):** ligas abren la app en Android; 📬 Buzón del cliente en borrador (`BZ_PUB=false`).
