@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 16 dic 2026, 9:50 am · versión de la app **505**
+Actualizado: 16 dic 2026, 9:50 am · versión de la app **506**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -54,7 +54,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v501 (16 dic):** contenedor blanco 7x7 (c1) subido a 18% sobre costo Diplas (Arturo lo pidió); costo en lote `2026-12-16b`.
 - **v502 (16 dic):** factura Jesús Manuel Armendáriz FA8416: mole almendrado (a36) precio subido a lo que pidió Arturo; costo en lote `2026-12-16c`.
 - **v503 (16 dic):** a36 renombrado "Mole almendrado de medio litro" (Arturo lo pidió). En Vende el SKU sigue con el nombre viejo.
-- **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21, usa foto del chico) y Chocolate de avellana 46 piezas (b25, 20% dulces, sin foto). Costos en lote `2026-12-16d`.
+- **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21; v506: foto propia y PUBLICADO) y Chocolate de avellana 46 piezas (b25, 20% dulces, sin foto). Costos en lote `2026-12-16d`.
 
 - **v349 (5 dic):** "✅ Confirmar · va en camino" en vez de "Ya pagó"; anticipo 35% por cliente (en pedidos de 500 pesos o más).
 - **v350 (5 dic):** ligas abren la app en Android; 📬 Buzón del cliente en borrador (`BZ_PUB=false`).
