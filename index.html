@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='507'</script>
+<script>window.ARBA_APPV='508'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -937,6 +937,8 @@ body:has(#duBar) .bnav [data-mst=pend],body:has(#duBar) .bnav [data-mst=prg]{dis
 /* v458: títulos de cada sección del Máster con el mismo estilo; el texto de ayuda largo se esconde detrás de ❓ */
 body.dueno #panel [id$="Adm"]>h4:first-child{display:flex;align-items:center;gap:8px;font-size:19px!important;margin:16px 0 10px!important;padding:0 0 8px;border-bottom:1px solid #ffffff1f}
 body.dueno #panel [id$="Adm"]>h4:first-child .ayb{margin-left:auto;flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #ffffff2e;background:none;font-size:14px;line-height:1;cursor:pointer}
+/* v508: en una sección sola (botones de arriba o Menú) el ❓ del título ya no queda debajo del ✖ de cerrar */
+body.dueno #panel.solo [id$="Adm"]>h4:first-child{padding-right:64px!important}
 body.dueno #panel p.note.ayu:not(.ver){display:none}
 /* v444: 🧾 Facturas (abajo) abre una ventanita con Hacer factura, Facturas y ganancia, Cotización y Órdenes de compra */
 #docW{position:fixed;inset:0;z-index:9990;background:#0009;display:flex;align-items:flex-end;justify-content:center}
