@@ -56,7 +56,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v503 (16 dic):** a36 renombrado "Mole almendrado de medio litro" (Arturo lo pidió). En Vende el SKU sigue con el nombre viejo.
 - **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21; v506: foto propia y PUBLICADO) y Muibon Roll 46 piezas (b25, 20% dulces; v507: foto y PUBLICADO). Costos en lote `2026-12-16d`.
 - **v508 (17 dic):** Máster: en una sección sola (ej. 🙋 Solicitudes de repartidores) el ❓ del título quedaba debajo del ✖ de cerrar; el título deja espacio a la derecha (CSS `#panel.solo`).
-- **v509 (19 dic):** nuevo producto publicado en Combos: oferta 5 paquetes de tortilla para buñuelo grande (k3, `antes:` para que salga en 🔥 Ofertas; `oferta hasta: 2026-12-31`. Arturo la quiere quitar entrando enero: BORRAR el bloque k3 de productos.txt el 1 ene, porque al vencer solo se quita lo tachado y seguiría a 120).
+- **v510 (19 dic):** nueva clave en productos.txt `al vencer: quitar` (junto con `oferta hasta:`): pasado ese día el producto se oculta solo de la tienda y queda en Ocultos del Máster (no se borra). Puesta en k3 (buñuelo grande), se oculta desde el 1 ene. Probado con node.
+- **v509 (19 dic):** nuevo producto publicado en Combos: oferta 5 paquetes de tortilla para buñuelo grande (k3, `antes:` para que salga en 🔥 Ofertas; `oferta hasta: 2026-12-31`. Arturo la quiere quitar entrando enero: ya se quita sola con v510).
 
 - **v349 (5 dic):** "✅ Confirmar · va en camino" en vez de "Ya pagó"; anticipo 35% por cliente (en pedidos de 500 pesos o más).
 - **v350 (5 dic):** ligas abren la app en Android; 📬 Buzón del cliente en borrador (`BZ_PUB=false`).

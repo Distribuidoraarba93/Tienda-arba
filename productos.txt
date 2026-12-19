@@ -61,6 +61,7 @@ id: k3
 iva: 0
 antes: 140
 oferta hasta: 2026-12-31
+al vencer: quitar
 precio: 120 pesos
 presentación: 5 paquetes de 10 tortillas para buñuelo grande (25 cm) · 24 pesos cada paquete
 foto: tortilla-bunuelo-paquetes
