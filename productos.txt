@@ -56,6 +56,16 @@ descripción: Todo para la cena navideña: 2 paquetes de 10 tortillas para buñu
 opción: Con tortillas normales | 90 pesos
 opción: Con tortillas sabor mantequilla | 90 pesos
 
+Oferta 5 paquetes de tortilla para buñuelo grande
+id: k3
+iva: 0
+antes: 140
+precio: 120 pesos
+presentación: 5 paquetes de 10 tortillas para buñuelo grande (25 cm) · 24 pesos cada paquete
+foto: tortilla-bunuelo-paquetes
+dibujo: tortilla
+descripción: Oferta navideña: llévate 5 paquetes de 10 tortillas para buñuelo grande (25 cm aprox.) por 120 pesos, a 24 pesos cada paquete. Por separado cuestan 140 pesos. Delgaditas y listas para freír. Se hacen al momento: pídelas con un día de anticipación. Tortillería Los 2 Carnales.
+
 ==================== Tortillas ====================
 
 Tortillas de harina
