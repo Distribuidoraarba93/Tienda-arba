@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='519'</script>
+<script>window.ARBA_APPV='520'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9552,6 +9552,9 @@ function pon(){const h=document.getElementById('hist');if(!h||!h.parentNode)retu
   const luces='<div class="luz">'+'<i></i>'.repeat(14)+'</div>';
   w.innerHTML=`${luces}${copos}<span class="arbol" aria-hidden="true">🎄</span><div class="nt">🎅 ¡Ya viene Navidad!${RELOJ_PUB?'':'<small>🙈 BORRADOR</small>'}</div><div class="ns" id="navMsg"></div><div class="nc"><div><b id="navD">0</b><span>días</span></div><div><b id="navH">0</b><span>horas</span></div><div><b id="navM">0</b><span>min</span></div><div><b id="navS">0</b><span>seg</span></div></div>${k2?'<button type="button" data-open="k2">🎁 Ver Combo Navideño</button>':''}<div class="nieve"></div>`;
   h.parentNode.insertBefore(w,h)}
+  /* v520 BORRADOR (solo Máster): el reloj sube arriba de los botones de Ofertas y Lo más pedido. Los clientes lo siguen viendo donde estaba. */
+  {const top=document.querySelector('.ofe-top');const arriba=!!(window.ARBA_YO&&window.ARBA_YO()&&top&&top.parentNode);
+   if(arriba){if(w.nextSibling!==top)top.parentNode.insertBefore(w,top)}else if(w.nextSibling!==h)h.parentNode.insertBefore(w,h)}
  tic();if(!TM)TM=setInterval(tic,1000)}
 const z=v=>String(v).padStart(2,'0');
 function tic(){const w=document.getElementById('navR');if(!w){clearInterval(TM);TM=0;return}
