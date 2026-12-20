@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='515'</script>
+<script>window.ARBA_APPV='516'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1733,7 +1733,9 @@ function renderCatHome(){const g=document.getElementById('cgrid');if(!g)return;
   `<button type="button" class="ctile todo" data-cat="Todos"><span class="cti">🛍️</span><b>Ver todo</b><small>${cuantos(P.length)}</small>${opciones(P)?`<small class="opcs">${opciones(P)} para escoger</small>`:''}</button>`}
 /* v514 BORRADOR (solo Máster con catfila): tile 🔥 Ofertas al inicio de la fila; al tocarlo baja a la sección de ofertas */
 const _renderCatHomeBase=renderCatHome;
-renderCatHome=function(){_renderCatHomeBase();if(!document.body.classList.contains('catfila')||!document.getElementById('cgrid'))return;const g=document.getElementById('cgrid');if(!P.some(esOfe))return;g.insertAdjacentHTML('afterbegin','<button type="button" class="ctile" data-ofe><span class="cti" style="background:#e53935;color:#fff;font-size:28px">🔥</span><b>Ofertas</b><small>Hoy</small></button>');const b=g.querySelector('[data-ofe]');if(b)b.onclick=()=>{const o=document.getElementById('ofes');if(o&&!o.hidden)o.scrollIntoView({behavior:'smooth',block:'start'})}};
+renderCatHome=function(){_renderCatHomeBase();if(!document.body.classList.contains('catfila')||!document.getElementById('cgrid'))return;const g=document.getElementById('cgrid');const bj=(t,ic,col,id)=>{const o=document.getElementById(id);if(!o||o.hidden)return;g.insertAdjacentHTML('afterbegin','<button type="button" class="ctile" data-jump="'+id+'"><span class="cti" style="background:'+col+';color:#fff;font-size:28px">'+ic+'</span><b>'+t+'</b><small>Toca para ver</small></button>')};
+bj('Lo más pedido','⭐','#f4b400','promos');bj('Ofertas','🔥','#e53935','ofes');
+g.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const o=document.getElementById(b.dataset.jump);if(o&&!o.hidden)o.scrollIntoView({behavior:'smooth',block:'start'})})};
 /* Fotos de productos que van cambiando al azar en los cuadros de categorías */
 setInterval(()=>{if(!document.body.classList.contains('home')||document.hidden)return;const T=[...document.querySelectorAll('#cgrid .cti.fot')].filter(t=>{const r=t.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});if(!T.length)return;
   for(let k=0;k<2;k++){const t=T[Math.floor(Math.random()*T.length)],c=t.closest('[data-cat]').dataset.cat,F=(window._catFotos||{})[c]||[];if(F.length<2)continue;
