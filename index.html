@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='525'</script>
+<script>window.ARBA_APPV='528'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9599,7 +9599,7 @@ setTimeout(pon,2600);addEventListener('arba-auth',()=>setTimeout(pon,200));
    y deja el premio pendiente en sellos/{tel}; se pega (pm) a su siguiente pedido para que el Máster lo respete. Pizarrón y "Lo programé yo" no cuentan.
    Sin pedidos por elegir: la ruleta es solo de prueba (no se guarda). Ventana #premW en CAPAS. Nunca abre sola. Para publicar: PREMIOS_PUB=true. */
 (function(){
-const PREMIOS_PUB=true;
+const PREMIOS_PUB=false;
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const puede=()=>PREMIOS_PUB||(window.ARBA_YO&&window.ARBA_YO())||LS('arba-menuprueba')==='1';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -9705,6 +9705,8 @@ if(document.readyState!=='loading')setTimeout(pon,350);else document.addEventLis
 setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
-<script>document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
+<script>/* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
+try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp'),pr=document.querySelector('section.promo');if(sa&&pr)pr.parentNode.insertBefore(sa,pr)}}catch(e){}
+document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
 </body>
 </html>
