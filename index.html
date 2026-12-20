@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='530'</script>
+<script>window.ARBA_APPV='531'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1205,11 +1205,16 @@ body.jumpmode #ofes:not(.open),body.jumpmode #promos:not(.open){display:none!imp
 </style>
 <style>/* v529 BORRADOR (solo Máster): tarjeta sorpresa con la oferta del día; al tocarla se voltea */
 .sorp{margin:14px max(3vw,12px) 6px;max-width:1240px;margin-left:auto;margin-right:auto;perspective:1000px}
-.sorp .cd{position:relative;min-height:92px;transition:transform .6s;transform-style:preserve-3d}
+.sorp .cd{position:relative;min-height:150px;transition:transform .6s;transform-style:preserve-3d}
 .sorp.on .cd{transform:rotateY(180deg)}
 .sorp .cf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:16px;text-align:center;border:0;cursor:pointer;font:inherit}
 .sorp .front{background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);color:#fdf3dc;border:1.5px solid #d9b25fb3}
-.sorp .front b{font-size:16px;color:#d9b25f}
+.sorp .front b{font-size:19px;color:#f3e3bd;letter-spacing:.2px}
+.sorp .front>span{font-size:54px;line-height:1;display:inline-block;animation:sorpBote 1.4s ease-in-out infinite}
+.sorp .front{animation:sorpBrillo 2s ease-in-out infinite}
+@keyframes sorpBote{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes sorpBrillo{0%,100%{box-shadow:0 0 0 0 #d9b25f00,0 6px 18px #0005}50%{box-shadow:0 0 0 6px #d9b25f55,0 6px 22px #0005}}
+.sorp .front small{font-size:13px;opacity:.85;color:#f3e3bd}
 .sorp .back{transform:rotateY(180deg);background:#fdf3dc;color:#3d1433;border:1.5px solid #d9b25f;cursor:default}
 .sorp .back b{font-size:15px}
 .sorp .back button{margin-top:8px;border:0;border-radius:999px;padding:9px 18px;background:#8a1c2e;color:#fdf3dc;font-weight:700;font-size:14px;cursor:pointer}
@@ -9717,7 +9722,7 @@ setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
 <script>/* v529 BORRADOR (solo Máster): oferta sorpresa */
-try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp');if(sa){const w=document.createElement('section');w.className='sorp';w.setAttribute('aria-label','Oferta sorpresa');w.innerHTML='<div class="cd"><button type="button" class="cf front"><span>🎁</span><b>Toca para ver la oferta de hoy</b></button><div class="cf back"><b>🫓 Buñuelo grande: 5 paquetes de 10 a 24 pesos cada uno</b><span style="font-size:13px">Vence el 31 de diciembre</span><button type="button" data-open="k3">Ver oferta</button></div></div>';const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('.sorp .front');if(f)f.closest('.sorp').classList.add('on')})}}}catch(e){}
+try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp');if(sa){const w=document.createElement('section');w.className='sorp';w.setAttribute('aria-label','Oferta sorpresa');w.innerHTML='<div class="cd"><button type="button" class="cf front"><span>🎁</span><b>¡Tu regalo de hoy!</b><small>Toca aquí para descubrirlo</small></button><div class="cf back"><b>🫓 Buñuelo grande: 5 paquetes de 10 a 24 pesos cada uno</b><span style="font-size:13px">Vence el 31 de diciembre</span><button type="button" data-open="k3">Ver oferta</button></div></div>';const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('.sorp .front');if(f)f.closest('.sorp').classList.add('on')})}}}catch(e){}
 /* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
 try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp'),pr=document.querySelector('section.promo');if(sa&&pr)pr.parentNode.insertBefore(sa,pr)}}catch(e){}
 document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
