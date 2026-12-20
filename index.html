@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='518'</script>
+<script>window.ARBA_APPV='519'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1184,6 +1184,9 @@ body.catfila #cgrid .ctile{flex:0 0 112px;scroll-snap-align:start}</style>
 body.dueno .jumpbar{display:flex}
 .jumpbar button{font:800 14px Poppins,sans-serif;background:#152036;color:#fff;border:1.5px solid #f4b40088;border-radius:99px;padding:9px 16px;cursor:pointer}
 .jumpbar button:active{transform:scale(.97)}</style>
+<style>/* v519 BORRADOR: Ofertas y Lo más pedido ocultas hasta tocar su botón (solo Máster) */
+body.dueno.jumpmode #ofes:not(.open),body.dueno.jumpmode #promos:not(.open){display:none!important}
+.jumpbar button.on{background:#f4b400;color:#3b1a10}</style>
 <style>.ofe-top{max-width:1240px;margin:auto;padding:14px max(3vw,12px) 0}
 #ofes .prow{max-width:none}
 @media(min-width:1024px){#ofes .prow{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px!important;grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;scroll-snap-type:none}#ofes h2{padding-left:0!important;padding-right:0!important;max-width:none!important}}</style>
@@ -9674,6 +9677,6 @@ if(document.readyState!=='loading')setTimeout(pon,350);else document.addEventLis
 setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
-<script>document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const o=document.getElementById(b.dataset.jump);if(o&&!o.hidden)o.scrollIntoView({behavior:'smooth',block:'start'});});</script>
+<script>document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
 </body>
 </html>
