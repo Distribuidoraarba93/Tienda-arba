@@ -358,10 +358,18 @@ const PREMIOS = [ // mismo orden que la ruleta de la app (PR en index.html). w =
 const telDe = d => String(d.tel || '').replace(/\D/g, '').slice(-10);
 const porApp = d => !d.pz && !/Lo programé yo/.test(d.no || '') && telDe(d).length === 10;
 function sortea() { const tot = PREMIOS.reduce((x, p) => x + p.w, 0); let r = Math.random() * tot; for (let i = 0; i < PREMIOS.length; i++) { r -= PREMIOS[i].w; if (r < 0) return i; } return PREMIOS.length - 1; }
+const PREMIO_PUSH_PUB = false; // v526 BORRADOR: aviso "Elige tu premio" (publicar con true y subir functions)
 async function premiosEstatus(id, a, b) {
   if (b.s === 'entregado' && a.s !== 'entregado' && !b.pr) {
     const d = (await db.doc('pedidos_priv/' + id).get()).data();
-    if (d && porApp(d)) await db.doc('pedidos/' + id).update({pr: 'elige'});
+    if (d && porApp(d)) {
+      await db.doc('pedidos/' + id).update({pr: 'elige'});
+      /* v526 BORRADOR (PREMIO_PUSH_PUB=false): aviso push al cliente para escoger su premio. Para publicar: PREMIO_PUSH_PUB=true y subir functions desde Cloud Shell. */
+      if (PREMIO_PUSH_PUB) await enviar(await tokens({rol: 'cliente', p: id}), {
+        title: '🎁 Elige tu premio · ' + num(b.p || d.p), body: 'Por tu pedido entregado: gira la ruleta o llévate un sello. Solo puedes elegir una vez.',
+        url: TIENDA + '#estatus?p=' + encodeURIComponent(b.p || ''), tag: 'arba-premio-' + (b.p || id),
+      }).catch(er => console.warn('push premio', er));
+    }
     return;
   }
   if (a.pr !== 'elige' || !['ruleta', 'sello'].includes(b.pr)) return;
