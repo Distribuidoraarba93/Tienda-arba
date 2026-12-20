@@ -56,6 +56,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v503 (16 dic):** a36 renombrado "Mole almendrado de medio litro" (Arturo lo pidió). En Vende el SKU sigue con el nombre viejo.
 - **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21; v506: foto propia y PUBLICADO) y Muibon Roll 46 piezas (b25, 20% dulces; v507: foto y PUBLICADO). Costos en lote `2026-12-16d`.
 - **v508 (17 dic):** Máster: en una sección sola (ej. 🙋 Solicitudes de repartidores) el ❓ del título quedaba debajo del ✖ de cerrar; el título deja espacio a la derecha (CSS `#panel.solo`).
+- **v522 (20 dic, BORRADOR solo Máster):** reloj compacto con colores de tendencia 2026 (bordó, esmeralda, ciruela, crema y dorado) en lugar de rojo y verde.
 - **v521 (20 dic, BORRADOR solo Máster):** reloj de Navidad en versión chica (clase `#navR.compacto`): verde, rojo y dorado, sin luces ni árbol. Los clientes siguen viendo el original. Probado con captura.
 - **v520 (20 dic, BORRADOR solo Máster):** el reloj de Navidad sube arriba de la barra de Ofertas y Lo más pedido, solo en Máster. Los clientes lo siguen viendo donde estaba. Probado en navegador: en Máster queda antes de Ofertas, en cliente igual que antes.
 - **v519 (20 dic, BORRADOR solo Máster):** Ofertas y Lo más pedido (con fotos) quedan ocultas hasta tocar su botón; al tocar se abren y bajan. Probado en navegador: oculta al inicio, abre al tocar.
