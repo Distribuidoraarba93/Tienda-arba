@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='520'</script>
+<script>window.ARBA_APPV='521'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9539,7 +9539,19 @@ const css=`#navR{position:relative;overflow:hidden;margin:0 0 12px;padding:22px 
 #navR .nieve{position:absolute;left:-5%;right:-5%;bottom:-14px;height:26px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.95}
 #navR i.cp{position:absolute;color:#fff;opacity:.75;font-style:normal;pointer-events:none;animation:navC linear infinite}
 @keyframes navC{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(230px) rotate(180deg)}}
-@media (prefers-reduced-motion:reduce){#navR i.cp,#navR .luz i,#navR .arbol{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#navR i.cp,#navR .luz i,#navR .arbol{animation:none}}/* v521 BORRADOR (solo Máster, clase .compacto): versión chica y moderna, con colores verde, rojo y dorado */
+#navR.compacto{padding:14px;margin:0 0 14px;border:1.5px solid #f4b42aa6;border-radius:18px;background:radial-gradient(circle at 100% 0,#c6282866,transparent 50%),linear-gradient(135deg,#0b6b35,#0b4d2b 65%,#5c0b0b);box-shadow:0 6px 18px #0005}
+#navR.compacto .luz,#navR.compacto .arbol,#navR.compacto .nieve,#navR.compacto .cp{display:none}
+#navR.compacto .nt{font-size:15px;padding-right:0;color:#f4b42a}
+#navR.compacto .nt small{background:#c62828}
+#navR.compacto .ns{font-size:11.5px;padding-right:0;margin:4px 0 10px;opacity:.9}
+#navR.compacto .nc{gap:6px}
+#navR.compacto .nc div{background:rgba(255,255,255,.08);border:1px solid #ffffff26;border-radius:12px;padding:8px 0 6px;box-shadow:none}
+#navR.compacto .nc div::before,#navR.compacto .nc div::after{display:none}
+#navR.compacto .nc b{font-size:22px;color:#f4b42a;text-shadow:none}
+#navR.compacto .nc span{font-size:9.5px;opacity:.9}
+#navR.compacto button{margin-top:10px;padding:9px;font-size:14px;background:linear-gradient(#e53935,#b3261e);color:#fff;box-shadow:0 3px 0 #7a1510}
+`;
 let ES=null,TM=0;
 function meta(){const n=new Date();return new Date(n.getFullYear(),11,25,0,0,0)}
 function pon(){const h=document.getElementById('hist');if(!h||!h.parentNode)return;let w=document.getElementById('navR');
@@ -9554,7 +9566,7 @@ function pon(){const h=document.getElementById('hist');if(!h||!h.parentNode)retu
   h.parentNode.insertBefore(w,h)}
   /* v520 BORRADOR (solo Máster): el reloj sube arriba de los botones de Ofertas y Lo más pedido. Los clientes lo siguen viendo donde estaba. */
   {const top=document.querySelector('.ofe-top');const arriba=!!(window.ARBA_YO&&window.ARBA_YO()&&top&&top.parentNode);
-   if(arriba){if(w.nextSibling!==top)top.parentNode.insertBefore(w,top)}else if(w.nextSibling!==h)h.parentNode.insertBefore(w,h)}
+   if(arriba){if(w.nextSibling!==top)top.parentNode.insertBefore(w,top)}else if(w.nextSibling!==h)h.parentNode.insertBefore(w,h);w.classList.toggle('compacto',arriba)}
  tic();if(!TM)TM=setInterval(tic,1000)}
 const z=v=>String(v).padStart(2,'0');
 function tic(){const w=document.getElementById('navR');if(!w){clearInterval(TM);TM=0;return}
