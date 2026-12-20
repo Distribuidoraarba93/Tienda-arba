@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='510'</script>
+<script>window.ARBA_APPV='511'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1175,6 +1175,10 @@ header .bar{position:relative}
  body.dueno:not(.dlock) #panel .box.pbox{max-width:none;width:min(880px,64vw);height:100%;max-height:none;border-radius:18px 0 0 18px;box-shadow:-12px 0 40px #0008}
 }
 </style>
+
+.ofe-top{max-width:1240px;margin:auto;padding:14px max(3vw,12px) 0}
+#ofes .prow{max-width:none}
+@media(min-width:1024px){#ofes .prow{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px!important;grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;scroll-snap-type:none}#ofes h2{padding-left:0!important;padding-right:0!important;max-width:none!important}}
 <style>/* v392: compu/laptop (pantallas grandes). El celular no cambia. */
 @media(min-width:1024px){
  .hist{max-width:1240px;margin-left:auto;margin-right:auto;box-sizing:border-box;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
@@ -1212,6 +1216,9 @@ header .bar{position:relative}
   </div>
   <div class="hlogo"><img src="img/logo.webp?v=2" alt="Distribuidora ARBA, desechables y más"></div>
 </div></section>
+<div class="ofe-top">
+<section class="promos" id="ofes" hidden><h2>🔥 Ofertas <i data-pmas role="button" aria-label="Ver más">›</i></h2><div class="prow" id="orow"></div></section>
+</div>
 <section class="promo" aria-label="Promociones">
   <div class="slides" id="slides">
     <button class="slide s8" data-cat="Tortillas" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Temporada navideña</span><h2>¡Que no se roben<br><span>tu Navidad!</span></h2><p>Pide tus tortillas a tiempo para la cena. Se preparan al momento con un día de anticipación.</p><span class="pill">Pedir tortillas →</span></div></button>
@@ -1264,7 +1271,6 @@ header .bar{position:relative}
 <section class="promise"><div><p><b>¿No lo ves en el catálogo?</b> Pregunta por él y te lo conseguimos.</p><p><b>Precios con IVA incluido.</b> Entregamos en Chihuahua o pasas a recoger.</p><p><b>Pedidos desde 500 pesos:</b> puede pedirse 35% de anticipo. <a href="#condiciones" style="color:#fff">Ver condiciones</a></p><a class="wa" href="https://wa.me/526141077999" target="_blank" rel="noopener">Contáctanos por WhatsApp · 614 107 7999</a></div></section>
 
 <main>
-  <section class="promos" id="ofes" hidden><h2>🔥 Ofertas <i data-pmas role="button" aria-label="Ver más">›</i></h2><div class="prow" id="orow"></div></section>
   <section class="promos" id="promos" hidden><h2>⭐ Lo más pedido <i data-pmas role="button" aria-label="Ver más">›</i></h2><div class="prow" id="prow"></div></section>
   <section class="amigos" id="amigos" hidden><h2>🤝 Negocios amigos</h2><div class="slides aslides" id="aRow"></div><div class="dots" id="aDots"></div></section>
   <div class="ctips htips" id="hTips"><button type="button" class="hduen" data-hduen><i>📅</i><span><b>Pedidos programados pendientes</b><span id="hProgN">Revisa y confirma con tus clientes</span></span><em>Ver</em></button><button type="button" data-hprog><i>📅</i><span><b>¿Pedido para otro día?</b>Prográmalo y nosotros te lo recordamos. Un pendiente menos.</span><em>Programar</em></button><a href="https://wa.me/526141077999?text=Hola%2C%20busco%3A%20" target="_blank" rel="noopener"><i>🔎</i><span><b>¿No lo ves?</b>Pregúntanos y te lo conseguimos.</span><em>Preguntar</em></a></div>

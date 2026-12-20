@@ -56,6 +56,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v503 (16 dic):** a36 renombrado "Mole almendrado de medio litro" (Arturo lo pidió). En Vende el SKU sigue con el nombre viejo.
 - **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21; v506: foto propia y PUBLICADO) y Muibon Roll 46 piezas (b25, 20% dulces; v507: foto y PUBLICADO). Costos en lote `2026-12-16d`.
 - **v508 (17 dic):** Máster: en una sección sola (ej. 🙋 Solicitudes de repartidores) el ❓ del título quedaba debajo del ✖ de cerrar; el título deja espacio a la derecha (CSS `#panel.solo`).
+- **v511 (20 dic):** Ofertas movidas arriba del carrusel de banners (debajo del letrero "Si no te lo mejoramos"), en su propio contenedor `.ofe-top` con las mismas medidas que `main`. Comprobado en el navegador solo el orden de las secciones (con la tienda sin datos de Firestore; el look con productos reales falta confirmar). Si algo se ve mal, regresar `#ofes` dentro de `<main>`.
 - **v510 (19 dic):** nueva clave en productos.txt `al vencer: quitar` (junto con `oferta hasta:`): pasado ese día el producto se oculta solo de la tienda y queda en Ocultos del Máster (no se borra). Puesta en k3 (buñuelo grande), se oculta desde el 1 ene. Probado con node.
 - **v509 (19 dic):** nuevo producto publicado en Combos: oferta 5 paquetes de tortilla para buñuelo grande (k3, `antes:` para que salga en 🔥 Ofertas; `oferta hasta: 2026-12-31`. Arturo la quiere quitar entrando enero: ya se quita sola con v510).
 
