@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='523'</script>
+<script>window.ARBA_APPV='524'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9539,7 +9539,18 @@ const css=`#navR{position:relative;overflow:hidden;margin:0 0 12px;padding:22px 
 #navR .nieve{position:absolute;left:-5%;right:-5%;bottom:-14px;height:26px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.95}
 #navR i.cp{position:absolute;color:#fff;opacity:.75;font-style:normal;pointer-events:none;animation:navC linear infinite}
 @keyframes navC{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(230px) rotate(180deg)}}
-@media (prefers-reduced-motion:reduce){#navR i.cp,#navR .luz i,#navR .arbol{animation:none}}/* v522 BORRADOR (solo Máster, clase .compacto): versión chica, colores de tendencia 2026: bordó, esmeralda, ciruela, crema y dorado */
+@media (prefers-reduced-motion:reduce){#navR i.cp,#navR .luz i,#navR .arbol{animation:none}}/* v524 BORRADOR (solo Máster, body.dueno): paleta de tendencia 2026 en botones, menú y títulos; diseño igual */
+body.dueno .cats button.on{background:#8a1c2e;color:#fdf3dc;border-color:#d9b25f}
+body.dueno .jumpbar button.on{background:#8a1c2e;color:#fdf3dc;border-color:#d9b25f}
+body.dueno .jumpbar button{background:#0f5e4a;color:#fdf3dc;border-color:#d9b25f}
+body.dueno .add{background:#0f5e4a;color:#fdf3dc}
+body.dueno .add:hover{background:#0a4236}
+body.dueno .go{background:#8a1c2e;color:#fdf3dc}
+body.dueno .bnav .on,body.dueno .bnav button.on,body.dueno .bnav a.on{color:#d9b25f}
+body.dueno .promise{border-top-color:#d9b25f}
+body.dueno .dh{border-bottom-color:#d9b25f}
+body.dueno .ctadd{background:#0f5e4a;color:#fdf3dc}
+/* v522 BORRADOR (solo Máster, clase .compacto): versión chica, colores de tendencia 2026: bordó, esmeralda, ciruela, crema y dorado */
 #navR.compacto{padding:14px;margin:0 0 14px;border:1.5px solid #d9b25fb3;border-radius:18px;background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);box-shadow:0 6px 18px #0005}
 #navR.compacto .luz,#navR.compacto .arbol,#navR.compacto .nieve,#navR.compacto .cp{display:none}
 #navR.compacto{position:relative;overflow:visible}
