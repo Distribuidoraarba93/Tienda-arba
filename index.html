@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='528'</script>
+<script>window.ARBA_APPV='529'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1202,6 +1202,17 @@ body.jumpmode #ofes:not(.open),body.jumpmode #promos:not(.open){display:none!imp
 </style>
 <style>/* v391: en laptop/compu los botones redondos (❓ 🔔 ⚙️) van en fila junto al carrito, sin taparlo. En celular sigue igual. */
 @media(min-width:761px){.bar .ajbtn,.bar #guiaBtn,.bar #notBtn,.bar #ajBtn{position:relative!important;top:auto!important;right:auto!important;flex:0 0 40px}.bar .search{min-width:0;flex:1 1 180px}.bar #guiaBtn{order:3}.bar #notBtn{order:4}.bar #ajBtn{order:5}.bar .logo{max-width:none!important}}
+</style>
+<style>/* v529 BORRADOR (solo Máster): tarjeta sorpresa con la oferta del día; al tocarla se voltea */
+.sorp{margin:14px max(3vw,12px) 6px;max-width:1240px;margin-left:auto;margin-right:auto;perspective:1000px}
+.sorp .cd{position:relative;min-height:170px;transition:transform .6s;transform-style:preserve-3d}
+.sorp.on .cd{transform:rotateY(180deg)}
+.sorp .cf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:16px;text-align:center;border:0;cursor:pointer;font:inherit}
+.sorp .front{background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);color:#fdf3dc;border:1.5px solid #d9b25fb3}
+.sorp .front b{font-size:20px;color:#d9b25f}
+.sorp .back{transform:rotateY(180deg);background:#fdf3dc;color:#3d1433;border:1.5px solid #d9b25f;cursor:default}
+.sorp .back b{font-size:18px}
+.sorp .back button{margin-top:8px;border:0;border-radius:999px;padding:9px 18px;background:#8a1c2e;color:#fdf3dc;font-weight:700;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -9705,7 +9716,9 @@ if(document.readyState!=='loading')setTimeout(pon,350);else document.addEventLis
 setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
-<script>/* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
+<script>/* v529 BORRADOR (solo Máster): oferta sorpresa */
+try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp');if(sa){const w=document.createElement('section');w.className='sorp';w.setAttribute('aria-label','Oferta sorpresa');w.innerHTML='<div class="cd"><button type="button" class="cf front"><span>🎁</span><b>Toca para ver la oferta de hoy</b></button><div class="cf back"><b>🫓 Buñuelo grande: 5 paquetes de 10 a 24 pesos cada uno</b><span style="font-size:13px">Vence el 31 de diciembre</span><button type="button" data-open="k3">Ver oferta</button></div></div>';sa.parentNode.insertBefore(w,sa);document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('.sorp .front');if(f)f.closest('.sorp').classList.add('on')})}}}catch(e){}
+/* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
 try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp'),pr=document.querySelector('section.promo');if(sa&&pr)pr.parentNode.insertBefore(sa,pr)}}catch(e){}
 document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
 </body>
