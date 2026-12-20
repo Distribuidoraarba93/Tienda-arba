@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='522'</script>
+<script>window.ARBA_APPV='523'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9542,6 +9542,8 @@ const css=`#navR{position:relative;overflow:hidden;margin:0 0 12px;padding:22px 
 @media (prefers-reduced-motion:reduce){#navR i.cp,#navR .luz i,#navR .arbol{animation:none}}/* v522 BORRADOR (solo Máster, clase .compacto): versión chica, colores de tendencia 2026: bordó, esmeralda, ciruela, crema y dorado */
 #navR.compacto{padding:14px;margin:0 0 14px;border:1.5px solid #d9b25fb3;border-radius:18px;background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);box-shadow:0 6px 18px #0005}
 #navR.compacto .luz,#navR.compacto .arbol,#navR.compacto .nieve,#navR.compacto .cp{display:none}
+#navR.compacto{position:relative;overflow:visible}
+#navR.compacto::before{content:'🎀';position:absolute;top:-16px;right:-8px;font-size:34px;line-height:1;transform:rotate(14deg);filter:drop-shadow(0 3px 4px #0009);pointer-events:none;z-index:2}
 #navR.compacto .nt{font-size:15px;padding-right:0;color:#f3e3bd}
 #navR.compacto .nt small{background:#6d1020;color:#f3e3bd}
 #navR.compacto .ns{font-size:11.5px;padding-right:0;margin:4px 0 10px;color:#f3e3bd;opacity:.92}
