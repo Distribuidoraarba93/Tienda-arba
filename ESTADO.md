@@ -56,6 +56,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 - **v503 (16 dic):** a36 renombrado "Mole almendrado de medio litro" (Arturo lo pidió). En Vende el SKU sigue con el nombre viejo.
 - **v504 (16 dic):** factura City Club BBAAD-305486: Maruchan (a53) a 15%; nuevos en **borrador**: Microdyn 2.39 L (l21; v506: foto propia y PUBLICADO) y Muibon Roll 46 piezas (b25, 20% dulces; v507: foto y PUBLICADO). Costos en lote `2026-12-16d`.
 - **v508 (17 dic):** Máster: en una sección sola (ej. 🙋 Solicitudes de repartidores) el ❓ del título quedaba debajo del ✖ de cerrar; el título deja espacio a la derecha (CSS `#panel.solo`).
+- **v534 (20 dic, BORRADOR solo Máster):** aviso de reapertura 3 de enero (5 % en desechables y frijol, solo ese día). Falta el descuento real en el carrito (pendiente de aprobar y revisar precios).
 - **v529 (20 dic, BORRADOR solo Máster):** tarjeta sorpresa arriba del carrusel: al tocarla se voltea y muestra la oferta del buñuelo (precio fijo en el texto; revisar al publicar).
 - **v528 (20 dic, BORRADOR solo Máster):** 📤 Compartir la app sube arriba del carrusel (solo Máster). Clientes siguen viéndolo al final.
 - **v527 (20 dic):** 🎡 Premios vuelve a BORRADOR (`PREMIOS_PUB=false`, solo Máster) hasta probar un pedido real. Menú sigue publicado.
