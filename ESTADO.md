@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 21 dic 2026, 10:00 pm · versión de la app **538**
+Actualizado: 21 dic 2026, 10:15 pm · versión de la app **539**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,7 +50,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
-- **v538 (21 dic, BORRADOR solo Máster):** inicio más limpio: 🔐 Panel pasa al encabezado junto al buscador en celular (ya no tapa nada; en laptop igual), reloj/Promoción/Reabrimos con el mismo margen que el buscador, moño rojo con dorado y 🎉 en vez de 📅 (salía "JUL 17"). Estilos en el bloque `v538` al final de `index.html`, con `body.dueno`/`body.dcerr`. Pendiente que Arturo decida: promoción más chica o con foto y precio, y si el saludo navideño lo firma Distribuidora ARBA.
+- **v539 (21 dic, BORRADOR solo Máster):** "Promoción de hoy" más chica, con foto y precio de k3 tomados del catálogo (ya no se voltea; se toca y abre el producto; se quita sola si se vence, se oculta o se agota). Saludo navideño (y el del 25) firmado por Distribuidora ARBA solo en Máster; clientes siguen viendo Los 2 Carnales hasta que Arturo diga "publica".
+- **v538 (21 dic, BORRADOR solo Máster):** inicio más limpio: 🔐 Panel pasa al encabezado junto al buscador en celular (ya no tapa nada; en laptop igual), reloj/Promoción/Reabrimos con el mismo margen que el buscador, moño rojo con dorado y 🎉 en vez de 📅 (salía "JUL 17"). Estilos en el bloque `v538` al final de `index.html`, con `body.dueno`/`body.dcerr`.
 - **v500 (16 dic):** factura Diplas F128839. Aluminio precortado Mega Max (x13): precio subido a 18% sobre el costo nuevo (Arturo lo autorizó) y costo actualizado en lote cifrado `2026-12-16a`. Negro 8x8 sin cambio.
 - **v501 (16 dic):** contenedor blanco 7x7 (c1) subido a 18% sobre costo Diplas (Arturo lo pidió); costo en lote `2026-12-16b`.
 - **v502 (16 dic):** factura Jesús Manuel Armendáriz FA8416: mole almendrado (a36) precio subido a lo que pidió Arturo; costo en lote `2026-12-16c`.
