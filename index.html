@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='541'</script>
+<script>window.ARBA_APPV='542'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1690,12 +1690,30 @@ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 /* v337: window.ARBA_PCOT = precios de una cotización confirmada (solo Máster, mientras se arma ese pedido) */
 const item=k=>{const [id,vi]=k.split(':'),p=P.find(x=>x.id===id);if(!p)return null;const o=p.v&&vi!=null?p.v[+vi]:null;if(p.v&&!o)return null;const PC=window.ARBA_PCOT;return {k,p,vi:o?+vi:null,name:p.n+(o?' '+o.n:''),unit:p.u,pr:PC&&PC[k]!=null?+PC[k]:(o?o.pr:p.pr)}};
 const myOf=(p,vi)=>vi!=null&&p.v?p.v[vi].my:p.my;
-const upI=(it,c)=>{const PC=window.ARBA_PCOT;if(PC&&it.k&&PC[it.k]!=null)return +PC[it.k];const m=myOf(it.p,it.vi);return m&&c>=m[0]?m[1]:it.pr};
+const upI0=(it,c)=>{const PC=window.ARBA_PCOT;if(PC&&it.k&&PC[it.k]!=null)return +PC[it.k];const m=myOf(it.p,it.vi);return m&&c>=m[0]?m[1]:it.pr};
+/* v542: 5% de reapertura, solo el 3 de enero de 2027 (hora de Chihuahua), en desechables y frijol cocido, y solo a precio normal:
+   no aplica a precio de negocio, mayoreo, ofertas ni cotizaciones. BORRADOR: para publicar, pub:true.
+   No corre en el Máster ni en reparto; el Máster lo prueba tocando el aviso "Reabrimos" (D5.prueba, se apaga al cerrar la app). */
+const D5={pub:false,dia:'2027-01-03',pct:5,prueba:false,cats:new Set(['Contenedores','Vasos','Bowls y envases','Servilletas y empaque','Higiene y varios']),si:new Set(['f1']),no:new Set(['h6']),marca:'🎉 5% reapertura'};
+const d5Dia=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/Chihuahua'});
+const d5On=()=>{if(D5.prueba)return true;if(!D5.pub||window.ARBA_YO()||document.body.classList.contains('repa'))return false;return d5Dia(Date.now())===D5.dia};
+const d5Prod=p=>!!p&&(D5.si.has(p.id)||(D5.cats.has(p.cat)&&!D5.no.has(p.id)))&&!ofeOn(p);
+/* precio con descuento si a esta cantidad se paga el precio normal; si no, null */
+const d5De=(it,c)=>{if(!it||it.pr==null||!d5Prod(it.p))return null;const o=it.vi!=null&&it.p.v?it.p.v[it.vi]:it.p;if(!o||(o._o&&o._o.pr!==o.pr)||it.pr!==o.pr||upI0(it,c)!==it.pr)return null;const m=myOf(it.p,it.vi);if(m&&c>=m[0])return null;return sin666(Math.round(it.pr*(100-D5.pct))/100)};
+const d5=(it,c)=>{if(!d5On()||window.ARBA_PCOT)return null;return d5De(it,c)};
+const upI=(it,c)=>{const d=d5(it,c);return d!=null?d:upI0(it,c)};
+/* Pedidos ya hechos con el 5% (marca en la nota + fecha del servidor del 3 o 4 de enero, por los que se mandaron sin señal) */
+const d5Ped=r=>{if(!r||!String(r.no||'').includes(D5.marca))return false;const ms=r.c&&r.c.toMillis?r.c.toMillis():(+r.c||0);if(!ms)return false;const d=d5Dia(ms);return d===D5.dia||d==='2027-01-04'};
+const upP=(r,it,c)=>{const d=d5Ped(r)?d5De(it,c):null;return d!=null?d:upI0(it,c)};
+window.ARBA_D5={D5,on:d5On,ped:d5Ped,de:d5De,upP};
+setInterval(()=>{const v=d5On();if(v!==window._d5v){const n=window._d5v!==undefined||v;window._d5v=v;if(n&&!document.querySelector('#modal.on')){renderGrid();renderCart()}}},5000);
 window.ARBA_AGO=window.ARBA_AGO||new Set();
 const agot=k=>{const S=window.ARBA_AGO;if(!S||!S.size||!k)return false;if(S.has(k))return true;const [id,vi]=String(k).split(':');if(vi==null){const p=P.find(x=>x.id===id);if(p&&p.v&&p.v.length)return p.v.every((_,i)=>S.has(id+':'+i))}return false};
 const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas'+(p.paso>1?', luego de '+p.paso+' en '+p.paso:'')+'</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
 const myTxt=(p,vi)=>{const m=myOf(p,vi);if(m)return `<span class="free">Mayoreo: ${fmt(m[1])} desde ${m[0]} ${p.myu||'paquetes'}</span>`;if(vi==null&&p.v&&p.v.some(o=>o.my))return `<span class="free">Precio de mayoreo desde ${p.v.find(o=>o.my).my[0]} ${p.myu||'paquetes'}</span>`;return ''};
+const d5Min=p=>{if(!d5On()||minPr(p)==null)return null;const m0=minPr(p),i=p.v?p.v.findIndex(x=>x.pr===m0):null;return d5(item(p.id+(p.v?':'+i:'')),1)};
 const priceHTML=p=>{const m=minPr(p);if(m==null)return `<div class="quote">Pide tu precio</div>`;
+  {const x=d5Min(p);if(x!=null){const [e,c]=x.toFixed(2).split('.');return `<div class="price"><s>${fmt(m)}</s>${p.v&&p.v.length>1&&p.v.some(y=>y.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small><span class="ofp">-${D5.pct}%</span></div>${ivaLinea(p,x)}`}}
   const nb=!ofeOn(p)&&p._neg?negBase(p.v?p.v.find(x=>x.pr===m):p):null;
   const [e,c]=m.toFixed(2).split('.');return `<div class="price">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:nb?`<s>${fmt(nb)}</s>`:''}${p.v&&p.v.length>1&&p.v.some(x=>x.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small>${nb?`<span class="ofp">-${Math.round((1-m/nb)*100)}%</span>`:''}</div>${p._neg?'<span class="negp">🏪 Precio negocio</span>':''}${sinIvaHTML(p)}`};
 
@@ -1809,6 +1827,7 @@ function vuela(src){try{if(!src)return;const r=src.getBoundingClientRect();if(!r
 document.addEventListener('click',e=>{if(e.target.closest('#cbar'))openDrawer()});
 /* v326: el + se pone verde con ✓ un momento para que se note que sí se agregó */document.addEventListener('click',e=>{const b=e.target.closest('#grid .plus[data-add]');if(!b||b.disabled)return;setTimeout(()=>{b.classList.remove('okadd');void b.offsetWidth;b.classList.add('okadd');b.textContent='✓';clearTimeout(b._ok);b._ok=setTimeout(()=>{b.classList.remove('okadd');b.textContent='+'},900)},0)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||b.closest('#items .row,.qty'))return;const w=b.closest('.p,.rel-c,.ab-p');if(w)vuela(w.querySelector('img.foto')||w.querySelector('.rel-im img,.th img,.img svg,svg'))},true);
+const d5Aho=ks=>Math.round(ks.reduce((a,k)=>{const it=item(k),d=it&&d5(it,cart[k]);return a+(d!=null?(it.pr-d)*cart[k]:0)},0)*100)/100;
 function renderCart(){
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&item(k));
   if(!ks.length){const cb=document.getElementById('cbar');if(cb)cb.hidden=true;document.body.classList.remove('hascbar')}
@@ -1816,14 +1835,14 @@ function renderCart(){
   if(!ks.length){setTimeout(ivaPinta,0);$('#items').innerHTML='<div class="empty">Tu carrito está vacío.<br>Agrega productos para armar tu pedido.</div>';$('#next').disabled=true;$('#clear').hidden=true;$('#total').textContent='0 pesos';$('#qnote').textContent='';cTot=0;return}
   $('#next').disabled=false;$('#clear').hidden=false;let tot=0,quote=0;
   $('#items').innerHTML=ks.map(k=>{const it=item(k),c=cart[k],u=upI(it,c);if(it.pr==null)quote++;else tot+=u*c;
-    return `<div class="li${agot(k)?' ago':''}"><div class="th">${pic(it.p,it.vi)}</div><div><h4>${it.name}${agot(k)?' <span class="bdg ago" style="display:inline">· Agotado, quítalo</span>':''}</h4><span class="unit">${it.unit} · ${it.pr==null?'por cotizar':fmt(Math.round(u*c*100)/100)}</span>${(m=>m?(c>=m[0]?'<span class="free">Precio de mayoreo ✅</span>':`<span class="free">Lleva ${m[0]} y paga ${fmt(m[1])} cada uno</span>`):'')(myOf(it.p,it.vi))}<button class="rm" data-rm="${k}">Quitar</button></div>
+    return `<div class="li${agot(k)?' ago':''}"><div class="th">${pic(it.p,it.vi)}</div><div><h4>${it.name}${agot(k)?' <span class="bdg ago" style="display:inline">· Agotado, quítalo</span>':''}</h4><span class="unit">${it.unit} · ${it.pr==null?'por cotizar':fmt(Math.round(u*c*100)/100)}</span>${d5(it,c)!=null?'<span class="free">🎉 5% de reapertura aplicado</span>':''}${(m=>m?(c>=m[0]?'<span class="free">Precio de mayoreo ✅</span>':`<span class="free">Lleva ${m[0]} y paga ${fmt(m[1])} cada uno</span>`):'')(myOf(it.p,it.vi))}<button class="rm" data-rm="${k}">Quitar</button></div>
     <div class="qty"><button data-dec="${k}" aria-label="Quitar uno">−</button><span>${c}</span><button data-inc="${k}" aria-label="Agregar uno">+</button></div></div>`}).join('');
   $('#total').textContent=fmt(Math.round(tot*100)/100)+(quote?' + cotización':'');
   cTot=Math.round(tot*100)/100;setTimeout(minPinta,0);setTimeout(ivaPinta,0);
   {const n=ks.reduce((a,k)=>a+cart[k],0);$('#cbN').textContent=n;$('#cbT').textContent=fmt(cTot)+(quote?' + cotización':'');}
   $('#items').insertAdjacentHTML('beforeend',relHTML([...new Set(ks.map(k=>k.split(':')[0]))],'🛒 ¿No te falta algo? Clientes también llevan'));
   $('#items').insertAdjacentHTML('beforeend',`<div class="ctips"><button type="button" data-ctprog><i>📅</i><span><b>¿Lo quieres para otro día?</b>Prográmalo y nosotros te lo recordamos. Un pendiente menos.</span><em>Programar</em></button><button type="button" data-ctseg><i>🛒</i><span><b>¿Te falta algo?</b>Sigue agregando para que no se te pase nada.</span><em>Seguir</em></button><a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, busco: ')}" target="_blank" rel="noopener"><i>🔎</i><span><b>¿No lo ves?</b>Pregúntanos y te lo conseguimos.</span><em>Preguntar</em></a></div>`);
-  $('#qnote').textContent=(ks.some(k=>ANTIC(item(k).p))?'📅 Tu pedido lleva productos que preparamos al momento. '+T_ANT+' ':'🚚 '+T_HOY+' ')+(quote?`${quote} producto${quote>1?'s':''} sin precio: te confirmamos el precio por WhatsApp.`:'Precios con IVA incluido.')+(cTot>=500?` Puede pedirse 35% de anticipo: ${fmt(Math.round(cTot*0.35*100)/100)} (te avisamos al aceptar).`:'');
+  const aho=d5Aho(ks);$('#qnote').textContent=(aho?`🎉 Ahorras ${fmt(aho)} por el 5% de reapertura, solo hoy. `:'')+(ks.some(k=>ANTIC(item(k).p))?'📅 Tu pedido lleva productos que preparamos al momento. '+T_ANT+' ':'🚚 '+T_HOY+' ')+(quote?`${quote} producto${quote>1?'s':''} sin precio: te confirmamos el precio por WhatsApp.`:'Precios con IVA incluido.')+(cTot>=500?` Puede pedirse 35% de anticipo: ${fmt(Math.round(cTot*0.35*100)/100)} (te avisamos al aceptar).`:'');
 }
 /* Liga de repartidor: si este cliente llegó por la liga de un repartidor (válida 30 días), el pedido cuenta para su comisión */
 function refDe(){try{const r=JSON.parse(localStorage.getItem('arba-ref')||'null');if(r&&r.t&&Date.now()-r.f<30*864e5)return {rt:String(r.t).slice(0,40)}}catch(e){}return {}}
@@ -1845,11 +1864,11 @@ function closeModal(){$('#modal').classList.remove('on')}
 function closeAll(){$('#drawer').classList.remove('on');closeModal();$('#panel')&&$('#panel').classList.remove('on');$('#veil').classList.remove('on');if(location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}
 function openModal(id){
   const p=P.find(x=>x.id===id);let c=(p&&p.min)||1,vi=0;
-  const draw=()=>{const m=myOf(p,p.v?vi:null),pr=m&&c>=m[0]?m[1]:(p.v?p.v[vi].pr:p.pr);
+  const draw=()=>{const m=myOf(p,p.v?vi:null),pr0=m&&c>=m[0]?m[1]:(p.v?p.v[vi].pr:p.pr),dx=d5(item(p.v?id+':'+vi:id),c),pr=dx!=null?dx:pr0;
   const G=GAL(p);
   $('#box').innerHTML=`<button class="x" data-close aria-label="Cerrar">×</button><div class="img">${G.length>1?`<div class="gal" id="gal">${G.map(im=>`<img class="foto" draggable="false" src="${SRC(im)}" alt="${p.n}">`).join('')}</div><div class="gdots">${G.map((_,i)=>`<i data-gi="${i}"></i>`).join('')}</div>`:pic(p,p.v?vi:null)}</div>
   <div class="tx">${p.tag?`<span class="tag" style="position:static;justify-self:start">${p.tag}</span>`:''}<h3>${p.n}</h3><span class="unit">${p.u} · ${p.cat}</span>
-  ${pr==null?'<div class="quote">Pide tu precio</div>':(()=>{const of=ofeOn(p)&&pr<p.an,nb=of?null:negBase(p.v?p.v[vi]:p),bs=of?p.an:(nb&&pr<nb?nb:null);return `<div class="price">${bs?`<s>${fmt(bs)}</s>`:''}${fmt(pr).replace(' pesos','')} <small>pesos</small>${bs?`<span class="ofp">-${Math.round((1-pr/bs)*100)}%</span>`:''}</div>${!of&&bs?`<p class="note" style="margin:2px 0 6px">🏪 <b>Precio especial para ti:</b> ahorras ${fmt(Math.round((bs-pr)*100)/100)} por ${p.v?'cada uno':'pieza'}.</p>`:''}${ivaLinea(p,pr)}${ofeOn(p)&&p.oh?`<p class="note" style="margin:2px 0 6px">🔥 Oferta válida hasta el ${new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'})}</p>`:''}`})()}${myTxt(p,p.v?vi:null)}<p style="margin:0">${p.d}</p>${p.min?'<p class="entr ant">🛒 <b>Compra mínima: '+p.min+' piezas.</b></p>':''}<p class="entr${ANTIC(p)?' ant':''}">${ANTIC(p)?'📅 <b>Sobre pedido.</b> '+T_ANT:'🚚 '+T_HOY}</p>
+  ${pr==null?'<div class="quote">Pide tu precio</div>':(()=>{const of=ofeOn(p)&&pr<p.an,nb=of||dx!=null?null:negBase(p.v?p.v[vi]:p),bs=of?p.an:dx!=null?pr0:(nb&&pr<nb?nb:null);return `<div class="price">${bs?`<s>${fmt(bs)}</s>`:''}${fmt(pr).replace(' pesos','')} <small>pesos</small>${bs?`<span class="ofp">-${Math.round((1-pr/bs)*100)}%</span>`:''}</div>${dx!=null?`<p class="note" style="margin:2px 0 6px">🎉 <b>5% de descuento por reapertura, solo hoy</b></p>`:!of&&bs?`<p class="note" style="margin:2px 0 6px">🏪 <b>Precio especial para ti:</b> ahorras ${fmt(Math.round((bs-pr)*100)/100)} por ${p.v?'cada uno':'pieza'}.</p>`:''}${ivaLinea(p,pr)}${ofeOn(p)&&p.oh?`<p class="note" style="margin:2px 0 6px">🔥 Oferta válida hasta el ${new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'})}</p>`:''}`})()}${myTxt(p,p.v?vi:null)}<p style="margin:0">${p.d}</p>${p.min?'<p class="entr ant">🛒 <b>Compra mínima: '+p.min+' piezas.</b></p>':''}<p class="entr${ANTIC(p)?' ant':''}">${ANTIC(p)?'📅 <b>Sobre pedido.</b> '+T_ANT:'🚚 '+T_HOY}</p>
   ${p.v?`<div class="opts" role="group" aria-label="Opciones">${p.v.map((o,i)=>`<button class="${i===vi?'on':''}${agot(id+':'+i)?' ago':''}" data-vi="${i}">${o.n}<small>${agot(id+':'+i)?'Agotado':(negBase(o)?`<s style="opacity:.6">${fmt(o._o.pr)}</s> `:'')+fmt(o.pr)}</small></button>`).join('')}</div>`:''}
   ${window.ARBA_EDIT?`<button type="button" class="go" data-edit="${p.id}" style="width:100%;margin:6px 0">✏️ Editar este producto</button>`:''}<div class="share"><button type="button" data-share="${p.id}">📤 Compartir</button><a href="https://wa.me/?text=${encodeURIComponent('Mira esto en Distribuidora ARBA 👉 '+p.n+' '+TIENDA_URL+'?p='+p.id)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://instagram.com/2car_nales" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">📸</a><a href="https://www.facebook.com/share/1EWD4bP4aJ/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">👍</a></div>
   ${relHTML([p.id],'🛒 Clientes también llevan')}
@@ -2080,6 +2099,7 @@ window.addEventListener('arba-fb',obMandar);
 const smsLiga=t=>'sms:+'+WHATS+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document?'&':'?')+'body='+encodeURIComponent(t.replace(/\p{Extended_Pictographic}️?/gu,'').replace(/^ +/gm,''));
 $('#form').addEventListener('submit',e=>{
   e.preventDefault();
+  if(D5.prueba){toast('🙈 Estás probando el 5%. Apágalo en el aviso "Reabrimos" para mandar pedidos');return}
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&item(k));let tot=0,quote=false;
   {const ag=ks.filter(agot);if(ag.length){toast('😔 Se agotó: '+ag.map(k=>item(k).name).join(', ')+'. Quítalo del carrito para seguir.');$('#back').click();return}}
   /* v411: abajo del mínimo ya NO se bloquea (Arturo decide si se lleva); solo se avisa una vez */
@@ -2089,12 +2109,12 @@ $('#form').addEventListener('submit',e=>{
   const kk=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');const d=new Date();
   const ped=typeof FOLIO==='number'?'ARBA-'+FOLIO:`ARBA-${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;FOLIO=null;
   const co=CORRIGE&&(estTodos()[CORRIGE]||{}).s==='recibido'?CORRIGE:'';
-  const tel=digits($('#tel').value),nom=$('#nom').value.trim(),dir=$('#dir').value.trim(),pmv=$('#pm').value.trim(),nota=$('#nota').value.trim();
+  const tel=digits($('#tel').value),nom=$('#nom').value.trim(),dir=$('#dir').value.trim(),pmv=$('#pm').value.trim(),nota=((a,n)=>a?(D5.marca+' (ahorró '+fmt(a)+')'+(n?' · '+n:'')):n)(d5Aho(ks),$('#nota').value.trim());
   factGuarda();misGuarda(nom,$('#tel').value.trim(),entrega==='Entrega a domicilio'?dir:'',entrega==='Punto medio'?pmv:'');
   const fa=$('#fac').checked?`RFC ${$('#rfc').value.trim().toUpperCase()} · ${$('#rs').value.trim()} · CP ${$('#cp').value.trim()} · ${$('#reg').value} · ${$('#uso').value} · ${$('#mail').value.trim()}`:'';
   const ent=entrega==='Paso a recoger'?'🏠 Paso a recoger':entrega==='Punto medio'?'📍 Punto medio: '+pmv:'🚚 Domicilio: '+dir;
   const lines=ks.map(k=>{const it=item(k),c=cart[k];if(it.pr==null)quote=true;else tot+=upI(it,c)*c;return `• ${c} x ${it.name}`});
-  const msg=[pg?`📅 Pedido programado ${pedN(ped)}`:`🛒 Nuevo pedido ${pedN(ped)}`,co?`✏️ Corrige al pedido ${pedN(co)} (ese ya no va)`:'',pg?`🗓️ Para el ${pgBonito(pg)}, de ${franja}`:'',...lines,`Total: ${fmt(Math.round(tot*100)/100)}${quote?' + por cotizar':''}`,`Pago: ${pago==='Tarjeta'?'Tarjeta ('+tar+')':pago}`,tot>=500&&pago!=='Crédito'?`Anticipo 35%: ${fmt(Math.round(tot*0.35*100)/100)}`:'',ent,`👤 ${nom}`,fa?(()=>{const x=ivaCalc();return '🧾 Pide factura · IVA: '+fmt(x.iva)+(x.mix?' + combos':'')})():''].filter(Boolean).join('\n');
+  const msg=[pg?`📅 Pedido programado ${pedN(ped)}`:`🛒 Nuevo pedido ${pedN(ped)}`,co?`✏️ Corrige al pedido ${pedN(co)} (ese ya no va)`:'',pg?`🗓️ Para el ${pgBonito(pg)}, de ${franja}`:'',...lines,d5Aho(ks)?`🎉 5% de reapertura: ahorras ${fmt(d5Aho(ks))}`:'',`Total: ${fmt(Math.round(tot*100)/100)}${quote?' + por cotizar':''}`,`Pago: ${pago==='Tarjeta'?'Tarjeta ('+tar+')':pago}`,tot>=500&&pago!=='Crédito'?`Anticipo 35%: ${fmt(Math.round(tot*0.35*100)/100)}`:'',ent,`👤 ${nom}`,fa?(()=>{const x=ivaCalc();return '🧾 Pide factura · IVA: '+fmt(x.iva)+(x.mix?' + combos':'')})():''].filter(Boolean).join('\n');
   /* 🏢 Colaborador de una empresa cliente: si su empresa pide autorizar, el pedido va primero a la dueña (no a la tienda) */
   if(window.ARBA_COLPEND&&window.ARBA_COLPEND({c:Object.fromEntries(ks.map(k=>[k,cart[k]])),tot:Math.round(tot*100)/100,q:quote,e:entrega,d:entrega==='Entrega a domicilio'?dir:entrega==='Punto medio'?'Punto medio: '+pmv:'',no:nota,g:pago==='Tarjeta'?'Tarjeta ('+tar+')':pago,pg,pf:pg?franja:'',fa}))return;
   const sinRed=!RED||!navigator.onLine;const nota0=sinRed?('📶 Hecho sin señal '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+(nota?' · '+nota:'')):nota;
@@ -2439,7 +2459,7 @@ const vpNum=t=>parseFloat(String(t||'').replace(/,/g,'').replace(/[^\d.]/g,''))|
 window.ARBA_VERPED=id=>verPedido(id);
 function verPedido(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
   const L=(r.i||'').split(',').filter(Boolean).map(x=>{const [k,c]=x.split('*');const it=item(k);return {k,c:+c||1,it}});
-  let sum=0,cot=false;L.forEach(l=>{if(!l.it||l.it.pr==null){cot=true;return}l.u=upI(l.it,l.c);sum+=l.u*l.c});
+  let sum=0,cot=false;L.forEach(l=>{if(!l.it||l.it.pr==null){cot=true;return}l.u=upP(r,l.it,l.c);sum+=l.u*l.c});
   const Tn=vpNum(r.T),conPr=!cot&&Tn>0&&Math.abs(sum-Tn)<0.06;
   const [cl,nom]=ESTC[r.s]||ESTC.recibido,ent=r.e==='Paso a recoger'?'🏠 Pasa a recoger':r.e==='Punto medio'?'📍 Punto medio':'🚚 A domicilio';
   const dia=r.pg?new Date(r.pg+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}):'';
@@ -2652,7 +2672,7 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-prep]');i
 /* (5 dic) El total del pedido lo calcula el celular del cliente: aquí se vuelve a sacar con los precios de la tienda y, si no cuadra, sale aviso rojo (solo Máster).
    No revisa pedidos de clientes de negocio, con precios especiales (oc) o de cotización, porque esos llevan otros precios a propósito. */
 function totChk(r){try{if(!r||r.cn||r.oc||/cotizaci/i.test(r.no||'')||!r.i||['cancelado','entregado'].includes(r.s))return '';let t0=0;
-  for(const x of String(r.i).split(',').filter(Boolean)){const [k,q]=x.split('*'),c=+q||0,it=item(k);if(!it||it.pr==null||!c)return '';t0+=upI(it,c)*c}
+  for(const x of String(r.i).split(',').filter(Boolean)){const [k,q]=x.split('*'),c=+q||0,it=item(k);if(!it||it.pr==null||!c)return '';t0+=upP(r,it,c)*c}
   t0=Math.round(t0*100)/100;const t=parseFloat(String(r.T||'').replace(/[^\d.]/g,''));if(!isFinite(t)||Math.abs(t-t0)<=1)return '';
   return `<div class="pcm" style="color:#ff6b6b;font-weight:700">⚠️ Con los precios de hoy de la tienda serían ${esc(fmt(t0))}${t<t0?' (el pedido trae menos)':''}. Revisa el total antes de aceptar.</div>`}catch(e){return ''}}
 /* (5 dic) Anticipo por cliente: Arturo decide quién paga anticipo. Se guarda en dueno/anticipos {L:{tel:true|false}}.
@@ -2783,7 +2803,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
   else{try{navigator.clipboard.writeText(txt+' '+url);toast('Link copiado 📋 Pégalo donde quieras')}catch(err){prompt('Copia el link:',url)}}});
 {const qp=new URLSearchParams(location.search).get('p');if(qp&&P.find(x=>x.id===qp))setTimeout(()=>openModal(qp),400)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-actualiza]')){e.preventDefault();window.ARBA_ACTUALIZA&&window.ARBA_ACTUALIZA()}});
-window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir,item,upI,openDrawer,repUlt,renderGrid,renderCart,renderCats,CATS,agot,TIENDA_URL};
+window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir,item,upI:(it,c)=>D5.prueba?upI0(it,c):upI(it,c)/* la prueba del 5% no toca cotizaciones ni pedidos del Máster */,openDrawer,repUlt,renderGrid,renderCart,renderCats,CATS,agot,TIENDA_URL};
 }
 </script>
 <script>
@@ -3304,7 +3324,7 @@ async function pinta(){const F=FB(),box=sec.querySelector('#venRes'),{fmt,item,u
   const tot=ok.reduce((s,x)=>s+num(x.T),0);
   let gan=0,conC=0,sinC=0;const prod={};
   ok.forEach(x=>(x.i||'').split(',').filter(Boolean).forEach(s=>{const [k,q]=s.split('*'),n=+q||1,it=item(k);if(!it)return;
-    const OC=x.oc||(window.ARBA_OCDE&&window.ARBA_OCDE(x));const pr=(OC&&OC[k]!=null?+OC[k]:upI(it,n))||0,c=costoDe(k);const nm=it.name;prod[nm]=(prod[nm]||0)+n;if(c!=null){gan+=(pr-c)*n;conC++}else sinC++}));
+    const OC=x.oc||(window.ARBA_OCDE&&window.ARBA_OCDE(x));const pr=(OC&&OC[k]!=null?+OC[k]:window.ARBA_D5.upP(x,it,n))||0,c=costoDe(k);const nm=it.name;prod[nm]=(prod[nm]||0)+n;if(c!=null){gan+=(pr-c)*n;conC++}else sinC++}));
   const vend={};ok.forEach(x=>{if(x.v){vend[x.v]=vend[x.v]||{n:0,t:0};vend[x.v].n++;vend[x.v].t+=num(x.T)}});
   const rep={};ok.forEach(x=>{if(x.rf){rep[x.rf]=rep[x.rf]||{n:0,t:0};rep[x.rf].n++;rep[x.rf].t+=num(x.T)}});const cR=AJ.comR!=null?AJ.comR:AJ.com,RN=window.ARBA_RN||{};
   const neg={};ok.forEach(x=>{if(x.cn){const k=x.cn.split(' · ')[0];neg[k]=(neg[k]||0)+num(x.T)}});
@@ -3752,7 +3772,7 @@ async function cobro(id,t,m,ex){const c=asignado(id);if(!c){T().toast('Primero e
    Regresa {ok:true} / {ok:false,f,d,m,a} (m = pesos de lo que falta, a = pesos que se cobran hoy) / null si cancela */
 function cpPregunta(r){return new Promise(res=>{const o=document.createElement('div');o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:10003;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px';
   const num=x=>{const m=String(x||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0},TT=num(r.T),R2=n=>Math.round(n*100)/100;
-  const LN=String(r.i||'').split(',').filter(Boolean).map(x=>{const [k,q]=x.split('*'),c=+q||0,it=T().item(k);let u=null;try{if(it&&it.pr!=null)u=+T().upI(it,c)}catch(e){}return {k,c,n:it?it.name:k,u,f:0}});
+  const LN=String(r.i||'').split(',').filter(Boolean).map(x=>{const [k,q]=x.split('*'),c=+q||0,it=T().item(k);let u=null;try{if(it&&it.pr!=null)u=+window.ARBA_D5.upP(r,it,c)}catch(e){}return {k,c,n:it?it.name:k,u,f:0}});
   const t0=LN.every(x=>x.u!=null)?LN.reduce((a,x)=>a+x.u*x.c,0):0,fac=t0>0&&TT>0?TT/t0:1;
   o.innerHTML=`<div style="background:#16213a;border:2px solid #f4b400;border-radius:20px;padding:18px 14px;max-width:440px;width:100%;color:#fff;max-height:92vh;overflow:auto"><p style="font-size:20px;font-weight:800;margin:0 0 4px">¿El pedido ${esc(T().pedN(r.p||''))} va completo?</p><p style="margin:0 0 14px;opacity:.8;font-size:14px">${esc(r.n||'')}${r.T?' · '+esc(r.T):''}</p><div data-cp1><button type="button" data-cpk="ok" style="display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#22a447;color:#fff;font-size:18px;font-weight:800;margin-bottom:10px">✅ Sí, va completo</button><button type="button" data-cpk="falta" style="display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#e53935;color:#fff;font-size:18px;font-weight:800;margin-bottom:10px">⚠️ Falta algo</button></div>
    <div data-cpw hidden><p style="margin:0 0 8px;font-weight:800">¿Qué falta y cuántos?</p>${LN.map((x,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff22"><span style="flex:1;font-size:15px">${esc(x.n)}<small style="display:block;opacity:.7">Pidió ${x.c}</small></span><button type="button" data-cpq="${i}" data-dd="-1" style="width:40px;height:40px;border-radius:10px;border:1px solid #ffffff55;background:none;color:#fff;font-size:20px">−</button><b data-cpn="${i}" style="min-width:28px;text-align:center;font-size:18px">0</b><button type="button" data-cpq="${i}" data-dd="1" style="width:40px;height:40px;border-radius:10px;border:1px solid #ffffff55;background:none;color:#fff;font-size:20px">+</button></div>`).join('')}
@@ -5566,8 +5586,8 @@ const antic=p=>['Repostería','Combos'].includes(p.cat)||(p.cat==='Tortillas'&&p
 const esCliente=()=>{const b=document.body.classList,q=new URLSearchParams(location.search);if(window.ARBA_VER==='cliente')return true;return !b.contains('dueno')&&!b.contains('repa')&&!LS('arba-repa')&&LS('arba-modo')!=='dueno'&&!q.get('r')&&!q.get('ri')&&!q.get('repa')&&!q.get('dueno')&&!q.get('app')};
 /* Todos los renglones que se pueden pedir: cada opción de un producto es su propio renglón (más fácil de entender) */
 function renglones(cat){const t=T(),out=[];t.P.forEach(p=>{if(p.cat!==cat)return;
-  if(p.v&&p.v.length)p.v.forEach((o,i)=>{const k=p.id+':'+i;if(o.pr!=null&&!t.agot(k))out.push({k,p,vi:i,n:p.n+' · '+o.n,u:p.v.length>1?'':p.u,pr:o.pr,my:o.my})});
-  else if(p.pr!=null&&!t.agot(p.id))out.push({k:p.id,p,vi:null,n:p.n,u:p.u,pr:p.pr,my:p.my})});return out}
+  if(p.v&&p.v.length)p.v.forEach((o,i)=>{const k=p.id+':'+i;if(o.pr!=null&&!t.agot(k))out.push({k,p,vi:i,n:p.n+' · '+o.n,u:p.v.length>1?'':p.u,pr:t.upI(t.item(k),1),my:o.my})});
+  else if(p.pr!=null&&!t.agot(p.id))out.push({k:p.id,p,vi:null,n:p.n,u:p.u,pr:t.upI(t.item(p.id),1),my:p.my})});return out}
 function cats(){const t=T();return ORDEN.filter(c=>t.CATS.includes(c)&&renglones(c).length)}
 function resumen(){const t=T(),c=cartLee();let n=0,tot=0,cot=0;const ks=Object.keys(c).filter(k=>c[k]>0&&t.item(k));
   ks.forEach(k=>{const it=t.item(k);n+=c[k];if(it.pr==null)cot++;else tot+=t.upI(it,c[k])*c[k]});return {ks,c,n,tot:Math.round(tot*100)/100,cot}}
@@ -7792,6 +7812,8 @@ async function renglones(r){const L=[];let neg=null;
     const o=vi!=null&&p.v?p.v[vi]:null,b=o?(o._o||o):(p._o||p);
     let pr=b.pr;const my=b.my;if(my&&c>=my[0]&&pr!=null&&my[1]<pr)pr=my[1];
     if(neg){let np=null;if(neg.p&&neg.p[k]!=null)np=+neg.p[k];else if(neg.d>0&&b.pr!=null)np=r2(b.pr*(1-neg.d/100));if(np!=null&&(pr==null||np<pr||!(my&&c>=my[0])))pr=np}
+    /* v542: pedido con 5% de reapertura: solo el renglón que quedó a precio normal */
+    if(pr!=null&&pr===b.pr&&!(neg&&neg.p&&neg.p[k]!=null)&&!(my&&c>=my[0])&&window.ARBA_D5.ped(r)){const d=window.ARBA_D5.de({k,p,vi,pr:o?o.pr:p.pr},c);if(d!=null)pr=d}
     if(oc[k]!=null)pr=+oc[k];
     const iva=T().ivaDe(p);
     L.push({k,cl:clave(id,vi),sat:p.sat||'',d:p.n,c,u:String((o?o.n:p.u)||'Pieza').split(' · ')[0],pr:pr==null?null:+pr,iva})}
@@ -8987,7 +9009,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-acot]')
   r.innerHTML=H.map(k=>{const it=t.item(k),p=prDe(k,1);return `<button type="button" class="sec" data-epa="${esc(k)}">➕ ${esc(it.name)}${p!=null?' · '+t.fmt(p):''}</button>`}).join('')||'<p class="note">No lo encontré.</p>'}
  window.ARBA_EDPED=async id=>{const F=FB();if(!F||!id)return;T().toast('Abriendo pedido…');let x=null;try{x=await F.docGet('pedidos_priv',id)}catch(er){}
   if(!x){T().toast('No pude abrir ese pedido. Revisa tu internet.');return}let oc=x.oc||{};if(!x.oc&&window.ARBA_COTPR){const m=/Cotizaci[oó]n C-(\d+)/.exec(x.no||'');const cp=m&&window.ARBA_COTPR(m[1]);if(cp){oc=cp;T().toast('Usé los precios de la Cotización C-'+m[1]+'. Revisa y guarda.')}}
-  E={id,x,iv:!!x.iv,L:String(x.i||'').split(',').filter(Boolean).map(s=>{const [k,c]=s.split('*');const it=T().item(k),n=+c||1;return {k,c:n,d:it?it.name:k,pr:oc[k]!=null?+oc[k]:prDe(k,n)}})};
+  E={id,x,iv:!!x.iv,L:String(x.i||'').split(',').filter(Boolean).map(s=>{const [k,c]=s.split('*');const it=T().item(k),n=+c||1;return {k,c:n,d:it?it.name:k,pr:oc[k]!=null?+oc[k]:(it&&it.pr!=null?window.ARBA_D5.upP(x,it,n):null)}})};
   let w=document.getElementById('edPed');if(!w){w=document.createElement('div');w.id='edPed';document.body.appendChild(w)}pinta()};
  document.addEventListener('input',e=>{const w=document.getElementById('edPed');if(!w||!E||!w.contains(e.target))return;const t=e.target;
   if(t.id==='epQ'){busca(t.value);return}
@@ -9729,6 +9751,7 @@ setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 <style>/* v539, PUBLICADO en v541: promoción con foto y precio */
 body.repa .sorp,body:has(#repaW) .sorp,body.encat .sorp,body.encat .reab{display:none}
 .sorp[hidden]{display:none}
+button.reab{display:block;font-family:inherit;cursor:pointer}.reab small{display:block;font-weight:600;font-size:12px;opacity:.75;margin-top:2px}
 .sorp .cd{min-height:132px}.sorp .front{gap:4px;padding:10px}.sorp .front>span{font-size:38px}
 .sorp .cf.pdh{transform:rotateY(180deg);flex-direction:row;justify-content:flex-start;gap:12px;padding:10px;text-align:left;border:1.5px solid #d9b25fb3}
 .pdh{width:100%;display:flex;align-items:center;gap:12px;padding:10px;text-align:left;border-radius:16px;border:1.5px solid #d9b25fb3;background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);color:#fdf3dc;font:inherit;cursor:pointer;box-sizing:border-box}
@@ -9752,7 +9775,7 @@ try{{const sa=document.querySelector('.shapp');if(sa){const w=document.createEle
 let ult='';const pinta=()=>{const A=window.ARBA_T,p=A&&A.P.find(x=>x.id==='k3'),ok=!!(p&&!p.oculto&&!p.borr&&!A.agot('k3')&&new Date()<new Date(2027,0,1));w.hidden=!ok;if(!ok)return;const pr=A.minPr(p),h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>¡Promoción de hoy!</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh" data-open="k3" inert>'+A.pic(p)+'<span><em>🏷️ Promoción de hoy</em><b>5 paquetes de tortilla para buñuelo grande</b><strong>'+(p.an>pr?'<s>'+A.fmt(p.an)+'</s> ':'')+A.fmt(pr)+'</strong><small>Hasta el 31 de diciembre · Ver oferta →</small></span></button></div>';if(h!==ult){ult=h;w.innerHTML=h;ver(false)}};
 /* v540: al tocarla se voltea y a los 7 segundos se tapa sola para poder abrirla otra vez */
 let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.querySelector('.front'),b=w.querySelector('.pdh');if(a)a.inert=on;if(b)b.inert=!on;if(on)tm=setTimeout(()=>ver(false),7000)};
-w.addEventListener('click',e=>{if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);if(window.ARBA_YO&&window.ARBA_YO()&&new Date()<new Date('2027-01-03T00:00:00')){/* aviso del 3 de enero: sigue en BORRADOR */const r=document.createElement('div');r.className='reab';r.textContent='🎉 Reabrimos el 3 de enero · 5 % en desechables y frijol (solo ese día)';w.parentNode.insertBefore(r,w.nextSibling)}}}}catch(e){}
+w.addEventListener('click',e=>{if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);if(window.ARBA_YO&&window.ARBA_YO()&&new Date()<new Date('2027-01-03T00:00:00')){/* aviso del 3 de enero: sigue en BORRADOR */const X=window.ARBA_D5.D5,r=document.createElement('button');r.type='button';r.className='reab';const rp=()=>{r.innerHTML=X.prueba?'🙈 PRUEBA ENCENDIDA: así se verá el 5 %<small>Toca aquí para apagarla. Mientras, no se mandan pedidos.</small>':'🎉 Reabrimos el 3 de enero · 5 % en desechables y frijol cocido (solo ese día)<small>🙈 Borrador · toca para probar el descuento</small>'};rp();r.addEventListener('click',()=>{X.prueba=!X.prueba;window._d5v=X.prueba;rp();window.ARBA_T.renderGrid();window.ARBA_T.renderCart();window.ARBA_T.toast(X.prueba?'🙈 Prueba encendida: mete un desechable al carrito':'Prueba apagada, precios normales')});w.parentNode.insertBefore(r,w.nextSibling)}}}}catch(e){}
 /* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
 try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp'),pr=document.querySelector('section.promo');if(sa&&pr)pr.parentNode.insertBefore(sa,pr)}}catch(e){}
 document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>

@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 21 dic 2026, 10:25 pm · versión de la app **541**
+Actualizado: 21 dic 2026, 10:45 pm · versión de la app **542**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v542 (21 dic, BORRADOR `D5.pub=false`):** 5 % de reapertura en el carrito, solo el 3 de enero de 2027 (hora de Chihuahua) y solo a precio normal (Arturo lo decidió): no aplica a precio de negocio, mayoreo, ofertas, combos ni cotizaciones. Entra en Contenedores, Vasos, Bowls, Servilletas y empaque, Higiene (menos h6 alcohol sólido) y frijol cocido f1 (no el costal a58). No corre en Máster ni reparto. El pedido lleva la marca `🎉 5% reapertura` en la nota; hoja, editar, ventas y aviso de total la respetan si la fecha es 3 o 4 de enero. Prueba en Máster: tocar el aviso "Reabrimos". Simulado con fechas del 2, 3, 4 y 6 de enero. **Para publicar:** `D5.pub=true` y mostrar el aviso `.reab` a clientes (quitar su condición `ARBA_YO`, dejarles texto sin "Borrador" ni prueba, y que el 3 de enero diga "solo hoy").
 - **v541 (21 dic, PUBLICADO a clientes con OK de Arturo):** promoción sorpresa (k3), saludo de Distribuidora ARBA, márgenes y moño rojo del reloj; con traducción al inglés. No sale en la app de reparto. Siguen solo en Máster: aviso del 3 de enero (falta que el carrito descuente el 5 %), lugar del reloj arriba y Compartir la app arriba.
 - **v540 (21 dic, BORRADOR solo Máster):** "Promoción de hoy" vuelve a ser sorpresa: se toca, se voltea con foto y precio, y a los 7 segundos se tapa sola (Arturo lo pidió). Falta que diga si se publica a clientes: promoción, saludo de Distribuidora ARBA, márgenes y moño (NO el aviso del 3 de enero hasta que el 5 % se descuente en el carrito).
 - **v539 (21 dic, BORRADOR solo Máster):** "Promoción de hoy" más chica, con foto y precio de k3 tomados del catálogo (ya no se voltea; se toca y abre el producto; se quita sola si se vence, se oculta o se agota). Saludo navideño (y el del 25) firmado por Distribuidora ARBA solo en Máster; clientes siguen viendo Los 2 Carnales hasta que Arturo diga "publica".
