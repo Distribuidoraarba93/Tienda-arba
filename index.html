@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='536'</script>
+<script>window.ARBA_APPV='537'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4503,9 +4503,9 @@ const CLIPS=[
  {v:'clips/bunuelos.mp4?v=3',img:'clips/bunuelos.jpg?v=2',sinNav:true,t:'Buñuelos caseros 🎄',d:'Crujientes, con azúcar y listos para tu cena navideña. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:'Buñuelos'},
  {v:'clips/quesibirrias.mp4',img:'clips/quesibirrias.jpg',t:'Tortillas para quesibirrias 🧀',d:'De harina, recién hechas, de 15 a 16 cm. Paquete de 10 a 20 pesos. Para tu negocio o tu casa. Hechas con amor por Los 2 Carnales 💛',p:'t9',n:'Quesibirrias',sinNav:true}
 ];
-/* v536 PUBLICADO: clip de la mesa de buñuelos. Para ocultarlo: MESA_PUB=false */
-{const MESA_PUB=true;let yo=false;try{yo=!window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){}
-if(MESA_PUB||yo)CLIPS.splice(CLIPS.findIndex(c=>c.p==='r3')+1,0,{v:'clips/bunuelos-mesa.mp4',img:'clips/bunuelos-mesa.jpg',sinNav:true,t:'Buñuelos para tu Navidad 🎄'+(MESA_PUB?'':' · BORRADOR'),d:'Ya listos, en bolsa con moño. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:MESA_PUB?'Navidad':'BORRADOR'})}
+/* v536 PUBLICADO: clip de la mesa de buñuelos. Se quita solo pasando el 7 de enero de 2027 (v537) */
+{const MESA_PUB=true,MESA_VIG=new Date()<new Date(2027,0,8);let yo=false;try{yo=!window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){}
+if(MESA_VIG&&(MESA_PUB||yo))CLIPS.splice(CLIPS.findIndex(c=>c.p==='r3')+1,0,{v:'clips/bunuelos-mesa.mp4',img:'clips/bunuelos-mesa.jpg',sinNav:true,t:'Buñuelos para tu Navidad 🎄'+(MESA_PUB?'':' · BORRADOR'),d:'Ya listos, en bolsa con moño. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:MESA_PUB?'Navidad':'BORRADOR'})}
 if(window.ARBA_TEMA==='navidad')CLIPS.forEach(c=>{if(c.sinNav)return;c.v=c.v.replace('.mp4','-nav.mp4');if(!c.imgFija)c.img=c.img.replace('.jpg','-nav.jpg')});/* imgFija: el círculo usa la foto normal (la navideña de taco solo mostraba el logo) */
 const L=$('#clvL'),V=$('#clv');
 const prod=c=>P.find(x=>x.id===c.p);
