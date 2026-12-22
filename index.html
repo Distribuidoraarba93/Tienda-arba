@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='542'</script>
+<script>window.ARBA_APPV='543'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1748,7 +1748,7 @@ function repPinta(ver){const box=$('#rep');if(!box)return;const u=ver&&repUlt();
    (H.length?`<button type="button" class="rmas" data-rephist>Ver mis otros pedidos (${H.length})</button><div class="rhl" hidden>${H.map((u,i)=>`<div class="rhi"><div><span>${esc(repNom(u))}</span><small>aprox. ${fmt(Math.round(repTot(u)*100)/100)} · ${repHace(u.f)}</small></div><button type="button" data-repetir="${i+1}">Repetir</button></div>`).join('')}</div>`:'');box.hidden=false}
 document.addEventListener('click',e=>{const pm=e.target.closest('[data-pmas]');if(pm){const r=pm.closest('section').querySelector('.prow');r.scrollBy({left:r.clientWidth*.8,behavior:'smooth'})}});
 function renderOfes(){const box=$('#ofes');if(!box)return;const L=inicio&&!q?P.filter(esOfe).sort((a,b)=>ofePct(b)-ofePct(a)).slice(0,10):[];box.hidden=!L.length;if(!L.length)return;
-  $('#orow').innerHTML=L.map(p=>{const m=minPr(p);return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip">${ofePct(p)>=3?'-'+ofePct(p)+'%':(p.tag||'🔥 Oferta')}</span><span class="pprice">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:''}${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.oh?'Hasta el '+new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · ':''}${p.u}</span></button>`}).join('')}
+  $('#orow').innerHTML=L.map(p=>{const m=minPr(p);return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip">${ofePct(p)>=3?'-'+ofePct(p)+'%':(p.tag||'🔥 Oferta')}</span><span class="pprice">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:''}${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.oh?'Hasta el '+new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · ':''}${p.u}</span></button>`}).join('');tfBot($('#orow'))}
 function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const ver=inicio&&!q;box.hidden=!ver;if(!ver)return;
   const pri=p=>p.tag?0:p.cat==='Combos'?1:(p.my||(p.v&&p.v.some(o=>o.my)))?2:3;
   /* Los que el dueño quiere vender más van primero (con su opción y precio exactos) */
@@ -1760,9 +1760,16 @@ function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const
   if(!L.length&&!C2.length){box.hidden=true;return}
   $('#prow').innerHTML=C2.map(({p,vi,ch})=>{const o=p.v&&p.v[vi];return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p,o?vi:null)}<span class="pchip nof">${ch}</span><span class="pprice">${fmt(o?o.pr:p.pr)}</span></div><b>${p.n}</b><span class="pu">${o?esc0(o.n):p.u}</span></button>`}).join('')
    +L.map(p=>{const m=minPr(p),ch=p.tag||(p.cat==='Combos'?'🎁 Combo':'💰 Mayoreo');
-    return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip${chipC(ch)}">${ch}</span><span class="pprice">${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.v?p.v.length+' opciones · ':''}${p.u}</span></button>`}).join('')}
+    return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip${chipC(ch)}">${ch}</span><span class="pprice">${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.v?p.v.length+' opciones · ':''}${p.u}</span></button>`}).join('');tfBot($('#prow'),C2.map(({p,vi})=>p.v?p.id+':'+vi:p.id))}
 const esc0=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let inicio=true;
+/* v543 BORRADOR (solo Máster): inicio con la tienda primero (clase .tfirst): categorías, Lo más pedido con botón de agregar, promoción, reloj en un renglón, anuncios y Compartir al final. Para publicar a clientes: TF_PUB=true */
+const TF_PUB=false;const tfOn=()=>!!((window.ARBA_YO&&window.ARBA_YO())||(TF_PUB&&!document.body.classList.contains('repa')));
+{const on=tfOn();document.body.classList.toggle('tfirst',on);if(on){const t=document.querySelector('.ofe-top'),ch=document.getElementById('catHome'),pm=document.getElementById('promos');if(t&&ch&&pm){t.parentNode.insertBefore(ch,t);t.appendChild(pm);pm.classList.add('open');const j=t.querySelector('.jumpbar'),b=j.querySelector('[data-jump=promos]');b.classList.add('on');j.insertBefore(b,j.firstChild)}}}
+window.ARBA_TFORD=()=>{if(!document.body.classList.contains('tfirst'))return;const pr=document.querySelector('section.promo');if(!pr)return;const L=['.sorp','#navR','.reab'].map(x=>document.querySelector(x)).filter(Boolean);let sig=pr;for(const e of L.reverse()){if(e.nextElementSibling!==sig)sig.parentNode.insertBefore(e,sig);sig=e}};
+/* botón de agregar debajo de cada tarjeta; si tiene varias opciones, abre el producto para escoger */
+function tfBot(row,ks){if(!row||!document.body.classList.contains('tfirst'))return;[...row.querySelectorAll('.pcard')].forEach((c,i)=>{const id=c.dataset.open,p=P.find(x=>x.id===id);if(!p)return;const k=ks&&ks[i]||(p.v&&p.v.length>1?'':p.v?id+':0':id),w=document.createElement('div');w.className="tfc";c.parentNode.insertBefore(w,c);w.appendChild(c);
+  w.insertAdjacentHTML('beforeend',k?`<button type="button" class="pcadd" data-add="${k}">+ Agregar</button>`:`<button type="button" class="pcadd op" data-open="${id}">Escoger</button>`)})}
 /* La app usa zoom (tamaño de letra): la medida en pantalla se convierte a medida de CSS dividiendo entre el zoom */
 function altoHead(){const h=document.querySelector('header');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;document.documentElement.style.setProperty('--hh',Math.max(0,h.getBoundingClientRect().bottom/z)+'px')}
 addEventListener('resize',altoHead);addEventListener('scroll',altoHead,{passive:true});setTimeout(altoHead,800);setTimeout(altoHead,2500);
@@ -9618,18 +9625,18 @@ function pon(){const h=document.getElementById('hist');if(!h||!h.parentNode)retu
   const copos=Array.from({length:14},(_,i)=>`<i class="cp" style="left:${3+i*7}%;font-size:${9+(i%3)*3}px;animation-duration:${5+(i%4)*1.7}s;animation-delay:-${i*0.9}s">❄</i>`).join('');
   const k2=window.ARBA_T&&window.ARBA_T.P.find(p=>p.id==='k2');
   const luces='<div class="luz">'+'<i></i>'.repeat(14)+'</div>';
-  w.innerHTML=`${luces}${copos}<span class="arbol" aria-hidden="true">🎄</span><div class="nt">🎅 ¡Ya viene Navidad!${RELOJ_PUB?'':'<small>🙈 BORRADOR</small>'}</div><div class="ns" id="navMsg"></div><div class="nc"><div><b id="navD">0</b><span>días</span></div><div><b id="navH">0</b><span>horas</span></div><div><b id="navM">0</b><span>min</span></div><div><b id="navS">0</b><span>seg</span></div></div>${k2?'<button type="button" data-open="k2">🎁 Ver Combo Navideño</button>':''}<div class="nieve"></div>`;
+  w.innerHTML=`${luces}${copos}<span class="arbol" aria-hidden="true">🎄</span><div class="nt">🎅 ¡Ya viene Navidad!${RELOJ_PUB?'':'<small>🙈 BORRADOR</small>'}</div><span class="nl" id="navL"></span><div class="ns" id="navMsg"></div><div class="nc"><div><b id="navD">0</b><span>días</span></div><div><b id="navH">0</b><span>horas</span></div><div><b id="navM">0</b><span>min</span></div><div><b id="navS">0</b><span>seg</span></div></div>${k2?'<button type="button" data-open="k2">🎁 Ver Combo Navideño</button>':''}<div class="nieve"></div>`;
   h.parentNode.insertBefore(w,h)}
   /* v520 BORRADOR (solo Máster): el reloj sube arriba de los botones de Ofertas y Lo más pedido. Los clientes lo siguen viendo donde estaba. */
   {const top=document.querySelector('.ofe-top');const arriba=!!(window.ARBA_YO&&window.ARBA_YO()&&top&&top.parentNode);
-   if(arriba){if(w.nextSibling!==top)top.parentNode.insertBefore(w,top)}else if(w.nextSibling!==h)h.parentNode.insertBefore(w,h);w.classList.toggle('compacto',true)}
+   const tf=document.body.classList.contains('tfirst');w.classList.toggle('linea',tf);if(tf)window.ARBA_TFORD();else if(arriba){if(w.nextSibling!==top)top.parentNode.insertBefore(w,top)}else if(w.nextSibling!==h)h.parentNode.insertBefore(w,h);w.classList.toggle('compacto',true)}
  tic();if(!TM)TM=setInterval(tic,1000)}
 const z=v=>String(v).padStart(2,'0');
 function tic(){const w=document.getElementById('navR');if(!w){clearInterval(TM);TM=0;return}
  const n=new Date(),d=Math.max(0,meta()-n),s=Math.floor(d/1000);
  const D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),S=s%60;
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==String(v))e.textContent=v};
- set('navD',D);set('navH',z(H));set('navM',z(M));set('navS',z(S));
+ set('navL',d<=0?'🎅 ¡Feliz Navidad!':D>=1?'🎅 Falta'+(D>1?'n '+D+' días':' 1 día')+' para Navidad':'🎅 ¡Mañana es Navidad!');set('navD',D);set('navH',z(H));set('navM',z(M));set('navS',z(S));
  set('navMsg',d<=0?'🎅 ¡Feliz Navidad! Gracias por comprar con nosotros 💛':D>=2?'Aparta tus tortillas, buñuelos y frijol para la cena. Los especiales se piden con un día de anticipación.':'¡Ya casi! Haz hoy tu pedido para la cena, antes de las 8 pm.')}
 if(document.readyState!=='loading')setTimeout(pon,400);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,400));
 setTimeout(pon,2600);addEventListener('arba-auth',()=>setTimeout(pon,200));
@@ -9770,14 +9777,37 @@ body #navR.compacto::before{content:'';width:42px;height:35px;top:-13px;right:-5
 @media(max-width:760px){body.dcerr .bar #duPanel,body.dcerr.hascbar .bar #duPanel{position:static;order:9;flex:none;height:42px;padding:0 12px;font-size:13px;box-shadow:none}
 body.dcerr .bar .search{flex:1 1 calc(100% - 140px);width:auto;min-width:0;order:8}}
 </style>
+<style>/* v543 BORRADOR (solo Máster): inicio con la tienda primero */
+body.tfirst #catHome{margin:10px auto 0}body.tfirst #catHome h2{display:none}
+body.tfirst #cgrid{display:flex!important;overflow-x:auto;gap:8px!important;padding:2px 0 4px;scrollbar-width:none}
+body.tfirst #cgrid::-webkit-scrollbar{display:none}
+body.tfirst #cgrid .ctile{flex:0 0 88px;border:0;background:none;padding:4px 2px}
+body.tfirst #cgrid .ctile small{display:none}body.tfirst #cgrid .ctile.todo{color:inherit}body.tfirst #cgrid .ctile.todo .cti{background:#0b6b35}
+body.tfirst .ofe-top{padding-top:8px}
+body.tfirst .ofe-top .promos{margin:0;padding:0}body.tfirst .ofe-top .promos h2{display:none}
+body.tfirst .ofe-top .prow{padding:4px 0 8px;max-width:none}
+.tfc{flex:none;width:min(41vw,220px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tfc .pcard{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start}.tfc .pcard .pim{width:100%;flex:none}
+.pcadd{border:0;border-radius:12px;background:#0f7a3a;color:#fff;font:800 14px Poppins,sans-serif;padding:11px 8px;min-height:44px;cursor:pointer}
+.pcadd.op{background:#1d2b45;border:1px solid #d9b25f88}
+@media(min-width:1024px){body.tfirst .ofe-top .prow{display:flex!important;overflow-x:auto}.tfc .pcard .pim{height:170px}}
+body.tfirst #navR.linea{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;margin:8px auto 10px;border-radius:14px}
+#navR .nl{display:none}
+body.tfirst #navR.linea .nl{display:block;font-weight:800;font-size:14px;color:#f3e3bd;line-height:1.2}
+body.tfirst #navR.linea :is(.nt,.ns,.nc){display:none}
+body.tfirst #navR.linea button{width:auto;flex:none;margin:0;padding:9px 12px;font-size:13px}
+body.tfirst #navR.compacto.linea::before{display:none}
+body.tfirst .sorp{margin-top:8px;margin-bottom:0}body.tfirst .sorp .cd{min-height:118px}
+body.tfirst .reab{padding:8px 12px;font-size:13px}
+body.tfirst.encat :is(.jumpbar,#navR){display:none!important}
+</style>
 <script>/* v529, PUBLICADO en v541: oferta sorpresa (clientes y Máster; no sale en reparto) */
 try{{const sa=document.querySelector('.shapp');if(sa){const w=document.createElement('section');w.className='sorp';w.setAttribute('aria-label','Oferta sorpresa');/* v539: foto y precio salen del catálogo (k3); si se vence, se oculta o se agota, la tarjeta se quita sola */
 let ult='';const pinta=()=>{const A=window.ARBA_T,p=A&&A.P.find(x=>x.id==='k3'),ok=!!(p&&!p.oculto&&!p.borr&&!A.agot('k3')&&new Date()<new Date(2027,0,1));w.hidden=!ok;if(!ok)return;const pr=A.minPr(p),h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>¡Promoción de hoy!</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh" data-open="k3" inert>'+A.pic(p)+'<span><em>🏷️ Promoción de hoy</em><b>5 paquetes de tortilla para buñuelo grande</b><strong>'+(p.an>pr?'<s>'+A.fmt(p.an)+'</s> ':'')+A.fmt(pr)+'</strong><small>Hasta el 31 de diciembre · Ver oferta →</small></span></button></div>';if(h!==ult){ult=h;w.innerHTML=h;ver(false)}};
 /* v540: al tocarla se voltea y a los 7 segundos se tapa sola para poder abrirla otra vez */
 let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.querySelector('.front'),b=w.querySelector('.pdh');if(a)a.inert=on;if(b)b.inert=!on;if(on)tm=setTimeout(()=>ver(false),7000)};
 w.addEventListener('click',e=>{if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);if(window.ARBA_YO&&window.ARBA_YO()&&new Date()<new Date('2027-01-03T00:00:00')){/* aviso del 3 de enero: sigue en BORRADOR */const X=window.ARBA_D5.D5,r=document.createElement('button');r.type='button';r.className='reab';const rp=()=>{r.innerHTML=X.prueba?'🙈 PRUEBA ENCENDIDA: así se verá el 5 %<small>Toca aquí para apagarla. Mientras, no se mandan pedidos.</small>':'🎉 Reabrimos el 3 de enero · 5 % en desechables y frijol cocido (solo ese día)<small>🙈 Borrador · toca para probar el descuento</small>'};rp();r.addEventListener('click',()=>{X.prueba=!X.prueba;window._d5v=X.prueba;rp();window.ARBA_T.renderGrid();window.ARBA_T.renderCart();window.ARBA_T.toast(X.prueba?'🙈 Prueba encendida: mete un desechable al carrito':'Prueba apagada, precios normales')});w.parentNode.insertBefore(r,w.nextSibling)}}}}catch(e){}
-/* v527 BORRADOR (solo Máster): "Compartir la app" sube arriba del carrusel para probar. Para publicar: quitar este bloque */
-try{if(window.ARBA_YO&&window.ARBA_YO()){const sa=document.querySelector('.shapp'),pr=document.querySelector('section.promo');if(sa&&pr)pr.parentNode.insertBefore(sa,pr)}}catch(e){}
-document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
+window.ARBA_TFORD();
+document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;/* v543: en .tfirst son pestañas: siempre queda una abierta y no se mueve la pantalla */if(document.body.classList.contains('tfirst')){const o=document.getElementById(id);if(!o||o.hidden)return;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#ofes,#promos').forEach(x=>x.classList.toggle('open',x===o));return}document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
 </body>
 </html>
