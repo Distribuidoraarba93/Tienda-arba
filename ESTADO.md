@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 21 dic 2026, 10:15 pm · versión de la app **539**
+Actualizado: 21 dic 2026, 10:20 pm · versión de la app **540**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v540 (21 dic, BORRADOR solo Máster):** "Promoción de hoy" vuelve a ser sorpresa: se toca, se voltea con foto y precio, y a los 7 segundos se tapa sola (Arturo lo pidió). Falta que diga si se publica a clientes: promoción, saludo de Distribuidora ARBA, márgenes y moño (NO el aviso del 3 de enero hasta que el 5 % se descuente en el carrito).
 - **v539 (21 dic, BORRADOR solo Máster):** "Promoción de hoy" más chica, con foto y precio de k3 tomados del catálogo (ya no se voltea; se toca y abre el producto; se quita sola si se vence, se oculta o se agota). Saludo navideño (y el del 25) firmado por Distribuidora ARBA solo en Máster; clientes siguen viendo Los 2 Carnales hasta que Arturo diga "publica".
 - **v538 (21 dic, BORRADOR solo Máster):** inicio más limpio: 🔐 Panel pasa al encabezado junto al buscador en celular (ya no tapa nada; en laptop igual), reloj/Promoción/Reabrimos con el mismo margen que el buscador, moño rojo con dorado y 🎉 en vez de 📅 (salía "JUL 17"). Estilos en el bloque `v538` al final de `index.html`, con `body.dueno`/`body.dcerr`.
 - **v500 (16 dic):** factura Diplas F128839. Aluminio precortado Mega Max (x13): precio subido a 18% sobre el costo nuevo (Arturo lo autorizó) y costo actualizado en lote cifrado `2026-12-16a`. Negro 8x8 sin cambio.
