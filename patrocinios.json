@@ -26,5 +26,26 @@
   ],
   "lugar": "Plaza Albero, Chihuahua",
   "vid": "img/pat/terracota.mp4"
+ },
+ {
+  "id": "elviejon1",
+  "borr": true,
+  "n": "El Viejón",
+  "t": "Tacos & Burger El Viejón",
+  "d": "Frente al Oxxo de Arroyo Los Metales. Jueves a lunes de 6 a 11 pm.",
+  "img": "img/pat/elviejon-poster.webp",
+  "b": "Pedir por WhatsApp",
+  "url": "https://wa.me/526144942362",
+  "gal": [
+   "img/pat/elviejon-eventos.webp",
+   "img/pat/elviejon-salsas.webp"
+  ],
+  "desde": "2026-12-25",
+  "hasta": "2027-01-24",
+  "logo": "img/pat/elviejon-logo.webp",
+  "col": "#1a1208",
+  "col2": "#f3a81d",
+  "lugar": "Valle de San Pedro",
+  "vid": "img/pat/elviejon.mp4"
  }
 ]
