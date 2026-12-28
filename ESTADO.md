@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **544**
+Actualizado: 28 dic 2026 · versión de la app **545**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v545 (28 dic), clientes a crédito + Máster:** 📄 Descargar mi estado de cuenta (PDF estilo banco, `estado-cuenta.js`: `ARBA_ECPDF`/`ARBA_ECCALC`) en Mi pedido; si ya no debe sale "✅ Estás al corriente". Máster → 💳 Créditos → cliente: 📄 Estado de cuenta (compartir) y 🪪 Datos del cliente (`creditos.df` {rs,rfc,dir}). Leyenda: después de 30 días, 3% MENSUAL sobre lo vencido (solo aviso; la app no suma recargos). FALTA: dirección y RFC del negocio (`NEG` en `estado-cuenta.js`) y revisar el plazo de cada cliente (sin plazo puesto = 15 días).
 - **v544 (28 dic) A, solo Máster:** 🧾 Facturas (barra de abajo) → 🕒 ¿Cuándo le surtí? (`ARBA_SURT`, cálculo en `ARBA_SURTCALC.junta`): última vez por cliente y producto, historial y cada cuántos días. Fuentes: últimos 1000 pedidos, pizarrón (`dueno/cap-FECHA`, 60 días), facturas timbradas subidas (`dueno/facgan`) y anotado a mano (`dueno/surt.N`). **Regla para no repetir:** manda la fecha del pedido; la factura semanal se amarra a lo surtido del mismo cliente y producto en los 10 días anteriores y solo cuenta lo que no tenga pedido. Nombre fiscal distinto: se liga por folio, pedido, RFC o se pregunta una vez (`dueno/surt.A`). No hay pedidos de antes del 8 dic.
 - **v544 B, Máster + clientes:** factura directo al cliente sin pedido: Facturas y ganancia → 📤 Mandar al cliente → 👥 O directo al cliente. Va a `facturas/u_UUID` y se lista en `facturas/c_CÓDIGO` (sin cambio de reglas). El cliente la ve y descarga en Mi pedido → 🧾 Mis facturas si entró con su código de negocio (los colaboradores no). Todo probado con datos simulados; falta probar con una factura real.
 - **Patrocinio El Viejón (25 dic, PUBLICADO a clientes con OK de Arturo; sin cambio de versión):** `elviejon1` en `patrocinios.json`, video `img/pat/elviejon-v3.mp4` (28 s, sin sonido; Arturo lo escogió sin música), logo y 2 carteles como menú. Del 25 dic 2026 al 24 ene 2027. Dirección confirmada por Arturo: frente al Oxxo (el cartel que dice Dairy Queen NO se usa). Días confirmados por Arturo: martes a sábado; la hora, 6 a 11 pm, es la de su cartel (sus carteles dicen jueves a lunes, no usar). Sin `hor` porque cierra domingo y lunes y `hor` no maneja días. Para quitarlo o alargarlo: cambiar `hasta`.

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='544'</script>
+<script>window.ARBA_APPV='545'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4111,7 +4111,7 @@ function detCr(id){const c=CRS.find(x=>x.id===id);const d=crs.querySelector('#cr
   const M=(c.M||[]).slice().sort((a,b)=>b.f-a.f);
   d.innerHTML=`<div class="neged"><b style="font-size:16px">💳 ${esc(c.n||c.id)} · debe ${fmtP(SAL(c.M))}</b>
    ${(()=>{const s=SAL(c.M),V=s>0?window.ARBA_VENC(c.M,c.pl||15):null;return `<div class="note" style="margin:6px 0 0;font-weight:600">⏱️ Plazo de pago: <b>${c.pl||15} días</b>${c.pl?'':' (sin plazo puesto)'}${V?(V.vence<Date.now()?` · <b style="color:#ff8a80">venció el ${fcr(V.vence)} (${fmtP(V.m)})</b>`:` · próximo vencimiento ${fcr(V.vence)} (${fmtP(V.m)})`):''} <button type="button" class="sec" style="padding:2px 10px;margin-left:4px" data-cr-pl="${esc(id)}">Cambiar</button></div>`})()}
-   <div class="pbtns" style="margin:8px 0"><button type="button" class="go" data-cr-ab="${esc(id)}">➕ Registrar abono</button><button type="button" class="sec" data-cr-cg="${esc(id)}">➕ Cargo a mano</button><button type="button" class="sec" data-cr-x>Cerrar</button></div>
+   <div class="pbtns" style="margin:8px 0"><button type="button" class="go" data-cr-ab="${esc(id)}">➕ Registrar abono</button><button type="button" class="sec" data-cr-cg="${esc(id)}">➕ Cargo a mano</button><button type="button" class="sec" data-cr-ec="${esc(id)}">📄 Estado de cuenta</button><button type="button" class="sec" data-cr-df="${esc(id)}">🪪 Datos del cliente${c.df?'':' (faltan)'}</button><button type="button" class="sec" data-cr-x>Cerrar</button></div>
    ${window.ARBA_CRCORTA(M.map(m=>`<div class="crmv"><span>${fcr(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+esc(m.p?'#'+m.p:'')+'':m.fa?'🧾 Factura '+esc(m.fa):'Saldo anterior / ajuste'}${m.d?' · '+esc(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${fmtP(m.m)}</b><button type="button" class="sec" style="padding:2px 8px" data-cr-ed="${esc(id)}" data-f="${m.f}" aria-label="Editar movimiento">✏️</button><button type="button" class="sec" style="padding:2px 8px" data-cr-del="${esc(id)}" data-f="${m.f}" aria-label="Borrar movimiento">🗑️</button></div>`),'Sin movimientos.')}
    <p style="margin-top:10px"><button type="button" class="sec" data-cr-off="${esc(id)}">Quitar crédito a este cliente</button></p></div>`}
 /* Selector propio (el de Android se veía enorme y simple): buscador, nombre y código en renglones compactos */
@@ -4128,6 +4128,19 @@ function crPicker(){const sel=crs.querySelector('#crSel');const ops=[...sel.opti
 window.ARBA_CRCORTA=(a,vac)=>!a.length?(vac?'<p class="note">'+vac+'</p>':''):a.length<=5?a.join(''):a.slice(0,5).join('')+'<details class="crmas"><summary>Ver todos los movimientos ('+a.length+')</summary>'+a.slice(5).join('')+'</details>';
 (function(){const st=document.createElement('style');st.textContent='.crmas summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#f4b400;padding:10px 0 6px;list-style:none}.crmas summary::-webkit-details-marker{display:none}.crmas summary::before{content:"▸ "}.crmas[open] summary::before{content:"▾ "}.crmas[open] summary{color:#9aa8b8}';document.head.appendChild(st)})();
 /* v451: ventanita con monto, fecha con calendario y nota (en vez de 3 preguntas seguidas) */
+/* v545: razón social, RFC y dirección del cliente para su estado de cuenta (creditos.df). Se proponen los de su último pedido con factura o su factura subida */
+async function crDatos(id){const c=CRS.find(x=>x.id===id);if(!c)return;const F=FB();let d=c.df;
+  if(!d){d={rs:'',rfc:'',dir:''};const R=(window._fbRows||[]).filter(r=>r.cn&&String(r.cn).split(' · ').pop().trim()===id);
+    const a=((R.find(r=>r.fa)||{}).fa||'').split(' · ');if(a[0]){d.rfc=a[0].replace(/^RFC\s*/,'');d.rs=a[1]||''}
+    d.dir=String((R.find(r=>r.d)||{}).d||'').replace(/https?:\S+/g,'').trim();
+    if(!d.rfc)try{const g=await F.docGet('dueno','facgan'),x=((g&&g.L)||[]).find(z=>z.pc===id);if(x){d.rfc=x.rfc||'';d.rs=x.cl||''}}catch(er){}}
+  const v=document.getElementById('crFW');if(v)v.remove();const w=document.createElement('div');w.id='crFW';w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  const ist='width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:16px Poppins,sans-serif',cp=(t,k,m)=>'<label style="font-size:13.5px;font-weight:600">'+t+'<input data-dfk="'+k+'" maxlength="'+m+'" autocomplete="off" value="'+esc(d[k]||'')+'" style="'+ist+'"></label>';
+  w.innerHTML='<div style="background:#0b1220;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;font-family:Poppins,sans-serif"><h4 style="margin:0 0 4px;font-size:18px">🪪 '+esc(c.n||id)+'</h4><p class="note" style="margin:0 0 12px">Salen en su estado de cuenta. Revísalos antes de guardar.</p>'+cp('Nombre o razón social','rs',90)+cp('RFC','rfc',13)+cp('Dirección','dir',160)+'<button type="button" class="go" data-dfok style="width:100%">Guardar</button><button type="button" class="sec" data-dfx style="width:100%;margin-top:8px">← Regresar</button></div>';
+  w.addEventListener('click',async e=>{if(e.target===w||e.target.closest('[data-dfx]')){w.remove();return}const b=e.target.closest('[data-dfok]');if(!b)return;const n={};w.querySelectorAll('[data-dfk]').forEach(i=>n[i.dataset.dfk]=i.value.trim());n.rfc=n.rfc.toUpperCase().replace(/[\s-]/g,'');
+    if(n.rfc&&!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(n.rfc)){T().toast('Ese RFC no está completo. Revísalo.');return}b.disabled=true;
+    try{await F.docMerge('creditos',id,{df:n});c.df=n;w.remove();T().toast('🪪 Datos guardados');detCr(id)}catch(er){b.disabled=false;T().toast('⚠️ No se guardó. Revisa tu internet.')}});
+  document.body.appendChild(w)}
 const crForm=(tit,lm,lf,ln,ini)=>new Promise(res=>{ini=ini||{};const v=document.getElementById('crFW');if(v)v.remove();const hoy=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const w=document.createElement('div');w.id='crFW';w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
   const ist='width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:16px Poppins,sans-serif;color-scheme:dark';
@@ -4159,6 +4172,8 @@ crs.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
     await F.negGuardar('creditos',id,{n:c?c.n:id,on:true,M,s:ini,u:Date.now()});crs.querySelector('#crIni').value='';crs.querySelector('#crPickT').textContent='Escoge el cliente…';crs.querySelector('.crpick').classList.remove('ok');T().toast('💳 '+(c?c.n:id)+' ya está a crédito');crAbre=id}
   else if(b.dataset.crAb){const r=await crForm('💵 Registrar abono','¿Cuánto abonó? (pesos)','¿Qué día abonó?','Nota (opcional, ej. transferencia, efectivo)');if(!r)return;/* v455: confirmar el abono con huella / Face ID / PIN */if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;const m=r.m,fa=r.f,nota=r.d;
     const sal=await G(b.dataset.crAb,M=>{M.push({t:'a',m,f:fa,...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('✅ Abono registrado. Ahora debe '+fmtP(sal))}
+  else if(b.dataset.crEc){const c=CRS.find(x=>x.id===b.dataset.crEc);if(c)await window.ARBA_ECBAJA({n:c.n||c.id,M:c.M||[],pl:c.pl,df:c.df},1);return}
+  else if(b.dataset.crDf){await crDatos(b.dataset.crDf);return}
   else if(b.dataset.crCg){const r=await crForm('➕ Cargo a mano','¿Cuánto le sumo? (pesos)','¿De qué fecha es?','Nota (opcional)',{fac:''});if(!r)return;const m=r.m,fc=r.f,nota=r.d,fac=r.fa;
     const sal=await G(b.dataset.crCg,M=>{M.push({t:'i',m,f:fc,...(fac?{fa:fac}:{}),...(nota.trim()?{d:nota.trim().slice(0,60)}:{})});return M.sort((x,y)=>(+x.f||0)-(+y.f||0))});T().toast('Sumado. Ahora debe '+fmtP(sal))}
   else if(b.dataset.crEd){/* v452: ✏️ editar un movimiento (monto, fecha, nota y si es abono o cargo) */
@@ -8037,7 +8052,8 @@ document.addEventListener('click',ev=>{const w=document.getElementById('ocW');if
   if(ev.target.closest('[data-ocprc]')){const t0=document.title;document.title=w.dataset.tit||t0;window.print();setTimeout(()=>{document.title=t0},1500)}});
 /* 💳 Saldo a crédito del cliente (con su código de negocio): hasta arriba de Mi pedido */
 let CR=null,crT=0,crCod='';
-const crHtml=()=>{const numC=v=>String(num(v)).replace(/\.00$/,'');if(CR){window.ARBA_CRON=CR.on!==false;window.ARBA_CRPL=+CR.pl||0}if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M);if(!(sal>0))return '';
+const crHtml=()=>{const numC=v=>String(num(v)).replace(/\.00$/,'');if(CR){window.ARBA_CRON=CR.on!==false;window.ARBA_CRPL=+CR.pl||0}if(!CR||CR.on===false)return '';const sal=saldoDe(CR.M),ecB='<button type="button" class="go" data-ecpdf style="margin-top:6px;width:100%">📄 Descargar mi estado de cuenta</button>';
+  if(!(sal>0))return (CR.M||[]).length?`<div class="crban" style="border-color:#7ed957;background:#7ed95718"><b style="color:#7ed957">✅ Estás al corriente</b><span>¡Gracias por tu preferencia!</span>${ecB}</div>`:'';
   const ab=(CR.M||[]).filter(m=>m.t==='a').sort((a,b)=>b.f-a.f)[0];const fc=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
   const mv=(window.ARBA_CRCORTA||(a=>a.join('')))((CR.M||[]).slice().sort((a,b)=>b.f-a.f).slice(0,80).map(m=>`<div class="crmv"><span>${fc(m.f)} · ${m.t==='a'?'Abono':m.t==='c'?'Pedido '+e(T().pedN(m.p||'')):m.fa?'<b style="color:#f4b400">🧾 Factura '+e(m.fa)+'</b>':m.d?'Cargo':'Saldo anterior'}${m.d?' · '+e(m.d):''}</span><b class="${m.t==='a'?'crab':''}">${m.t==='a'?'−':'+'}${numC(m.m)}</b></div>`));
   /* v447: resumen arriba del estado de cuenta: total a pagar, total pagado y saldo */
@@ -8046,7 +8062,15 @@ const crHtml=()=>{const numC=v=>String(num(v)).replace(/\.00$/,'');if(CR){window
   let vn='';if(window.ARBA_PAGVER&&window.ARBA_PAGVER()){const V=window.ARBA_VENC(CR.M,CR.pl||15),fl=ms=>new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'long'});
     if(V)vn=V.vence<Date.now()?`<span>📅 Tienes un pago pendiente desde el ${fl(V.vence)}.</span>`:`<span>📅 Próximo pago: <b>${numC(V.m)} pesos</b> antes del ${fl(V.vence)}.</span>`}
   return `<div class="crban"><b>💳 Saldo pendiente: ${numC(sal)} pesos</b>${vn}<span>${ab?'Último abono: '+numC(ab.m)+' pesos el '+fc(ab.f)+'.':'Todavía no hay abonos registrados.'} ¡Gracias por tu preferencia!</span>
-    <details><summary>Ver mi estado de cuenta</summary>${res}${mv}</details></div>`};
+    <details><summary>Ver mi estado de cuenta</summary>${res}${mv}</details>${ecB}</div>`};
+/* v545: 📄 estado de cuenta en PDF (estado-cuenta.js). Cliente: se descarga. Máster (💳 Créditos): se comparte por WhatsApp */
+window.ARBA_ECBAJA=async(c,comp)=>{T().toast('Armando estado de cuenta…');try{if(!window.ARBA_ECPDF)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='estado-cuenta.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const by=await window.ARBA_ECPDF(c),f=new File([by],'Estado_de_cuenta_'+String(c.n||'ARBA').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)+'.pdf',{type:'application/pdf'});
+    if(comp&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Estado de cuenta'});return}catch(er){if(er&&er.name==='AbortError')return}}
+    const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);T().toast('📄 Estado de cuenta descargado')}
+  catch(er){console.warn('ec',er);T().toast('No se pudo descargar. Revisa tu internet.')}};
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-ecpdf]');if(!b||!CR)return;b.disabled=true;let c=CR;try{c=(await FB().docGet('creditos',crCod))||CR}catch(er){}try{/* datos fiscales: los que guardó el Máster; si no, los que el cliente guardó en este celular */let df=c.df;if(!df)try{const x=JSON.parse(localStorage.getItem('arba-fact')||'[]')[0];if(x&&x.rfc)df={rs:x.rs||'',rfc:x.rfc,dir:x.cp?'C.P. '+x.cp:''}}catch(er){}
+  await window.ARBA_ECBAJA({n:c.n,M:c.M||[],pl:c.pl,df})}finally{b.disabled=false}});
 /* v469: ¿este cliente está a crédito? (para el botón 💳 A crédito y su plazo) */
 window.ARBA_CRCHK=async()=>{let cod='';try{cod=localStorage.getItem('arba-cli')||''}catch(er){}
   if(!cod){window.ARBA_CRON=false;window.dispatchEvent(new Event('arba-cr'));return}
