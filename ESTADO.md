@@ -259,6 +259,14 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Pendientes
 
+**POR REVISAR ARTURO (28 dic, él pidió dejarlo pendiente; v544 y v545 ya publicadas, probadas solo con datos simulados):**
+- [ ] 💳 Créditos: plazo de cada cliente (sin plazo puesto = 15 días; la leyenda del recargo habla de 30).
+- [ ] 💳 Créditos → 🪪 Datos del cliente: revisar RFC y dirección, y guardar.
+- [ ] 📄 Estado de cuenta: que el saldo cuadre con su Excel antes de mandarlo.
+- [ ] Mandar una factura real directo a un cliente y ver que la abra y descargue en Mis facturas.
+- [ ] 🕒 ¿Cuándo le surtí?: buscar un producto y ligar los nombres de factura que pregunte.
+- [ ] Pasar la dirección y el RFC del negocio para el encabezado (`NEG` en `estado-cuenta.js`).
+
 **PENDIENTE (16 dic):** igualar en CONTPAQi Vende (sin IVA) los cambios de v500–v503: aluminio Mega Max (x13), contenedor blanco 7x7 (c1), mole (a36, también el nombre nuevo) y Maruchan (a53); dar de alta Microdyn 2.39 L (l21) y Muibon Roll 46 piezas (b25). Arturo avisa cuando esté en la computadora.
 **HECHO 11 dic (madrugada):** 1) Firebase Hosting desplegado (distribuidora-arba.web.app abre con datos Telcel). 3) distribuidoraarba.com agregado en Firebase Hosting; Namecheap: un solo A @ 199.36.158.100 + TXT @ hosting-site=distribuidora-arba (se quitaron los 4 A de GitHub; CNAME www → github.io y TXT spf del correo se quedan). **CONECTADO** en Firebase (confirmado 11 dic, 8:35 am). 4) Respaldos de Firestore programados (diario 7 días, domingo 14 semanas). 5) 2FA activo en Google y Namecheap (TOTP).
 **✅ PUBLICACIÓN AUTOMÁTICA (11 dic):** cada push a main publica solo en Firebase Hosting (GitHub Actions `deploy-arba.yml`, firebase-tools 13.35.1 fijo, secreto `FIREBASE_SERVICE_ACCOUNT_DISTRIBUIDORA_ARBA` = cuenta de servicio `github-deploy@distribuidora-arba` con Hosting Admin). Revisar con `gh run list -w "Publicar en Firebase"`. A mano, si falla: `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only hosting --project distribuidora-arba`. Servidor y reglas siguen a mano.
