@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='543'</script>
+<script>window.ARBA_APPV='544'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2576,6 +2576,7 @@ window.ARBA_PORFAC=async()=>{const F=window.ARBA_FB,T=window.ARBA_T;if(!F||!F.ul
 document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst="doc"]');if(m){e.stopPropagation();const v=document.getElementById('docW');if(v)v.remove();
    const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>🧾 Facturas y documentos</h4><div class="dg">'
     +'<button type="button" data-docv="pf" style="grid-column:1/-1"><em>📋</em>Por facturar<small>Pedidos que faltan de facturar, por cliente</small></button>'
+    +'<button type="button" data-docv="surt" style="grid-column:1/-1"><em>🕒</em>¿Cuándo le surtí?<small>Última vez por cliente y producto</small></button>'
     +'<button type="button" data-docv="fac"><em>🧾</em>Hacer factura<small>Factura ARBA</small></button>'
     +'<button type="button" data-docv="fga"><em>📊</em>Facturas y ganancia<small>Sube el XML de Vende</small></button>'
     +'<button type="button" data-docv="cot"><em>🧮</em>Cotización<small>Arma y manda precios</small></button>'
@@ -2589,6 +2590,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('.bnav [data-mst=
   else if(v==='fga'){const x=document.querySelector('#duMenu [data-du="fga"]');if(x)x.click()}
   else if(v==='cot'){const x=document.querySelector('#duBar [data-du="cot"]')||document.querySelector('#duMenu [data-du="cot"]');if(x)x.click()}
   else if(v==='pf'){window.ARBA_PORFAC&&window.ARBA_PORFAC()}
+  else if(v==='surt'){window.ARBA_SURT&&window.ARBA_SURT()}
   else if(v==='oc'){const F=window.ARBA_FB,T=window.ARBA_T;if(!F||!F.lista||!F.admin||!F.admin()||(window.ARBA_LOCK&&!window.ARBA_LOCK.ok())){toast('Entra a tu Máster primero 🔐');return}
    const w=document.createElement('div');w.id='docW';w.innerHTML='<div class="dw"><h4>📋 Órdenes de compra</h4><input id="ocLB" placeholder="🔎 Buscar cliente o número" autocomplete="off" style="width:100%;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:15px Poppins,sans-serif;box-sizing:border-box"><div id="ocLL" style="max-height:58vh;overflow:auto"><p class="note">Cargando…</p></div><button type="button" class="dx" data-docx>Cerrar</button></div>';document.body.appendChild(w);
    const est={recibido:'🆕 Nuevo',aceptado:'✅ Aceptado',pagado:'💵 Pagado',camino:'🚚 En camino',listo:'📦 Listo',entregado:'🏁 Entregado'};
@@ -4308,7 +4310,8 @@ window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',i
     else if(k==='cats'){if(window.ARBA_INICIO&&document.body.classList.contains('encat'))window.ARBA_INICIO(false);setTimeout(()=>document.getElementById('catHome').scrollIntoView({behavior:'smooth',block:'start'}),60)}
     else if(k==='carrito')document.getElementById('openCart').click();
     else if(k==='pedido'){let n=0;try{n=Object.keys(JSON.parse(localStorage.getItem('arba-pedidos')||'{}')).length}catch(er){}
-      if(n)document.getElementById('misPed').click();else{const t=document.getElementById('toast');t.textContent='Todavía no tienes pedidos. Arma tu carrito y mándalo por WhatsApp.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}}});
+      let cn='';/* v544: cliente con código entra aunque no tenga pedidos (sus facturas y su saldo) */try{cn=localStorage.getItem('arba-cli')||''}catch(er){}
+      if(n||cn)document.getElementById('misPed').click();else{const t=document.getElementById('toast');t.textContent='Todavía no tienes pedidos. Arma tu carrito y mándalo por WhatsApp.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}}});
 })();
 </script>
 <!-- ASISTENTE ARBA -->
@@ -7983,13 +7986,17 @@ document.addEventListener('change',async ev=>{if(ev.target.id!=='ocFile')return;
 
 /* Lado del cliente */
 const misPeds=()=>{try{return JSON.parse(localStorage.getItem('arba-pedidos')||'{}')}catch(er){return {}}};
-async function bajar(p,tipo){const o=misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
+/* v544: facturas mandadas directo al cliente (sin pedido): facturas/c_CÓDIGO = {L:{u_UUID:{sf,fd,tot}|null}} y facturas/u_UUID = {p,f,pdf,xml} */
+const esCli=p=>/^u_/.test(p),facId=(p,o)=>esCli(p)?p:p+'_'+o.k;let FCL={};
+async function facCli(){let c='';try{if(localStorage.getItem('arba-col'))return [];c=(localStorage.getItem('arba-cli')||'').trim()}catch(er){}if(!c||!FB())return [];
+  try{const d=await FB().docGet('facturas','c_'+c);FCL=(d&&d.L)||{};return Object.keys(FCL).filter(k=>FCL[k]).sort((a,b)=>(FCL[b].fd||0)-(FCL[a].fd||0)).slice(0,60)}catch(er){return []}}
+async function bajar(p,tipo){const o=esCli(p)?{k:1}:misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
   const esp=()=>new Promise(r=>{if(FB())return r();window.addEventListener('arba-fb',r,{once:true})});await esp();
-  try{const d=await FB().docGet('facturas',p+'_'+o.k);if(d&&tipo==='pdf'&&!d.pdf&&d.img)tipo='jpg';if(!d||!d[tipo==='jpg'?'img':tipo]){T().toast(tipo==='xml'?'Esta factura todavía no tiene XML':'Esta factura todavía no tiene PDF');return}
+  try{const d=await FB().docGet('facturas',facId(p,o));if(d&&tipo==='pdf'&&!d.pdf&&d.img)tipo='jpg';if(!d||!d[tipo==='jpg'?'img':tipo]){T().toast(tipo==='xml'?'Esta factura todavía no tiene XML':'Esta factura todavía no tiene PDF');return}
     let blob;if(tipo==='jpg'){const bin=atob(d.img),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type:'image/jpeg'})}
     else if(tipo==='pdf'){const bin=atob(d.pdf),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);blob=new Blob([a],{type:'application/pdf'})}
     else blob=new Blob([d.xml],{type:'application/xml'});
-    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Factura_ARBA_'+T().pedN(p).replace('#','')+'.'+tipo;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Factura_ARBA_'+(esCli(p)?String((FCL[p]||{}).sf||'').replace(/[^\w-]/g,''):T().pedN(p).replace('#',''))+'.'+tipo;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
   catch(er){console.warn(er);T().toast('No se pudo descargar. Revisa tu internet.')}}
 async function misFacturas(){const box=document.getElementById('estBox');if(!box)return;
   const al=misPeds(),ks=Object.keys(al).filter(p=>al[p]&&al[p].k).sort((a,b)=>(al[b].c||al[b].f||0)-(al[a].c||al[a].f||0)).slice(0,40);
@@ -7997,8 +8004,8 @@ async function misFacturas(){const box=document.getElementById('estBox');if(!box
   const esp=()=>new Promise(r=>{if(FB())return r();window.addEventListener('arba-fb',r,{once:true});setTimeout(r,8000)});await esp();
   if(FB())await Promise.all(ks.filter(p=>!al[p].fx).map(async p=>{try{const d=await FB().docGet('pedidos',p+'_'+al[p].k);if(d&&d.fx)al[p].fx=1}catch(er){}}));
   try{localStorage.setItem('arba-pedidos',JSON.stringify(al))}catch(er){}
-  const L=ks.filter(p=>al[p].fx);
-  box.innerHTML='<h3>🧾 Mis facturas</h3>'+(L.length?'<div class="factlist">'+L.map(p=>`<div class="factbox"><b>Pedido ${e(T().pedN(p))}</b><div><button type="button" class="go" data-factver="${e(p)}">👁️ Ver factura</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="pdf">Descargar</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="xml">XML</button></div></div>`).join('')+'</div>'
+  const L=(await facCli()).concat(ks.filter(p=>al[p].fx));
+  box.innerHTML='<h3>🧾 Mis facturas</h3>'+(L.length?'<div class="factlist">'+L.map(p=>`<div class="factbox"><b>${esCli(p)?'Factura '+e(FCL[p].sf||'')+' · '+new Date(FCL[p].fd).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'Pedido '+e(T().pedN(p))}</b><div><button type="button" class="go" data-factver="${e(p)}">👁️ Ver factura</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="pdf">Descargar</button><button type="button" class="sec" data-factdl="${e(p)}" data-ft="xml">XML</button></div></div>`).join('')+'</div>'
     :'<p>Todavía no tienes facturas aquí.</p><p class="note">Si pediste factura en tu pedido, aquí te aparece en cuanto la tengamos lista y te avisamos por WhatsApp. Solo se ven las facturas de los pedidos hechos desde este celular.</p>')
     +'<p style="margin-top:14px"><button type="button" class="sec" style="padding:0 14px" data-estver="*">Ver mis pedidos</button></p>'}
 /* Ver en pantalla (sin descargar nada): orden de compra y factura */
@@ -8014,9 +8021,9 @@ async function verOrden(p){const o=misPeds()[p];if(!o||!o.k){T().toast('No encon
 /* PDF en pantalla con pdf.js (se carga solo cuando se ocupa); si no se puede, se abre el PDF */
 let pdfjs=null;const cargaPdfjs=()=>pdfjs||(pdfjs=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(er){no(er)}};sc.onerror=()=>{pdfjs=null;no()};document.head.appendChild(sc)}));
-async function verFactura(p){const o=misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
-  visor('Factura_'+T().pedN(p).replace('#','')+'_ARBA','<p>Cargando tu factura…</p>');await esperaFB();
-  let d=null;try{d=FB()?await FB().docGet('facturas',p+'_'+o.k):null}catch(er){}
+async function verFactura(p){const o=esCli(p)?{k:1}:misPeds()[p];if(!o||!o.k){T().toast('No encontramos ese pedido en este celular');return}
+  visor('Factura_'+(esCli(p)?String((FCL[p]||{}).sf||'').replace(/[^\w-]/g,''):T().pedN(p).replace('#',''))+'_ARBA','<p>Cargando tu factura…</p>');await esperaFB();
+  let d=null;try{d=FB()?await FB().docGet('facturas',facId(p,o)):null}catch(er){}
   const h=document.getElementById('ocHoja');if(!h)return;
   if(!d||(!d.pdf&&!d.img)){h.innerHTML='<p>Tu factura todavía no está lista.</p>';return}
   if(d.img){h.innerHTML=`<img src="data:image/jpeg;base64,${d.img}" alt="Factura" style="width:100%;height:auto;display:block;border-radius:6px">`;return}
@@ -8369,7 +8376,7 @@ async function leeXml(txt){if(!listo)await carga();
   ED={id:uuid,sf:(a(cmp,'Serie')?a(cmp,'Serie')+'-':'')+a(cmp,'Folio'),cl:a(re,'Nombre'),rfc:a(re,'Rfc'),fd:Date.parse(a(cmp,'Fecha'))||Date.now(),
     tot:+a(cmp,'Total')||0,sub:+a(cmp,'SubTotal')||0,it:junta(it),f:Date.now(),tim:!!tfd};
   if(old){/* ya la habías subida: respeta los costos que escribiste a mano y el pedido al que la mandaste */
-    ED.it.forEach(l=>{const o=(old.it||[]).find(z=>(z.k&&z.k===l.k)||nm(z.d)===nm(l.d));if(o&&o.cm!=null)l.cm=o.cm});if(old.ped)ED.ped=old.ped}
+    ED.it.forEach(l=>{const o=(old.it||[]).find(z=>(z.k&&z.k===l.k)||nm(z.d)===nm(l.d));if(o&&o.cm!=null)l.cm=o.cm});if(old.ped)ED.ped=old.ped;if(old.pc)ED.pc=old.pc}
   XML[uuid]=txt;guardaXml(uuid);ABI=new Set();
   pintaEd();const d=caja().querySelector('#fgaEd');d.scrollIntoView({behavior:'smooth',block:'start'});
   if(!tfd)T().toast('Ojo: este XML no trae timbre. ¿Es una prefactura?')}
@@ -8449,7 +8456,30 @@ function mandar(){if(!ED)return;const R=(window._fbRows||[]).filter(r=>r&&r.id&&
    <div class="fgapl"><p class="note">${e(ED.sf)} · ${e(ED.cl)}. Tu cliente la ve en "🧾 Mis facturas". Solo le llega la factura: sin tu costo ni tu ganancia.</p>
    ${L.length?L.map(({r,s})=>`<button type="button" class="fgaped${s?' si':''}" data-fgaped="${e(r.id)}"><b>Pedido ${e(T().pedN(r.p||''))} · ${e(r.n||'Sin nombre')}</b><small>${r.c?new Date(r.c).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''}${r.s?' · '+e(r.s):''}${r.fe?' · ya tiene factura':''}${s?' · ⭐ mismo nombre':''}</small></button>`).join('')
     :'<p>No veo pedidos cargados. Abre 📋 Pedidos un momento y vuelve a intentar.</p>'}
-   <p class="note">Si el cliente no tiene pedido en la app, usa 👁️ Ver factura → 📤 Compartir PDF y mándasela por WhatsApp.</p></div>`;w.hidden=false}
+   <h4 style="margin:16px 0 6px">👥 O directo al cliente (sin pedido)</h4><p class="note">Para los que no piden por la app o les facturas la semana junta. La ven y la descargan en 🧾 Mis facturas si ya entraron con su código de negocio.</p><div id="fgaCli"><p class="note">Cargando clientes…</p></div>
+   <p class="note">Si el cliente no tiene código, usa 👁️ Ver factura → 📤 Compartir PDF y mándasela por WhatsApp.</p></div>`;w.hidden=false;cliPinta()}
+/* v544: factura directo al cliente con código de negocio */
+let CLN=[];
+async function cliPinta(){const F=FB(),id=ED&&ED.id;try{CLN=await new Promise(ok=>{let u=null,h=0;u=F.negVer('clientes',x=>{if(h)return;h=1;setTimeout(()=>{if(u)u()},0);ok(x||[])})})}catch(er){CLN=[]}
+  const b=document.getElementById('fgaCli');if(!b||!ED||ED.id!==id)return;const pc=pal(ED.cl),ya=cliYa();
+  const sc=c=>pal(c.n).filter(w=>pc.includes(w)).length+(ya===c.id?99:0);const L=CLN.map(c=>({c,s:sc(c)})).sort((a,z)=>z.s-a.s||String(a.c.n).localeCompare(String(z.c.n)));
+  b.innerHTML=L.length?L.map(({c,s})=>`<button type="button" class="fgaped${s?' si':''}" data-fgacli="${e(c.id)}"><b>${e(c.n||c.id)}</b><small>${ya===c.id?'✅ Ya la tiene · toca para quitársela':s?'⭐ se parece el nombre':'Mandarle la factura'}</small></button>`).join(''):'<p class="note">No pude ver clientes con código. Se dan de alta en 👥 Clientes.</p>'}
+const cliYa=()=>{const o=DOC.L.find(z=>z.id===ED.id);return (o&&o.pc)||ED.pc||''};
+async function subeACli(cod){const c=CLN.find(x=>x.id===cod);if(!c||!ED)return;const id=ED.id,k='u_'+id,F=FB(),ya=cliYa();
+  if(!ED.tim){T().toast('Esa factura no está timbrada. Sube la timbrada.');return}
+  const marca=async v=>{if(ED&&ED.id===id)ED.pc=v;const o=DOC.L.find(z=>z.id===id);if(o){o.pc=v;await guarda()}};
+  if(ya===cod){if(!confirm('¿Quitarle la factura '+ED.sf+' a '+c.n+'?'))return;try{await F.docMerge('facturas','c_'+cod,{L:{[k]:null}});await marca('');T().toast('Listo, ya no la ve');cliPinta()}catch(er){T().toast('No se pudo. Revisa tu internet.')}return}
+  if(!confirm('¿Mandar la factura '+ED.sf+' ('+ED.cl+') a la app de '+c.n+'?'+(ya?'\nSe le quita al cliente que la tenía.':'')))return;
+  const x=await xmlDe(id);if(!x){T().toast('Vuelve a subir el XML de esta factura');return}
+  T().toast('Subiendo factura…');try{await cargaFpdf();const by=await window.ARBA_FPDF(x);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));
+    await F.docSet('facturas',k,{p:ED.sf||'',f:Date.now(),pdf:btoa(bin),xml:x});
+    if(ya)await F.docMerge('facturas','c_'+ya,{L:{[k]:null}});
+    await F.docMerge('facturas','c_'+cod,{L:{[k]:{sf:ED.sf||'',fd:ED.fd,tot:ED.tot}}});await marca(cod);
+    /* Ya sabemos quién es: ¿Cuándo le surtí? no lo vuelve a preguntar */
+    try{const fk=window.ARBA_SURTCALC.facKey(ED);if(fk)await F.docMerge('dueno','surt',{A:{[fk]:c.n}})}catch(er){}
+    T().toast('🧾 Listo. '+c.n+' ya la ve en Mis facturas');cliPinta();
+    const tel=String(c.wa||'').replace(/\D/g,'').slice(-10);if(tel.length===10&&confirm('¿Avisarle por WhatsApp a '+c.n+'?'))window.open('https://wa.me/52'+tel+'?text='+encodeURIComponent('Hola, tu factura '+(ED?ED.sf:'')+' ya está lista 🧾. La puedes ver y descargar en la app, en Mi pedido → Mis facturas:\n'+T().TIENDA_URL),'_blank')}
+  catch(er){console.warn('fcli',er);T().toast('No se pudo subir la factura. Revisa tu internet.')}}
 async function subeAPed(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r||!ED)return;
   if(!confirm('¿Subir la factura '+ED.sf+' al pedido '+T().pedN(r.p||'')+' de '+(r.n||'tu cliente')+'?'+(r.fe?'\nOjo: ese pedido ya tiene factura y se va a reemplazar.':'')))return;
   if(!window.ARBA_FACPED){T().toast('Actualiza la app e intenta otra vez');return}
@@ -8461,6 +8491,7 @@ async function subeAPed(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!
 document.addEventListener('click',async ev=>{const x=ev.target;if(!x.closest||!x.closest('#fgaW'))return;
   if(x.closest('[data-fgawx]')){const w=document.getElementById('fgaW');w.hidden=true;w.innerHTML='';return}
   const pd=x.closest('[data-fgaped]');if(pd){subeAPed(pd.dataset.fgaped);return}
+  const cd=x.closest('[data-fgacli]');if(cd){cd.disabled=true;try{await subeACli(cd.dataset.fgacli)}finally{cd.disabled=false}return}
   if(x.closest('[data-fgash]')){const w=document.getElementById('fgaW'),f=w&&w._f;if(!f){T().toast('Todavía se está armando');return}
     try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else{const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove()}}catch(er){}}});
 
@@ -9809,5 +9840,103 @@ let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.q
 w.addEventListener('click',e=>{if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);if(window.ARBA_YO&&window.ARBA_YO()&&new Date()<new Date('2027-01-03T00:00:00')){/* aviso del 3 de enero: sigue en BORRADOR */const X=window.ARBA_D5.D5,r=document.createElement('button');r.type='button';r.className='reab';const rp=()=>{r.innerHTML=X.prueba?'🙈 PRUEBA ENCENDIDA: así se verá el 5 %<small>Toca aquí para apagarla. Mientras, no se mandan pedidos.</small>':'🎉 Reabrimos el 3 de enero · 5 % en desechables y frijol cocido (solo ese día)<small>🙈 Borrador · toca para probar el descuento</small>'};rp();r.addEventListener('click',()=>{X.prueba=!X.prueba;window._d5v=X.prueba;rp();window.ARBA_T.renderGrid();window.ARBA_T.renderCart();window.ARBA_T.toast(X.prueba?'🙈 Prueba encendida: mete un desechable al carrito':'Prueba apagada, precios normales')});w.parentNode.insertBefore(r,w.nextSibling)}}}}catch(e){}
 window.ARBA_TFORD();
 document.body.classList.add('jumpmode');document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jumpbar [data-jump]');if(!b)return;const id=b.dataset.jump;/* v543: en .tfirst son pestañas: siempre queda una abierta y no se mueve la pantalla */if(document.body.classList.contains('tfirst')){const o=document.getElementById(id);if(!o||o.hidden)return;document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#ofes,#promos').forEach(x=>x.classList.toggle('open',x===o));return}document.querySelectorAll('.jumpbar [data-jump]').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')));const o=document.getElementById(id);if(!o||o.hidden)return;const abrir=b.classList.contains('on');document.querySelectorAll('#ofes,#promos').forEach(x=>{if(x!==o)x.classList.remove('open')});o.classList.toggle('open',abrir);if(abrir)o.scrollIntoView({behavior:'smooth',block:'start'})});</script>
+<script>
+/* ===== v544: 🕒 ¿CUÁNDO LE SURTÍ? (solo Máster), en 🧾 Facturas de la barra de abajo =====
+   Junta 4 fuentes: pedidos de la app, pizarrón (dueno/cap-FECHA), facturas subidas (dueno/facgan) y lo anotado a mano (dueno/surt.N).
+   REGLA PARA NO REPETIR: manda el pedido (trae el día real). La factura (del día o de la semana) se compara producto por producto con lo surtido
+   a ese cliente en los 10 días anteriores: lo que ya estaba solo recibe el folio; lo que no estaba entra con la fecha de la factura.
+   dueno/surt = {N:{id:JSON de la nota o null}, A:{rfc o nombre de la factura: nombre del cliente}} */
+(function(){
+const DIAS=10,DM=864e5;
+const nm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const fol=t=>nm(t).replace(/ /g,'');
+const dia=m=>{const d=new Date(m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ms=f=>new Date(f+'T12:00').getTime(),dif=(a,b)=>Math.round((ms(b)-ms(a))/DM);
+const mil=c=>c&&c.toMillis?c.toMillis():(+c||0);
+/* RFC genéricos (público en general y extranjeros): no sirven para saber quién es */
+const rfcOk=r=>/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/i.test(r||'')&&!/^X[AE]XX010101000$/i.test(r);
+const facKey=x=>rfcOk(x.rfc)?String(x.rfc).toUpperCase():nm(x.cl);
+/* Cálculo puro (sin internet) para poder probarlo. D={ped,cap,fac,N,A,hoy,nom:k=>nombre} */
+function junta(D){const E=[],nomK={},hoy=D.hoy,A=D.A||{};
+  const cli=n=>{n=String(n||'').trim();const k=nm(n);if(k&&!nomK[k])nomK[k]=n;return k};
+  const pon=o=>{o.fx=[];o.lib=o.q;E.push(o);return o};
+  const rfcCli={};
+  (D.ped||[]).forEach(r=>{if(r.s==='cancelado'||r.s==='recibido')return;const f=r.pg||dia(r.re||mil(r.c));if(!f||f>hoy)return;
+    const c=cli(r.cn?String(r.cn).split(' · ')[0]:r.n);if(!c)return;
+    const rf=(String(r.fa||'').split(' · ')[0]||'').replace(/^RFC\s*/,'').trim().toUpperCase();if(rfcOk(rf)&&!rfcCli[rf])rfcCli[rf]=c;
+    const S={};String(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*');S[k]=(S[k]||0)+(+q||0)});
+    Object.keys(S).forEach(k=>pon({c,f,k,d:D.nom(k),q:S[k],o:'ped',p:r.p||'',s:r.s,fz:r.fz&&r.fz.fo?fol(r.fz.fo):''}))});
+  const cerca=(c,k,f)=>E.some(e=>e.c===c&&e.k===k&&Math.abs(dif(e.f,f))<=1);
+  (D.cap||[]).forEach(({f,rows})=>{if(f>hoy)return;const ini=[];(rows||[]).forEach(r=>{const c0=nm(r.c);if(!c0||/^ruta\b/.test(c0))return;const c=cli(r.c);
+    String(r.i||'').split(',').filter(Boolean).forEach(x=>{const [k,q]=x.split('*');if(!cerca(c,k,f))ini.push({c,f,k,d:D.nom(k),q:+q||0,o:'piz'})})});ini.forEach(pon)});
+  Object.keys(D.N||{}).forEach(id=>{let n=null;try{n=D.N[id]&&JSON.parse(D.N[id])}catch(e){}if(!n)return;const c=cli(n.c);if(c)pon({c,f:n.f,k:n.k||'',d:n.d,q:+n.q||0,o:'nota',id})});
+  const sin={},igual=(e,l)=>l.k&&e.k?e.k===l.k:nm(e.d)===nm(l.d);
+  (D.fac||[]).filter(x=>x.tim).slice().sort((a,b)=>(a.fd||a.f)-(b.fd||b.f)).forEach(x=>{const f=dia(x.fd||x.f),fk=facKey(x),sf=fol(x.sf);
+    const lig=E.filter(e=>e.o==='ped'&&((x.ped&&e.p===x.ped)||(sf&&e.fz===sf)));
+    const c=(lig[0]&&lig[0].c)||(A[fk]&&cli(A[fk]))||rfcCli[fk]||(nomK[nm(x.cl)]?nm(x.cl):'');
+    if(!c)(sin[fk]=sin[fk]||{k:fk,n:x.cl||fk,t:0}).t++;
+    const cc=c||cli(x.cl||'Sin nombre');
+    (x.it||[]).forEach(l=>{let q=+l.c||0;
+      const C=E.filter(e=>e.o!=='fac'&&e.c===cc&&igual(e,l)&&e.lib>0&&(lig.includes(e)||(!e.fz&&dif(e.f,f)>=-1&&dif(e.f,f)<=DIAS))).sort((a,b)=>(lig.includes(b)-lig.includes(a))||(a.f<b.f?-1:1));
+      if(!C.length){pon({c:cc,f,k:l.k||'',d:(l.k&&D.nom(l.k))||l.d,q,o:'fac',sf:x.sf});return}
+      for(const e of C){if(q<=0)break;const u=Math.min(q,e.lib);e.lib-=u;q-=u;e.fx.push(x.sf||'s/f')}
+      if(q>0)C[C.length-1].mas=q})});
+  E.sort((a,b)=>a.f<b.f?1:a.f>b.f?-1:0);
+  return {E,nomK,sin:Object.values(sin)}}
+/* Cada cuántos días le surtes (mínimo 3 días distintos) */
+function ritmo(L){const F=[...new Set(L.map(e=>e.f))].sort();return F.length<3?0:Math.max(1,Math.round(dif(F[0],F[F.length-1])/(F.length-1)))}
+const cumple=(txt,q)=>{const t=nm(txt);return nm(q).split(' ').filter(Boolean).every(w=>t.includes(w)||(w.length>3&&t.includes(w.replace(/(es|s)$/,''))))};
+window.ARBA_SURTCALC={junta,ritmo,cumple,facKey};
+
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inp='width:100%;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid #2a3b55;background:#15233a;color:#fff;font:16px Poppins,sans-serif;box-sizing:border-box';
+window.ARBA_SURT=async()=>{const F=window.ARBA_FB,T=window.ARBA_T;
+  if(!F||!F.ultimos||!F.admin||!F.admin()||(window.ARBA_LOCK&&!window.ARBA_LOCK.ok())){T.toast('Entra a tu Máster primero 🔐');return}
+  const v0=document.getElementById('docW');if(v0)v0.remove();const w=document.createElement('div');w.id='docW';
+  w.innerHTML='<div class="dw" style="max-height:90vh;overflow:auto"><h4>🕒 ¿Cuándo le surtí?</h4><div id="suB"><p class="note">Juntando pedidos, pizarrón y facturas…</p></div><button type="button" class="dx" data-docx>← Regresar</button></div>';document.body.appendChild(w);
+  const B=w.querySelector('#suB');
+  const nom=k=>{const [id,vi]=String(k).split(':'),p=(T.P||[]).concat(window.ARBA_OCB||[]).find(q=>q&&q.id===id);if(!p)return 'Producto que ya no está ('+k+')';const o=p.v&&vi!=null?p.v[+vi]:null;return p.n+(o?' · '+o.n:'')};
+  const hoy=dia(Date.now());let D,R;
+  try{const fs=[];for(let i=0;i<60;i++){const f=dia(ms(hoy)-i*DM);if(f>='2026-12-08')fs.push(f)}
+    const [ped,fg,su,cap]=await Promise.all([F.ultimos(1000),F.docGet('dueno','facgan'),F.docGet('dueno','surt'),Promise.all(fs.map(f=>F.docGet('dueno','cap-'+f).then(x=>({f,rows:x&&x.rows||[]}))))]);
+    D={ped:ped||[],fac:(fg&&fg.L)||[],N:(su&&su.N)||{},A:(su&&su.A)||{},cap,hoy,nom}}
+  catch(er){console.warn('surt',er);B.innerHTML='<p class="note">⚠️ No se pudo cargar todo. Revisa tu internet y vuelve a abrir.</p>';return}
+  const calcula=()=>{R=junta(D)};calcula();
+  const fch=f=>new Date(f+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',...(f.slice(0,4)!==hoy.slice(0,4)?{year:'numeric'}:{})});
+  const hace=f=>{const n=dif(f,hoy);return n<=0?'hoy':n===1?'ayer':'hace '+n+' días'};
+  const clis=()=>Object.keys(R.nomK).filter(k=>R.E.some(e=>e.c===k)).sort();
+  const de=e=>(e.o==='ped'?'📱 Pedido '+esc(T.pedN(e.p))+(e.s==='entregado'?'':' · ⏳ sin marcar entregado'):e.o==='piz'?'📝 Pizarrón':e.o==='nota'?'✍️ Anotado a mano':'🧾 Factura '+esc(e.sf||'')+' · es la fecha de la factura')+(e.fx.length?' · 🧾 '+esc([...new Set(e.fx)].join(', ')):'')+(e.mas?' · en la factura vienen '+e.mas+' más':'');
+  B.innerHTML='<input id="suC" list="suCL" placeholder="👤 Cliente" autocomplete="off" style="'+inp+'"><datalist id="suCL"></datalist><input id="suP" placeholder="🔎 Producto (ej. servilletas)" autocomplete="off" style="'+inp+'"><div id="suS"></div><div id="suL"></div>'
+   +'<details id="suN" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700;color:#f4b400">✍️ Anotar algo que surtí</summary><p class="note" style="margin:6px 0">Para clientes que no piden por la app y les facturas por semana: así queda el día exacto.</p><input id="suNC" list="suCL" placeholder="Cliente" autocomplete="off" style="'+inp+'"><input id="suNP" list="suPL" placeholder="Producto" autocomplete="off" style="'+inp+'"><datalist id="suPL"></datalist><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="suNQ" type="number" inputmode="decimal" min="0" placeholder="Cantidad" style="'+inp+'"><input id="suNF" type="date" max="'+hoy+'" value="'+hoy+'" style="'+inp+'"></div><button type="button" class="go" data-sunok style="width:100%">💾 Guardar</button></details>';
+  const $=s=>w.querySelector(s),cat=[];(T.P||[]).forEach(p=>{if(p.v&&p.v.length)p.v.forEach((o,i)=>cat.push(p.id+':'+i));else cat.push(p.id)});
+  $('#suPL').innerHTML=cat.map(k=>'<option value="'+esc(nom(k))+'"></option>').join('');
+  const pinta=()=>{if(!w.isConnected)return;$('#suCL').innerHTML=clis().map(k=>'<option value="'+esc(R.nomK[k])+'"></option>').join('');
+    /* Facturas de clientes que no reconoce: se pregunta una vez y se guarda */
+    $('#suS').innerHTML=R.sin.length?'<details style="margin:0 0 10px;border:1px solid #f4b400;border-radius:12px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">⚠️ '+R.sin.length+' nombre'+(R.sin.length>1?'s':'')+' de factura sin ligar</summary><p class="note" style="margin:6px 0">Dime quién es cada uno para no repetir su factura con sus pedidos. Se guarda para siempre.</p>'
+      +R.sin.map(s=>'<label style="display:block;margin:0 0 8px;font-size:14px"><b>'+esc(s.n)+'</b><select data-sua="'+esc(s.k)+'" style="'+inp+';margin:4px 0 0"><option value="">¿Quién es?</option><option value="'+esc(s.n)+'">Es otro cliente (dejar este nombre)</option>'+clis().filter(k=>R.E.some(e=>e.c===k&&e.o!=='fac')).map(k=>'<option value="'+esc(R.nomK[k])+'">'+esc(R.nomK[k])+'</option>').join('')+'</select></label>').join('')+'</details>':'';
+    lista()};
+  const lista=()=>{const qc=$('#suC').value.trim(),qp=$('#suP').value.trim(),L=$('#suL');
+    const X=R.E.filter(e=>(!qc||(R.nomK[nm(qc)]?e.c===nm(qc):cumple(R.nomK[e.c],qc)))&&(!qp||cumple(e.d,qp)));
+    const caja='border:1px solid #2a3b55;border-radius:12px;padding:10px;margin:0 0 8px;font-size:14px;background:#15233a;color:#fff';
+    if(!X.length){L.innerHTML='<p class="note">No encontré nada'+(qc||qp?' con esa búsqueda':'')+'. Solo sale lo que está en pedidos, pizarrón, facturas subidas o anotado a mano.</p>';return}
+    if(!qc&&!qp){const g={};X.forEach(e=>{g[e.c]=g[e.c]||e});L.innerHTML='<p class="note" style="margin:0 0 6px">Última vez que le surtiste a cada cliente. Toca uno para ver sus productos.</p>'+Object.values(g).map(e=>'<button type="button" data-suv="'+esc(R.nomK[e.c])+'" style="'+caja+';display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;font-family:inherit"><b>'+esc(R.nomK[e.c])+'</b><span style="text-align:right">'+fch(e.f)+'<br><small style="opacity:.8">'+hace(e.f)+'</small></span></button>').join('');return}
+    const g={};X.forEach(e=>{const k=e.c+'|'+(e.k||nm(e.d));(g[k]=g[k]||[]).push(e)});
+    L.innerHTML=Object.values(g).slice(0,150).map(V=>{const e=V[0],r=ritmo(V),n=dif(e.f,hoy);
+      return '<details style="'+caja+'"><summary style="cursor:pointer;list-style:none"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(e.d)+'</b><br><small style="opacity:.85">👤 '+esc(R.nomK[e.c])+' · '+e.q+'</small></span><span style="text-align:right;white-space:nowrap"><b style="color:#f4b400">'+fch(e.f)+'</b><br><small>'+hace(e.f)+'</small></span></div><small style="opacity:.8">'+de(e)+'</small>'
+       +(r?'<br><small>🔁 Cada '+r+' día'+(r>1?'s':'')+' más o menos'+(n>=r?' · <b style="color:#ffb74d">ya le toca</b>':'')+'</small>':'')+'</summary>'
+       +V.slice(0,30).map(z=>'<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff1f;padding:7px 0;margin-top:6px;font-size:13px"><span>'+fch(z.f)+' · '+z.q+'<br><small style="opacity:.8">'+de(z)+'</small></span>'+(z.id?'<button type="button" class="sec" data-sudel="'+esc(z.id)+'" style="padding:4px 10px">🗑️</button>':'')+'</div>').join('')+'</details>'}).join('')};
+  w.addEventListener('input',e=>{if(e.target.id==='suC'||e.target.id==='suP')lista()});
+  w.addEventListener('change',async e=>{const s=e.target.closest('[data-sua]');if(!s||!s.value)return;const k=s.dataset.sua,v=s.value;s.disabled=true;
+    try{await F.docMerge('dueno','surt',{A:{[k]:v}});D.A[k]=v;calcula();pinta();T.toast('✅ Ligado con '+v)}catch(er){s.disabled=false;s.value='';T.toast('⚠️ No se guardó. Revisa tu internet.')}});
+  w.addEventListener('click',async e=>{
+    const v=e.target.closest('[data-suv]');if(v){$('#suC').value=v.dataset.suv;lista();return}
+    const d=e.target.closest('[data-sudel]');if(d){if(!confirm('¿Borrar esta anotación?'))return;d.disabled=true;try{await F.docMerge('dueno','surt',{N:{[d.dataset.sudel]:null}});D.N[d.dataset.sudel]=null;calcula();pinta()}catch(er){d.disabled=false;T.toast('⚠️ No se borró. Revisa tu internet.')}return}
+    const b=e.target.closest('[data-sunok]');if(!b)return;const c=$('#suNC').value.trim().slice(0,60),p=$('#suNP').value.trim().slice(0,90),q=+$('#suNQ').value||0,f=$('#suNF').value;
+    if(!c||!p||!(q>0)||!f||f>hoy){T.toast('Pon cliente, producto, cantidad y fecha (no futura)');return}
+    const k=cat.find(x=>nm(nom(x))===nm(p))||'',id='n'+Date.now().toString(36),n=JSON.stringify({c,f,k,d:k?nom(k):p,q});b.disabled=true;
+    try{await F.docMerge('dueno','surt',{N:{[id]:n}});D.N[id]=n;calcula();pinta();$('#suNP').value='';$('#suNQ').value='';T.toast('✍️ Anotado')}catch(er){T.toast('⚠️ No se guardó. Revisa tu internet.')}b.disabled=false});
+  pinta()};
+})();
+</script>
 </body>
 </html>
