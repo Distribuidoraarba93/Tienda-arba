@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='559'</script>
+<script>window.ARBA_APPV='560'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1721,10 +1721,12 @@ const agot=k=>{const S=window.ARBA_AGO;if(!S||!S.size||!k)return false;if(S.has(
 const badge=p=>{if(agot(p.id))return '<span class="bdg ago">😔 Agotado por ahora</span>';if(p.min)return '<span class="bdg am">🛒 Mínimo '+p.min+' piezas'+(p.paso>1?', luego de '+p.paso+' en '+p.paso:'')+'</span>';if(ANTIC(p))return '<span class="bdg am">📅 Pídelo un día antes</span>';const m=p.my||(p.v&&(p.v.find(o=>o.my)||{}).my);if(m)return '<span class="bdg">💰 Mayoreo desde '+m[0]+'</span>';if(p.cat==='Tortillas')return '<span class="bdg">⚡ Mismo día</span>';return ''};
 const myTxt=(p,vi)=>{const m=myOf(p,vi);if(m)return `<span class="free">Mayoreo: ${fmt(m[1])} desde ${m[0]} ${p.myu||'paquetes'}</span>`;if(vi==null&&p.v&&p.v.some(o=>o.my))return `<span class="free">Precio de mayoreo desde ${p.v.find(o=>o.my).my[0]} ${p.myu||'paquetes'}</span>`;return ''};
 const d5Min=p=>{if(!d5On()||minPr(p)==null)return null;const m0=minPr(p),i=p.v?p.v.findIndex(x=>x.pr===m0):null;return d5(item(p.id+(p.v?':'+i:'')),1)};
+/* v560: precio nuevo grande arriba; el anterior tachado, chiquito, abajo junto al % */
+const pAn=(an,pc)=>`<span class="pan"><s>${fmt(an)}</s>${pc?`<span class="ofp">-${pc}%</span>`:''}</span>`;
 const priceHTML=p=>{const m=minPr(p);if(m==null)return `<div class="quote">Pide tu precio</div>`;
-  {const x=d5Min(p);if(x!=null){const [e,c]=x.toFixed(2).split('.');return `<div class="price"><s>${fmt(m)}</s>${p.v&&p.v.length>1&&p.v.some(y=>y.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small><span class="ofp">-${D5.pct}%</span></div>${ivaLinea(p,x)}`}}
+  {const x=d5Min(p);if(x!=null){const [e,c]=x.toFixed(2).split('.');return `<div class="price">${p.v&&p.v.length>1&&p.v.some(y=>y.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small>${pAn(m,D5.pct)}</div>${ivaLinea(p,x)}`}}
   const nb=!ofeOn(p)&&p._neg?negBase(p.v?p.v.find(x=>x.pr===m):p):null;
-  const [e,c]=m.toFixed(2).split('.');return `<div class="price">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:nb?`<s>${fmt(nb)}</s>`:''}${p.v&&p.v.length>1&&p.v.some(x=>x.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small>${nb?`<span class="ofp">-${Math.round((1-m/nb)*100)}%</span>`:''}</div>${p._neg?'<span class="negp">🏪 Precio negocio</span>':''}${sinIvaHTML(p)}`};
+  const [e,c]=m.toFixed(2).split('.');return `<div class="price">${p.v&&p.v.length>1&&p.v.some(x=>x.pr!==m)?'<small>desde </small>':''}${(+e).toLocaleString('es-MX')}${c!=='00'?`<sup>${c}</sup>`:''} <small>pesos</small>${ofeOn(p)?pAn(p.an,0):nb?pAn(nb,Math.round((1-m/nb)*100)):''}</div>${p._neg?'<span class="negp">🏪 Precio negocio</span>':''}${sinIvaHTML(p)}`};
 
 
 const ANTIC=p=>['Repostería','Combos'].includes(p.cat)||(p.cat==='Tortillas'&&p.id!=='t1');
@@ -10110,5 +10112,6 @@ document.addEventListener('click',()=>{if(rep()){setTimeout(pon,30);setTimeout(p
 window.ARBA_VIBRA=()=>{if(!on()||rep())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
 setTimeout(pon,300);setInterval(pon,60000);addEventListener('arba-auth',()=>setTimeout(pon,200))})();
 </script>
+<style>/* v560 */#grid .price .pan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;line-height:1.2}#grid .price .pan s{font:500 12px/1.2 Poppins,sans-serif!important;color:#9fb0c6!important;margin:0!important;white-space:nowrap}html.claro #grid .price .pan s{color:#5b6675!important}#grid .price .pan .ofp{font:700 11px/1.35 Poppins,sans-serif!important;margin:0!important;padding:1px 7px!important;border-radius:99px;white-space:nowrap}body.v3 #grid .price .pan{gap:3px 4px}body.v3 #grid .price .pan s{font-size:10.5px!important}body.v3 #grid .price .pan .ofp{font-size:9.5px!important;padding:1px 5px!important}</style>
 </body>
 </html>
