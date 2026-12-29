@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **554**
+Actualizado: 28 dic 2026 · versión de la app **555**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v555 (28 dic, PUBLICADO):** Arturo pidió el 5% del lunes 4 en TODOS los desechables (cuenta con 15% de ganancia). Ya no exige costo guardado ni 3% de colchón: `estado/d5` ahora guarda `no:[claves]`, solo lo que quedaría abajo de su costo guardado; todo lo demás entra (sin esa lista entran todos). Siguen fuera mayoreo, ofertas, precio de negocio, combos, tortillas y h6. Sustituye la regla de v548.
 - **v554 (28 dic, BORRADOR dentro de `T27_PUB`, solo Máster):** Arturo pidió quitar TODO el amarillo viejo: ahora sale de la variable `--oro` (y `--oroNN` con transparencia), que con `html.t27h` es dorado #f7c64a; botones `.go` con degradado. **Para colores nuevos usar `var(--oro,#f4b400)`, nunca el código directo.** Sombra del botón + más chica porque tapaba el nombre del producto. Clientes comprobados sin cambio de color.
 - **v553 (28 dic, BORRADOR dentro de `T27_PUB`, solo Máster):** a Arturo le gustó más el dorado del 2027 que el amarillo plano (#f4b400): botones de comprar con degradado dorado y precios en dorado claro. En tema claro los precios quedan igual (se lee mejor).
 - **v552 (28 dic, sigue en BORRADOR con `TF_PUB`, solo Máster):** el botón + Agregar de Lo más pedido pasa de verde a amarillo. Colores: verde = la marca, amarillo = comprar y precios, rojo = ofertas y cerrado, turquesa = lo nuevo y dónde estás.

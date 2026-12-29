@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='554'</script>
+<script>window.ARBA_APPV='555'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -1704,9 +1704,9 @@ const d5Dia=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/Chihu
 const d5On=()=>{if(D5.prueba)return true;if(!D5.pub||window.ARBA_YO()||document.body.classList.contains('repa'))return false;return d5Dia(Date.now())===D5.dia};
 const d5Prod=p=>!!p&&(D5.si.has(p.id)||(D5.cats.has(p.cat)&&!D5.no.has(p.id)))&&!ofeOn(p);
 /* precio con descuento si a esta cantidad se paga el precio normal; si no, null */
-/* v548: solo entran las opciones que el Máster comprobó contra su costo (estado/d5: ok=[claves]). Sin esa lista no hay descuento: nunca se vende perdiendo */
+/* v555 (Arturo: "ponlo en todos los desechables"): entran TODOS, menos los que el Máster vio que quedarían abajo de su costo guardado (estado/d5: no=[claves]) */
 const d5Pr=pr=>sin666(Math.round(pr*(100-D5.pct))/100);
-const d5De=(it,c)=>{if(!it||it.pr==null||!d5Prod(it.p)||!D5.ok||!D5.ok.has(it.k||it.p.id+(it.vi!=null?':'+it.vi:'')))return null;const o=it.vi!=null&&it.p.v?it.p.v[it.vi]:it.p;if(!o||(o._o&&o._o.pr!==o.pr)||it.pr!==o.pr||upI0(it,c)!==it.pr)return null;const m=myOf(it.p,it.vi);if(m&&c>=m[0])return null;return sin666(Math.round(it.pr*(100-D5.pct))/100)};
+const d5De=(it,c)=>{if(!it||it.pr==null||!d5Prod(it.p)||(D5.fuera&&D5.fuera.has(it.k||it.p.id+(it.vi!=null?':'+it.vi:''))))return null;const o=it.vi!=null&&it.p.v?it.p.v[it.vi]:it.p;if(!o||(o._o&&o._o.pr!==o.pr)||it.pr!==o.pr||upI0(it,c)!==it.pr)return null;const m=myOf(it.p,it.vi);if(m&&c>=m[0])return null;return sin666(Math.round(it.pr*(100-D5.pct))/100)};
 const d5=(it,c)=>{if(!d5On()||window.ARBA_PCOT)return null;return d5De(it,c)};
 const upI=(it,c)=>{const d=d5(it,c);return d!=null?d:upI0(it,c)};
 /* Pedidos ya hechos con el 5% (marca en la nota + fecha del servidor del 4 o 5 de enero, por los que se mandaron sin señal) */
@@ -10011,35 +10011,35 @@ setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 </script>
 <script>
 /* v548: 5% de reapertura (lunes 4 de enero). Aviso a clientes del 31 de dic al 4 de enero (D5.pub=true). Máster: revisa costos y publica la lista de lo que sí entra. */
-(function(){const G=window.ARBA_D5,X=G&&G.D5;if(!X)return;const COLCHON=1.03;/* debe quedar al menos 3% arriba del costo */
+(function(){const G=window.ARBA_D5,X=G&&G.D5;if(!X)return;
 const A=s=>Date.parse(s+'T00:00:00-06:00'),yo=()=>!!(window.ARBA_YO&&window.ARBA_YO()),F=()=>window.ARBA_FB,T=()=>window.ARBA_T;
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let r=null,oy=0,ult='',R=null;
 const pinta=()=>{try{T().renderGrid();T().renderCart()}catch(e){}};
 /* Todos leen la lista publicada */
-function oye(){if(oy||!F()||!F().docVer||(Date.now()>=A(X.fin)&&!yo()&&!document.body.classList.contains('repa')))return;oy=1;try{F().docVer('estado','d5',d=>{const L=(d&&d.dia===X.dia&&d.ok)||[],k=L.join();if(k===ult&&X.ok)return;ult=k;X.ok=new Set(L);pinta();pon()})}catch(e){oy=0}}
-/* Máster: compara cada opción con su costo. Sin costo guardado o con ganancia menor al colchón, no entra */
+function oye(){if(oy||!F()||!F().docVer||(Date.now()>=A(X.fin)&&!yo()&&!document.body.classList.contains('repa')))return;oy=1;try{F().docVer('estado','d5',d=>{const v=d&&d.dia===X.dia&&Array.isArray(d.no),L=v?d.no:[],k=v?'v2:'+L.join():'';if(k===ult&&X.fuera)return;ult=k;X.fuera=new Set(L);pinta();pon()})}catch(e){oy=0}}
+/* Máster: compara cada opción con su costo. Solo se queda fuera lo que se vendería abajo del costo; sin costo guardado sí entra */
 const costo=(id,vi)=>{const C=(window.ARBA_COST||{})[id];if(!C)return null;const v=vi==null?C.c:(C.v&&C.v[vi]!=null?C.v[vi]:null);return v!=null&&+v>0?+v:null};
-function revisa(){const ok=[],no=[],sin=[];T().P.forEach(p=>{if(p.borr||p.oculto||!G.prod(p))return;(p.v&&p.v.length?p.v.map((o,i)=>[p.id+':'+i,o.pr,i,p.n+' · '+o.n]):[[p.id,p.pr,null,p.n]]).forEach(([k,pr,vi,n])=>{if(pr==null||!(pr>0))return;const c=costo(p.id,vi),d=G.pr(pr);if(c==null)sin.push({k,n,pr,d});else if(d<c*COLCHON)no.push({k,n,pr,d,c});else ok.push(k)})});return {ok:ok.sort(),no,sin}}
+function revisa(){const ok=[],no=[],sin=[];T().P.forEach(p=>{if(p.borr||p.oculto||!G.prod(p))return;(p.v&&p.v.length?p.v.map((o,i)=>[p.id+':'+i,o.pr,i,p.n+' · '+o.n]):[[p.id,p.pr,null,p.n]]).forEach(([k,pr,vi,n])=>{if(pr==null||!(pr>0))return;const c=costo(p.id,vi),d=G.pr(pr);if(c!=null&&d<c)no.push({k,n,pr,d,c});else{ok.push(k);if(c==null)sin.push({k,n,pr,d})}})});return {ok:ok.sort(),no,sin}}
 async function publica(){if(Date.now()>=A(X.fin)||!yo()||!F()||!F().admin||!F().admin()||!window.ARBA_COST||!Object.keys(window.ARBA_COST).length)return;R=revisa();pon();
- if(!oy||!X.ok||Date.now()>=A(X.dia))return;/* el mero día ya no se mueve, para que los pedidos no cambien de precio */
- const k=R.ok.join();if(k===ult)return;try{await F().docSet('estado','d5',{dia:X.dia,ok:R.ok,f:Date.now()});ult=k;X.ok=new Set(R.ok)}catch(e){console.warn('d5',e)}}
+ if(!oy||!X.fuera||Date.now()>=A(X.dia))return;/* el mero día ya no se mueve, para que los pedidos no cambien de precio */
+ const N=R.no.map(x=>x.k).sort(),k='v2:'+N.join();if(k===ult)return;try{await F().docSet('estado','d5',{dia:X.dia,no:N,f:Date.now()});ult=k;X.fuera=new Set(N);pinta()}catch(e){console.warn('d5',e)}}
 let tp=0;const luego=()=>{clearTimeout(tp);tp=setTimeout(publica,3500)};
 function ventana(){const v=document.getElementById('docW');if(v)v.remove();const w=document.createElement('div');w.id='docW';const n2=v=>(+v).toLocaleString('es-MX',{maximumFractionDigits:2}),fila=(x,t)=>'<div style="border-top:1px solid #ffffff1f;padding:8px 0;font-size:14px"><b>'+esc(x.n)+'</b><br><small>'+t+'</small></div>';
- w.innerHTML='<div class="dw" style="max-height:90vh;overflow:auto"><h4>🎉 5% del lunes 4 de enero</h4>'+(R?'<p class="note">✅ <b>'+R.ok.length+'</b> opciones sí entran y te dejan ganancia.<br>🚫 <b>'+R.no.length+'</b> no entran porque perderías o casi no ganarías.<br>❔ <b>'+R.sin.length+'</b> no entran porque no tienen costo guardado.</p>'
-  +(R.no.length?'<details><summary style="cursor:pointer;font-weight:700">🚫 Ver los que perderías</summary>'+R.no.map(x=>fila(x,'Te cuesta '+n2(x.c)+' · hoy '+n2(x.pr)+' · con 5% quedaría en '+n2(x.d)+' pesos')).join('')+'</details>':'')
-  +(R.sin.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">❔ Ver los que no tienen costo</summary>'+R.sin.map(x=>fila(x,'Hoy '+n2(x.pr)+' pesos · ponle su costo y entra solo')).join('')+'</details>':''):'<p class="note">🔐 <b>Todavía no cargan tus costos.</b> Toca Panel, desbloquéalo, espera unos segundos y vuelve a tocar este aviso. Sin eso no se puede calcular el 5%.</p>')
+ w.innerHTML='<div class="dw" style="max-height:90vh;overflow:auto"><h4>🎉 5% del lunes 4 de enero</h4>'+(R?'<p class="note">✅ <b>'+R.ok.length+'</b> opciones entran al 5%.<br>🚫 <b>'+R.no.length+'</b> se quedan fuera: con el 5% las venderías abajo de lo que te costaron.<br>❔ <b>'+R.sin.length+'</b> de las que entran no tienen costo guardado, así que no se pudo revisar si ganas.</p>'
+  +(R.no.length?'<details><summary style="cursor:pointer;font-weight:700">🚫 Ver los que se quedan fuera</summary>'+R.no.map(x=>fila(x,'Te cuesta '+n2(x.c)+' · hoy '+n2(x.pr)+' · con 5% quedaría en '+n2(x.d)+' pesos')).join('')+'</details>':'')
+  +(R.sin.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">❔ Ver los que no tienen costo</summary>'+R.sin.map(x=>fila(x,'Hoy '+n2(x.pr)+' pesos · con 5% queda en '+n2(x.d))).join('')+'</details>':''):'<p class="note">🔐 <b>Todavía no cargan tus costos.</b> Toca Panel, desbloquéalo, espera unos segundos y vuelve a tocar este aviso para revisar que nada se venda abajo de su costo.</p>')
   +(R?'<button type="button" class="go" data-d5pr style="width:100%;margin-top:12px">👀 Probar cómo se ve</button>':'')+'<button type="button" class="dx" data-docx>← Regresar</button></div>';
- w.addEventListener('click',e=>{if(!e.target.closest('[data-d5pr]'))return;w.remove();X.ok=new Set(R.ok);X.prueba=true;window._d5v=true;pon();pinta();T().toast('🙈 Prueba encendida: mete un desechable al carrito')});document.body.appendChild(w)}
+ w.addEventListener('click',e=>{if(!e.target.closest('[data-d5pr]'))return;w.remove();X.fuera=new Set(R.no.map(x=>x.k));X.prueba=true;window._d5v=true;pon();pinta();T().toast('🙈 Prueba encendida: mete un desechable al carrito')});document.body.appendChild(w)}
 function pon(){const n=Date.now(),m=yo(),fin=A(X.fin),rep=document.body.classList.contains('repa')||document.getElementById('repaW');
- if(rep||n>=fin||!(m||(X.pub&&n>=A('2026-12-31')&&X.ok&&X.ok.size))){if(r){r.remove();r=null}return}
+ if(rep||n>=fin||!(m||(X.pub&&n>=A('2026-12-31')))){if(r){r.remove();r=null}return}
  const pr=document.querySelector('section.promo');if(!pr)return;
  if(!r){r=document.createElement(m?'button':'div');if(m){r.type='button';r.addEventListener('click',()=>{if(X.prueba){X.prueba=false;window._d5v=false;pon();pinta();T().toast('Prueba apagada, precios normales')}else ventana()})}r.className='reab';pr.parentNode.insertBefore(r,pr)}
- const h=n>=A(X.dia),t=h?'🎉 ¡Solo hoy! 5% de descuento en desechables y frijol cocido':'🎉 Lunes 4 de enero: 5% de descuento en desechables y frijol cocido',c='Productos participantes, solo ese día y en precio normal. No se suma a mayoreo, ofertas ni precio de negocio.';
- const H=m&&X.prueba?'🙈 PRUEBA ENCENDIDA: así se verá el 5%<small>Toca aquí para apagarla. Mientras, no se mandan pedidos.</small>':'<span>'+t+'</span><small>'+c+'</small>'+(m?'<small>'+(X.pub?'👑 ':'🙈 Borrador · ')+(R?R.ok.length+' entran · '+(R.no.length+R.sin.length)+' no · toca para verlos':'Toca para ver cuáles entran')+'</small>':'');
+ const h=n>=A(X.dia),t=h?'🎉 ¡Solo hoy! 5% de descuento en desechables y frijol cocido':'🎉 Lunes 4 de enero: 5% de descuento en desechables y frijol cocido',c='Solo ese día y en precio normal. No se suma a mayoreo, ofertas ni precio de negocio.';
+ const H=m&&X.prueba?'🙈 PRUEBA ENCENDIDA: así se verá el 5%<small>Toca aquí para apagarla. Mientras, no se mandan pedidos.</small>':'<span>'+t+'</span><small>'+c+'</small>'+(m?'<small>'+(X.pub?'👑 ':'🙈 Borrador · ')+(R?R.ok.length+' entran · '+R.no.length+' fuera · toca para verlos':'Toca para ver cuáles entran')+'</small>':'');
  if(r._h!==H){r._h=H;r.innerHTML=H}}
 /* Por qué un producto del carrito no lleva el 5% (solo en la prueba del Máster) */
-G.why=(it,c)=>{if(!G.prod(it.p))return it.p.an?'es oferta':'no participa (solo desechables y frijol)';const k=it.k||it.p.id+(it.vi!=null?':'+it.vi:'');if(it.pr==null)return 'no tiene precio';if(!R)return 'faltan cargar tus costos';if(R.sin.some(x=>x.k===k))return 'no tiene costo guardado';if(R.no.some(x=>x.k===k))return 'perderías o casi no ganarías';return 'ya lleva precio de mayoreo o de negocio'};
+G.why=(it,c)=>{if(!G.prod(it.p))return it.p.an?'es oferta':'no participa (solo desechables y frijol)';const k=it.k||it.p.id+(it.vi!=null?':'+it.vi:'');if(it.pr==null)return 'no tiene precio';if(R&&R.no.some(x=>x.k===k))return 'lo venderías abajo de su costo';return 'ya lleva precio de mayoreo o de negocio'};
 const ini=()=>{oye();pon();luego()};
 setTimeout(ini,600);setTimeout(ini,2800);setInterval(()=>{oye();pon()},20000);setInterval(luego,60000);addEventListener('arba-auth',()=>setTimeout(ini,250));addEventListener('arba-fb',ini);addEventListener('arba-cost',luego)})();
 </script>
