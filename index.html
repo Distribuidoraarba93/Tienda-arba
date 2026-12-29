@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='573'</script>
+<script>window.ARBA_APPV='574'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -703,6 +703,9 @@ html.f-chicas .plus.ver{width:auto!important;padding:0 10px!important;font-size:
 .ptabs button.on{background:var(--oro,#f4b400);color:#152016;border-color:var(--oro,#f4b400)}.ptabs5{grid-template-columns:repeat(6,1fr)}.ptabs5 button{grid-column:span 2}.ptabs5 button:nth-child(4),.ptabs5 button:nth-child(5){grid-column:span 3}.ptabs5 button.pnew:not(.on){border-color:#e53935;color:#ff8a80}.ptabs b{font-size:18px}.ptabs span{font-size:12px}
 .ptabs i,.psec h4 i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0003;font-size:11.5px;margin-left:2px}
 .psec h4{margin:12px 0 6px;font-size:15px}
+.pfd{margin:8px 0;border:1px solid #ffffff1f;border-radius:14px;overflow:hidden;background:#ffffff08}.pfd>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 40px 12px 14px;position:relative;min-height:48px;justify-content:center}.pfd>summary::-webkit-details-marker{display:none}
+.pfd>summary:after{content:"▾";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.8}.pfd[open]>summary:after{content:"▴"}.pfd>summary b{font-size:16px}.pfd>summary span{font-size:14px;opacity:.9}.pfd em{font-style:normal;font-weight:800;color:#ffb74d;margin-left:6px}.pfd>.pcd{margin:8px}
+.pfp{margin:10px 0;border:2px solid #ffb74d;border-radius:14px;padding:4px 12px 12px;background:#ffb74d14}.pfp h4{margin:10px 0 4px;font-size:16px}.pfp h4 i{font-style:normal}.pfr{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px dashed #ffb74d55;padding:9px 0;font-size:14px;line-height:1.45}.pfb{display:grid;gap:6px;flex:none}.pfb button{min-height:42px;border-radius:10px;padding:0 12px;white-space:nowrap}
 .pdia{margin:14px 0 6px;padding:7px 12px;border-radius:10px;background:#16223a;border-left:4px solid #7ed957;font-weight:700;font-size:14px}.pdia i{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0004;font-size:11.5px;margin-left:4px}.pdia.pdhoy{border-left-color:var(--oro,#f4b400);background:#2a2410}.pdia.pdatr{border-left-color:#e53935;background:#3a1416}
 /* v440 (Máster): chips en 📋 Pedidos y pestaña Programados en amarillo si hay de hoy o mañana */
 #duBar a[data-dped]{position:relative}
@@ -2484,11 +2487,11 @@ function pedCard(r){const ms=r.c&&r.c.toMillis?r.c.toMillis():0,[cl,nom]=ESTC[r.
 window.ARBA_PMAS=window.ARBA_PMAS||new Set();
 /* v470: quitar el pago pendiente cuando el cliente ya pagó */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ppok]');if(!b)return;const F=window.ARBA_FB;if(!F)return;b.disabled=true;
-  F.cambiar(b.dataset.ppok,{pp:false}).then(()=>toast('✅ Listo, ya quedó pagado'),()=>{b.disabled=false;toast('No se pudo guardar')})});
+  F.cambiar(b.dataset.ppok,{pp:false}).then(()=>{(window._fbMas||[]).concat(window._fbRows||[]).forEach(r=>{if(r.id===b.dataset.ppok)r.pp=false});window.ARBA_PEDPINTA&&window.ARBA_PEDPINTA();toast('✅ Listo, ya quedó pagado')},()=>{b.disabled=false;toast('No se pudo guardar')})});
 /* v468: 📋 Ver pedido: hoja limpia solo para leer lo que pidió (fotos, cantidades, precios, entrega, notas, factura). Solo Máster */
 const vpNum=t=>parseFloat(String(t||'').replace(/,/g,'').replace(/[^\d.]/g,''))||0;
 window.ARBA_VERPED=id=>verPedido(id);
-function verPedido(id){const r=(window._fbRows||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
+function verPedido(id){const r=(window._fbRows||[]).concat(window._fbMas||[]).find(x=>x.id===id);if(!r)return;const v0=document.querySelector('#vpW');if(v0)v0.remove();
   const L=(r.i||'').split(',').filter(Boolean).map(x=>{const [k,c]=x.split('*');const it=item(k);return {k,c:+c||1,it}});
   let sum=0,cot=false;L.forEach(l=>{if(!l.it||l.it.pr==null){cot=true;return}l.u=upP(r,l.it,l.c);sum+=l.u*l.c});
   const Tn=vpNum(r.T),conPr=!cot&&Tn>0&&Math.abs(sum-Tn)<0.06;
@@ -2730,16 +2733,24 @@ window.ARBA_DIAENT=t=>{const d=new Date(t);if(d.getHours()>=15)d.setDate(d.getDa
 /* v573: 📁 Vaciar entregados: los quita de la lista y los guarda aparte (ids en este celular, arba-finv). NO borra nada de Firestore. Sustituye al botón 🧹 Empezar de cero, que sí borraba pedidos reales */
 let finVer=false;const finL=()=>{try{const a=JSON.parse(localStorage.getItem('arba-finv')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-finv]');if(!b)return;const k=b.dataset.finv;
+  if(k==='pf'){finTs=0;window.ARBA_PORFAC&&window.ARBA_PORFAC();return}
   if(k==='ver')finVer=!finVer;
   else if(k==='dev'){try{localStorage.setItem('arba-finv','[]')}catch(er){}finVer=false;toast('↩️ Listo: regresaron a la lista')}
-  else{const S=new Set(finL());let n=0;(window._fbRows||[]).forEach(r=>{if(['entregado','cancelado'].includes(r.s)&&!S.has(r.id)){S.add(r.id);n++}});try{localStorage.setItem('arba-finv',JSON.stringify([...S].slice(-3000)))}catch(er){toast('⚠️ No se pudo guardar en este celular');return}finVer=false;toast('📁 Lista vacía. Se guardaron '+n+' pedidos, no se borró nada.')}
+  else{const S=new Set(finL());let n=0;if(!finTs){toast('Espera un segundo, están cargando los pedidos');finTrae();return}finTodos().forEach(r=>{if(['entregado','cancelado'].includes(r.s)&&!S.has(r.id)&&!finPd(r).length){S.add(r.id);n++}});try{localStorage.setItem('arba-finv',JSON.stringify([...S].slice(-3000)))}catch(er){toast('⚠️ No se pudo guardar en este celular');return}finVer=false;toast('📁 Lista vacía. Se guardaron '+n+' pedidos, no se borró nada.')}
   pedPinta()});
+/* v574: Entregados por día (cada día es un renglón que se abre) y arriba los que tienen algo pendiente: quedó a deber (pp) o pidió factura y no se ha hecho (fa sin fe ni fz).
+   La lista en vivo solo trae los últimos 40; al entrar a la pestaña se traen hasta 300 para que no se pierda un pendiente viejo */
+const finPd=r=>r.s!=='entregado'?[]:[r.pp?'💵 Quedó a deber':'',r.fa&&!r.fe&&!r.fz?'🧾 Falta factura':''].filter(Boolean);
+const finAb={};let finTs=0,finCg=false;
+const finTrae=async()=>{const F=window.ARBA_FB;if(finCg||!F||!F.ultimos||Date.now()-finTs<60000)return;finCg=true;try{window._fbMas=await F.ultimos(300)||[];finTs=Date.now();if(pedTab==='fin')pedPinta()}catch(e){console.warn('entregados',e)}finCg=false};
+const finTodos=()=>{const v=window._fbRows||[],S=new Set(v.map(r=>r.id));return v.concat((window._fbMas||[]).filter(r=>!S.has(r.id)))};
+document.addEventListener('click',e=>{const s=e.target.closest('.pfd>summary');if(s){const d=s.parentNode;finAb[d.dataset.fd]=!d.open}});
 function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows||[];const hoy=hoyStr();
   if(!rows.length){L.innerHTML='<p class="note">Todavía no hay pedidos en línea.</p>';return}
   const ms=r=>r.c&&r.c.toMillis?r.c.toMillis():0,fut=r=>r.pg&&r.pg>hoy;
   const act=rows.filter(r=>!['entregado','cancelado'].includes(r.s));
   const por=act.filter(r=>r.s==='recibido'&&!fut(r)),prep=act.filter(r=>['aceptado','pagado'].includes(r.s)&&!fut(r)),cam=act.filter(r=>['camino','listo'].includes(r.s)),prg=act.filter(r=>fut(r)&&!['camino','listo'].includes(r.s));
-  const finT=rows.filter(r=>['entregado','cancelado'].includes(r.s)).sort((a,b)=>ms(b)-ms(a)),finS=new Set(finL()),finG=finT.filter(r=>finS.has(r.id)),fin=finT.filter(r=>!finS.has(r.id)).slice(0,40);
+  const finT=finTodos().filter(r=>['entregado','cancelado'].includes(r.s)).sort((a,b)=>ms(b)-ms(a)),finS=new Set(finL()),finG=finT.filter(r=>finS.has(r.id)),fin=finT.filter(r=>!finS.has(r.id)),finP=finT.filter(r=>finPd(r).length);
   const urg=a=>a.sort((x,y)=>((y.pg===hoy)-(x.pg===hoy))||ms(x)-ms(y));urg(por);urg(prep);urg(cam);prg.sort((a,b)=>a.pg<b.pg?-1:1);
   const nAct=por.length+prep.length+cam.length;
   /* Si un pedido no se puede dibujar, no se traba toda la lista: sale un aviso con el error en su lugar */
@@ -2753,6 +2764,11 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
   const porDia=(a,desc)=>{const G={};a.forEach(r=>{const k=diaDe(r);(G[k]=G[k]||[]).push(r)});const ks=Object.keys(G).sort((x,y)=>desc?(x<y?1:-1):(x<y?-1:1));
     return ks.map(k=>`<div class="pdia${k&&k<hoy&&!desc?' pdatr':''}${k===hoy?' pdhoy':''}${k&&k>hoy&&!desc?' pdfut':''}">${diaNom(k)}${k&&k<hoy&&!desc?' · atrasado':''} <i>${G[k].length}</i></div>`+G[k].map(tarjeta).join('')).join('')};
   const sec=(t,cl,a,vac)=>`<div class="psec ${cl}"><h4>${t} <i>${a.length}</i></h4>${a.length?porDia(a,cl==='fin'):`<p class="note">${vac}</p>`}</div>`;
+  const pes=r=>parseFloat(String(r.T||'').replace(/[^\d.]/g,''))||0;
+  const finDia=a=>{const G={};a.forEach(r=>{const k=diaDe(r);(G[k]=G[k]||[]).push(r)});return Object.keys(G).sort((x,y)=>x<y?1:-1).map(k=>{const g=G[k],np=g.filter(r=>finPd(r).length).length,ok=g.filter(r=>r.s!=='cancelado'),ab=k in finAb?finAb[k]:k===hoy;
+    return `<details class="pfd" data-fd="${k}"${ab?' open':''}><summary><b>${diaNom(k)}</b><span>${g.length} ${g.length===1?'pedido':'pedidos'} · ${fmt(ok.reduce((s,r)=>s+pes(r),0))}${np?` <em>⚠️ ${np}</em>`:''}</span></summary>${g.map(tarjeta).join('')}</details>`}).join('')};
+  const finPen=()=>finP.length?`<div class="pfp"><h4>⚠️ Con algo pendiente <i>${finP.length}</i></h4>${finP.map(r=>`<div class="pfr"><span><b>${esc(pedN(r.p||''))} · ${esc(r.n||'')}</b><br><small>${esc(r.T||'')} · ${diaNom(diaDe(r)).replace('📅 ','')}</small><br>${finPd(r).join(' · ')}</span><span class="pfb"><button type="button" class="sec" data-vped="${esc(r.id)}">Ver</button>${r.pp?`<button type="button" class="sec" data-ppok="${esc(r.id)}">✅ Ya me pagó</button>`:''}</span></div>`).join('')}${finP.some(r=>r.fa&&!r.fe&&!r.fz)?'<button type="button" class="sec" data-finv="pf" style="width:100%;margin-top:8px">📋 Ir a Por facturar</button>':''}</div>`:`<p class="note">${finTs?'✅ No hay entregados con algo pendiente.':'Revisando pendientes…'}</p>`;
+  if(pedTab==='fin')finTrae();
   if(pedTab==='pend'||(pedTabAuto&&pedTab==='nue'&&!por.length))pedTab=por.length?'nue':prep.length?'ace':cam.length?'cam':'nue';if(pedTabAuto&&por.length)pedTab='nue';
   /* v440: programados de hoy o mañana → pestaña en amarillo y chip 📅 en el botón 📋 Pedidos */
   const mnn=(()=>{const d=new Date(hoy+'T12:00:00');d.setDate(d.getDate()+1);return ymdP(d)})();const pronto=prg.filter(r=>{const k=diaDe(r);return k&&k<=mnn}).length;
@@ -2763,8 +2779,8 @@ function pedPinta(){const L=$('#pLista');if(!L)return;const rows=window._fbRows|
    :pedTab==='ace'?sec('✅ Aceptados: confirma por WhatsApp, asigna repartidor y prepara','prep',prep,'No hay pedidos aceptados.')
    :pedTab==='cam'?sec('🚚 En camino o listos para recoger','cam',cam,'No hay pedidos en camino.')
    :pedTab==='prg'?'<button type="button" class="sec" data-prgcal style="width:100%;margin:6px 0 2px">🗓️ Calendario y programar a mano</button>'+sec('📅 Programados para otro día','prg',prg,'No hay pedidos programados.')
-   :(finVer&&finG.length?'<button type="button" class="sec" data-finv="ver" style="width:100%;margin:6px 0 2px">← Regresar a la lista</button>'+sec('📁 Guardados','fin',finG.slice(0,200),'')+'<button type="button" class="sec" data-finv="dev" style="width:100%;margin-top:18px">↩️ Regresarlos todos a la lista</button>'
-    :sec('🏁 Entregados y cancelados','fin',fin,finG.length?'La lista está vacía. Los anteriores están en 📁 Guardados.':'Todavía no hay pedidos terminados.')+(fin.length?'<button type="button" class="sec" data-finv="vac" style="width:100%;margin-top:18px">📁 Vaciar esta lista (no borra nada)</button>':'')+(finG.length?'<button type="button" class="sec" data-finv="ver" style="width:100%;margin-top:10px">📁 Ver guardados ('+finG.length+')</button>':'')))}
+   :(finVer&&finG.length?'<button type="button" class="sec" data-finv="ver" style="width:100%;margin:6px 0 2px">← Regresar a la lista</button>'+'<div class="psec fin"><h4>📁 Guardados <i>'+finG.length+'</i></h4>'+finDia(finG)+'</div>'+'<button type="button" class="sec" data-finv="dev" style="width:100%;margin-top:18px">↩️ Regresarlos todos a la lista</button>'
+    :finPen()+'<div class="psec fin"><h4>🏁 Entregados y cancelados, por día</h4>'+(fin.length?finDia(fin):'<p class="note">'+(finG.length?'La lista está vacía. Los anteriores están en 📁 Guardados.':'Todavía no hay pedidos terminados.')+'</p>')+'</div>'+(fin.length?'<button type="button" class="sec" data-finv="vac" style="width:100%;margin-top:18px">📁 Vaciar esta lista (no borra nada)</button>':'')+(finG.length?'<button type="button" class="sec" data-finv="ver" style="width:100%;margin-top:10px">📁 Ver guardados ('+finG.length+')</button>':'')))}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pborra]');if(!b)return;const F=window.ARBA_FB;if(!F||!F.borraPedido)return;const card=b.closest('.pcd'),t=card&&card.querySelector('.pct b');
   if(!confirm('🗑️ ¿BORRAR el pedido '+(t?t.textContent:'')+'?\n\nSe borra para siempre (también de la app del repartidor). No regresa el inventario.'))return;
   if(!window.ARBA_HUELLA||!(await window.ARBA_HUELLA()))return;b.disabled=true;b.textContent='Borrando…';
