@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='571'</script>
+<script>window.ARBA_APPV='572'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4711,7 +4711,7 @@ aplica(ld());
 /* Inglés: traduce lo que ve el cliente. Los datos (y el mensaje de WhatsApp para el dueño) siguen en español. */
 if(ld().i==='en'){
   document.documentElement.lang='en';
-  const sc=document.createElement('script');sc.src='i18n-en.js?v=25';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
+  const sc=document.createElement('script');sc.src='i18n-en.js?v=26';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
 }
 function ingles(){const E=window.ARBA_EN,P=window.ARBA_T.P,NM=Object.assign({},E.D,E.CAT),ENX={};
   const ES=/[A-Za-zÁÉÍÓÚáéíóúñÑüÜ]+/g;
@@ -10125,9 +10125,9 @@ html.claro body.t27 .ctile{border-color:#14a3a84d}
    Sin promesas de dinero ni suerte: solo buenos deseos. Para publicar: VIB_PUB=true (y traducir las frases en i18n-en.js). */
 (function(){
 const VIB_PUB=true,on=()=>VIB_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
-const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Hoy es un buen día para empezar','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
+const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Cada día es un nuevo comienzo, ¡vamos con todo!','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
 /* v558: frases para repartidores (arriba de Mis pedidos y en su tienda) */
-const FRR=['Maneja con calma, te esperan en casa','Que tengas buena ruta hoy','Gracias por llevar nuestro trabajo a cada puerta','Un buen saludo alegra cualquier entrega','Sin prisas: lo importante es que llegues bien','Tu trabajo hace que todo esto funcione','Cinturón puesto y buena actitud','Que hoy todo te salga a la primera','Toma agüita y sigue con todo','Cada entrega cuenta, gracias por hacerla bien','Que te toquen puros semáforos en verde','Cuídate mucho allá afuera'];
+const FRR=['Maneja con calma, te esperan en casa','Que tengas buena ruta hoy','Gracias por llevar nuestro trabajo a cada puerta','Un buen saludo alegra cualquier entrega','Sin prisas: lo importante es que llegues bien','Tu trabajo hace que todo esto funcione','Cinturón puesto y buena actitud','Que hoy todo te salga a la primera','Toma agüita y sigue con todo','Cada entrega cuenta, gracias por hacerla bien','Que te toquen puros semáforos en verde','Cuídate mucho allá afuera','Cada día es un nuevo comienzo, ¡vamos con todo!'];
 const rep=()=>window.ARBA_ESREPA(),LUN='El que se mueve, come',ESP=()=>{/* v571: frases de Año Nuevo, solo clientes */const d=new Date(),k=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();return rep()?'':({20261231:'Gracias por darnos un lugar en tu mesa este año',20270101:'Que el 2027 te traiga salud, trabajo y tortillas calientitas'})[k]||''};/* v559: la frase de la casa, todos los lunes para clientes y repartidores */
 const DE=['Que se te multiplique lo que haces con tanto esfuerzo.','Que lo disfrutes mucho y que nunca falte en tu mesa.','Que te vaya muy bien hoy. Aquí estamos para lo que ocupes.','Con tu compra ayudas a una familia chihuahuense.'];
 const est=(x,y,z,d)=>`<path class="vs" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${z})" d="M0-10C1-2.6 2.6-1 10 0C2.6 1 1 2.6 0 10C-1 2.6-2.6 1-10 0C-2.6-1-1-2.6 0-10Z"/>`;
