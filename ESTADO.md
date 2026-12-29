@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **561**
+Actualizado: 28 dic 2026 · versión de la app **562**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v562 (28 dic, BORRADOR `PROM_PUB=false`, solo Máster):** una promoción distinta cada día de la semana (lista `SEM`): dom tortilla grande, lun frijol, mar tortillas de harina, mié Combo Buñuelero (k3 mientras siga vigente), jue integrales, vie Combo Burrero, sáb mantequilla. Usa precios reales del catálogo (combo o mayoreo desde 5), no baja precios. El Máster puede ver la de otro día. Clientes siguen con k3 hasta el 31 de dic (después no sale nada si no se publica). Falta traducir al inglés al publicar.
 - **v561 (28 dic):** separación entre la promoción de hoy, el aviso del 5% y el reloj. Arturo ya desbloqueó su Máster: 351 opciones entran al 5% y 0 fuera (falta ver cuántas no tienen costo guardado).
 - **v560 (28 dic, PUBLICADO con OK de Arturo):** en las tarjetas de productos, el precio nuevo va grande y el anterior tachado y chiquito abajo junto al % (`pAn`, clase `.pan`): 5% del lunes, ofertas y precio de negocio.
 - **v559 (28 dic, PUBLICADO con OK de Arturo):** "El que se mueve, come" es la frase de la casa: sale TODOS los lunes en la franja `#vibra`, a clientes y repartidores (`LUN`); los demás días siguen las otras.
