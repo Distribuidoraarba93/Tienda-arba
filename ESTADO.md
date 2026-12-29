@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **569**
+Actualizado: 28 dic 2026 · versión de la app **570**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,7 +50,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
-- **v569 (28 dic, BORRADOR, solo Máster):** letrero de promoción a la vista: foto grande, qué trae, precio y Agregar, sin voltear y sin guinda; los surtidos ya no se repiten en 🔥 Ofertas. **Para publicar:** `LET_PUB=true` (junto a `ARBA_LET`), ya traducido.
+- **v570 (28 dic): PUBLICADO** el letrero nuevo de promoción (a Arturo le encantó). Para regresar al de voltear: `LET_PUB=false`.
+- **v569 (28 dic):** letrero de promoción a la vista: foto grande, qué trae, precio y Agregar, sin voltear y sin guinda; los surtidos ya no se repiten en 🔥 Ofertas. **Para publicar:** `LET_PUB=true` (junto a `ARBA_LET`), ya traducido.
 - **v568 (28 dic): PUBLICADO a clientes** con el OK de Arturo: surtidos k4 a k9 y promoción de cada día (todo lo de v562 a v567). Pendiente: captura de 💰 para meter desechables a los surtidos.
 - **v567 (28 dic):** en días de cierre (los del Máster y 31 dic–2 ene) la promoción del día se ve con "🔒 Hoy cerrado" pero no se puede escoger; k4 a k9 tampoco desde Combos (`ARBA_PCIE`, `ARBA_PNO`).
 - **v565 y v566 (28 dic, BORRADOR):** la promoción del día sale **revuelta** (`ARBA_SURTHOY`, cambia el orden cada semana, sin repetir en la semana, igual para todos). k4 a k9 solo se venden el día que les toca; el Máster ve todos.

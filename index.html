@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='569'</script>
+<script>window.ARBA_APPV='570'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -16,8 +16,8 @@ window.ARBA_SURTHOY=function(f){var P=['k4','k5','k2','k6','k7','k8','k9'],n=Mat
 /* v567: en días de cierre los surtidos (k4 a k9) se ven pero no se pueden pedir. Regresa la fecha en que vuelve la promoción, o null si está abierto */
 window.ARBA_PCIE=function(f){var C=window.ARBA_CIERRES?window.ARBA_CIERRES():[],y=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},c=function(d){var v=y(d);return C.some(function(x){return v>=x.desde&&v<=(x.hasta||x.desde)})},d=new Date(f||Date.now()),i=0;if(!c(d))return null;while(c(d)&&i++<60)d.setDate(d.getDate()+1);return d.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]};
 window.ARBA_PNO=function(k){var v=/^k[4-9](:|$)/.test(k)&&!window.ARBA_YO()&&window.ARBA_PCIE();return v?'🔒 Hoy estamos cerrados. La promoción vuelve el '+v+'.':''};
-/* v569 BORRADOR: letrero de promoción a la vista (foto grande, qué trae, precio y Agregar) en vez de la tarjeta que se voltea. Para publicar: LET_PUB=true */
-window.ARBA_LET=function(){var LET_PUB=false;return LET_PUB||window.ARBA_YO()};
+/* v569, PUBLICADO en v570: letrero de promoción a la vista (foto grande, qué trae, precio y Agregar) en vez de la tarjeta que se voltea. */
+window.ARBA_LET=function(){var LET_PUB=true;return LET_PUB||window.ARBA_YO()};
 window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){return false}};</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
