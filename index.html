@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='550'</script>
+<script>window.ARBA_APPV='551'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -2150,7 +2150,7 @@ $('#form').addEventListener('submit',e=>{
 <a class="wa sb" href="whatsapp://send?phone=${WHATS}&text=${encodeURIComponent(msg)}">💬 Mandar por WhatsApp</a><small>Funciona si tu plan trae WhatsApp sin datos</small>
 <a class="sb sms" href="${smsLiga(msg)}">✉️ Mandar por mensaje de texto (SMS)</a><small>No usa datos, solo saldo o mensajes de tu plan</small>
 <button class="sec" style="margin-top:14px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button><button type="button" class="go" data-pedlisto style="margin-top:18px;width:100%;font-size:18px;padding:14px">✅ Listo</button></div>`;redAviso();return}
-  $('#items').innerHTML=`<div class="empty" id="pedOk">✅ <b>Recibimos tu pedido ${pedN(ped)}</b><br>${pg?`📅 Programado para el <b>${pgBonito(pg)}</b>, de ${franja}.<br>`:''}<span>En un momento te lo confirmamos por WhatsApp desde el 614 107 7999.</span><br><button class="sec" style="margin-top:12px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button><div id="pedRes"></div><p style="margin-top:12px"><a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, tengo una duda de mi pedido '+pedN(ped))}" target="_blank" rel="noopener">¿Tienes dudas? Escríbenos por WhatsApp 💬</a></p>${campana()}<button type="button" class="go" data-pedlisto style="margin-top:18px;width:100%;font-size:18px;padding:14px">✅ Listo</button></div>`;
+  $('#items').innerHTML=`<div class="empty" id="pedOk">✅ <b>Recibimos tu pedido ${pedN(ped)}</b><br>${pg?`📅 Programado para el <b>${pgBonito(pg)}</b>, de ${franja}.<br>`:''}<span>En un momento te lo confirmamos por WhatsApp desde el 614 107 7999.</span>${window.ARBA_VIBRA?window.ARBA_VIBRA():''}<br><button class="sec" style="margin-top:12px;padding:0 16px" data-estver="${ped}">📍 Ver estatus de mi pedido</button><div id="pedRes"></div><p style="margin-top:12px"><a href="https://wa.me/${WHATS}?text=${encodeURIComponent('Hola, tengo una duda de mi pedido '+pedN(ped))}" target="_blank" rel="noopener">¿Tienes dudas? Escríbenos por WhatsApp 💬</a></p>${campana()}<button type="button" class="go" data-pedlisto style="margin-top:18px;width:100%;font-size:18px;padding:14px">✅ Listo</button></div>`;
   /* Respaldo: si en 12 segundos el pedido no llegó a la tienda (sigue en el celular), se ofrece mandarlo por WhatsApp para que no se pierda */
   {const oid=ped+'_'+kk;setTimeout(()=>{if(!obTodos().some(x=>x.id===oid))return;const r=document.getElementById('pedRes');if(!r)return;
     r.innerHTML=`<p style="margin-top:12px">⏳ Tu pedido está tardando en llegar a la tienda. Se sigue intentando solo; si prefieres, mándalo por WhatsApp:</p><a class="wa" href="https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Mandar mi pedido por WhatsApp</a>`},12000)}
@@ -10062,5 +10062,36 @@ html.claro body.t27 .ctile{border-color:#14a3a84d}
 {const T27_PUB=false;const p=()=>document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||(T27_PUB&&!document.body.classList.contains('repa'))));p();addEventListener('arba-auth',p)}</script>
 <script>/* v550 BORRADOR: pie del carrito compacto, solo Máster. Para clientes: CDET_PUB=true */
 {const CDET_PUB=false;const p=()=>document.body.classList.toggle('cdet',CDET_PUB||!!(window.ARBA_YO&&window.ARBA_YO()));p();addEventListener('arba-auth',p);const b=document.getElementById('qver'),f=document.getElementById('foot');b.addEventListener('click',()=>{const a=f.classList.toggle('qabre');b.setAttribute('aria-expanded',a);b.textContent=a?'Ocultar detalles ▴':'Ver IVA, entrega y anticipo ▾'})}</script>
+<script>
+/* v551 BORRADOR (solo Máster): ✨ buenas vibras. Cielo en el inicio con la tortilla de sol (5 am a 7 pm) o luna, 4 estrellas siempre juntas
+   (siempre cuatro: no quitar ni agregar) y una frase al día; y un buen deseo al terminar el pedido (ARBA_VIBRA).
+   Sin promesas de dinero ni suerte: solo buenos deseos. Para publicar: VIB_PUB=true (y traducir las frases en i18n-en.js). */
+(function(){
+const VIB_PUB=false,on=()=>(VIB_PUB&&!document.body.classList.contains('repa'))||!!(window.ARBA_YO&&window.ARBA_YO());
+const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Hoy es un buen día para empezar','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
+const DE=['Que se te multiplique lo que haces con tanto esfuerzo.','Que lo disfrutes mucho y que nunca falte en tu mesa.','Que te vaya muy bien hoy. Aquí estamos para lo que ocupes.','Con tu compra ayudas a una familia chihuahuense.'];
+const est=(x,y,z,d)=>`<path class="vs" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${z})" d="M0-10C1-2.6 2.6-1 10 0C2.6 1 1 2.6 0 10C-1 2.6-2.6 1-10 0C-2.6-1-1-2.6 0-10Z"/>`;
+const EST=`<svg class="v4" viewBox="0 0 96 44" aria-hidden="true">${est(14,27,1,0)+est(36,14,1,.5)+est(60,14,1,1)+est(82,27,1,1.5)}</svg>`;
+const css=`#vibra{position:relative;overflow:hidden;box-sizing:border-box;width:calc(100% - 2*max(3vw,12px));max-width:1240px;margin:10px auto;min-height:92px;padding:12px 112px 12px 16px;border-radius:18px;display:grid;align-content:center;gap:4px;font-family:Poppins,sans-serif;color:#fff;transition:background 1s}
+#vibra.dia{background:linear-gradient(120deg,#0b7c86,#2fb9bd 60%,#f6cf73)}#vibra.alba{background:linear-gradient(120deg,#5b3a86,#d9775c 60%,#f8c56a)}#vibra.noche{background:linear-gradient(120deg,#0a1429,#1b2f63 65%,#2b3f7c)}
+#vibra .vt{position:absolute;right:16px;top:50%;width:76px;height:76px;margin-top:-38px;border-radius:50%;animation:vsube 1.6s ease-out both}
+#vibra.dia .vt,#vibra.alba .vt{filter:drop-shadow(0 0 16px #ffe08a)}#vibra.noche .vt{filter:brightness(.95) saturate(.55) drop-shadow(0 0 14px #cfe0ff)}
+@keyframes vsube{from{transform:translateY(70px);opacity:.2}to{transform:none;opacity:1}}
+#vibra b{font-size:15.5px;line-height:1.3;font-weight:700;text-shadow:0 1px 5px #0007}#vibra small{font-size:12px;font-weight:600;text-shadow:0 1px 4px #0008}
+.v4{width:88px;height:40px;margin:-4px 0 -2px;display:block}.v4 .vs{fill:#ffe08a;animation:vbri 3.2s ease-in-out infinite}@keyframes vbri{50%{opacity:.45}}
+.vfin{display:grid;justify-items:center;gap:4px;margin:14px auto 4px;max-width:320px;padding:14px;border-radius:16px;border:1px solid #f2c14e;background:linear-gradient(160deg,#14284d,#0a1429);color:#fff;line-height:1.4}.vfin b{color:#f7cf6b}.vfin span{font-size:14px}
+#vibra i{font-style:normal;font-size:10px;font-weight:700;background:#7c3aed;border-radius:99px;padding:1px 7px;margin-left:6px;text-shadow:none}
+body.encat #vibra,body.repa #vibra{display:none}
+@media(prefers-reduced-motion:reduce){#vibra .vt,.v4 .vs{animation:none}}`;
+const n=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+let st=0;const css1=()=>{if(st)return;st=1;const e=document.createElement('style');e.textContent=css;document.head.appendChild(e)};
+function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();return}css1();
+ const h=new Date().getHours(),f=h>=8&&h<18?'dia':(h>=5&&h<8)||(h>=18&&h<20)?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches';
+ if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
+ const H=EST+`<small>${sa}${VIB_PUB?'':'<i>🙈 BORRADOR</i>'}</small><b>${FR[n()%FR.length]}</b><img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
+ if(w._h!==H){w._h=H;w.innerHTML=H}w.className=f}
+window.ARBA_VIBRA=()=>{if(!on())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
+setTimeout(pon,300);setInterval(pon,60000);addEventListener('arba-auth',()=>setTimeout(pon,200))})();
+</script>
 </body>
 </html>
