@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='557'</script>
+<script>window.ARBA_APPV='558'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10079,8 +10079,11 @@ html.claro body.t27 .ctile{border-color:#14a3a84d}
    (siempre cuatro: no quitar ni agregar) y una frase al día; y un buen deseo al terminar el pedido (ARBA_VIBRA).
    Sin promesas de dinero ni suerte: solo buenos deseos. Para publicar: VIB_PUB=true (y traducir las frases en i18n-en.js). */
 (function(){
-const VIB_PUB=true,on=()=>(VIB_PUB&&!window.ARBA_ESREPA())||!!(window.ARBA_YO&&window.ARBA_YO());
+const VIB_PUB=true,on=()=>VIB_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
 const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Hoy es un buen día para empezar','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
+/* v558: frases para repartidores (arriba de Mis pedidos y en su tienda) */
+const FRR=['Maneja con calma, te esperan en casa','Que tengas buena ruta hoy','Gracias por llevar nuestro trabajo a cada puerta','Un buen saludo alegra cualquier entrega','Sin prisas: lo importante es que llegues bien','Tu trabajo hace que todo esto funcione','Cinturón puesto y buena actitud','Que hoy todo te salga a la primera','Toma agüita y sigue con todo','Cada entrega cuenta, gracias por hacerla bien','Que te toquen puros semáforos en verde','Cuídate mucho allá afuera'];
+const rep=()=>window.ARBA_ESREPA();
 const DE=['Que se te multiplique lo que haces con tanto esfuerzo.','Que lo disfrutes mucho y que nunca falte en tu mesa.','Que te vaya muy bien hoy. Aquí estamos para lo que ocupes.','Con tu compra ayudas a una familia chihuahuense.'];
 const est=(x,y,z,d)=>`<path class="vs" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${z})" d="M0-10C1-2.6 2.6-1 10 0C2.6 1 1 2.6 0 10C-1 2.6-2.6 1-10 0C-2.6-1-1-2.6 0-10Z"/>`;
 const EST=`<svg class="v4" viewBox="0 0 96 44" aria-hidden="true">${est(14,27,1,0)+est(36,14,1,.5)+est(60,14,1,1)+est(82,27,1,1.5)}</svg>`;
@@ -10093,16 +10096,18 @@ const css=`#vibra{position:relative;overflow:hidden;box-sizing:border-box;width:
 .v4{width:88px;height:40px;margin:-4px 0 -2px;display:block}.v4 .vs{fill:#ffe08a;animation:vbri 3.2s ease-in-out infinite}@keyframes vbri{50%{opacity:.45}}
 .vfin{display:grid;justify-items:center;gap:4px;margin:14px auto 4px;max-width:320px;padding:14px;border-radius:16px;border:1px solid #f2c14e;background:linear-gradient(160deg,#14284d,#0a1429);color:#fff;line-height:1.4}.vfin b{color:#f7cf6b}.vfin span{font-size:14px}
 #vibra i{font-style:normal;font-size:10px;font-weight:700;background:#7c3aed;border-radius:99px;padding:1px 7px;margin-left:6px;text-shadow:none}
-body.encat #vibra,body.repa #vibra{display:none}
+body.repa:not(.rtienda)>.ofe-top{display:none!important}body.encat #vibra{display:none}#repaW #vibra{width:100%;margin:10px 0}body.rfacil #repaW #vibra b{font-size:20px}body.rfacil #repaW #vibra small{font-size:15px}
 @media(prefers-reduced-motion:reduce){#vibra .vt,.v4 .vs{animation:none}}`;
 const n=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
 let st=0;const css1=()=>{if(st)return;st=1;const e=document.createElement('style');e.textContent=css;document.head.appendChild(e)};
 function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();return}css1();
  const h=new Date().getHours(),f=h>=8&&h<18?'dia':(h>=5&&h<8)||(h>=18&&h<20)?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches';
- if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
- const H=EST+`<small>${sa}${VIB_PUB?'':'<i>🙈 BORRADOR</i>'}</small><b>${FR[n()%FR.length]}</b><img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
+ if(rep()){const R=document.getElementById('repaW'),t=document.body.classList.contains('rtienda'),o=t?document.querySelector('.ofe-top'):R&&R.querySelector('.rh');if(!R||!o)return;if(!w){w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día')}if(t){if(w.nextElementSibling!==o)o.parentNode.insertBefore(w,o)}else if(o.nextElementSibling!==w)o.after(w)}
+ else if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
+ const H=EST+`<small>${sa}${VIB_PUB?'':'<i>🙈 BORRADOR</i>'}</small><b>${rep()?FRR[n()%FRR.length]:FR[n()%FR.length]}</b><img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
  if(w._h!==H){w._h=H;w.innerHTML=H}w.className=f}
-window.ARBA_VIBRA=()=>{if(!on())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
+document.addEventListener('click',()=>{if(rep()){setTimeout(pon,30);setTimeout(pon,400)}});addEventListener('popstate',()=>{if(rep())setTimeout(pon,60)});if(rep())setTimeout(pon,1500);
+window.ARBA_VIBRA=()=>{if(!on()||rep())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
 setTimeout(pon,300);setInterval(pon,60000);addEventListener('arba-auth',()=>setTimeout(pon,200))})();
 </script>
 </body>
