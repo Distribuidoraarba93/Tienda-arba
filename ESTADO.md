@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **556**
+Actualizado: 28 dic 2026 · versión de la app **557**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v557 (28 dic, PUBLICADO):** los colores nuevos (`T27_PUB`: dorado, turquesa, barra verde) también en la app de reparto (Arturo lo vio disparejo en Vista de repartidor). Solo colores: el acomodo, la franja de la tortilla y el carrito compacto siguen solo en clientes y Máster.
 - **v556 (28 dic, PUBLICADO a clientes con OK de Arturo, "no me quiero esperar"):** encendidos `TF_PUB` (tienda primero), `CATFILA_PUB` (categorías en fila), `T27_PUB` (turquesa, barra verde y dorado), `CDET_PUB` (carrito compacto) y `VIB_PUB` (tortilla de sol y luna, 4 estrellas, frase del día). Frases en inglés. NO entra en reparto: `ARBA_ESREPA()`. Revisado en 360, 393, laptop, tema claro e inglés. Para regresar uno: ponerlo en false.
 - **v555 (28 dic, PUBLICADO):** Arturo pidió el 5% del lunes 4 en TODOS los desechables (cuenta con 15% de ganancia). Ya no exige costo guardado ni 3% de colchón: `estado/d5` ahora guarda `no:[claves]`, solo lo que quedaría abajo de su costo guardado; todo lo demás entra (sin esa lista entran todos). Siguen fuera mayoreo, ofertas, precio de negocio, combos, tortillas y h6. Sustituye la regla de v548.
 - **v554 (28 dic, BORRADOR dentro de `T27_PUB`, solo Máster):** Arturo pidió quitar TODO el amarillo viejo: ahora sale de la variable `--oro` (y `--oroNN` con transparencia), que con `html.t27h` es dorado #f7c64a; botones `.go` con degradado. **Para colores nuevos usar `var(--oro,#f4b400)`, nunca el código directo.** Sombra del botón + más chica porque tapaba el nombre del producto. Clientes comprobados sin cambio de color.

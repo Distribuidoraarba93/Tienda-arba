@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='556'</script>
+<script>window.ARBA_APPV='557'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10071,7 +10071,7 @@ html.claro body.t27 .dots i.on{background:#14a3a8}
 html.claro body.t27 .ctile{border-color:#14a3a84d}
 </style>
 <script>/* v549 BORRADOR: solo Máster. Para publicar a clientes: T27_PUB=true (no entra en reparto) */
-{const T27_PUB=true;const p=()=>document.documentElement.classList.toggle('t27h',document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||(T27_PUB&&!window.ARBA_ESREPA()))));p();addEventListener('arba-auth',p)}</script>
+{const T27_PUB=true;const p=()=>document.documentElement.classList.toggle('t27h',document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||T27_PUB/* v557: también reparto, solo colores */)));p();addEventListener('arba-auth',p)}</script>
 <script>/* v550 BORRADOR: pie del carrito compacto, solo Máster. Para clientes: CDET_PUB=true */
 {const CDET_PUB=true;const p=()=>document.body.classList.toggle('cdet',(CDET_PUB&&!window.ARBA_ESREPA())||!!(window.ARBA_YO&&window.ARBA_YO()));p();addEventListener('arba-auth',p);const b=document.getElementById('qver'),f=document.getElementById('foot');b.addEventListener('click',()=>{const a=f.classList.toggle('qabre');b.setAttribute('aria-expanded',a);b.textContent=a?'Ocultar detalles ▴':'Ver IVA, entrega y anticipo ▾'})}</script>
 <script>
