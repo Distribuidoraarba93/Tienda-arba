@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='551'</script>
+<script>window.ARBA_APPV='552'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9854,8 +9854,8 @@ body.tfirst .ofe-top .promos{margin:0;padding:0}body.tfirst .ofe-top .promos h2{
 body.tfirst .ofe-top .prow{padding:4px 0 8px;max-width:none}
 .tfc{flex:none;width:min(41vw,220px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tfc .pcard{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start}.tfc .pcard .pim{width:100%;flex:none}
-.pcadd{border:0;border-radius:12px;background:#0f7a3a;color:#fff;font:800 14px Poppins,sans-serif;padding:11px 8px;min-height:44px;cursor:pointer}
-.pcadd.op{background:#1d2b45;border:1px solid #d9b25f88}
+/* v552: amarillo = comprar en toda la tienda */.pcadd{border:0;border-radius:12px;background:#f4b400;color:#152016;font:800 14px Poppins,sans-serif;padding:11px 8px;min-height:44px;cursor:pointer}
+.pcadd.op{color:#fff;background:#1d2b45;border:1px solid #d9b25f88}
 @media(min-width:1024px){body.tfirst .ofe-top .prow{display:flex!important;overflow-x:auto}.tfc .pcard .pim{height:170px}}
 body.tfirst #navR.linea{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;margin:8px auto 10px;border-radius:14px}
 #navR .nl{display:none}

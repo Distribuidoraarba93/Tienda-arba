@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **551**
+Actualizado: 28 dic 2026 · versión de la app **552**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v552 (28 dic, sigue en BORRADOR con `TF_PUB`, solo Máster):** el botón + Agregar de Lo más pedido pasa de verde a amarillo. Colores: verde = la marca, amarillo = comprar y precios, rojo = ofertas y cerrado, turquesa = lo nuevo y dónde estás.
 - **v551 (28 dic, BORRADOR `VIB_PUB=false`, solo Máster):** ✨ buenas vibras: franja `#vibra` arriba del inicio con la tortilla como sol (amanecer, día, atardecer) o luna (noche), 4 estrellas siempre juntas (siempre cuatro, no cambiar) y una frase al día; y un buen deseo al terminar el pedido (`ARBA_VIBRA`). Solo buenos deseos, sin prometer dinero ni suerte. Para publicar: `VIB_PUB=true` y traducir las frases al inglés.
 - **v550 (28 dic):** (1) Prueba del 5%: si los costos no han cargado (Máster sin desbloquear) lo dice y no deja probar; en el carrito cada producto dice por qué no lleva 5% (`ARBA_D5.why`, solo en la prueba). Motivo: Arturo probó y no se le aplicaba. (2) Carrito, **clientes y Máster:** aviso `#qav` 2 días antes y durante un cierre con el día en que regresan las entregas (`cieAv`); el cierre 31 dic–2 ene se agrega solo a `cierres()` si no está en el calendario. (3) **BORRADOR `CDET_PUB=false`, solo Máster:** IVA, entrega y anticipo del carrito se abren al tocar. (4) "Pasar a cotización" (Máster) en azul.
 - **v549 (28 dic, BORRADOR `T27_PUB=false`, solo Máster):** detalles en turquesa 2027 (`body.t27`): círculos de clips, categoría escogida, etiqueta Nuevo y puntitos; barra de abajo con el botón activo en verde lleno. Con versión para tema claro. Arturo: el logo NO se modifica, lo demás como se vea mejor. Para publicar: `T27_PUB=true`.
