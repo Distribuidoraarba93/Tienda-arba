@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='552'</script>
+<script>window.ARBA_APPV='553'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10050,6 +10050,11 @@ body.t27 .cats button.on .ic{border-color:#6fe3e6!important;background:#123a45!i
 body.t27 .jumpbar button.on{background:#6fe3e6!important;color:#06282c!important;border-color:#6fe3e6!important}
 body.t27 :is(.ctag,.tag,.pchip).nof{background:#6fe3e6!important;color:#06282c!important}
 body.t27 .dots i.on{background:#6fe3e6}
+/* v553: dorado del 2027 en lugar del amarillo plano (botones de comprar y precios) */
+body.t27 :is(#next,#cGo,.slide .pill,.pcadd:not(.op),#grid .plus,.calcbtn,.cbar .cg,#box .add,#box .rel-b,.rel-b,.pprice){background:linear-gradient(180deg,#ffeba6,#f8c945 45%,#dd9f22)!important;color:#1b1503!important;text-shadow:none}
+body.t27 #grid .plus.okadd{background:#25a244!important;color:#fff!important}
+html:not(.claro) body.t27 :is(#grid .price,#box .price,#total,.rel-p,#tortHead b){color:#ffce54!important}
+html:not(.claro) body.t27 #slides h2 span{background:linear-gradient(180deg,#fff3c4,#f2c14e 60%,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
 body.t27 .ctile{border-color:#6fe3e63d}
 body.t27 .bnav .on{background:linear-gradient(#25a244,#0b6b35)!important;color:#fff!important;box-shadow:0 2px 10px #25a24466}
 html.claro body.t27 .cats button.on{color:#0b6f75!important;border-color:#14a3a8!important;background:#14a3a81a!important}
