@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **562**
+Actualizado: 28 dic 2026 · versión de la app **563**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v563 (28 dic, BORRADOR, solo Máster):** las promociones por día ahora son **surtidos** (Arturo: un poco de todo a precio de mayoreo sin llevar 5 de lo mismo): k4 Semana (lun), k5 Taquero (mar), k2 (mié), k6 Burritos (jue), k7 Fiesta (vie), k8 Antojo (sáb), k9 Familiar (dom), con `borrador: sí` en productos.txt. Botón 💰 ¿Qué desechables me dejan más? (usa costos guardados). **Para publicar:** `PROM_PUB=true`, quitar `borrador` a k4–k9 y traducir. Taco chico 13, quesibirria 18 y burrito 21 son precios propuestos (no tienen mayoreo): Arturo debe aprobarlos.
 - **v562 (28 dic, BORRADOR `PROM_PUB=false`, solo Máster):** una promoción distinta cada día de la semana (lista `SEM`): dom tortilla grande, lun frijol, mar tortillas de harina, mié Combo Buñuelero (k3 mientras siga vigente), jue integrales, vie Combo Burrero, sáb mantequilla. Usa precios reales del catálogo (combo o mayoreo desde 5), no baja precios. El Máster puede ver la de otro día. Clientes siguen con k3 hasta el 31 de dic (después no sale nada si no se publica). Falta traducir al inglés al publicar.
 - **v561 (28 dic):** separación entre la promoción de hoy, el aviso del 5% y el reloj. Arturo ya desbloqueó su Máster: 351 opciones entran al 5% y 0 fuera (falta ver cuántas no tienen costo guardado).
 - **v560 (28 dic, PUBLICADO con OK de Arturo):** en las tarjetas de productos, el precio nuevo va grande y el anterior tachado y chiquito abajo junto al % (`pAn`, clase `.pan`): 5% del lunes, ofertas y precio de negocio.
