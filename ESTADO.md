@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **567**
+Actualizado: 28 dic 2026 · versión de la app **568**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,7 +50,8 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
-- **v567 (28 dic, BORRADOR):** en días de cierre (los del Máster y 31 dic–2 ene) la promoción del día se ve con "🔒 Hoy cerrado" pero no se puede escoger; k4 a k9 tampoco desde Combos (`ARBA_PCIE`, `ARBA_PNO`).
+- **v568 (28 dic): PUBLICADO a clientes** con el OK de Arturo: surtidos k4 a k9 y promoción de cada día (todo lo de v562 a v567). Pendiente: captura de 💰 para meter desechables a los surtidos.
+- **v567 (28 dic):** en días de cierre (los del Máster y 31 dic–2 ene) la promoción del día se ve con "🔒 Hoy cerrado" pero no se puede escoger; k4 a k9 tampoco desde Combos (`ARBA_PCIE`, `ARBA_PNO`).
 - **v565 y v566 (28 dic, BORRADOR):** la promoción del día sale **revuelta** (`ARBA_SURTHOY`, cambia el orden cada semana, sin repetir en la semana, igual para todos). k4 a k9 solo se venden el día que les toca; el Máster ve todos.
 - **v564 (28 dic):** surtidos traducidos al inglés; k2 ya no dice Christmas en inglés. Siguen en borrador hasta que Arturo diga que se publiquen.
 - **v563 (28 dic, BORRADOR, solo Máster):** las promociones por día ahora son **surtidos** (Arturo: un poco de todo a precio de mayoreo sin llevar 5 de lo mismo): k4 Semana (lun), k5 Taquero (mar), k2 (mié), k6 Burritos (jue), k7 Fiesta (vie), k8 Antojo (sáb), k9 Familiar (dom), con `borrador: sí` en productos.txt. Botón 💰 ¿Qué desechables me dejan más? (usa costos guardados). **Para publicar:** `PROM_PUB=true`, quitar `borrador` a k4–k9 (ya traducido en v564). Taco chico 13, quesibirria 18 y burrito 21 no tenían mayoreo: precios **aprobados por Arturo el 28 dic**, solo dentro de los surtidos.

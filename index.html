@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='567'</script>
+<script>window.ARBA_APPV='568'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -9881,10 +9881,10 @@ body.tfirst.encat :is(.jumpbar,#navR){display:none!important}
 </style>
 <script>/* v529, PUBLICADO en v541: oferta sorpresa (clientes y Máster; no sale en reparto) */
 try{{const sa=document.querySelector('.shapp');if(sa){const w=document.createElement('section');w.className='sorp';w.setAttribute('aria-label','Oferta sorpresa');/* v539: foto y precio salen del catálogo (k3); si se vence, se oculta o se agota, la tarjeta se quita sola */
-/* v562: una promoción distinta cada día de la semana, con productos del catálogo. k4 a k9 son surtidos: un poco de todo a precio de mayoreo sin llevar 5 de lo mismo (en borrador en productos.txt).
+/* v562: una promoción distinta cada día de la semana, con productos del catálogo. k4 a k9 son surtidos: un poco de todo a precio de mayoreo sin llevar 5 de lo mismo.
    v565: el día lo decide ARBA_SURTHOY (revuelto); el orden de SEM ya no importa. k4 a k9 solo se venden el día que les toca. c = cuántos lleva (toma su precio de mayoreo). Si ese día no se puede (agotado, oculto, sin precio), sigue la siguiente.
-   Para cambiar o agregar, editar SEM. BORRADOR: PROM_PUB=false (clientes ven solo k3 hasta el 31 de dic); para publicar: true */
-const PROM_PUB=false,SEM=[
+   Para cambiar o agregar, editar SEM. PUBLICADO en v568 (PROM_PUB=true); con false los clientes ven solo k3 hasta el 31 de dic */
+const PROM_PUB=true,SEM=[
  {id:'k9',t:'Surtido Familiar',m:'Para comer en familia'},
  {id:'k4',t:'Surtido de la Semana',m:'Un poco de todo'},
  {id:'k5',t:'Surtido Taquero',m:'Noche de tacos'},

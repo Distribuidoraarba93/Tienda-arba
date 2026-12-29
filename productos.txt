@@ -59,7 +59,6 @@ opción: Con tortillas sabor mantequilla | 90 pesos
 Surtido de la Semana
 id: k4
 iva: 0
-borrador: sí
 antes: 126
 precio: 109 pesos
 presentación: 2 paquetes de tortillas de harina + 1 sabor mantequilla + 1 integral + 1 frijol cocido
@@ -71,7 +70,6 @@ descripción: Un poco de todo para la semana: 2 paquetes de tortillas de harina,
 Surtido Taquero
 id: k5
 iva: 0
-borrador: sí
 antes: 100
 precio: 86 pesos
 presentación: 2 paquetes para taco chico + 1 para quesibirrias + 1 de tortillas de harina + 1 frijol cocido
@@ -83,7 +81,6 @@ descripción: Para la noche de tacos: 2 paquetes de tortilla para taco chico, 1 
 Surtido de Burritos
 id: k6
 iva: 0
-borrador: sí
 antes: 122
 precio: 105 pesos
 presentación: 2 paquetes para burrito + 1 sabor mantequilla + 2 frijoles cocidos
@@ -94,7 +91,6 @@ descripción: Para el lonche o la comida: 2 paquetes de tortilla para burrito y 
 
 Surtido para Fiesta
 id: k7
-borrador: sí
 antes: 196.42
 precio: 177.42 pesos
 presentación: 3 paquetes de tortillas de harina + 2 frijoles cocidos + 10 charolas redondas #12
@@ -106,7 +102,6 @@ descripción: Para recibir gente sin batallar: 3 paquetes de 10 tortillas de har
 Surtido Antojo
 id: k8
 iva: 0
-borrador: sí
 antes: 161
 precio: 155 pesos
 presentación: 1 bolsa de buñuelos caseros + 1 paquete sabor mantequilla + 1 de tortillas de harina
@@ -118,7 +113,6 @@ descripción: Para el antojo: 1 bolsa con 10 buñuelos caseros listos, 1 paquete
 Surtido Familiar
 id: k9
 iva: 0
-borrador: sí
 antes: 131
 precio: 111 pesos
 presentación: 1 paquete de tortilla grande + 1 de harina + 1 sabor mantequilla + 2 frijoles cocidos
