@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **549**
+Actualizado: 28 dic 2026 · versión de la app **550**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v550 (28 dic):** (1) Prueba del 5%: si los costos no han cargado (Máster sin desbloquear) lo dice y no deja probar; en el carrito cada producto dice por qué no lleva 5% (`ARBA_D5.why`, solo en la prueba). Motivo: Arturo probó y no se le aplicaba. (2) Carrito, **clientes y Máster:** aviso `#qav` 2 días antes y durante un cierre con el día en que regresan las entregas (`cieAv`); el cierre 31 dic–2 ene se agrega solo a `cierres()` si no está en el calendario. (3) **BORRADOR `CDET_PUB=false`, solo Máster:** IVA, entrega y anticipo del carrito se abren al tocar. (4) "Pasar a cotización" (Máster) en azul.
 - **v549 (28 dic, BORRADOR `T27_PUB=false`, solo Máster):** detalles en turquesa 2027 (`body.t27`): círculos de clips, categoría escogida, etiqueta Nuevo y puntitos; barra de abajo con el botón activo en verde lleno. Con versión para tema claro. Arturo: el logo NO se modifica, lo demás como se vea mejor. Para publicar: `T27_PUB=true`.
 - **v548 (28 dic):** el 5% de reapertura pasa del 3 al **lunes 4 de enero** (Arturo). `D5.dia`/`D5.fin`; aviso `.reab` en bloque propio al final de index.html: clientes del 31 de dic al 4 de enero (con `D5.pub`), Máster siempre y al tocarlo prueba el descuento. Mismas reglas de v542. Probado con fechas del 28 dic al 5 de enero. Se quita solo el 5. **PUBLICADO (`D5.pub=true`) con la condición de Arturo de no perder:** el Máster compara cada opción con `costos` y publica en `estado/d5` {dia, ok:[claves]} solo las que con el 5% quedan al menos 3% arriba del costo; sin costo guardado NO entra, y sin esa lista no hay descuento ni aviso. La lista se congela el 4 de enero. **PENDIENTE: que Arturo abra su Máster (con internet) antes del 31 de dic para que se publique la lista**, y que toque el aviso para ver cuáles no entran.
 - **v547 (28 dic, PUBLICADO con OK de Arturo):** Arreglo Navideño (r2) oculto (`oculto: sí` en productos.txt; en diciembre quitar esa línea para volver a venderlo, y su anuncio sale solo) y k2 ahora se llama Combo Buñuelero ✨ (mismo precio y contenido).
