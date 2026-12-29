@@ -2,11 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='555'</script>
+<script>window.ARBA_APPV='556'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
 window.ARBA_NAVI=(h=>h.getMonth()===11&&h.getDate()<=25)(new Date());/* v546: temporada navideña, 1 al 25 de dic; lo navideño se quita y vuelve solo */
+/* v556: ¿es la app de reparto? (se sabe desde el principio, antes de que se ponga body.repa) */
+window.ARBA_ESREPA=function(){try{if(window.ARBA_VER==='cliente')return false;return !!localStorage.getItem('arba-repa')||/^repa:/.test(window.ARBA_VER||'')||/[?&]repa=/.test(location.search)}catch(e){return false}};
 window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){return false}};</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
@@ -1771,7 +1773,7 @@ function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const
 const esc0=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let inicio=true;
 /* v543 BORRADOR (solo Máster): inicio con la tienda primero (clase .tfirst): categorías, Lo más pedido con botón de agregar, promoción, reloj en un renglón, anuncios y Compartir al final. Para publicar a clientes: TF_PUB=true */
-const TF_PUB=false;const tfOn=()=>!!((window.ARBA_YO&&window.ARBA_YO())||(TF_PUB&&!document.body.classList.contains('repa')));
+const TF_PUB=true;const tfOn=()=>!!((window.ARBA_YO&&window.ARBA_YO())||(TF_PUB&&!window.ARBA_ESREPA()));
 {const on=tfOn();document.body.classList.toggle('tfirst',on);if(on){const t=document.querySelector('.ofe-top'),ch=document.getElementById('catHome'),pm=document.getElementById('promos');if(t&&ch&&pm){t.parentNode.insertBefore(ch,t);t.appendChild(pm);pm.classList.add('open');const j=t.querySelector('.jumpbar'),b=j.querySelector('[data-jump=promos]');b.classList.add('on');j.insertBefore(b,j.firstChild)}}}
 window.ARBA_TFORD=()=>{if(!document.body.classList.contains('tfirst'))return;const pr=document.querySelector('section.promo');if(!pr)return;const L=['.sorp','#navR','.reab'].map(x=>document.querySelector(x)).filter(Boolean);let sig=pr;for(const e of L.reverse()){if(e.nextElementSibling!==sig)sig.parentNode.insertBefore(e,sig);sig=e}};
 /* botón de agregar debajo de cada tarjeta; si tiene varias opciones, abre el producto para escoger */
@@ -1783,7 +1785,7 @@ addEventListener('resize',altoHead);addEventListener('scroll',altoHead,{passive:
 function modo(){const home=inicio&&!q;setTimeout(altoHead,0);document.body.classList.toggle('home',home);document.body.classList.toggle('encat',!home);return home}
 function renderCatHome(){const g=document.getElementById('cgrid');if(!g)return;
   /* v512 BORRADOR (CATFILA_PUB=false): categorías en una sola fila deslizable. Solo lo ve el Máster; para publicar: CATFILA_PUB=true */
-  {const CATFILA_PUB=false;document.body.classList.toggle('catfila',!!(CATFILA_PUB||(window.ARBA_YO&&window.ARBA_YO())))}
+  {const CATFILA_PUB=true;document.body.classList.toggle('catfila',!!((CATFILA_PUB&&!window.ARBA_ESREPA())||(window.ARBA_YO&&window.ARBA_YO())))}
   const n=c=>P.filter(p=>p.cat===c).length;
   const fotos=c=>[...new Set(P.filter(p=>p.cat===c&&p.img&&!agot(p.id)).map(p=>SRC(p.img)))];
   window._catFotos={};
@@ -10052,6 +10054,7 @@ body.t27 :is(.ctag,.tag,.pchip).nof{background:#6fe3e6!important;color:#06282c!i
 body.t27 .dots i.on{background:#6fe3e6}
 /* v554: TODO el amarillo viejo (F4B400) sale de la variable --oro; con t27h pasa a dorado. Colores nuevos: usar la variable, no el código */
 html.t27h{--oro:#f7c64a;--oro00:#f7c64a00;--oro11:#f7c64a11;--oro12:#f7c64a12;--oro14:#f7c64a14;--oro18:#f7c64a18;--oro1f:#f7c64a1f;--oro22:#f7c64a22;--oro26:#f7c64a26;--oro30:#f7c64a30;--oro33:#f7c64a33;--oro44:#f7c64a44;--oro55:#f7c64a55;--oro66:#f7c64a66;--oro88:#f7c64a88;--oroaa:#f7c64aaa;}
+body.t27 .cartbtn{background:linear-gradient(180deg,#ffeba6,#f8c945 45%,#dd9f22)!important}
 :where(body.t27) .go{background:linear-gradient(180deg,#ffeba6,#f8c945 45%,#dd9f22)!important;color:#1b1503!important}
 body.t27 #grid .plus{box-shadow:0 1px 3px #0005!important}
 /* v553: dorado del 2027 en lugar del amarillo plano (botones de comprar y precios) */
@@ -10068,15 +10071,15 @@ html.claro body.t27 .dots i.on{background:#14a3a8}
 html.claro body.t27 .ctile{border-color:#14a3a84d}
 </style>
 <script>/* v549 BORRADOR: solo Máster. Para publicar a clientes: T27_PUB=true (no entra en reparto) */
-{const T27_PUB=false;const p=()=>document.documentElement.classList.toggle('t27h',document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||(T27_PUB&&!document.body.classList.contains('repa')))));p();addEventListener('arba-auth',p)}</script>
+{const T27_PUB=true;const p=()=>document.documentElement.classList.toggle('t27h',document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||(T27_PUB&&!window.ARBA_ESREPA()))));p();addEventListener('arba-auth',p)}</script>
 <script>/* v550 BORRADOR: pie del carrito compacto, solo Máster. Para clientes: CDET_PUB=true */
-{const CDET_PUB=false;const p=()=>document.body.classList.toggle('cdet',CDET_PUB||!!(window.ARBA_YO&&window.ARBA_YO()));p();addEventListener('arba-auth',p);const b=document.getElementById('qver'),f=document.getElementById('foot');b.addEventListener('click',()=>{const a=f.classList.toggle('qabre');b.setAttribute('aria-expanded',a);b.textContent=a?'Ocultar detalles ▴':'Ver IVA, entrega y anticipo ▾'})}</script>
+{const CDET_PUB=true;const p=()=>document.body.classList.toggle('cdet',(CDET_PUB&&!window.ARBA_ESREPA())||!!(window.ARBA_YO&&window.ARBA_YO()));p();addEventListener('arba-auth',p);const b=document.getElementById('qver'),f=document.getElementById('foot');b.addEventListener('click',()=>{const a=f.classList.toggle('qabre');b.setAttribute('aria-expanded',a);b.textContent=a?'Ocultar detalles ▴':'Ver IVA, entrega y anticipo ▾'})}</script>
 <script>
 /* v551 BORRADOR (solo Máster): ✨ buenas vibras. Cielo en el inicio con la tortilla de sol (5 am a 7 pm) o luna, 4 estrellas siempre juntas
    (siempre cuatro: no quitar ni agregar) y una frase al día; y un buen deseo al terminar el pedido (ARBA_VIBRA).
    Sin promesas de dinero ni suerte: solo buenos deseos. Para publicar: VIB_PUB=true (y traducir las frases en i18n-en.js). */
 (function(){
-const VIB_PUB=false,on=()=>(VIB_PUB&&!document.body.classList.contains('repa'))||!!(window.ARBA_YO&&window.ARBA_YO());
+const VIB_PUB=true,on=()=>(VIB_PUB&&!window.ARBA_ESREPA())||!!(window.ARBA_YO&&window.ARBA_YO());
 const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Hoy es un buen día para empezar','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
 const DE=['Que se te multiplique lo que haces con tanto esfuerzo.','Que lo disfrutes mucho y que nunca falte en tu mesa.','Que te vaya muy bien hoy. Aquí estamos para lo que ocupes.','Con tu compra ayudas a una familia chihuahuense.'];
 const est=(x,y,z,d)=>`<path class="vs" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${z})" d="M0-10C1-2.6 2.6-1 10 0C2.6 1 1 2.6 0 10C-1 2.6-2.6 1-10 0C-2.6-1-1-2.6 0-10Z"/>`;
