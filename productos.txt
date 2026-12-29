@@ -113,7 +113,7 @@ presentación: 1 bolsa de buñuelos caseros + 1 paquete sabor mantequilla + 1 de
 etiqueta: Ahorras 6 pesos
 foto: bunuelos-bolsa
 dibujo: tortilla
-descripción: Para el antojo del fin de semana: 1 bolsa con 10 buñuelos caseros listos, 1 paquete de tortillas sabor mantequilla y 1 de tortillas de harina (de 10 piezas cada uno). Por separado cuesta 161 pesos; en surtido pagas 155 pesos. Tortillería Los 2 Carnales.
+descripción: Para el antojo: 1 bolsa con 10 buñuelos caseros listos, 1 paquete de tortillas sabor mantequilla y 1 de tortillas de harina (de 10 piezas cada uno). Por separado cuesta 161 pesos; en surtido pagas 155 pesos. Tortillería Los 2 Carnales.
 
 Surtido Familiar
 id: k9
@@ -125,7 +125,7 @@ presentación: 1 paquete de tortilla grande + 1 de harina + 1 sabor mantequilla 
 etiqueta: Ahorras 20 pesos
 foto: tortilla-mantequilla
 dibujo: tortilla
-descripción: Para la comida del domingo: 1 paquete de tortilla grande, 1 de tortillas de harina y 1 sabor mantequilla, más 2 bolsas de frijol cocido de 800 g. Por separado cuesta 131 pesos; en surtido pagas 111 pesos. Tortillería Los 2 Carnales.
+descripción: Para comer en familia: 1 paquete de tortilla grande, 1 de tortillas de harina y 1 sabor mantequilla, más 2 bolsas de frijol cocido de 800 g. Por separado cuesta 131 pesos; en surtido pagas 111 pesos. Tortillería Los 2 Carnales.
 
 Oferta 5 paquetes de tortilla para buñuelo grande
 id: k3
