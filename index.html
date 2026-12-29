@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='568'</script>
+<script>window.ARBA_APPV='569'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -16,6 +16,8 @@ window.ARBA_SURTHOY=function(f){var P=['k4','k5','k2','k6','k7','k8','k9'],n=Mat
 /* v567: en días de cierre los surtidos (k4 a k9) se ven pero no se pueden pedir. Regresa la fecha en que vuelve la promoción, o null si está abierto */
 window.ARBA_PCIE=function(f){var C=window.ARBA_CIERRES?window.ARBA_CIERRES():[],y=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},c=function(d){var v=y(d);return C.some(function(x){return v>=x.desde&&v<=(x.hasta||x.desde)})},d=new Date(f||Date.now()),i=0;if(!c(d))return null;while(c(d)&&i++<60)d.setDate(d.getDate()+1);return d.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]};
 window.ARBA_PNO=function(k){var v=/^k[4-9](:|$)/.test(k)&&!window.ARBA_YO()&&window.ARBA_PCIE();return v?'🔒 Hoy estamos cerrados. La promoción vuelve el '+v+'.':''};
+/* v569 BORRADOR: letrero de promoción a la vista (foto grande, qué trae, precio y Agregar) en vez de la tarjeta que se voltea. Para publicar: LET_PUB=true */
+window.ARBA_LET=function(){var LET_PUB=false;return LET_PUB||window.ARBA_YO()};
 window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){return false}};</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
@@ -1766,7 +1768,7 @@ function repPinta(ver){const box=$('#rep');if(!box)return;const u=ver&&repUlt();
   box.innerHTML=`<div class="rt">🔁</div><div class="rx"><b>¿Lo mismo de la vez pasada?</b><span>${esc(nom)}</span><small>${n} artículo${n>1?'s':''} · aprox. ${fmt(Math.round(tot*100)/100)} · ${d<1?'hoy':d===1?'hace 1 día':'hace '+d+' días'}</small></div><button class="add" data-repetir="0">Repetir pedido</button>`+
    (H.length?`<button type="button" class="rmas" data-rephist>Ver mis otros pedidos (${H.length})</button><div class="rhl" hidden>${H.map((u,i)=>`<div class="rhi"><div><span>${esc(repNom(u))}</span><small>aprox. ${fmt(Math.round(repTot(u)*100)/100)} · ${repHace(u.f)}</small></div><button type="button" data-repetir="${i+1}">Repetir</button></div>`).join('')}</div>`:'');box.hidden=false}
 document.addEventListener('click',e=>{const pm=e.target.closest('[data-pmas]');if(pm){const r=pm.closest('section').querySelector('.prow');r.scrollBy({left:r.clientWidth*.8,behavior:'smooth'})}});
-function renderOfes(){const box=$('#ofes');if(!box)return;const L=inicio&&!q?P.filter(esOfe).sort((a,b)=>ofePct(b)-ofePct(a)).slice(0,10):[];box.hidden=!L.length;if(!L.length)return;
+function renderOfes(){const box=$('#ofes');if(!box)return;const L=inicio&&!q?P.filter(p=>esOfe(p)&&!(window.ARBA_LET()&&/^k[4-9]$/.test(p.id)))/* v569: los surtidos ya salen en el letrero */.sort((a,b)=>ofePct(b)-ofePct(a)).slice(0,10):[];box.hidden=!L.length;if(!L.length)return;
   $('#orow').innerHTML=L.map(p=>{const m=minPr(p);return `<button class="pcard" data-open="${p.id}"><div class="pim">${pic(p)}<span class="pchip">${ofePct(p)>=3?'-'+ofePct(p)+'%':(p.tag||'🔥 Oferta')}</span><span class="pprice">${ofeOn(p)?`<s>${fmt(p.an)}</s>`:''}${p.v?'<small>desde </small>':''}${fmt(m)}</span></div><b>${p.n}</b><span class="pu">${p.oh?'Hasta el '+new Date(p.oh+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · ':''}${p.u}</span></button>`}).join('');tfBot($('#orow'))}
 function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const ver=inicio&&!q;box.hidden=!ver;if(!ver)return;
   const pri=p=>p.tag?0:p.cat==='Combos'?1:(p.my||(p.v&&p.v.some(o=>o.my)))?2:3;
@@ -4709,7 +4711,7 @@ aplica(ld());
 /* Inglés: traduce lo que ve el cliente. Los datos (y el mensaje de WhatsApp para el dueño) siguen en español. */
 if(ld().i==='en'){
   document.documentElement.lang='en';
-  const sc=document.createElement('script');sc.src='i18n-en.js?v=23';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
+  const sc=document.createElement('script');sc.src='i18n-en.js?v=24';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
 }
 function ingles(){const E=window.ARBA_EN,P=window.ARBA_T.P,NM=Object.assign({},E.D,E.CAT),ENX={};
   const ES=/[A-Za-zÁÉÍÓÚáéíóúñÑüÜ]+/g;
@@ -9903,7 +9905,9 @@ const toca=()=>{const f=new Date(),viva=f<new Date(2027,0,1);if(!PROM_PUB&&!duen
  return (id==='k2'&&f<new Date(2027,0,1)&&arma(K3))||arma(x)||arma(SEM.find(y=>y.id==='k2'))};
 const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const pinta=()=>{const A=window.ARBA_T,q=toca();w.hidden=!q;if(!q)return;const nv=PROM_PUB||dueno(),dd=DN[(new Date().getDay()+otro)%7],fc=new Date();fc.setDate(fc.getDate()+otro);const ce=nv&&window.ARBA_PCIE(fc);
- const h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh'+(ce?' pcie" data-pcie="'+ce+'"':'" data-open="'+q.id+'"')+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>'+(ce?'🔒 Hoy cerrado':'🏷️ '+(nv?(/^k[4-9]$/.test(q.id)?'Solo este ':'Promoción del ')+dd:'Promoción de hoy'))+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+'<br>'+(ce?'Vuelve el '+ce:q.m):q.m+' · Ver oferta →')+'</small></span></button></div>'+(dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(PROM_PUB?'':' <i>🙈 Borrador</i>')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'');
+ const du=dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(window.ARBA_LET()&&!/LET_PUB=true/.test(window.ARBA_LET)?' <i>🙈 Borrador</i>':'')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'';
+ const abrir='data-open="'+q.id+'"'+(q.c?' data-sc="'+q.c+'"':''),k49=/^k[4-9]$/.test(q.id);
+ const h=nv&&window.ARBA_LET()?'<div class="nx'+(ce?' nxc':'')+'"><button type="button" class="nxf'+(ce?' pcie" data-pcie="'+ce+'"':'" '+abrir)+' aria-label="'+q.t+'">'+A.pic(q.p,q.vi)+'<span class="nxd">'+(ce?'🔒 Hoy cerrado':'🏷️ '+(k49?(otro?'Solo este ':'Solo hoy '):'Promoción del ')+dd)+'</span><span class="nxa">Ahorras '+A.fmt(r2(q.an-q.pr))+'</span></button><div class="nxt"><h3>'+q.t+'</h3><p>'+(q.p.u||q.m)+'</p><div class="nxp"><b>'+A.fmt(q.pr)+'</b><s>'+A.fmt(q.an)+'</s></div>'+(ce?'<button type="button" class="nxb pcie" data-pcie="'+ce+'">Vuelve el '+ce+'</button>':q.p.v||q.c?'<button type="button" class="nxb" '+abrir+'>Escoger</button>':'<button type="button" class="nxb" data-add="'+q.id+'">+ Agregar</button>')+'</div></div>'+du:'<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh'+(ce?' pcie" data-pcie="'+ce+'"':'" data-open="'+q.id+'"')+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>'+(ce?'🔒 Hoy cerrado':'🏷️ '+(nv?(/^k[4-9]$/.test(q.id)?'Solo este ':'Promoción del ')+dd:'Promoción de hoy'))+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+'<br>'+(ce?'Vuelve el '+ce:q.m):q.m+' · Ver oferta →')+'</small></span></button></div>'+du;
  if(h!==ult){const ab=w.classList.contains('on')&&ult;ult=h;w.innerHTML=h;ver(!!ab)}};
 /* v540: al tocarla se voltea y a los 7 segundos se tapa sola para poder abrirla otra vez */
 let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.querySelector('.front'),b=w.querySelector('.pdh');if(a)a.inert=on;if(b)b.inert=!on;if(on)tm=setTimeout(()=>ver(false),7000)};
@@ -10152,6 +10156,20 @@ window.ARBA_VIBRA=()=>{if(!on()||rep())return '';css1();return `<div class="vfin
 setTimeout(pon,300);setInterval(pon,60000);addEventListener('arba-auth',()=>setTimeout(pon,200))})();
 </script>
 <style>/* v561: aire entre la promoción, el aviso del 5% y el reloj */body.tfirst .sorp+.reab,body.tfirst .sorp+#anioR{margin-top:12px!important}/* v560 */#grid .price .pan{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;line-height:1.2}#grid .price .pan s{font:500 12px/1.2 Poppins,sans-serif!important;color:#9fb0c6!important;margin:0!important;white-space:nowrap}html.claro #grid .price .pan s{color:#5b6675!important}#grid .price .pan .ofp{font:700 11px/1.35 Poppins,sans-serif!important;margin:0!important;padding:1px 7px!important;border-radius:99px;white-space:nowrap}body.v3 #grid .price .pan{gap:3px 4px}body.v3 #grid .price .pan s{font-size:10.5px!important}body.v3 #grid .price .pan .ofp{font-size:9.5px!important;padding:1px 5px!important}</style>
+<style>/* v569: letrero a la vista */
+.sorp .nx{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#0f5e4a,#0a3a30);border:1.5px solid var(--oro,#f4b400);color:#fff;text-align:left;box-sizing:border-box}
+.sorp .nxf{position:relative;display:block;width:100%;height:172px;padding:0;margin:0;border:0;background:#0f5e4a;cursor:pointer;overflow:hidden}
+.sorp .nxf img,.sorp .nxf svg{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block;border-radius:0}
+.sorp .nxf:after{content:"";position:absolute;inset:60% 0 -1px;background:linear-gradient(transparent,#0e5443)}
+.sorp .nxd,.sorp .nxa{position:absolute;top:12px;font:800 13px/1.2 Poppins,sans-serif;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.sorp .nxd{left:12px;background:#6fe3e6;color:#06282b}.sorp .nxa{right:12px;background:#d32f2f;color:#fff}
+.sorp .nxt{padding:6px 16px 16px}.sorp .nxt h3{margin:0;font:800 21px/1.25 Poppins,sans-serif;color:#fff}
+.sorp .nxt p{margin:5px 0 10px;font:400 14px/1.45 Poppins,sans-serif;color:#d9efe6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sorp .nxp{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:12px}.sorp .nxp b{font:800 28px/1.1 Poppins,sans-serif;color:var(--oro,#f4b400)}.sorp .nxp s{font:500 15px Poppins,sans-serif;color:#c9ded6!important;opacity:1}
+.sorp .nxb{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:linear-gradient(#ffe08a,#f7c64a 45%,#e0a526);color:#1a1405;font:800 17px Poppins,sans-serif;cursor:pointer}
+.sorp .nxc img{filter:grayscale(.75)}.sorp .nxc .nxd{background:#d32f2f;color:#fff}.sorp .nxc .nxa{display:none}.sorp .nxc .nxb{background:#24493f;color:#d9efe6}
+@media(max-width:345px){.sorp .nxd,.sorp .nxa{font-size:11px;padding:6px 9px}}
+@media(min-width:760px){.sorp .nx{display:grid;grid-template-columns:44% 1fr}.sorp .nxf{height:260px}.sorp .nxf:after{display:none}.sorp .nxt{padding:22px 26px;align-self:center}.sorp .nxb{max-width:320px}}</style>
 <style>/* v562 */.sorpv{display:block;width:100%;margin-top:6px;background:none;border:0;color:#6fe3e6;font:600 13px Poppins,sans-serif;min-height:36px;cursor:pointer}.sorpv i{font-style:normal;font-size:10px;font-weight:700;background:#7c3aed;color:#fff;border-radius:99px;padding:1px 7px}html.claro .sorpv{color:#0b6f75}</style>
 </body>
 </html>
