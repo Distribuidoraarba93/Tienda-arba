@@ -44,7 +44,7 @@ foto: tortilla-burrito
 dibujo: tortilla
 descripción: Todo lo que necesita tu burrería o lonchera: 10 paquetes de tortillas de harina para burrito Los 2 Carnales (todas del mismo tamaño), una caja de polipapel grado alimenticio 30x30 de 5 kg y 1 kg de bolsa camiseta mediana. Por separado cuesta 684 pesos con 95 centavos; en combo pagas 639 pesos.
 
-Combo Navideño 🎄
+Combo Buñuelero ✨
 id: k2
 iva: 0
 antes: 106
@@ -52,7 +52,7 @@ presentación: 2 paquetes de tortilla para buñuelo grande + 1 frijol cocido 800
 etiqueta: Ahorras hasta 17 pesos
 foto: tortilla-bunuelo-paquetes
 dibujo: tortilla
-descripción: Todo para la cena navideña: 2 paquetes de 10 tortillas para buñuelo grande (25 cm), una bolsa de frijol cocido de 800 g y un paquete de 10 tortillas de harina. Escoge si quieres las tortillas normales o sabor mantequilla. Por separado cuesta 106 pesos (107 con mantequilla); en combo pagas solo 90 pesos. Tortillería Los 2 Carnales.
+descripción: Todo para hacer buñuelos y acompañar la cena: 2 paquetes de 10 tortillas para buñuelo grande (25 cm), una bolsa de frijol cocido de 800 g y un paquete de 10 tortillas de harina. Escoge si quieres las tortillas normales o sabor mantequilla. Por separado cuesta 106 pesos (107 con mantequilla); en combo pagas solo 90 pesos. Tortillería Los 2 Carnales.
 opción: Con tortillas normales | 90 pesos
 opción: Con tortillas sabor mantequilla | 90 pesos
 
@@ -2761,6 +2761,7 @@ opción: Grande · rinde 8 personas | 180 pesos
 
 Arreglo Navideño 🎄
 id: r2
+oculto: sí
 precio: 170 pesos
 presentación: Caja de regalo con moño
 etiqueta: Navidad
