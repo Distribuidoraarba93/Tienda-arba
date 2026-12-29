@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='565'</script>
+<script>window.ARBA_APPV='566'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -4705,7 +4705,7 @@ aplica(ld());
 /* Inglés: traduce lo que ve el cliente. Los datos (y el mensaje de WhatsApp para el dueño) siguen en español. */
 if(ld().i==='en'){
   document.documentElement.lang='en';
-  const sc=document.createElement('script');sc.src='i18n-en.js?v=21';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
+  const sc=document.createElement('script');sc.src='i18n-en.js?v=22';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
 }
 function ingles(){const E=window.ARBA_EN,P=window.ARBA_T.P,NM=Object.assign({},E.D,E.CAT),ENX={};
   const ES=/[A-Za-zÁÉÍÓÚáéíóúñÑüÜ]+/g;
@@ -9899,7 +9899,7 @@ const toca=()=>{const f=new Date(),viva=f<new Date(2027,0,1);if(!PROM_PUB&&!duen
  return (id==='k2'&&f<new Date(2027,0,1)&&arma(K3))||arma(x)||arma(SEM.find(y=>y.id==='k2'))};
 const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const pinta=()=>{const A=window.ARBA_T,q=toca();w.hidden=!q;if(!q)return;const nv=PROM_PUB||dueno(),dd=DN[(new Date().getDay()+otro)%7];
- const h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh" data-open="'+q.id+'"'+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>🏷️ '+(nv?'Promoción del '+dd+(/^k[4-9]$/.test(q.id)?' · solo ese día':''):'Promoción de hoy')+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+' · '+q.m:q.m+' · Ver oferta →')+'</small></span></button></div>'+(dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(PROM_PUB?'':' <i>🙈 Borrador</i>')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'');
+ const h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh" data-open="'+q.id+'"'+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>🏷️ '+(nv?(/^k[4-9]$/.test(q.id)?'Solo este ':'Promoción del ')+dd:'Promoción de hoy')+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+'<br>'+q.m:q.m+' · Ver oferta →')+'</small></span></button></div>'+(dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(PROM_PUB?'':' <i>🙈 Borrador</i>')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'');
  if(h!==ult){const ab=w.classList.contains('on')&&ult;ult=h;w.innerHTML=h;ver(!!ab)}};
 /* v540: al tocarla se voltea y a los 7 segundos se tapa sola para poder abrirla otra vez */
 let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.querySelector('.front'),b=w.querySelector('.pdh');if(a)a.inert=on;if(b)b.inert=!on;if(on)tm=setTimeout(()=>ver(false),7000)};
