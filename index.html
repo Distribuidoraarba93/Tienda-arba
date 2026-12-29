@@ -2,10 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='545'</script>
+<script>window.ARBA_APPV='546'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
+window.ARBA_NAVI=(h=>h.getMonth()===11&&h.getDate()<=25)(new Date());/* v546: temporada navideña, 1 al 25 de dic; lo navideño se quita y vuelve solo */
 window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){return false}};</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
@@ -1254,7 +1255,7 @@ body.jumpmode #ofes:not(.open),body.jumpmode #promos:not(.open){display:none!imp
     <button class="slide s8" data-cat="Tortillas" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Temporada navideña</span><h2>¡Que no se roben<br><span>tu Navidad!</span></h2><p>Pide tus tortillas a tiempo para la cena. Se preparan al momento con un día de anticipación.</p><span class="pill">Pedir tortillas →</span></div></button>
     <button class="slide s9" data-open="r2" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎁 Regalos con sabor</span><h2>¿Ya tienes tus<br><span>regalos?</span></h2><p>Llévate el Arreglo Navideño de Los 2 Carnales antes de que se acaben.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
     <button class="slide s4" data-cat="Tortillas" data-sintema="navidad"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🔥 Recién hechas</span><h2>Tortillería<br><span>Los 2 Carnales</span></h2><p>Tortillas de harina desde taco hasta montado jumbo.</p><span class="pill">Ver tortillas →</span></div></button>
-    <button class="slide s5" data-open="r2" data-sintema="navidad"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Edición Navidad</span><h2>Arreglo<br><span>Navideño</span></h2><p>Pay casero, buñuelos, Kisses y pretzels con chocolate en caja de regalo.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
+    <button class="slide s5" data-open="r2" hidden data-fuera><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#b3261e">🎄 Edición Navidad</span><h2>Arreglo<br><span>Navideño</span></h2><p>Pay casero, buñuelos, Kisses y pretzels con chocolate en caja de regalo.</p><span class="pill">Lo quiero · 170 pesos</span></div></button>
     <button class="slide s1" type="button" data-igualar><div><h2>Si no te lo mejoramos,<br><span>te lo igualamos</span></h2><p>¿Tienes un mejor precio? Enséñanoslo con confianza.</p><span class="pill">Mándanos tu ticket →</span></div><img class="round" src="img/logo.webp?v=2" alt=""></button>
     <button class="slide s6" data-calc hidden data-fuera><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#0b6b35">🎉 Posadas, bodas y fiestas</span><h2>¿Cuántas tortillas<br><span>necesito?</span></h2><p>Dinos cuántos invitados y qué vas a servir. Te decimos cuántos paquetes y cuánto sale.</p><span class="pill">🧮 Calcular</span></div><svg class="fiesta" viewBox="0 0 200 240" aria-hidden="true">
 <path d="M0 18 Q100 48 200 18" stroke="#f4b400" stroke-width="2" fill="none"/>
@@ -1266,7 +1267,7 @@ body.jumpmode #ofes:not(.open),body.jumpmode #promos:not(.open){display:none!imp
 <text x="104" y="128" text-anchor="middle" font-size="46">🌮</text><text x="44" y="112" font-size="30">🎉</text><text x="150" y="104" font-size="28">🎊</text>
 <g><rect x="30" y="72" width="7" height="7" fill="#f4b400" transform="rotate(20 33 75)"/><rect x="172" y="132" width="7" height="7" fill="#7ed957" transform="rotate(-25 175 135)"/><rect x="20" y="150" width="6" height="6" fill="#ec4899" transform="rotate(35 23 153)"/><rect x="180" y="70" width="6" height="6" fill="#38bdf8" transform="rotate(10 183 73)"/><circle cx="160" cy="150" r="3.5" fill="#f4b400"/><circle cx="40" cy="190" r="3" fill="#7ed957"/><circle cx="178" cy="200" r="3" fill="#e53935"/></g>
 </svg></button>
-    <button class="slide s2" data-open="k2"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip">Ahorras hasta 17 pesos</span><h2>Combo<br><span>Navideño 🎄</span></h2><p>Buñuelo grande, frijol y tortillas. Solo 90 pesos.</p><span class="pill">Ver combo →</span></div></button>
+    <button class="slide s2" data-open="k2" data-tema="navidad" hidden><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip">Ahorras hasta 17 pesos</span><h2>Combo<br><span>Navideño 🎄</span></h2><p>Buñuelo grande, frijol y tortillas. Solo 90 pesos.</p><span class="pill">Ver combo →</span></div></button>
     <button class="slide s3" data-cat="Tortillas" hidden data-fuera><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><h2>Sabor<br><span>mantequilla</span></h2><p>Tortillas de harina Los 2 Carnales, recién hechas.</p><span class="pill">Ver tortillas →</span></div></button>
     <a class="slide s7" href="https://wa.me/526141077999?text=Hola%2C%20me%20interesa%20el%20servicio%20para%20negocios%20de%20Distribuidora%20ARBA.%20Mi%20negocio%20es%3A%20" target="_blank" rel="noopener"><div><img class="sello2c" src="img/logo-2c.webp" alt="Los 2 Carnales"><span class="chip" style="background:#1d4ed8">🤝 Servicio para negocios</span><h2>Soluciones para<br><span>tu negocio</span></h2><p>Abastecemos maquiladoras, restaurantes, puestos de comida y tiendas. Además, elaboramos tortillas con tu propia marca.</p><span class="pill">Solicitar información →</span></div><svg class="fiesta negocios" viewBox="0 0 240 274" aria-hidden="true" font-family="Poppins,sans-serif" font-weight="700">
 <g transform="translate(6 6)"><rect width="108" height="108" rx="14" fill="#ffffff10" stroke="#ffffff22"/>
@@ -1752,7 +1753,7 @@ function renderOfes(){const box=$('#ofes');if(!box)return;const L=inicio&&!q?P.f
 function renderPromos(){renderOfes();const box=$('#promos');if(!box)return;const ver=inicio&&!q;box.hidden=!ver;if(!ver)return;
   const pri=p=>p.tag?0:p.cat==='Combos'?1:(p.my||(p.v&&p.v.some(o=>o.my)))?2:3;
   /* Los que el dueño quiere vender más van primero (con su opción y precio exactos) */
-  const CASA0=[['t4',0,'🌮 Para tus tacos'],['t5',0,'⭐ Montado jumbo'],['t3',1,'🎄 Para buñuelos']];
+  const CASA0=[['t4',0,'🌮 Para tus tacos'],['t5',0,'⭐ Montado jumbo'],['t3',1,'✨ Para buñuelos']];
   /* En diciembre el buñuelo va primero */
   const CASA=new Date().getMonth()===11?[CASA0[2],CASA0[0],CASA0[1]]:CASA0;
   const C2=CASA.map(([id,vi,ch])=>{const p=P.find(x=>x.id===id);return p&&!agot(p.id)&&!agot(id+':'+vi)?{p,vi,ch}:null}).filter(Boolean);
@@ -2833,7 +2834,7 @@ window.ARBA_T={setCart:o=>{cart={...o};save();renderCart()},ivaDe,pedN,sin666,$,
     if(m===8)  return ['patrio','¡Viva México! 🇲🇽'];
     if(m===9)  return ['hojas','¡Llegó el otoño! 🍂'];
     if(m===10) return d<=5?['cempasuchil','Día de Muertos 🌼']:['nieve','Ya llegó el frío ❄️'];
-    return ['nieve','¡Felices fiestas! 🎄'];
+    return d>25?['confeti','¡Ya viene el Año Nuevo! 🎆']:['nieve','¡Felices fiestas! 🎄'];
   }
   // Días especiales: tienen prioridad sobre el efecto del mes
   function nth(month,weekday,k){const f=new Date(now.getFullYear(),month,1);return 1+((7+weekday-f.getDay())%7)+7*(k-1)}
@@ -4372,7 +4373,7 @@ window.addEventListener('arba-auth',iniciar);window.addEventListener('arba-fb',i
 const {$,P,WHATS,minPr,fmt,pic,norm,add,toast,openModal,estAbrir}=window.ARBA_T;
 const M=$('#abM'),Q=$('#abQ'),I=$('#abI'),AB=$('#ab');
 const WA=(t,l)=>`<a href="https://wa.me/${WHATS}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${l||'Escríbenos por WhatsApp 💬'}</a>`;
-const RAPIDAS=['🎄 Arreglo Navideño','🧮 Calcular para fiesta','🫓 Tortillas','💰 Mayoreo','🚚 Entregas','💳 Formas de pago','🛒 ¿Cómo pido?','💲 Costo de envío','🕒 Horario','📍 Mi pedido','👤 Hablar con alguien'];
+const RAPIDAS=[...(window.ARBA_NAVI?['🎄 Arreglo Navideño']:[]),'🧮 Calcular para fiesta','🫓 Tortillas','💰 Mayoreo','🚚 Entregas','💳 Formas de pago','🛒 ¿Cómo pido?','💲 Costo de envío','🕒 Horario','📍 Mi pedido','👤 Hablar con alguien'];
 const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function burbuja(html,cl='bot'){const d=document.createElement('div');d.className='ab-b '+cl;d.innerHTML=html;M.appendChild(d);M.scrollTop=M.scrollHeight;return d}
 function rapidas(l){Q.innerHTML=(l||RAPIDAS).map(t=>`<button type="button" data-abq="${esc2(t)}">${esc2(t)}</button>`).join('')}
@@ -4495,8 +4496,8 @@ const TEMAS=[
  {id:'navidad',de:[12,1],a:[12,23],fx:'nieve',   msg:'🎄 ¡Felices fiestas! Te desea Distribuidora ARBA', col:'#ef4444'},
  {id:'navidad',de:[12,24],a:[12,24],fx:'nieve',  msg:'⭐ ¡Feliz Nochebuena! Que la pases en familia', col:'#ef4444'},
  {id:'navidad',de:[12,25],a:[12,25],fx:'nieve',  msg:'🎄 ¡Feliz Navidad de parte de Distribuidora ARBA!', col:'#ef4444'},
- {id:'navidad',de:[12,26],a:[12,30],fx:'nieve',  msg:'🎄 ¡Felices fiestas y próspero Año Nuevo!', col:'#ef4444'},
- {id:'navidad',de:[12,31],a:[12,31],fx:'confeti',msg:'🥂 ¡Feliz fin de año! Gracias por estar con nosotros', col:'#f4b400'},
+ {id:'anio',   de:[12,26],a:[12,30],fx:'confeti',msg:'🎆 ¡Ya viene el Año Nuevo! Gracias por tu preferencia', col:'#f4b400'},
+ {id:'anio',   de:[12,31],a:[12,31],fx:'confeti',msg:'🥂 ¡Feliz fin de año! Gracias por estar con nosotros', col:'#f4b400'},
 ];
 const q=new URLSearchParams(location.search).get('tema');
 const hoy=new Date(),md=(hoy.getMonth()+1)*100+hoy.getDate();
@@ -4545,11 +4546,11 @@ const CLIPS=[
  {v:'clips/taco.mp4?v=2',img:'clips/taco.jpg?v=3',imgFija:true,t:'Tortillas para taco 🌮',d:'Chiquitas, suavecitas y del tamaño perfecto para tus tacos. Hechas con amor por Los 2 Carnales 💛',p:'t4',n:'Taco'},
  {v:'clips/montado.mp4?v=3',img:'clips/montado.jpg?v=2',t:'Tortillas para montado',d:'Tres presentaciones: chico de 28 a 30 cm (5.50 pesos), jumbo de 35 a 38 cm (8 pesos) y jumbo chico de 28 a 30 cm, más gruesa (8 pesos). Hechas con amor por Los 2 Carnales 💛',p:'t5',n:'Montado'},
  {v:'clips/integrales.mp4?v=2',img:'clips/integrales.jpg?v=2',t:'Tortillas integrales',d:'De la masa a tu mesa. Hechas con amor por Los 2 Carnales 💛',p:'t7',n:'Integrales'},
- {v:'clips/bunuelos.mp4?v=3',img:'clips/bunuelos.jpg?v=2',sinNav:true,t:'Buñuelos caseros 🎄',d:'Crujientes, con azúcar y listos para tu cena navideña. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:'Buñuelos'},
+ {v:'clips/bunuelos.mp4?v=3',img:'clips/bunuelos.jpg?v=2',sinNav:true,t:'Buñuelos caseros ✨',d:'Crujientes, con azúcar y listos para disfrutar. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:'Buñuelos'},
  {v:'clips/quesibirrias.mp4',img:'clips/quesibirrias.jpg',t:'Tortillas para quesibirrias 🧀',d:'De harina, recién hechas, de 15 a 16 cm. Paquete de 10 a 20 pesos. Para tu negocio o tu casa. Hechas con amor por Los 2 Carnales 💛',p:'t9',n:'Quesibirrias',sinNav:true}
 ];
 /* v536 PUBLICADO: clip de la mesa de buñuelos. Se quita solo pasando el 7 de enero de 2027 (v537) */
-{const MESA_PUB=true,MESA_VIG=new Date()<new Date(2027,0,8);let yo=false;try{yo=!window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){}
+{const MESA_PUB=true,MESA_VIG=window.ARBA_NAVI;let yo=false;try{yo=!window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){}
 if(MESA_VIG&&(MESA_PUB||yo))CLIPS.splice(CLIPS.findIndex(c=>c.p==='r3')+1,0,{v:'clips/bunuelos-mesa.mp4',img:'clips/bunuelos-mesa.jpg',sinNav:true,t:'Buñuelos para tu Navidad 🎄'+(MESA_PUB?'':' · BORRADOR'),d:'Ya listos, en bolsa con moño. Bolsa con 10 piezas a 110 pesos. Hechos con amor por Los 2 Carnales 💛',p:'r3',n:MESA_PUB?'Navidad':'BORRADOR'})}
 if(window.ARBA_TEMA==='navidad')CLIPS.forEach(c=>{if(c.sinNav)return;c.v=c.v.replace('.mp4','-nav.mp4');if(!c.imgFija)c.img=c.img.replace('.jpg','-nav.jpg')});/* imgFija: el círculo usa la foto normal (la navideña de taco solo mostraba el logo) */
 const L=$('#clvL'),V=$('#clv');
@@ -9511,7 +9512,7 @@ function comboHTML(){const t=T();
   <button type="button" class="madd" data-mcbadd>🛒 Agregar mi combo</button></div>`}
 
 /* ---- Banners de productos nuevos ---- */
-function bannersHTML(){const t=T();const L=t.P.filter(p=>p.img&&!ago(p.id)&&p.tag&&/nuev|navid|temporada/i.test(p.tag)).slice(0,5);
+function bannersHTML(){const t=T();const L=t.P.filter(p=>p.img&&!ago(p.id)&&p.tag&&(window.ARBA_NAVI?/nuev|navid|temporada/i:/nuev/i).test(p.tag)).slice(0,5);
  if(!L.length)return '';
  return L.map(p=>`<button type="button" class="mban" data-open="${p.id}"><span class="ring"><b>NUEVO</b></span><h3>${esc(p.tag)}</h3><h4>${esc(p.n)}</h4><p>${esc((p.u||'').slice(0,70))}</p><img src="${img(p)}" alt="" loading="lazy"><span class="mbpr">${precioTxt(p)}</span></button>`).join('')}
 
@@ -9960,6 +9961,42 @@ window.ARBA_SURT=async()=>{const F=window.ARBA_FB,T=window.ARBA_T;
     const k=cat.find(x=>nm(nom(x))===nm(p))||'',id='n'+Date.now().toString(36),n=JSON.stringify({c,f,k,d:k?nom(k):p,q});b.disabled=true;
     try{await F.docMerge('dueno','surt',{N:{[id]:n}});D.N[id]=n;calcula();pinta();$('#suNP').value='';$('#suNQ').value='';T.toast('✍️ Anotado')}catch(er){T.toast('⚠️ No se guardó. Revisa tu internet.')}b.disabled=false});
   pinta()};
+})();
+</script>
+<script>
+/* v546: 🎆 Reloj de Año Nuevo con el 2027 de tortilla (hora de Chihuahua fija, UTC-6). BORRADOR: solo Máster o ?menuprueba=1. Para publicar: ANIO_PUB=true.
+   Va donde estaba el reloj de Navidad. Hasta el 31 cuenta los días; del 1 al 3 de enero felicita; el 4 se quita solo. Fechas del aviso de Arturo (28 dic). */
+(function(){
+const ANIO_PUB=true;
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},yo=()=>!!(window.ARBA_YO&&window.ARBA_YO());
+const puede=()=>ANIO_PUB||yo()||LS('arba-menuprueba')==='1';
+const A=s=>Date.parse(s+'-06:00'),META=A('2027-01-01T00:00:00'),INI=A('2026-12-28T00:00:00'),FIN=A('2027-01-04T00:00:00'),LIM=A('2026-12-29T17:00:00'),ABRE=A('2027-01-03T00:00:00');
+const fue=(x,y,r,c,n)=>{let s='';for(let i=0;i<n;i++){const a=i/n*6.283,l=r*(i%2?1:.68);s+=`<line x1="${(x+Math.cos(a)*r*.25).toFixed(1)}" y1="${(y+Math.sin(a)*r*.25).toFixed(1)}" x2="${(x+Math.cos(a)*l).toFixed(1)}" y2="${(y+Math.sin(a)*l).toFixed(1)}"/>`}return `<g stroke="${c}" stroke-width="1.6" stroke-linecap="round" style="transform-origin:${x}px ${y}px">${s}</g>`};
+const css=`#anioR{position:relative;overflow:hidden;box-sizing:border-box;width:calc(100% - 2*max(3vw,12px));max-width:1240px;margin:0 auto 14px;padding:14px 14px 14px;border-radius:18px;border:1.5px solid #f2c14e;background:radial-gradient(circle at 50% 20%,#17305c,#0a1429 70%);color:#fff;font-family:Poppins,sans-serif;text-align:center}
+#anioR>*{position:relative}#anioR svg{position:absolute;top:0;width:110px;height:110px;opacity:.9}#anioR svg.i{left:0}#anioR svg.d{right:0;transform:scaleX(-1)}
+#anioR svg g{animation:anF 2.8s ease-out infinite}#anioR svg g:nth-child(2){animation-delay:1.1s}@keyframes anF{0%{transform:scale(.25);opacity:0}35%{transform:scale(1);opacity:1}75%{opacity:.85}100%{transform:scale(1.06);opacity:0}}
+#anioR .at{font-weight:800;font-size:14px;letter-spacing:.5px}#anioR .at small{display:inline-block;margin-left:6px;font-size:10px;background:#7c3aed;border-radius:99px;padding:2px 8px;letter-spacing:0}
+#anioR .an{display:flex;justify-content:center;align-items:center;height:78px;margin:4px 0 6px}#anioR .an b{font:400 74px/78px Anton,Poppins,sans-serif;background:linear-gradient(180deg,#fff3c4 15%,#f2c14e 48%,#c98f26 64%,#ffe08a 88%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:3px}
+#anioR .an img{width:68px;height:68px;margin:0 6px 0 3px;filter:drop-shadow(0 0 8px #ffcf6a99)}
+#anioR .ac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:0 auto}#anioR .ac div{background:#ffffff14;border:1px solid #f2c14e77;border-radius:12px;padding:6px 0 5px}
+#anioR .ac b{display:block;font-size:22px;font-weight:800;line-height:1.15;color:#f7cf6b;font-variant-numeric:tabular-nums}#anioR .ac span{font-size:10px;font-weight:600}
+#anioR .am{font-size:13px;font-weight:600;line-height:1.4;margin:9px auto 0;max-width:560px;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){#anioR svg g{animation:none}}
+body.encat #anioR,body.repa:not(.rtienda) #anioR,body:has(#repaW):not(.rtienda) #anioR{display:none!important}`;
+let TM=0,ES=0;const q=id=>document.getElementById(id),set=(id,v)=>{const e=q(id);if(e&&e.dataset.v!==String(v)){e.dataset.v=v;e.textContent=v}},z=v=>String(v).padStart(2,'0');
+function pon(){const n=Date.now();let w=q('anioR');if(!puede()||n<INI||n>=FIN){if(w)w.remove();clearInterval(TM);TM=0;return}
+ const h=q('hist'),pr=document.querySelector('section.promo'),top=document.body.classList.contains('tfirst')?pr:h;if(!top||!top.parentNode)return;
+ if(!ES){ES=1;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+ if(!w){w=document.createElement('div');w.id='anioR';w.setAttribute('role','region');w.setAttribute('aria-label','Cuenta regresiva para Año Nuevo');
+  const sv=c=>`<svg class="${c}" viewBox="0 0 110 110" fill="none" aria-hidden="true">${c==='i'?fue(38,42,30,'#f2c14e',20)+fue(72,90,15,'#6fe3e6',16):fue(38,42,30,'#ff5a5a',20)+fue(72,90,15,'#6fe3e6',16)}</svg>`;
+  w.innerHTML=sv('i')+sv('d')+`<div class="at"><span id="anT"></span>${ANIO_PUB?'':'<small>🙈 BORRADOR</small>'}</div><div class="an" role="img" aria-label="2027"><b>2</b><img src="img/cero-tortilla.webp" alt="" width="68" height="68"><b>27</b></div><div class="ac" id="anC"><div><b id="anD"></b><span>días</span></div><div><b id="anH"></b><span>horas</span></div><div><b id="anM"></b><span>min</span></div><div><b id="anS"></b><span>seg</span></div></div><div class="am" id="anA"></div>`}
+ if(w.nextElementSibling!==top)top.parentNode.insertBefore(w,top);tic();if(!TM)TM=setInterval(tic,1000)}
+function tic(){const n=Date.now();if(!q('anioR')||n>=FIN){pon();return}
+ const s=Math.max(0,Math.ceil((META-n)/1000)),ya=n>=META;q('anC').hidden=ya;q('anC').style.display=ya?'none':'';
+ set('anT',ya?'🎆 ¡Feliz Año Nuevo!':'🎆 Ya viene el Año Nuevo');set('anD',Math.floor(s/86400));set('anH',z(Math.floor(s%86400/3600)));set('anM',z(Math.floor(s%3600/60)));set('anS',z(s%60));
+ set('anA',n<LIM?'🚚 Último reparto del año: miércoles 30. Pide antes de las 5 pm del martes 29.':n>=ABRE?'🎉 ¡Ya regresamos! Haz tu pedido hoy, las entregas empiezan el lunes 4 de enero.':'🔴 Cerrado del 31 de diciembre al 2 de enero. Regresamos: pedidos el domingo 3, entregas el lunes 4.')}
+if(document.readyState!=='loading')setTimeout(pon,450);else document.addEventListener('DOMContentLoaded',()=>setTimeout(pon,450));
+setTimeout(pon,2700);addEventListener('arba-auth',()=>setTimeout(pon,250));
 })();
 </script>
 </body>

@@ -66,7 +66,7 @@ precio: 120 pesos
 presentación: 5 paquetes de 10 tortillas para buñuelo grande (25 cm) · 24 pesos cada paquete
 foto: tortilla-bunuelo-paquetes
 dibujo: tortilla
-descripción: Oferta navideña: llévate 5 paquetes de 10 tortillas para buñuelo grande (25 cm aprox.) por 120 pesos, a 24 pesos cada paquete. Por separado cuestan 140 pesos. Delgaditas y listas para freír. Se hacen al momento: pídelas con un día de anticipación. Tortillería Los 2 Carnales.
+descripción: Oferta de fin de año: llévate 5 paquetes de 10 tortillas para buñuelo grande (25 cm aprox.) por 120 pesos, a 24 pesos cada paquete. Por separado cuestan 140 pesos. Delgaditas y listas para freír. Se hacen al momento: pídelas con un día de anticipación. Tortillería Los 2 Carnales.
 
 ==================== Tortillas ====================
 
@@ -2773,7 +2773,6 @@ Buñuelos caseros
 id: r3
 precio: 110 pesos
 presentación: Bolsa con 10 piezas
-etiqueta: Navidad
 foto: bunuelos-bolsa
 dibujo: tortilla
-descripción: Buñuelos caseros ya listos para comer, crujientes y con azúcar. Bolsa con 10 piezas y moño, ideales para la cena navideña o para regalar. Normalmente hay en existencia; si se acaban, se hacen sobre pedido con un día de anticipación. Hechos por Los 2 Carnales.
+descripción: Buñuelos caseros ya listos para comer, crujientes y con azúcar. Bolsa con 10 piezas y moño, ideales para la familia o para regalar. Normalmente hay en existencia; si se acaban, se hacen sobre pedido con un día de anticipación. Hechos por Los 2 Carnales.
