@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='566'</script>
+<script>window.ARBA_APPV='567'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -13,6 +13,9 @@ window.ARBA_ESREPA=function(){try{if(window.ARBA_VER==='cliente')return false;re
 window.ARBA_SURTHOY=function(f){var P=['k4','k5','k2','k6','k7','k8','k9'],n=Math.round((Date.UTC(f.getFullYear(),f.getMonth(),f.getDate())-Date.UTC(2026,11,28))/864e5),s=Math.floor(n/7);
  var sem=function(s){var L=P.slice(),x=(s*7919+20271)>>>0,i,j,t;for(i=6;i>0;i--){x=(x+0x6D2B79F5)>>>0;t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;j=((t^t>>>14)>>>0)%(i+1);t=L[i];L[i]=L[j];L[j]=t}return L};
  var L=sem(s);if(L[0]===sem(s-1)[6]){var t=L[0];L[0]=L[1];L[1]=t}return L[n-s*7]};
+/* v567: en días de cierre los surtidos (k4 a k9) se ven pero no se pueden pedir. Regresa la fecha en que vuelve la promoción, o null si está abierto */
+window.ARBA_PCIE=function(f){var C=window.ARBA_CIERRES?window.ARBA_CIERRES():[],y=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},c=function(d){var v=y(d);return C.some(function(x){return v>=x.desde&&v<=(x.hasta||x.desde)})},d=new Date(f||Date.now()),i=0;if(!c(d))return null;while(c(d)&&i++<60)d.setDate(d.getDate()+1);return d.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]};
+window.ARBA_PNO=function(k){var v=/^k[4-9](:|$)/.test(k)&&!window.ARBA_YO()&&window.ARBA_PCIE();return v?'🔒 Hoy estamos cerrados. La promoción vuelve el '+v+'.':''};
 window.ARBA_YO=function(){try{return !window.ARBA_VER&&localStorage.getItem('arba-modo')==='dueno'}catch(e){return false}};</script>
 <script>/* App de dueño: nunca abrir el panel solo al arrancar; se abre con el botón "Panel" */
 (function(){try{var q=new URLSearchParams(location.search),d=q.get('dueno')==='1'||q.get('app')==='dueno'||localStorage.getItem('arba-modo')==='dueno';if(d&&location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();</script>
@@ -1215,6 +1218,7 @@ body.jumpmode #ofes:not(.open),body.jumpmode #promos:not(.open){display:none!imp
 <style>/* v529 BORRADOR (solo Máster): tarjeta sorpresa con la oferta del día; al tocarla se voltea */
 .sorp{margin:14px max(3vw,12px) 6px;max-width:1240px;margin-left:auto;margin-right:auto;perspective:1000px;overflow:hidden;width:auto;box-sizing:border-box}
 .sorp .cd{position:relative;min-height:150px;transition:transform .6s;transform-style:preserve-3d}
+.sorp .pcie img{filter:grayscale(.75)}.sorp .pcie em{color:#ff9d94}
 .sorp.on .cd{transform:rotateY(180deg)}
 .sorp .cf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:16px;text-align:center;border:0;cursor:pointer;font:inherit}
 .sorp .front{background:radial-gradient(circle at 100% 0,#6d102066,transparent 55%),linear-gradient(135deg,#0f5e4a,#0a4236 60%,#3d1433);color:#fdf3dc;border:1.5px solid #d9b25fb3}
@@ -1881,11 +1885,11 @@ function minPinta(){const b=$('#minBox');if(!b)return;const f=faltaMin();if(entr
 let FOLIO=null;
 function pideFolio(){if(FOLIO)return;const F=window.ARBA_FB;if(!F||!F.folio)return;const t0=FOLIO=Promise.race([F.folio(),new Promise((_,r)=>setTimeout(()=>r('tarde'),6000))]).then(n=>{FOLIO=n;return n},e=>{console.warn('folio',e);if(FOLIO===t0)FOLIO=null;return null})}
 function toast(t){const cbv=document.getElementById('cbar');/* v326: en la tienda del repartidor la barra verde no se ve, así que sí sale el aviso */if(/^Agregad/.test(t)&&!cbv.hidden&&cbv.getClientRects().length)return;if(/^Agregad/.test(t)&&document.body.classList.contains('rtienda'))t='🙋 Agregado a lo que ocupas ✅';const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
-function add(k,n=1){if(n>0&&agot(k)){toast('😔 Ese producto está agotado por ahora');return}const it=item(k),mn=(it&&it.p.min)||1,ps=(it&&it.p.paso)||1;if(ps>1&&Math.abs(n)===1)n*=ps;/* de 5 en 5, etc. */if(!cart[k]&&n>0){cart[k]=Math.max(n,mn);if(mn>1)toast('Compra mínima: '+mn+' piezas 👍')}else cart[k]=(cart[k]||0)+n;if(cart[k]<mn)delete cart[k];save();renderCart();if(n>0)barra()}
+function add(k,n=1){{const x=n>0&&window.ARBA_PNO(k);if(x){toast(x);return}}if(n>0&&agot(k)){toast('😔 Ese producto está agotado por ahora');return}const it=item(k),mn=(it&&it.p.min)||1,ps=(it&&it.p.paso)||1;if(ps>1&&Math.abs(n)===1)n*=ps;/* de 5 en 5, etc. */if(!cart[k]&&n>0){cart[k]=Math.max(n,mn);if(mn>1)toast('Compra mínima: '+mn+' piezas 👍')}else cart[k]=(cart[k]||0)+n;if(cart[k]<mn)delete cart[k];save();renderCart();if(n>0)barra()}
 function openDrawer(){closeModal();$('#drawer').classList.add('on');$('#veil').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 function closeAll(){$('#drawer').classList.remove('on');closeModal();$('#panel')&&$('#panel').classList.remove('on');$('#veil').classList.remove('on');if(location.hash.indexOf('#panel-arba')===0)history.replaceState(null,'',location.pathname+location.search)}
-function openModal(id,ini){
+function openModal(id,ini){{const x=window.ARBA_PNO(id);if(x){toast(x);return}}
   const p=P.find(x=>x.id===id);let c=Math.max((p&&p.min)||1,+ini||0),vi=0;
   const draw=()=>{const m=myOf(p,p.v?vi:null),pr0=m&&c>=m[0]?m[1]:(p.v?p.v[vi].pr:p.pr),dx=d5(item(p.v?id+':'+vi:id),c),pr=dx!=null?dx:pr0;
   const G=GAL(p);
@@ -4705,7 +4709,7 @@ aplica(ld());
 /* Inglés: traduce lo que ve el cliente. Los datos (y el mensaje de WhatsApp para el dueño) siguen en español. */
 if(ld().i==='en'){
   document.documentElement.lang='en';
-  const sc=document.createElement('script');sc.src='i18n-en.js?v=22';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
+  const sc=document.createElement('script');sc.src='i18n-en.js?v=23';sc.onload=()=>{const T=()=>window.ARBA_T;const go=()=>{if(!T()){setTimeout(go,100);return}ingles()};go()};document.head.appendChild(sc);
 }
 function ingles(){const E=window.ARBA_EN,P=window.ARBA_T.P,NM=Object.assign({},E.D,E.CAT),ENX={};
   const ES=/[A-Za-zÁÉÍÓÚáéíóúñÑüÜ]+/g;
@@ -9898,8 +9902,8 @@ const toca=()=>{const f=new Date(),viva=f<new Date(2027,0,1);if(!PROM_PUB&&!duen
  /* mientras viva la de buñuelo grande (k3), sale en lugar del Combo Buñuelero; si la del día no se puede, sale el Combo Buñuelero */
  return (id==='k2'&&f<new Date(2027,0,1)&&arma(K3))||arma(x)||arma(SEM.find(y=>y.id==='k2'))};
 const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-const pinta=()=>{const A=window.ARBA_T,q=toca();w.hidden=!q;if(!q)return;const nv=PROM_PUB||dueno(),dd=DN[(new Date().getDay()+otro)%7];
- const h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh" data-open="'+q.id+'"'+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>🏷️ '+(nv?(/^k[4-9]$/.test(q.id)?'Solo este ':'Promoción del ')+dd:'Promoción de hoy')+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+'<br>'+q.m:q.m+' · Ver oferta →')+'</small></span></button></div>'+(dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(PROM_PUB?'':' <i>🙈 Borrador</i>')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'');
+const pinta=()=>{const A=window.ARBA_T,q=toca();w.hidden=!q;if(!q)return;const nv=PROM_PUB||dueno(),dd=DN[(new Date().getDay()+otro)%7],fc=new Date();fc.setDate(fc.getDate()+otro);const ce=nv&&window.ARBA_PCIE(fc);
+ const h='<div class="cd"><button type="button" class="cf front"><span>🏷️</span><b>'+(nv?'¡Promoción del '+dd+'!':'¡Promoción de hoy!')+'</b><small>Toca aquí para verla</small></button><button type="button" class="cf pdh'+(ce?' pcie" data-pcie="'+ce+'"':'" data-open="'+q.id+'"')+(q.c?' data-sc="'+q.c+'"':'')+' inert>'+A.pic(q.p,q.vi)+'<span><em>'+(ce?'🔒 Hoy cerrado':'🏷️ '+(nv?(/^k[4-9]$/.test(q.id)?'Solo este ':'Promoción del ')+dd:'Promoción de hoy'))+'</em><b>'+q.t+'</b><strong><s>'+A.fmt(q.an)+'</s> '+A.fmt(q.pr)+'</strong><small>'+(nv?'Ahorras '+A.fmt(r2(q.an-q.pr))+'<br>'+(ce?'Vuelve el '+ce:q.m):q.m+' · Ver oferta →')+'</small></span></button></div>'+(dueno()?'<button type="button" class="sorpv">👑 Ver la de otro día ›'+(PROM_PUB?'':' <i>🙈 Borrador</i>')+'</button><button type="button" class="sorpv sorpg">💰 ¿Qué desechables me dejan más?</button>':'');
  if(h!==ult){const ab=w.classList.contains('on')&&ult;ult=h;w.innerHTML=h;ver(!!ab)}};
 /* v540: al tocarla se voltea y a los 7 segundos se tapa sola para poder abrirla otra vez */
 let tm=0;const ver=on=>{clearTimeout(tm);w.classList.toggle('on',on);const a=w.querySelector('.front'),b=w.querySelector('.pdh');if(a)a.inert=on;if(b)b.inert=!on;if(on)tm=setTimeout(()=>ver(false),7000)};
@@ -9908,7 +9912,7 @@ const gana=()=>{const v0=document.getElementById('docW');if(v0)v0.remove();const
  A.P.forEach(p=>{if(!CT.includes(p.cat)||p.oculto||p.borr)return;(p.v&&p.v.length?p.v.map((o,i)=>[p.n+' · '+o.n,o.pr,((C[p.id]||{}).v||{})[i]]):[[p.n,p.pr,(C[p.id]||{}).c]]).forEach(([n,pr,c])=>{if(!(pr>0))return;if(!(+c>0)){sin++;return}L.push({n,pr,c:+c,g:r2(pr-c),q:(pr-c)/c*100})})});
  const d=document.createElement('div');d.id='docW';const lis=(o,t)=>'<h4 style="margin:14px 0 4px">'+t+'</h4>'+L.slice().sort(o).slice(0,12).map((x,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff1f;padding:8px 0;font-size:14px"><span>'+(i+1)+'. '+e(x.n)+'<br><small style="opacity:.8">Cuesta '+A.fmt(x.c)+' · lo das en '+A.fmt(x.pr)+'</small></span><b style="white-space:nowrap;color:#7ed957;text-align:right">'+A.fmt(x.g)+'<br><small>'+x.q.toFixed(0)+'%</small></b></div>').join('');
  d.innerHTML='<div class="dw" style="max-height:90vh;overflow:auto"><h4>💰 Desechables que más te dejan</h4>'+(L.length?'<p class="note">'+L.length+' con costo guardado. '+(sin?sin+' no tienen costo y no se pueden comparar.':'')+' No cuenta gasolina ni reparto.</p>'+lis((a,b)=>b.q-a.q,'Mejor porcentaje')+lis((a,b)=>b.g-a.g,'Más pesos por venta'):'<p class="note">🔐 Todavía no cargan tus costos. Toca Panel, desbloquéalo, espera unos segundos y vuelve a tocar aquí.</p>')+'<button type="button" class="dx" data-docx>← Regresar</button></div>';document.body.appendChild(d)};
-w.addEventListener('click',e=>{if(e.target.closest('.sorpg')){gana();return}if(e.target.closest('.sorpv')){otro=(otro+1)%7;pinta();ver(true);return}if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);
+w.addEventListener('click',e=>{if(e.target.closest('.sorpg')){gana();return}if(e.target.closest('.sorpv')){otro=(otro+1)%7;pinta();ver(true);return}{const c=e.target.closest('.pcie');if(c){window.ARBA_T.toast('🔒 Hoy estamos cerrados. La promoción vuelve el '+c.dataset.pcie+'.');return}}if(e.target.closest('.front'))ver(true)});pinta();setInterval(pinta,4000);
 /* v565: si dejaron la tienda abierta de un día para otro, al volver se recarga para que salga el surtido del día (nunca con una ventana o el carrito abierto) */
 if(PROM_PUB){const dia0=new Date().toDateString();document.addEventListener('visibilitychange',()=>{if(document.hidden||dueno()||new Date().toDateString()===dia0||document.querySelector('.drawer.on,.modal.on,#estado.on,#panel.on,#ab.on,#calc.on,#docW,dialog[open]'))return;location.reload()})}
 const pr=document.querySelector('section.promo');(pr||sa).parentNode.insertBefore(w,pr||sa);}}}catch(e){}
