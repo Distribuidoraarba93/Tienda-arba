@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 28 dic 2026 · versión de la app **553**
+Actualizado: 28 dic 2026 · versión de la app **554**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v554 (28 dic, BORRADOR dentro de `T27_PUB`, solo Máster):** Arturo pidió quitar TODO el amarillo viejo: ahora sale de la variable `--oro` (y `--oroNN` con transparencia), que con `html.t27h` es dorado #f7c64a; botones `.go` con degradado. **Para colores nuevos usar `var(--oro,#f4b400)`, nunca el código directo.** Sombra del botón + más chica porque tapaba el nombre del producto. Clientes comprobados sin cambio de color.
 - **v553 (28 dic, BORRADOR dentro de `T27_PUB`, solo Máster):** a Arturo le gustó más el dorado del 2027 que el amarillo plano (#f4b400): botones de comprar con degradado dorado y precios en dorado claro. En tema claro los precios quedan igual (se lee mejor).
 - **v552 (28 dic, sigue en BORRADOR con `TF_PUB`, solo Máster):** el botón + Agregar de Lo más pedido pasa de verde a amarillo. Colores: verde = la marca, amarillo = comprar y precios, rojo = ofertas y cerrado, turquesa = lo nuevo y dónde estás.
 - **v551 (28 dic, BORRADOR `VIB_PUB=false`, solo Máster):** ✨ buenas vibras: franja `#vibra` arriba del inicio con la tortilla como sol (amanecer, día, atardecer) o luna (noche), 4 estrellas siempre juntas (siempre cuatro, no cambiar) y una frase al día; y un buen deseo al terminar el pedido (`ARBA_VIBRA`). Solo buenos deseos, sin prometer dinero ni suerte. Para publicar: `VIB_PUB=true` y traducir las frases al inglés.
