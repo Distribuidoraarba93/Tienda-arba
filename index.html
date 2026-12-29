@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='548'</script>
+<script>window.ARBA_APPV='549'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10034,5 +10034,22 @@ function pon(){const n=Date.now(),m=yo(),fin=A(X.fin),rep=document.body.classLis
 const ini=()=>{oye();pon();luego()};
 setTimeout(ini,600);setTimeout(ini,2800);setInterval(()=>{oye();pon()},20000);setInterval(luego,60000);addEventListener('arba-auth',()=>setTimeout(ini,250));addEventListener('arba-fb',ini);addEventListener('arba-cost',luego)})();
 </script>
+<style>/* v549: detalles en turquesa 2027 (clase t27). El logo, los precios y el amarillo de comprar no cambian */
+body.t27 #hist button .hring{background:conic-gradient(#2fd0d4,#b8f3f4,#2fd0d4)!important}
+body.t27 .cats button.on{color:#6fe3e6!important;border-color:#6fe3e6!important;background:#6fe3e61f!important}
+body.t27 .cats button.on .ic{border-color:#6fe3e6!important;background:#123a45!important}
+body.t27 .jumpbar button.on{background:#6fe3e6!important;color:#06282c!important;border-color:#6fe3e6!important}
+body.t27 :is(.ctag,.tag,.pchip).nof{background:#6fe3e6!important;color:#06282c!important}
+body.t27 .dots i.on{background:#6fe3e6}
+body.t27 .ctile{border-color:#6fe3e63d}
+body.t27 .bnav .on{background:linear-gradient(#25a244,#0b6b35)!important;color:#fff!important;box-shadow:0 2px 10px #25a24466}
+html.claro body.t27 .cats button.on{color:#0b6f75!important;border-color:#14a3a8!important;background:#14a3a81a!important}
+html.claro body.t27 .cats button.on .ic{background:#d9f5f6!important;border-color:#14a3a8!important}
+html.claro body.t27 #hist button .hring{background:conic-gradient(#14a3a8,#7fdcdf,#14a3a8)!important}
+html.claro body.t27 .dots i.on{background:#14a3a8}
+html.claro body.t27 .ctile{border-color:#14a3a84d}
+</style>
+<script>/* v549 BORRADOR: solo Máster. Para publicar a clientes: T27_PUB=true (no entra en reparto) */
+{const T27_PUB=false;const p=()=>document.body.classList.toggle('t27',!!((window.ARBA_YO&&window.ARBA_YO())||(T27_PUB&&!document.body.classList.contains('repa'))));p();addEventListener('arba-auth',p)}</script>
 </body>
 </html>
