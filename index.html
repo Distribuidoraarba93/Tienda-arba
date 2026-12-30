@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='577'</script>
+<script>window.ARBA_APPV='578'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10168,11 +10168,17 @@ body.repa:not(.rtienda)>.ofe-top{display:none!important}body.encat #vibra{displa
 @media(prefers-reduced-motion:reduce){#vibra .vt,.v4 .vs{animation:none}}`;
 const n=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
 let st=0;const css1=()=>{if(st)return;st=1;const e=document.createElement('style');e.textContent=css;document.head.appendChild(e)};
+/* v578 BORRADOR: de noche la tortilla se ve con la fase real de la luna (lado oscuro apagado). Solo Máster; para publicar: LUNA_PUB=true */
+const LUNA_PUB=false,lunaOn=()=>LUNA_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
+const elong=t=>{const T=(t/864e5+2440587.5-2451545)/36525,g=Math.PI/180,s=(a,b)=>Math.sin((a+b*T)*g),D=297.85+445267.1115*T,M=357.529+35999.0503*T,m=134.963+477198.8676*T,S=x=>Math.sin(x*g);
+ return (((D+6.289*S(m)-1.274*S(m-2*D)+.658*S(2*D)-.186*S(M)-1.915*S(M)+.214*S(2*m)-.114*s(186.544,966404.0351))%360)+360)%360};/* grados: 0 nueva, 90 creciente, 180 llena, 270 menguante */
+const luna=t=>{const e=elong(t),c=e<=180,a=c?e:360-e,x=(36*Math.abs(Math.cos(a*Math.PI/180))).toFixed(1);
+ return `<svg class="vt" viewBox="0 0 76 76" width="76" height="76" aria-hidden="true"><defs><clipPath id="vluz"><path ${c?'':'transform="matrix(-1 0 0 1 76 0)" '}d="M38 2A36 36 0 0 1 38 74A${x} 36 0 0 ${a<90?0:1} 38 2Z"/></clipPath></defs><circle cx="38" cy="38" r="36" fill="#0a1429"/><image href="img/cero-tortilla.webp" width="76" height="76" opacity=".2"/><image href="img/cero-tortilla.webp" width="76" height="76" clip-path="url(#vluz)"/></svg>`};
 function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();return}css1();
  const h=new Date().getHours(),f=h>=8&&h<18?'dia':(h>=5&&h<8)||(h>=18&&h<20)?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches';
  if(rep()){const R=document.getElementById('repaW'),t=document.body.classList.contains('rtienda'),o=t?document.querySelector('.ofe-top'):R&&R.querySelector('.rh');if(!R||!o)return;if(!w){w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día')}if(t){if(w.nextElementSibling!==o)o.parentNode.insertBefore(w,o)}else if(o.nextElementSibling!==w)o.after(w)}
  else if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
- const H=EST+`<small>${sa}${VIB_PUB?'':'<i>🙈 BORRADOR</i>'}</small><b>${ESP()?ESP():new Date().getDay()===1?LUN:FA[n()%FA.length]}</b>${rep()?`<small>${MC}</small>`:''}<img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
+ const H=EST+`<small>${sa}${VIB_PUB&&!(f==='noche'&&!LUNA_PUB&&lunaOn())?'':'<i>🙈 BORRADOR</i>'}</small><b>${ESP()?ESP():new Date().getDay()===1?LUN:FA[n()%FA.length]}</b>${rep()?`<small>${MC}</small>`:''}${f==='noche'&&lunaOn()?luna(Math.floor(Date.now()/36e5)*36e5):'<img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">'}`;
  if(w._h!==H){w._h=H;w.innerHTML=H}w.className=f}
 document.addEventListener('click',()=>{if(rep()){setTimeout(pon,30);setTimeout(pon,400)}});addEventListener('popstate',()=>{if(rep())setTimeout(pon,60)});if(rep())setTimeout(pon,1500);
 window.ARBA_VIBRA=()=>{if(!on()||rep())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
