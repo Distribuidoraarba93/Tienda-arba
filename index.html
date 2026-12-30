@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='574'</script>
+<script>window.ARBA_APPV='575'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10150,6 +10150,8 @@ html.claro body.t27 .ctile{border-color:#14a3a84d}
 (function(){
 const VIB_PUB=true,on=()=>VIB_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
 const FR=['Que hoy te vaya muy bien en la venta','Lo que se hace con cariño, se nota','Que nunca falte en tu mesa','Cada día es un nuevo comienzo, ¡vamos con todo!','Gracias por dejarnos ser parte de tu día','Que cada cliente regrese con una sonrisa','Poquito a poquito se hace lo grande','Que tu cocina siempre huela rico','Con ganas y en familia, todo sale','Que hoy vendas todo lo que preparaste','Lo bueno se comparte en la mesa','Tu esfuerzo de hoy vale mucho','Que el día te trate bonito','Aquí estamos para lo que ocupes'];
+/* v575 BORRADOR: frases para no rendirse, solo clientes; por ahora solo las ve el Máster. Para publicar: FM_PUB=true (ya traducidas) */
+const FM_PUB=false,FM=['No te rindas, vas mejor de lo que crees','Tu esfuerzo de hoy vale mucho','Si hoy cuesta, respira y vuelve a intentarlo','Cada día es un nuevo comienzo, ¡vamos con todo!','Cansarse se vale, rendirse no','Un mal día no borra todo lo que has logrado','Poquito a poquito se hace lo grande','Ya has salido de otras, de esta también sales','Paso a paso, pero sin parar','Échale ganas, tu familia está orgullosa de ti','Caerse no es perder: levántate y síguele','Lo que hoy te cuesta, mañana te hace más fuerte','Todo negocio grande empezó desde abajo','No te rindas, hoy también cuenta'],fmB=()=>!FM_PUB&&!rep()&&!!(window.ARBA_YO&&window.ARBA_YO()),fc=()=>FM_PUB||fmB()?FM:FR;
 /* v558: frases para repartidores (arriba de Mis pedidos y en su tienda) */
 const FRR=['Maneja con calma, te esperan en casa','Que tengas buena ruta hoy','Gracias por llevar nuestro trabajo a cada puerta','Un buen saludo alegra cualquier entrega','Sin prisas: lo importante es que llegues bien','Tu trabajo hace que todo esto funcione','Cinturón puesto y buena actitud','Que hoy todo te salga a la primera','Toma agüita y sigue con todo','Cada entrega cuenta, gracias por hacerla bien','Que te toquen puros semáforos en verde','Cuídate mucho allá afuera','Cada día es un nuevo comienzo, ¡vamos con todo!'];
 const rep=()=>window.ARBA_ESREPA(),LUN='El que se mueve, come',ESP=()=>{/* v571: frases de Año Nuevo, solo clientes */const d=new Date(),k=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();return rep()?'':({20261231:'Gracias por darnos un lugar en tu mesa este año',20270101:'Que el 2027 te traiga salud, trabajo y tortillas calientitas'})[k]||''};/* v559: la frase de la casa, todos los lunes para clientes y repartidores */
@@ -10173,7 +10175,7 @@ function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();
  const h=new Date().getHours(),f=h>=8&&h<18?'dia':(h>=5&&h<8)||(h>=18&&h<20)?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches';
  if(rep()){const R=document.getElementById('repaW'),t=document.body.classList.contains('rtienda'),o=t?document.querySelector('.ofe-top'):R&&R.querySelector('.rh');if(!R||!o)return;if(!w){w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día')}if(t){if(w.nextElementSibling!==o)o.parentNode.insertBefore(w,o)}else if(o.nextElementSibling!==w)o.after(w)}
  else if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
- const H=EST+`<small>${sa}${VIB_PUB?'':'<i>🙈 BORRADOR</i>'}</small><b>${ESP()?ESP():new Date().getDay()===1?LUN:rep()?FRR[n()%FRR.length]:FR[n()%FR.length]}</b><img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
+ const H=EST+`<small>${sa}${VIB_PUB&&!(fmB()&&!ESP()&&new Date().getDay()!==1)?'':'<i>🙈 BORRADOR</i>'}</small><b>${ESP()?ESP():new Date().getDay()===1?LUN:rep()?FRR[n()%FRR.length]:fc()[n()%fc().length]}</b><img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">`;
  if(w._h!==H){w._h=H;w.innerHTML=H}w.className=f}
 document.addEventListener('click',()=>{if(rep()){setTimeout(pon,30);setTimeout(pon,400)}});addEventListener('popstate',()=>{if(rep())setTimeout(pon,60)});if(rep())setTimeout(pon,1500);
 window.ARBA_VIBRA=()=>{if(!on()||rep())return '';css1();return `<div class="vfin">${EST}<b>¡Gracias de corazón!</b><span>${DE[Math.floor(Math.random()*DE.length)]}</span></div>`};
