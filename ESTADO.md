@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 dic 2026 · versión de la app **576**
+Actualizado: 30 dic 2026 · versión de la app **577**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,7 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
-- **v576 (30 dic):** 14 frases para no rendirse en la franja `#vibra`, **PUBLICADAS** con OK de Arturo a clientes y repartidores (`FM`; las viejas `FR` y `FRR` se quitaron, están en git v574). **BORRADOR, solo Máster:** 365 frases, una por día del año sin repetir (`FA`, originales y algunos refranes; no copiar de libros). Lunes y Año Nuevo siguen igual. **Pendiente:** OK de Arturo a las 365: traducirlas y `FA_PUB=true`.
+- **v577 (30 dic): PUBLICADO** con OK de Arturo: 365 frases para no rendirse, una por día del año sin repetir (`FA`, originales y algunos refranes; no copiar de libros), a clientes y repartidores, traducidas al inglés. A los repartidores les sale además, todos los días, "Maneja con calma, te esperan en casa" (`MC`). Lunes (`LUN`) y Año Nuevo (`ESP`) siguen igual.
 - **v574 (29 dic, solo Máster):** Entregados por día (renglones que se abren, con cuántos y total) y arriba "⚠️ Con algo pendiente" (quedó a deber o falta factura). Al entrar trae hasta 300 pedidos (antes solo 40). Vaciar nunca esconde los que tienen pendiente.
 - **v573 (29 dic, solo Máster):** Pedidos → Entregados: se quitó el botón "🧹 Empezar de cero" (borraba pedidos reales) y en su lugar "📁 Vaciar esta lista", que solo los guarda aparte en ese celular (`localStorage arba-finv`), con ver guardados y regresarlos. No poner otra vez el de borrar.
 - **v572 (29 dic): PUBLICADO** frase de Arturo "Cada día es un nuevo comienzo, ¡vamos con todo!" en la franja, clientes (cae el 3 ene, al regresar) y repartidores.
