@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 dic 2026 · versión de la app **588**
+Actualizado: 30 dic 2026 · versión de la app **589**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,7 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
-- **v588 (30 dic, BORRADOR, solo Máster):** lluvia, tormenta y nieve reales en la franja `#vibra`. Servidor: `climaCielo` (functions) pregunta cada hora a MET Norway (Arturo aceptó sus condiciones; crédito en el pie, CC BY 4.0) por Chihuahua, Juárez y Albuquerque, y guarda en `estado/clima`; la app solo lee eso. En el Máster, tocar la franja prueba los efectos. **Pendiente:** 1) Arturo sube el servidor desde Cloud Shell: `cd ~/Tienda-arba && git pull && npx firebase-tools deploy --only functions:climaCielo --project distribuidora-arba`; 2) revisar que `estado/clima` se llene (no se pudo probar contra el servicio desde aquí); 3) su OK para publicar: `CLIMA_PUB=true`.
+- **v588 y v589 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores: lluvia, tormenta y nieve reales en la franja `#vibra`. Servidor `climaCielo` (functions, **ya subido** el 30 dic y probado: "Clima guardado" con las 3 ciudades) pregunta cada hora a MET Norway (Arturo aceptó sus condiciones; crédito en el pie, CC BY 4.0) por Chihuahua, Juárez y Albuquerque, y guarda en `estado/clima`; la app solo lee eso. Sin dato, la franja sale normal. Para quitarlo: `CLIMA_PUB=false`. **Pendiente:** ver que salga bien en la primera lluvia o nevada de verdad.
 - **v587 (30 dic): PUBLICADO** con OK de Arturo: el día y la noche de la franja `#vibra` van con el sol de donde está cada quien, según la zona horaria del celular (`ZN`, `lugar()`), sin pedir permiso de ubicación (decidido: nada de GPS). El eclipse de sol solo sale cerca de Chihuahua.
 - **v586 (30 dic): PUBLICADO**, pedido por Arturo: el día, atardecer y noche de la franja `#vibra` siguen el sol real de Chihuahua (`solAlt()`), distinto en verano e invierno y sin depender de la zona horaria del celular. Reemplaza el horario fijo de 8 pm a 5 am; por eso el eclipse de luna del 25 jun 2029 sale desde que oscurece (como 8:33 pm).
 - **v584 y v585 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores, para que se quede siempre: la tortilla en eclipses que se ven bien desde Chihuahua (`eclipse()`): sol parcial 14 ene 2029 (9:12 am a 12:02 pm, "Tortilla mordida") y luna total 25 jun 2029 (8:00 a 11:12 pm, "Tortilla eclipsada"). Se dejaron fuera los que casi no se notan. Para quitarlo: `ECL_PUB=false`. **Pendiente (sin prisa):** agregar a `ECS`/`ECL` los eclipses de después de 2029.

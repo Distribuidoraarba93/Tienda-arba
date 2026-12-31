@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='588'</script>
+<script>window.ARBA_APPV='589'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10198,8 +10198,8 @@ const eclipse=(t,no)=>{if(!eclOn())return '';t=Math.floor(t/3e5)*3e5;const P=Dat
   return ab('vep')+m+'<filter id="veb"><feGaussianBlur stdDeviation="4"/></filter></defs>'+im+`/><g mask="url(#vek)"><circle cx="${(63+x*.95).toFixed(1)}" cy="${(63+x*.3).toFixed(1)}" r="82" fill="#2a0d08" opacity=".9" filter="url(#veb)"/></g>`+fin('Tortilla eclipsada')}
  const [la,lo]=lugar(),e=Math.abs(la-28.6)<8&&Math.abs(lo+106)<8&&ECS.find(e=>t>=P(e[0])&&t<P(e[2]));/* el de sol solo cerca de Chihuahua */if(!e)return '';const a=P(e[0]),b=P(e[1]),c=P(e[2]),y=122*(1-e[3]),q=t<b?(b-t)/(b-a):(b-t)/(c-b),x=q*Math.sqrt(122*122-y*y);
  return ab('ves')+`<defs><mask id="vem"><rect width="126" height="126" fill="#fff"/><circle cx="${(63+x).toFixed(1)}" cy="${(63-y).toFixed(1)}" r="61" fill="#000"/></mask></defs>`+im+' mask="url(#vem)"/>'+fin('Tortilla mordida')};
-/* v588 BORRADOR: lluvia, tormenta y nieve de verdad. El servidor (climaCielo en functions) pregunta el clima cada hora a MET Norway y lo deja en estado/clima; aquí solo se lee. Sin dato, o si es viejo, la franja sale normal. Solo Máster (tocar la franja prueba los efectos); para publicar: CLIMA_PUB=true */
-const CLIMA_PUB=false,climaOn=()=>CLIMA_PUB||!!(window.ARBA_YO&&window.ARBA_YO()),CZ={Chihuahua:'CUU',Ciudad_Juarez:'JUA',Denver:'ABQ'},CP=['','ll','to','ni'];let CD=null,cT=0,cP=0;
+/* v589 PUBLICADO: lluvia, tormenta y nieve de verdad. El servidor (climaCielo en functions) pregunta el clima cada hora a MET Norway y lo deja en estado/clima; aquí solo se lee. Sin dato, o si es viejo, la franja sale normal. Para quitarlo: CLIMA_PUB=false (así el Máster puede tocar la franja y probar los efectos) */
+const CLIMA_PUB=true,climaOn=()=>CLIMA_PUB||!!(window.ARBA_YO&&window.ARBA_YO()),CZ={Chihuahua:'CUU',Ciudad_Juarez:'JUA',Denver:'ABQ'},CP=['','ll','to','ni'];let CD=null,cT=0,cP=0;
 const climaLee=()=>{const F=window.ARBA_FB;if(!climaOn()||!F||!F.docGet||Date.now()-cT<18e5)return;cT=Date.now();F.docGet('estado','clima').then(d=>{CD=d;pon()}).catch(()=>{})};
 const clima=()=>{if(!climaOn())return '';if(cP)return CP[cP];let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()}catch(e){}const c=CD&&CD.c&&CD.c[CZ[z]];return c&&c.h&&CP.includes(c.h[Math.floor(Date.now()/36e5)])?c.h[Math.floor(Date.now()/36e5)]:''};
 const CC={};const cielo=k=>{if(!k)return '';if(CC[k])return CC[k];let q=7;const R=(a,b)=>{q=q*16807%2147483647;return (a+(b-a)*q/2147483647).toFixed(1)},T=(n,f)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140">'+Array.from({length:n},f).join('')+'</svg>')+'")',
