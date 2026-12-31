@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='584'</script>
+<script>window.ARBA_APPV='585'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10178,8 +10178,8 @@ const elong=t=>{const T=(t/864e5+2440587.5-2451545)/36525,g=Math.PI/180,s=(a,b)=
 const luna=t=>{const e=elong(t),c=e<=180,a=c?e:360-e,x=(36*Math.abs(Math.cos(a*Math.PI/180))).toFixed(1);
  if(a>168&&llenaOn())return '<img class="vt vll" src="img/cero-tortilla.webp" alt="" width="126" height="126"><em class="vl">Tortilla llena</em>'+(LLENA_PUB?'':'<i>🙈 BORRADOR</i>');
  return `<svg class="vt" viewBox="0 0 76 76" width="76" height="76" aria-hidden="true"><defs><clipPath id="vluz"><path ${c?'':'transform="matrix(-1 0 0 1 76 0)" '}d="M38 2A36 36 0 0 1 38 74A${x} 36 0 0 ${a<90?0:1} 38 2Z"/></clipPath></defs><circle cx="38" cy="38" r="36" fill="#0a1429"/><image href="img/cero-tortilla.webp" width="76" height="76" opacity=".2"/><image href="img/cero-tortilla.webp" width="76" height="76" clip-path="url(#vluz)"/></svg><em class="vl">${a<12?'Tortilla nueva':a>168?'Tortilla llena':Math.abs(a-90)<12?'Media tortilla':c?'Tortilla creciente':'Tortilla menguante'}</em>`};
-/* v584 BORRADOR: eclipses que se ven bien desde Chihuahua (horas UTC). Solo Máster; para publicar: ECL_PUB=true. Agregar más en ECS/ECL */
-const ECL_PUB=false,eclOn=()=>ECL_PUB||!!(window.ARBA_YO&&window.ARBA_YO()),
+/* v585 PUBLICADO: eclipses que se ven bien desde Chihuahua (horas UTC). Para quitarlo: ECL_PUB=false. Agregar más en ECS/ECL */
+const ECL_PUB=true,eclOn=()=>ECL_PUB||!!(window.ARBA_YO&&window.ARBA_YO()),
 ECS=[['2029-01-14T15:12Z','2029-01-14T16:32Z','2029-01-14T18:02Z',.54]],/* sol: empieza, máximo, termina, magnitud */
 ECL=[['2029-06-26T01:32Z','2029-06-26T02:31Z','2029-06-26T04:13Z','2029-06-26T05:12Z']];/* luna total: parcial, total, fin total, fin */
 const eclipse=(t,no)=>{if(!eclOn())return '';t=Math.floor(t/3e5)*3e5;const P=Date.parse,im='<image href="img/cero-tortilla.webp" width="126" height="126"',ab=c=>`<svg class="vt vll ${c}" viewBox="0 0 126 126" width="126" height="126" aria-hidden="true">`,fin=x=>`</svg><em class="vl">${x}</em>${ECL_PUB?'':'<i>🙈 BORRADOR</i>'}`;
