@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 30 dic 2026 · versión de la app **585**
+Actualizado: 30 dic 2026 · versión de la app **586**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **v586 (30 dic): PUBLICADO**, pedido por Arturo: el día, atardecer y noche de la franja `#vibra` siguen el sol real de Chihuahua (`solAlt()`), distinto en verano e invierno y sin depender de la zona horaria del celular. Reemplaza el horario fijo de 8 pm a 5 am; por eso el eclipse de luna del 25 jun 2029 sale desde que oscurece (como 8:33 pm).
 - **v584 y v585 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores, para que se quede siempre: la tortilla en eclipses que se ven bien desde Chihuahua (`eclipse()`): sol parcial 14 ene 2029 (9:12 am a 12:02 pm, "Tortilla mordida") y luna total 25 jun 2029 (8:00 a 11:12 pm, "Tortilla eclipsada"). Se dejaron fuera los que casi no se notan. Para quitarlo: `ECL_PUB=false`. **Pendiente (sin prisa):** agregar a `ECS`/`ECL` los eclipses de después de 2029.
 - **v582 y v583 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores: la Tortilla llena sale más grande, amarilla y con brillo dorado (`.vll`). Primera vez: por el 22 ene. Para quitarlo: `LLENA_PUB=false`.
 - **v578 a v581 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores: de noche (8 pm a 5 am) la tortilla de la franja `#vibra` se ve con la fase real de la luna (`luna()`, se calcula sola, sin internet) y abajo un letrerito (idea de Arturo): Tortilla nueva, creciente, Media tortilla, llena, menguante; ya traducido. Para quitarlo: `LUNA_PUB=false`.
