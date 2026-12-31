@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='590'</script>
+<script>window.ARBA_APPV='591'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10208,8 +10208,8 @@ const CC={};const cielo=k=>{if(!k)return '';if(CC[k])return CC[k];let q=7;const 
  nube=c=>`<svg class="vn ${c}" viewBox="0 0 80 40" aria-hidden="true"><circle cx="18" cy="24" r="14"/><circle cx="38" cy="18" r="17"/><circle cx="60" cy="23" r="14"/><rect x="6" y="22" width="68" height="16" rx="8"/></svg>`;
  return CC[k]=nube('n2')+nube('n1')+(k==='ni'?capa('c1',T(13,copo(1,1.9)))+capa('c2',T(8,copo(2,3.1)))+'<svg class="vp" viewBox="0 0 362 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16V8Q45 0 92 7T190 6T285 8T362 3V16Z" fill="#fff" opacity=".95"/></svg>':capa('g1',T(k==='to'?26:18,gota))+(k==='to'?'<svg class="vy" viewBox="0 0 28 50" aria-hidden="true"><path d="M20 0L4 26h10L7 50 27 19H16L24 0z"/></svg>':''))};
 const credito=()=>{const f=document.querySelector('footer');if(!f||document.getElementById('climaC'))return;const e=document.createElement('small');e.id='climaC';e.style.cssText='display:block;margin-top:8px;opacity:.75';e.innerHTML='Clima: <a href="https://www.met.no/en" target="_blank" rel="noopener" style="color:inherit">MET Norway</a>, adaptado (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>)';f.appendChild(e)};
-/* v590 BORRADOR (solo Máster): fuegos artificiales en la franja, 31 dic y 1 ene, en cuanto oscurece. Mientras es borrador el Máster los ve también de día. Para publicar: FUE_PUB=true */
-const FUE_PUB=false,fueDia=()=>{const d=new Date(),k=(d.getMonth()+1)*100+d.getDate();return (k===1231||k===101)&&(FUE_PUB||!!(window.ARBA_YO&&window.ARBA_YO()))};
+/* v591 PUBLICADO: fuegos artificiales en la franja, 31 dic y 1 ene, en cuanto oscurece. Para quitarlo: FUE_PUB=false */
+const FUE_PUB=true,fueDia=()=>{const d=new Date(),k=(d.getMonth()+1)*100+d.getDate();return (k===1231||k===101)&&(FUE_PUB||!!(window.ARBA_YO&&window.ARBA_YO()))};
 const FUE='<svg class="vf" viewBox="0 0 360 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+[[42,26,20,'#ffd34d',0],[128,20,17,'#6fe3e6',1.1],[205,34,24,'#ff7a8a',.5],[262,92,18,'#7ed957',1.7],[338,22,20,'#ffd34d',2.2],[158,98,15,'#c9a2ff',2.6]].map(([x,y,z,c,t])=>`<g transform="translate(${x} ${y})"><g class="vfb" style="animation-delay:${t}s" stroke="${c}" fill="${c}">`+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,X=Math.cos(a),Y=Math.sin(a);return `<path d="M${(X*z*.45).toFixed(1)} ${(Y*z*.45).toFixed(1)}L${(X*z*.85).toFixed(1)} ${(Y*z*.85).toFixed(1)}" stroke-width="1.6" stroke-linecap="round"/><circle cx="${(X*z).toFixed(1)}" cy="${(Y*z).toFixed(1)}" r="1.3" stroke="none"/>`}).join('')+'</g></g>').join('')+'</svg>';
 document.addEventListener('click',e=>{if(CLIMA_PUB||!climaOn()||rep()||!e.target.closest||!e.target.closest('#vibra'))return;cP=(cP+1)%4;pon()});
 function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();return}css1();climaLee();const K=clima();if(climaOn()&&CD)credito();
