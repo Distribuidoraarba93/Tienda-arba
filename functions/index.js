@@ -395,3 +395,35 @@ async function premioAlPedido(id, d) {
     tx.set(db.doc('pedidos_priv/' + id), {pm: pend.map(x => x.t)}, {merge: true}); tx.update(ref, {pend: []});
   });
 }
+
+// Clima de la franja de arriba: cada hora pregunta a MET Norway (gratis para negocio, CC BY 4.0) y guarda las próximas 24 horas de cada ciudad en estado/clima.
+// Solo se mandan las coordenadas de la ciudad, nada de los clientes. h = {hora (horas desde 1970): 'll' lluvia | 'to' tormenta | 'ni' nieve}
+const CIUDADES = {CUU: [28.63, -106.08], JUA: [31.69, -106.42], ABQ: [35.08, -106.65]};
+const tipoCielo = s => /thunder/.test(s) ? 'to' : /snow|sleet/.test(s) ? 'ni' : /rain/.test(s) ? 'll' : '';
+const horasCielo = j => {
+  const h = {};
+  for (const x of (j.properties.timeseries || []).slice(0, 24)) {
+    const k = tipoCielo(((x.data.next_1_hours || {}).summary || {}).symbol_code || '');
+    if (k) h[Math.floor(Date.parse(x.time) / 36e5)] = k;
+  }
+  return h;
+};
+exports.climaCielo = onSchedule({schedule: '17 * * * *', timeZone: 'America/Chihuahua'}, async () => {
+  const ref = db.doc('estado/clima'), viejo = ((await ref.get()).data() || {}).c || {}, c = {...viejo};
+  for (const [k, [lat, lon]] of Object.entries(CIUDADES)) {
+    const v = viejo[k] || {};
+    if (v.exp && Date.parse(v.exp) > Date.now()) continue; // no repetir antes de lo que pide el servicio
+    try {
+      const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, {
+        headers: {'User-Agent': 'distribuidoraarba.com https://distribuidoraarba.com/', ...(v.mod ? {'If-Modified-Since': v.mod} : {})},
+        signal: AbortSignal.timeout(15000),
+      });
+      const exp = r.headers.get('expires') || '';
+      if (r.status === 304) { c[k] = {...v, exp}; continue; }
+      if (!r.ok) { console.warn('Clima', k, r.status); continue; }
+      c[k] = {h: horasCielo(await r.json()), exp, mod: r.headers.get('last-modified') || ''};
+    } catch (e) { console.warn('Clima', k, e.message); }
+  }
+  await ref.set({c, f: Date.now()});
+  console.log('Clima guardado', JSON.stringify(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Object.keys(v.h || {}).length]))));
+});
