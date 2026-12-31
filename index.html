@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.ARBA_APPV='586'</script>
+<script>window.ARBA_APPV='587'</script>
 <script>/* Cuenta Máster: puede ver la app como Cliente o como Repartidor para probar cambios. Dura solo mientras la app está abierta (sessionStorage). */
 (function(){try{var v=sessionStorage.getItem('arba-ver')||'';if(v&&localStorage.getItem('arba-modo')!=='dueno'){sessionStorage.removeItem('arba-ver');v=''}window.ARBA_VER=v;if(v)document.documentElement.classList.add('vprev')}catch(e){window.ARBA_VER=''}})();</script>
 <script>/* BORRADORES: lo que tenga "borrador" solo se ve en el Máster, hasta que se publique */
@@ -10173,8 +10173,10 @@ let st=0;const css1=()=>{if(st)return;st=1;const e=document.createElement('style
 const LUNA_PUB=true,lunaOn=()=>LUNA_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
 /* v583 PUBLICADO: la Tortilla llena sale más grande y amarilla (clase vll). Para quitarlo: LLENA_PUB=false */
 const LLENA_PUB=true,llenaOn=()=>LLENA_PUB||!!(window.ARBA_YO&&window.ARBA_YO());
-/* v586: altura del sol en Chihuahua (grados), para que amanezca y anochezca a la hora real en verano e invierno, sin depender del reloj del celular (hora de Chihuahua = UTC-6 fijo) */
-const solAlt=t=>{const g=Math.PI/180,d=t/864e5+2440587.5-2451545,M=(357.529+.98560028*d)*g,L=(280.459+.98564736*d+1.915*Math.sin(M)+.02*Math.sin(2*M))*g,e=23.439*g,H=(280.46062+360.98564737*d-106.08)*g-Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),D=Math.asin(Math.sin(e)*Math.sin(L)),F=28.63*g;return Math.asin(Math.sin(F)*Math.sin(D)+Math.cos(F)*Math.cos(D)*Math.cos(H))/g};
+/* v587: altura del sol (grados) donde está cada quien, según la zona horaria de su celular (sin pedir ubicación): [latitud, longitud]. La de Denver usa Albuquerque y la de Chicago, Dallas. Si la zona no está en la lista, se saca de su hora */
+const ZN={Chihuahua:[28.63,-106.08],Ojinaga:[29.56,-104.42],Ciudad_Juarez:[31.69,-106.42],Denver:[35.08,-106.65],Boise:[43.62,-116.2],Phoenix:[33.45,-112.07],Hermosillo:[29.07,-110.96],Mazatlan:[23.25,-106.41],Tijuana:[32.51,-117.04],Los_Angeles:[34.05,-118.24],Mexico_City:[19.43,-99.13],Monterrey:[25.67,-100.31],Matamoros:[25.87,-97.5],Bahia_Banderas:[20.8,-105.25],Merida:[20.97,-89.62],Cancun:[21.16,-86.85],Chicago:[32.78,-96.8],New_York:[40.71,-74.01],Detroit:[42.33,-83.05],Indianapolis:[39.77,-86.16],Anchorage:[61.22,-149.9],Honolulu:[21.31,-157.86],Toronto:[43.65,-79.38],Vancouver:[49.28,-123.12],Edmonton:[53.55,-113.49],Winnipeg:[49.9,-97.14],Guatemala:[14.63,-90.51],El_Salvador:[13.69,-89.22],Tegucigalpa:[14.07,-87.19],Havana:[23.11,-82.37],Bogota:[4.71,-74.07],Lima:[-12.05,-77.04],Madrid:[40.42,-3.7]};
+const lugar=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return ZN[z.split('/').pop()]||(z?[28.63,-new Date().getTimezoneOffset()/4]:ZN.Chihuahua)};
+const solAlt=t=>{const g=Math.PI/180,[la,lo]=lugar(),d=t/864e5+2440587.5-2451545,M=(357.529+.98560028*d)*g,L=(280.459+.98564736*d+1.915*Math.sin(M)+.02*Math.sin(2*M))*g,e=23.439*g,H=(280.46062+360.98564737*d+lo)*g-Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),D=Math.asin(Math.sin(e)*Math.sin(L)),F=la*g;return Math.asin(Math.sin(F)*Math.sin(D)+Math.cos(F)*Math.cos(D)*Math.cos(H))/g};
 const elong=t=>{const T=(t/864e5+2440587.5-2451545)/36525,g=Math.PI/180,s=(a,b)=>Math.sin((a+b*T)*g),D=297.85+445267.1115*T,M=357.529+35999.0503*T,m=134.963+477198.8676*T,S=x=>Math.sin(x*g);
  return (((D+6.289*S(m)-1.274*S(m-2*D)+.658*S(2*D)-.186*S(M)-1.915*S(M)+.214*S(2*m)-.114*s(186.544,966404.0351))%360)+360)%360};/* grados: 0 nueva, 90 creciente, 180 llena, 270 menguante */
 const luna=t=>{const e=elong(t),c=e<=180,a=c?e:360-e,x=(36*Math.abs(Math.cos(a*Math.PI/180))).toFixed(1);
@@ -10189,10 +10191,10 @@ const eclipse=(t,no)=>{if(!eclOn())return '';t=Math.floor(t/3e5)*3e5;const P=Dat
   if(t>=b&&t<c)return ab('vel')+m+'<radialGradient id="veg" cx=".7" cy=".75" r=".95"><stop offset="0" stop-color="#ff7a45"/><stop offset=".55" stop-color="#c23a1c"/><stop offset="1" stop-color="#5a130b"/></radialGradient></defs>'+im+'/><g mask="url(#vek)" style="mix-blend-mode:multiply"><rect width="126" height="126" fill="url(#veg)"/></g>'+fin('Tortilla eclipsada');
   const x=t<b?-143+122*(t-a)/(b-a):21+122*(t-c)/(d-c);
   return ab('vep')+m+'<filter id="veb"><feGaussianBlur stdDeviation="4"/></filter></defs>'+im+`/><g mask="url(#vek)"><circle cx="${(63+x*.95).toFixed(1)}" cy="${(63+x*.3).toFixed(1)}" r="82" fill="#2a0d08" opacity=".9" filter="url(#veb)"/></g>`+fin('Tortilla eclipsada')}
- const e=ECS.find(e=>t>=P(e[0])&&t<P(e[2]));if(!e)return '';const a=P(e[0]),b=P(e[1]),c=P(e[2]),y=122*(1-e[3]),q=t<b?(b-t)/(b-a):(b-t)/(c-b),x=q*Math.sqrt(122*122-y*y);
+ const [la,lo]=lugar(),e=Math.abs(la-28.6)<8&&Math.abs(lo+106)<8&&ECS.find(e=>t>=P(e[0])&&t<P(e[2]));/* el de sol solo cerca de Chihuahua */if(!e)return '';const a=P(e[0]),b=P(e[1]),c=P(e[2]),y=122*(1-e[3]),q=t<b?(b-t)/(b-a):(b-t)/(c-b),x=q*Math.sqrt(122*122-y*y);
  return ab('ves')+`<defs><mask id="vem"><rect width="126" height="126" fill="#fff"/><circle cx="${(63+x).toFixed(1)}" cy="${(63-y).toFixed(1)}" r="61" fill="#000"/></mask></defs>`+im+' mask="url(#vem)"/>'+fin('Tortilla mordida')};
 function pon(){let w=document.getElementById('vibra');if(!on()){if(w)w.remove();return}css1();
- const h=new Date(Date.now()-216e5).getUTCHours(),al=solAlt(Date.now()),f=al>6?'dia':al>-6?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&f!=='noche'?'Buenas tardes':'Buenas noches';
+ const h=new Date().getHours(),al=solAlt(Date.now()),f=al>6?'dia':al>-6?'alba':'noche',sa=h>=5&&h<12?'Buenos días':h>=12&&f!=='noche'?'Buenas tardes':'Buenas noches';
  if(rep()){const R=document.getElementById('repaW'),t=document.body.classList.contains('rtienda'),o=t?document.querySelector('.ofe-top'):R&&R.querySelector('.rh');if(!R||!o)return;if(!w){w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día')}if(t){if(w.nextElementSibling!==o)o.parentNode.insertBefore(w,o)}else if(o.nextElementSibling!==w)o.after(w)}
  else if(!w){const o=document.querySelector('.ofe-top'),c=document.getElementById('catHome');if(!o)return;const a=document.body.classList.contains('tfirst')&&c&&c.nextElementSibling===o?c:o;w=document.createElement('section');w.id='vibra';w.setAttribute('aria-label','Frase del día');a.parentNode.insertBefore(w,a)}
  const H=EST+`<small>${sa}${VIB_PUB&&!(f==='noche'&&!LUNA_PUB&&lunaOn())?'':'<i>🙈 BORRADOR</i>'}</small><b>${ESP()?ESP():new Date().getDay()===1?LUN:FA[n()%FA.length]}</b>${rep()?`<small>${MC}</small>`:''}${eclipse(Date.now(),f==='noche')||(f==='noche'&&lunaOn()?luna(Math.floor(Date.now()/36e5)*36e5):'<img class="vt" src="img/cero-tortilla.webp" alt="" width="76" height="76">')}`;
