@@ -121,18 +121,6 @@ foto: tortilla-mantequilla
 dibujo: tortilla
 descripción: Para comer en familia: 1 paquete de tortilla grande, 1 de tortillas de harina y 1 sabor mantequilla, más 2 bolsas de frijol cocido de 800 g. Por separado cuesta 131 pesos; en surtido pagas 111 pesos. Tortillería Los 2 Carnales.
 
-Oferta 5 paquetes de tortilla para buñuelo grande
-id: k3
-iva: 0
-antes: 140
-oferta hasta: 2026-12-31
-al vencer: quitar
-precio: 120 pesos
-presentación: 5 paquetes de 10 tortillas para buñuelo grande (25 cm) · 24 pesos cada paquete
-foto: tortilla-bunuelo-paquetes
-dibujo: tortilla
-descripción: Oferta de fin de año: llévate 5 paquetes de 10 tortillas para buñuelo grande (25 cm aprox.) por 120 pesos, a 24 pesos cada paquete. Por separado cuestan 140 pesos. Delgaditas y listas para freír. Se hacen al momento: pídelas con un día de anticipación. Tortillería Los 2 Carnales.
-
 ==================== Tortillas ====================
 
 Tortillas de harina

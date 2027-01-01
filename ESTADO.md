@@ -1,6 +1,6 @@
 # Estado de la tienda Distribuidora ARBA
 
-Actualizado: 31 dic 2026 · versión de la app **591**
+Actualizado: 1 ene 2027 · versión de la app **591**
 
 Se lee esto al empezar cada chat. Aquí va solo lo necesario para trabajar y lo pendiente. **Todo el detalle de lo ya hecho (versión por versión) está en `HISTORIAL.md`**: no leerlo completo, solo buscar ahí con `grep` cuando haga falta (ej. `grep -n "v343\|cotiza" HISTORIAL.md`).
 
@@ -50,6 +50,7 @@ Abarrotes Institucionales (614 424 0025, ext. 115 y 117), Jesús Manuel Armendá
 
 ## Últimos cambios
 
+- **1 ene 2027:** se BORRÓ de productos.txt la oferta de 5 paquetes de tortilla para buñuelo grande (k3), como pidió Arturo (entrando enero). El código que la usaba ya estaba limitado a antes del 1 ene.
 - **v590 y v591 (31 dic): PUBLICADO** con OK de Arturo, clientes y repartidores: fuegos artificiales en la franja `#vibra`, 31 dic y 1 ene, en cuanto oscurece de donde está cada quien. Se quita solo el 2 de enero y vuelve cada año. Para quitarlo: `FUE_PUB=false`. La tarjeta de Año Nuevo con fuegos (`#saludo`, 31 dic y 1 ene, una vez al día, clientes) ya estaba publicada y se probó con las dos fechas: sale bien.
 - **v588 y v589 (30 dic): PUBLICADO** con OK de Arturo, clientes y repartidores: lluvia, tormenta y nieve reales en la franja `#vibra`. Servidor `climaCielo` (functions, **ya subido** el 30 dic y probado: "Clima guardado" con las 3 ciudades) pregunta cada hora a MET Norway (Arturo aceptó sus condiciones; crédito en el pie, CC BY 4.0) por Chihuahua, Juárez y Albuquerque, y guarda en `estado/clima`; la app solo lee eso. Sin dato, la franja sale normal. Para quitarlo: `CLIMA_PUB=false`. **Pendiente:** ver que salga bien en la primera lluvia o nevada de verdad.
 - **v587 (30 dic): PUBLICADO** con OK de Arturo: el día y la noche de la franja `#vibra` van con el sol de donde está cada quien, según la zona horaria del celular (`ZN`, `lugar()`), sin pedir permiso de ubicación (decidido: nada de GPS). El eclipse de sol solo sale cerca de Chihuahua.
